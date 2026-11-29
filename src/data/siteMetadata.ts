@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
-// siteMetadata.ts — typed loader for root METADATA.json
+// siteMetadata.ts — typed loader for root metadata.json
 // Supports structured change objects, legacy change strings,
 // video aspect ratios, and historical release notes.
 // ─────────────────────────────────────────────────────────────
-import rawMetadata from '../../METADATA.json';
+import rawMetadata from '../../metadata.json';
 
 export interface SiteChangeItem {
   title: string;
