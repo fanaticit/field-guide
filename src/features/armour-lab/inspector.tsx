@@ -4,7 +4,8 @@
 // The rest of its set sits in a row (Helm → Greaves) to jump between.
 // ─────────────────────────────────────────────────────────────
 import { useState, type ReactNode } from 'react';
-import { Check, Flame, Lock, Plus, X } from 'lucide-react';
+import { Link } from 'react-router';
+import { Check, Flame, HelpCircle, Lock, Plus, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { SendToChallengesButton } from '../../components/challenges/SendToChallengesButton';
 import {
@@ -20,6 +21,7 @@ import {
   type LabTarget,
 } from './logic';
 import { useArmourLabStore } from './store';
+import { useInvestigationJourney, stepUnlocking } from '../../hooks/useInvestigationJourney';
 import type { useTrackPiece } from './hooks';
 import { LOCK_ICON, Modal, PieceIcon, RarityBadge, SkillPips, targetTones, toneFor } from './ui';
 
@@ -33,8 +35,11 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
   actions?: (piece: LabPiece) => ReactNode;
 }) {
   const [currentId, setCurrentId] = useState(pieceId);
+  const { data: journey = [] } = useInvestigationJourney();
   const piece = data.piecesById.get(currentId);
   if (!piece) return null;
+  // Monsters hidden behind the Investigation Journey: link to the monster to see how to unlock it
+  const unlockStep = piece.hasMonster ? stepUnlocking(journey, piece.monsterId) : undefined;
 
   const tones = targetTones(targets ?? []);
   const r = clampRarity(piece, myRarity);
@@ -51,11 +56,24 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
           <X size={20} />
         </button>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-          {/* Big picture of the piece */}
-          <span className="relative shrink-0">
-            <PieceIcon piece={piece} size={136} className="rounded-2xl p-2" />
-            {above && <img src={LOCK_ICON} alt="Above your rarity" className="absolute -bottom-2 -right-2 h-8 w-8 drop-shadow" />}
-          </span>
+          {/* Big picture of the piece (+ how to unlock its monster) */}
+          <div className="flex shrink-0 flex-col items-center gap-2">
+            <span className="relative">
+              <PieceIcon piece={piece} size={136} className="rounded-2xl p-2" />
+              {above && <img src={LOCK_ICON} alt="Above your rarity" className="absolute -bottom-2 -right-2 h-8 w-8 drop-shadow" />}
+            </span>
+            {unlockStep && (
+              <Link
+                to={`/challenges/monsters?monster=${encodeURIComponent(piece.monsterId)}&journey=1`}
+                onClick={onClose}
+                className="inline-flex max-w-[136px] items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[11px] font-semibold text-sky-300 hover:border-sky-400 hover:text-white"
+                title={`${piece.monsterName} is unlocked on the Investigation Journey (journey ${unlockStep.journey}, step ${unlockStep.step}). Open the monster to see what it needs.`}
+              >
+                <HelpCircle size={12} className="shrink-0" />
+                How to unlock?
+              </Link>
+            )}
+          </div>
           <div className="w-full min-w-0 flex-1 space-y-3">
             <div className="pr-8">
               <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{slotLabel(piece.slot)}</p>
