@@ -189,6 +189,7 @@ const CATEGORY_COLLECTION_PATH: Record<ItemCategory, string> = {
 
 /** Deep-link URL to open the specific item's guide and inspection modal */
 export function getChallengeDetailUrl(c: HunterChallenge): string {
+  // Item types first: weapons, armour and visage challenges also carry a monster_id
   if (c.challenge_type === 'adventurer' || c.adventurer_id) {
     const id = c.adventurer_id ?? c.set_name;
     return `/challenges/adventurers${id ? `?id=${encodeURIComponent(id)}` : ''}`;
@@ -197,15 +198,19 @@ export function getChallengeDetailUrl(c: HunterChallenge): string {
     const id = c.buddy_id ?? c.set_name;
     return `/challenges/buddies${id ? `?id=${encodeURIComponent(id)}` : ''}`;
   }
-  if (c.challenge_type === 'monster' || c.monster_id) {
-    const id = c.monster_id;
-    return `/challenges/monsters${id ? `?monster=${encodeURIComponent(id)}` : ''}`;
+  if (c.challenge_type === 'armour_piece' || c.armour_piece_id) {
+    // Opens the piece's details on the armour page
+    return `/armory/armour${c.armour_piece_id ? `?piece=${encodeURIComponent(c.armour_piece_id)}` : ''}`;
   }
   if (c.challenge_type === 'weapon' || c.weapon_id) {
-    return '/challenges/weapons';
+    return `/challenges/weapons${c.weapon_id ? `?weapon=${encodeURIComponent(c.weapon_id)}` : ''}`;
   }
   if (c.challenge_type === 'visage_set' || c.visage_id) {
     return '/gallery/collection';
+  }
+  if (c.challenge_type === 'monster' || c.monster_id) {
+    const id = c.monster_id;
+    return `/challenges/monsters${id ? `?monster=${encodeURIComponent(id)}` : ''}`;
   }
   return '/armory/armour';
 }

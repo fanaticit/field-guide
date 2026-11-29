@@ -72,6 +72,20 @@ export function useLabPage(path: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, params]);
 
+  // Links to one piece (?piece=<id>, e.g. "Details" on a challenge) open its popup
+  useEffect(() => {
+    const pieceId = params.get('piece');
+    if (!data || !pieceId) return;
+    if (data.piecesById.has(pieceId)) setInspectId(pieceId);
+    else setNotice('That armour piece could not be found.');
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('piece');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, params]);
+
   // Arriving from the Build Planner ("Make an Armour Set"): start from the planner's armour
   const location = useLocation();
   const navigate = useNavigate();
