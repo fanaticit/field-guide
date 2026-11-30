@@ -13,7 +13,7 @@ import { WEAPON_FORGE_MATERIALS } from '../data/core/gear-materials';
 // ── Types ────────────────────────────────────────────────────
 
 export type ChallengeStatus = 'crafting' | 'upgrading' | 'completed' | 'abandoned';
-export type ChallengeType   = 'armour_piece' | 'weapon' | 'visage_set' | 'adventurer' | 'buddy' | 'full_build' | 'monster';
+export type ChallengeType   = 'armour_piece' | 'weapon' | 'visage_set' | 'adventurer' | 'buddy' | 'full_build' | 'monster' | 'meal';
 
 export interface HunterChallenge {
   id:               string;
@@ -46,6 +46,9 @@ export interface HunterChallenge {
 
   // Buddy-specific
   buddy_id:         string | null;
+
+  // Meal-specific (recipe to unlock)
+  meal_id?:         string | null;
 
   // Rarity progression (supports up to max 16 for gear, 4 for visages, 1 for recruits)
   craft_rarity:     number;
@@ -151,6 +154,17 @@ export interface AddMonsterChallengePayload {
   pieceImage?:     string | null;
   setIcon?:        string | null;
   notes?:          string | null;
+  completed?:      boolean;
+}
+
+export interface AddMealChallengePayload {
+  userId:          string;
+  game?:           string;
+  mealId:          string;
+  mealName:        string;
+  pieceImage?:     string | null;
+  notes?:          string | null;
+  /** Already unlocked: the challenge is created as completed */
   completed?:      boolean;
 }
 
@@ -547,6 +561,62 @@ export function useAddMonsterChallenge() {
   });
 }
 
+// ── useAddMealChallenge ───────────────────────────────────────
+// A meal goal is a single step: unlock the recipe (0 → 1).
+
+export function useAddMealChallenge() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: AddMealChallengePayload) => {
+      const { data: existingList } = await supabase
+        .from('hunter_challenges')
+        .select('id, status, created_at')
+        .eq('user_id', payload.userId)
+        .eq('meal_id', payload.mealId);
+      const existing = existingList?.[0];
+
+      if (existing && (existing.status === 'crafting' || existing.status === 'upgrading')) {
+        return { challenge: existing as unknown as HunterChallenge, wasAlreadyTracked: true };
+      }
+
+      const isComplete = Boolean(payload.completed);
+      const row = {
+        user_id:         payload.userId,
+        challenge_type:  'meal' as const,
+        game:            payload.game || 'mho',
+        meal_id:         payload.mealId,
+        set_name:        payload.mealName,
+        piece_image:     payload.pieceImage ?? null,
+        set_icon:        payload.pieceImage ?? null,
+        monster_name:    payload.mealName,
+        craft_rarity:    1,
+        current_rarity:  isComplete ? 1 : 0,
+        max_rarity:      1,
+        status:          (isComplete ? 'completed' : 'crafting') as ChallengeStatus,
+        completed_at:    isComplete ? new Date().toISOString() : null,
+        notes:           payload.notes || null,
+      };
+
+      const res = existing
+        ? await supabase.from('hunter_challenges').update(row).eq('id', existing.id).select().single()
+        : await supabase.from('hunter_challenges').insert(row).select().single();
+
+      if (res.error) throw res.error;
+      return { challenge: res.data as HunterChallenge, wasAlreadyTracked: false };
+    },
+
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY, variables.userId] });
+    },
+  });
+}
+
+/** Get the open (not abandoned) challenge for a meal, if one exists */
+export function getMealChallenge(challenges: HunterChallenge[], mealId: string): HunterChallenge | undefined {
+  return challenges.find((c) => c.meal_id === mealId && c.status !== 'abandoned');
+}
+
 /** Highest rarity / level a challenge can reach: adventurer insight goal, 1-3 for buddy tier goals, 1 for monsters, 1-4 for visages. */
 export function challengeMaxRarity(c: HunterChallenge): number {
   if (c.challenge_type === 'adventurer' || c.adventurer_id) {
@@ -555,7 +625,7 @@ export function challengeMaxRarity(c: HunterChallenge): number {
   if (c.challenge_type === 'buddy' || c.buddy_id) {
     return Math.min(3, Math.max(1, c.max_rarity || 1));
   }
-  if (c.challenge_type === 'monster') return 1;
+  if (c.challenge_type === 'monster' || c.challenge_type === 'meal' || c.meal_id) return 1;
   // Visage goals are 1-4 (Fine → Superior); older rows without a goal aim for Superior
   if (c.challenge_type === 'visage_set' || c.visage_id) return Math.min(4, Math.max(1, c.max_rarity || 4));
   return c.max_rarity || 16;
@@ -616,6 +686,12 @@ async function syncChallengeCollections(challenge: HunterChallenge, level: numbe
       { onConflict: 'user_id,adventurer_id' },
     );
   }
+  if (challenge.meal_id) {
+    await supabase.from('user_meal_collection').upsert(
+      { user_id: challenge.user_id, meal_id: challenge.meal_id, updated_at: now },
+      { onConflict: 'user_id,meal_id' },
+    );
+  }
   if ((challenge.challenge_type === 'buddy' || challenge.buddy_id) && challenge.buddy_id) {
     await supabase.from('user_buddy_collection').upsert(
       { user_id: challenge.user_id, buddy_id: challenge.buddy_id, tier_level: Math.max(0, Math.min(2, level - 1)), quantity: 1, updated_at: now },
@@ -660,6 +736,7 @@ export function useSetChallengeLevel() {
       qc.invalidateQueries({ queryKey: ['user-visage-collection'] });
       qc.invalidateQueries({ queryKey: ['user-adventurer-collection'] });
       qc.invalidateQueries({ queryKey: ['user-buddy-collection'] });
+      qc.invalidateQueries({ queryKey: ['user-meal-collection'] });
     },
   });
 }
@@ -1137,6 +1214,12 @@ export function challengeStatusLabel(c: HunterChallenge): string {
   if (c.challenge_type === 'monster') {
     if (c.status === 'completed') return 'Done';
     return 'Study';
+  }
+
+  if (c.challenge_type === 'meal' || c.meal_id) {
+    if (c.status === 'completed') return 'Unlocked';
+    if (c.status === 'abandoned') return 'Abandoned';
+    return 'Unlock';
   }
 
   if (c.status === 'crafting')  return 'Craft';

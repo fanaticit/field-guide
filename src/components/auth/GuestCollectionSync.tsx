@@ -24,6 +24,7 @@ const LABELS = {
   visage: ['Visage card', 'Visage cards'],
   buddy: ['Buddy', 'Buddies'],
   adventurer: ['Adventurer', 'Adventurers'],
+  meal: ['Meal', 'Meals'],
 } as const;
 
 function describeAdded(added: GuestMergeResult['added']): string {

@@ -45,6 +45,7 @@ export default [
     route('challenges/buddies', 'routes/challenges-buddies.tsx'),
     route('challenges/monsters', 'routes/challenges-monsters.tsx'),
     route('challenges/weapons', 'routes/challenges-weapons.tsx'),
+    route('challenges/meals', 'routes/challenges-meals.tsx'),
 
     // ── 4. Reference pages (pre-rendered game data) ──
     route('monsters', 'routes/db/index.tsx', { id: 'ref-monsters' }),

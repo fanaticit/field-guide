@@ -1,0 +1,690 @@
+{
+ "note": "Duration from MealCfg field 11. Effects end when the session ends; a meal that expires during a challenge stays active until it ends (CODE MealTimeBubbleContent). First dine-in meal of the day is discounted by Proof of Mastery level (first_meal_discounts).",
+ "first_meal_discounts": [
+  {
+   "proof_of_mastery_level": 13,
+   "research_point_discount": 50,
+   "free": false
+  },
+  {
+   "proof_of_mastery_level": 29,
+   "research_point_discount": 100,
+   "free": true
+  }
+ ],
+ "meals": [
+  {
+   "id": 220011,
+   "name": "Giant Rice Dumpling",
+   "category": "Other",
+   "unlock": "Known from the start",
+   "unlock_type": "default",
+   "unlock_item": "",
+   "unlock_item_sources": [],
+   "unlock_item_icon": "",
+   "effects": [
+    "Health +10",
+    "Stamina +35",
+    "Satiety +100"
+   ],
+   "skill": "",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 20,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Born from the first attempt after arriving on Aesoland—plump, whole chestnuts wrapped in the island's prized rice, formed into a hearty, sweet rice dumpling. One bite bursts with chestnut fragrance, filling one with warmth and satisfaction.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_01.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_01.png",
+   "skill_icon": ""
+  },
+  {
+   "id": 220013,
+   "name": "Premium Bamboo Rice with Cured Meat",
+   "category": "Other",
+   "unlock": "Known from the start",
+   "unlock_type": "default",
+   "unlock_item": "",
+   "unlock_item_sources": [],
+   "unlock_item_icon": "",
+   "effects": [
+    "Health +10",
+    "Stamina +35",
+    "Satiety +100"
+   ],
+   "skill": "",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 40,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Rice and seasonings packed into fresh bamboo tubes, slow-roasted over charcoal until the cured sausage's fat melts through and mingles with the bamboo's fresh aroma. Since its debut, it has won high praise among the Rutaco craftsmen.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_02.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_02.png",
+   "skill_icon": ""
+  },
+  {
+   "id": 220007,
+   "name": "Charred Prime Skewers",
+   "category": "Damage Boost",
+   "unlock": "Use the Charcoal-Grilled Premium Skewers Scroll (from: Quest: An Aromatic Adventure (DR01_SQ036))",
+   "unlock_type": "scroll",
+   "unlock_item": "Charcoal-Grilled Premium Skewers Scroll",
+   "unlock_item_sources": [
+    "Quest: An Aromatic Adventure (DR01_SQ036)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +15",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage +5%",
+   "skill_modifiers": [
+    "DamagePercentage (1140457472, 500.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 100,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Fresh willow branches skewer marbled cuts of meat, locking in the wood's natural sweetness. Amid its fresh, fragrant aroma, savory juices burst forth, reigniting courage even in exhaustion.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_03.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_03.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_05.png"
+  },
+  {
+   "id": 220004,
+   "name": "Twin Yolk Noodles",
+   "category": "Damage Reduction",
+   "unlock": "Consume 20 Moonlit Mushroom to unlock the recipe (Moonlit Mushroom: Local Specialty Area - Giantwood Locale; Resource Center; Quest: Gathering Facilities! In Giantwood Locale! (FR01_SQ098))",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Moonlit Mushroom",
+   "unlock_item_sources": [
+    "Local Specialty Area - Giantwood Locale",
+    "Resource Center",
+    "Quest: Gathering Facilities! In Giantwood Locale! (FR01_SQ098)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Toadstool.png",
+   "effects": [
+    "Health +15",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage Taken -3%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Hardfruit",
+     "item_id": 115040,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_AdamantSeed.png"
+    },
+    {
+     "item": "Island Specialty Rice",
+     "item_id": 119043,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png"
+    },
+    {
+     "item": "Moonlit Mushroom",
+     "item_id": 115023,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Toadstool.png"
+    }
+   ],
+   "description": "A steaming bowl of noodles served in a wyvern eggshell, topped with two golden soft-boiled eggs. The aroma of noodles and egg rises together, like a lamp lit deep in memory, bringing back a long-lost sense of comfort and satisfaction.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_04.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_04.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_10.png"
+  },
+  {
+   "id": 220000,
+   "name": "Felyne's Fruit Bowl",
+   "category": "Recovery Up",
+   "unlock": "Consume 20 Divineapple to unlock the recipe (Divineapple: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040))",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Divineapple",
+   "unlock_item_sources": [
+    "Local Specialty Area - Searing Plains",
+    "Resource Center",
+    "Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_TropicalPineapple.png",
+   "effects": [
+    "Health +15",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Healing +8%",
+   "skill_modifiers": [
+    "HealingBonus (1145569280, 800.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Fine Honeyfruit",
+     "item_id": 119064,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fruits.png"
+    },
+    {
+     "item": "Divineapple",
+     "item_id": 115043,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_TropicalPineapple.png"
+    },
+    {
+     "item": "Honey",
+     "item_id": 110022,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Honey.png"
+    }
+   ],
+   "description": "Fresh fruit cut into vibrant bite-sized pieces. Sweet, juicy, and bright in color. Originally just something Jeremy whipped up in his spare time, it became a menu regular thanks to its surprisingly excellent execution.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_05.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_09.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_01.png"
+  },
+  {
+   "id": 220014,
+   "name": "Seasoned Stone-Grilled Fish",
+   "category": "Part Break Efficiency Up",
+   "unlock": "Use the Seasoned Stone-Grilled Fish Scroll (from: Quest: Early Spring Feast (FR02_SQ004))",
+   "unlock_type": "scroll",
+   "unlock_item": "Seasoned Stone-Grilled Fish Scroll",
+   "unlock_item_sources": [
+    "Quest: Early Spring Feast (FR02_SQ004)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +15",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Part Break Efficiency +8%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Fine Fish Ingredient",
+     "count": 1,
+     "icon": ""
+    },
+    {
+     "item": "Common Fish Materials",
+     "count": 2,
+     "icon": ""
+    }
+   ],
+   "description": "Fresh fish handpicked by a seasoned angler, slow-grilled on a sizzling stone slab and seasoned with nothing but sea salt to bring out its true natural sweetness. The finest ingredients often need only the simplest cooking.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_06.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_06.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_19.png"
+  },
+  {
+   "id": 220003,
+   "name": "Braised Pork Hock",
+   "category": "Damage Boost",
+   "unlock": "Use the Braised Pork Hock Scroll (from: Adventurer's Chronicles)",
+   "unlock_type": "scroll",
+   "unlock_item": "Braised Pork Hock Scroll",
+   "unlock_item_sources": [
+    "Adventurer's Chronicles"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +25",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage +10%",
+   "skill_modifiers": [
+    "DamagePercentage (1148846080, 1000.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 200,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "A massive pork hock slow-braised in secret sauce until deeply flavorful. Its skin is glossy and springy, its meat rich and tender all the way through—rich, but never greasy, still so very soft and fragrant. One bite instantly refills your energy.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_07.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_07.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_05.png"
+  },
+  {
+   "id": 220001,
+   "name": "Rou Jia Mo",
+   "category": "Damage Reduction",
+   "unlock": "Consume 50 Exquisite Island Rice to unlock the recipe (Exquisite Island Rice: Local Specialty Area; Resource Center)",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Exquisite Island Rice",
+   "unlock_item_sources": [
+    "Local Specialty Area",
+    "Resource Center"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png",
+   "effects": [
+    "Health +25",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage Taken -6%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Hot Pepper",
+     "item_id": 110131,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png"
+    },
+    {
+     "item": "Exquisite Island Rice",
+     "item_id": 119045,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png"
+    },
+    {
+     "item": "Sunkissed Grass",
+     "item_id": 115013,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SunshineGrass.png"
+    }
+   ],
+   "description": "Thick slices of meat and crisp fresh vegetables layered into a hearty grilled bun. It weaves spice, richness, and crunch into a complex flavor with every bite—a hearty staple that banishes hunger in an instant.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_08.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_08.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_10.png"
+  },
+  {
+   "id": 220009,
+   "name": "Summer Tofu Pudding",
+   "category": "Recovery Up",
+   "unlock": "Consume 50 Exotic Honeyfruit to unlock the recipe (Exotic Honeyfruit: Local Specialty Area; Resource Center)",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Exotic Honeyfruit",
+   "unlock_item_sources": [
+    "Local Specialty Area",
+    "Resource Center"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fruits.png",
+   "effects": [
+    "Health +25",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Healing +16%",
+   "skill_modifiers": [
+    "HealingBonus (1153957888, 1600.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Exotic Honeyfruit",
+     "item_id": 119066,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fruits.png"
+    },
+    {
+     "item": "Exquisite Island Rice",
+     "item_id": 119045,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png"
+    },
+    {
+     "item": "Underground Fruit",
+     "item_id": 115070,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_MightSeed.png"
+    }
+   ],
+   "description": "Silky tofu pudding surrounded by lotus seeds and taro balls, topped with recovery honey jelly. Sweet, smooth, and light on the tongue. Summer's fatigue and heat melt away with this refreshing treat.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_09.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_05.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_01.png"
+  },
+  {
+   "id": 220015,
+   "name": "Prosperity Sour Fish",
+   "category": "Part Break Efficiency Up",
+   "unlock": "Use the Lucky Six Sour Fish Soup Scroll (from: Quest: Meowffin's Bistro Fishing Plan III (FR01_SQ084))",
+   "unlock_type": "scroll",
+   "unlock_item": "Lucky Six Sour Fish Soup Scroll",
+   "unlock_item_sources": [
+    "Quest: Meowffin's Bistro Fishing Plan III (FR01_SQ084)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +25",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Part Break Efficiency +16%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Rare Fish Material",
+     "count": 1,
+     "icon": ""
+    },
+    {
+     "item": "Fine Fish Ingredient",
+     "count": 2,
+     "icon": ""
+    }
+   ],
+   "description": "Golden sour soup cradles tender fish slices, ladling good fortune into every bowl. Tangy and appetizing with a hint of spice to awaken the senses, it stands out as a one-of-a-kind sour-and-spicy delight on the table.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_10.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_10.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_19.png"
+  },
+  {
+   "id": 220008,
+   "name": "Exquisite Braised Delicacy",
+   "category": "Damage Boost",
+   "unlock": "Use the Exquisite Braised Delicacy Scroll (from: Quest: Dung and the Art of Cooking (FR03_SQ019); Exploration: 40% completion of area 23 (Giantwood Locale); Exploration: 40% completion of area 28 (Rotfall Abyss))",
+   "unlock_type": "scroll",
+   "unlock_item": "Exquisite Braised Delicacy Scroll",
+   "unlock_item_sources": [
+    "Quest: Dung and the Art of Cooking (FR03_SQ019)",
+    "Exploration: 40% completion of area 23 (Giantwood Locale)",
+    "Exploration: 40% completion of area 28 (Rotfall Abyss)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +35",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage +15%",
+   "skill_modifiers": [
+    "DamagePercentage (1153138688, 1500.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 300,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Slowly prepared through an elaborate process. Temperature, seasoning, and knife work are all essential, helping each layer of flavor unfold richly. Only truly masterful cooking can preserve an ingredient's natural essence.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_11.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_11.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_05.png"
+  },
+  {
+   "id": 221001,
+   "name": "Super Meat Feast",
+   "category": "Damage Reduction",
+   "unlock": "Use the Super Meat Feast Scroll (from: Trial Expedition: floor 60)",
+   "unlock_type": "scroll",
+   "unlock_item": "Super Meat Feast Scroll",
+   "unlock_item_sources": [
+    "Trial Expedition: floor 60"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +35",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage Taken -9%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 500,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "The ultimate meat mountain! The greatest challenge! A grand feast of indulgent proportions! Conquer this towering wall of meat in one go, and surely you'll gain the courage to face anything!",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_15.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_15.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_10.png"
+  },
+  {
+   "id": 220002,
+   "name": "Lava Cocoa Cake",
+   "category": "Recovery Up",
+   "unlock": "Consume 75 Dragonbloom to unlock the recipe (Dragonbloom: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040))",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Dragonbloom",
+   "unlock_item_sources": [
+    "Local Specialty Area - Searing Plains",
+    "Resource Center",
+    "Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png",
+   "effects": [
+    "Health +35",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Healing +24%",
+   "skill_modifiers": [
+    "HealingBonus (1159069696, 2400.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Dragonbloom",
+     "item_id": 115033,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png"
+    },
+    {
+     "item": "Exquisite Island Rice",
+     "item_id": 119045,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png"
+    },
+    {
+     "item": "Energy Kelp",
+     "item_id": 110126,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Seaweed.png"
+    }
+   ],
+   "description": "Facing this chocolate cake shaped like a Jyuratodus, even seasoned adventurers can't resist bringing their knife down with the force of a Spirit Helm Breaker. The moment it's cut, rich chocolate flows out, drawing everyone in.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_13.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_13.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_01.png"
+  },
+  {
+   "id": 220005,
+   "name": "Vibrant Sashimi Platter",
+   "category": "Part Break Efficiency Up",
+   "unlock": "Consume 10 Starrycanth to unlock the recipe (Starrycanth: Fishing Spot)",
+   "unlock_type": "consume fish",
+   "unlock_item": "Starrycanth",
+   "unlock_item_sources": [
+    "Fishing Spot"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/EnvMonsterIcon/EnvMonsterIcon_FossilCoelacanth.png",
+   "effects": [
+    "Health +35",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Part Break Efficiency +24%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Epic Fish Material",
+     "count": 1,
+     "icon": ""
+    },
+    {
+     "item": "Rare Fish Material",
+     "count": 2,
+     "icon": ""
+    }
+   ],
+   "description": "With a single flash of the chef's knife, the sashimi becomes as thin and clear as glass. Freshness is frozen in an instant. The sashimi is sweet and clean on the tongue, as if it might leap right off the plate the next moment.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_14.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_14.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_19.png"
+  },
+  {
+   "id": 220006,
+   "name": "Crispy Spicy Tofu",
+   "category": "Damage Boost",
+   "unlock": "Consume 75 Heavenberry to unlock the recipe (Heavenberry: Local Specialty Area - Rotfall Abyss; Resource Center; Quest: Gathering Facilities! In Rotfall Abyss! (RV01_SQ004))",
+   "unlock_type": "consume ingredient",
+   "unlock_item": "Heavenberry",
+   "unlock_item_sources": [
+    "Local Specialty Area - Rotfall Abyss",
+    "Resource Center",
+    "Quest: Gathering Facilities! In Rotfall Abyss! (RV01_SQ004)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_AdamantSeed.png",
+   "effects": [
+    "Health +50",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage +20%",
+   "skill_modifiers": [
+    "DamagePercentage (1157234688, 2000.0)"
+   ],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Heavenberry",
+     "item_id": 115073,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_AdamantSeed.png"
+    },
+    {
+     "item": "Hot Pepper",
+     "item_id": 110131,
+     "count": 2,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png"
+    },
+    {
+     "item": "Exquisite Island Rice",
+     "item_id": 119045,
+     "count": 1,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Grain_02.png"
+    }
+   ],
+   "description": "Piping hot tofu served in a crispy rice crust bowl, adding a layer of toasty crunch. Numbing, spicy, savory, and fragrant flavors burst together as the hot broth soaks into the crust—crispy outside, tender inside, spicy enough to keep you coming back.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_12.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_12.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_05.png"
+  },
+  {
+   "id": 221002,
+   "name": "Master Dim Sum",
+   "category": "Damage Reduction",
+   "unlock": "Use the Kung Fu Tea Snacks Scroll (from: Quest: Meowffin's Bistro Fishing Plan IV (FR01_SQ085))",
+   "unlock_type": "scroll",
+   "unlock_item": "Kung Fu Tea Snacks Scroll",
+   "unlock_item_sources": [
+    "Quest: Meowffin's Bistro Fishing Plan IV (FR01_SQ085)"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +50",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Damage Taken -12%",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 500,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "The island's ingredients, familiar dishes, and the memories of people and scenery of the past are all carefully folded into steamer after steamer of dim sum. As the lid lifts and steam rises, softness, chewiness, crispness, and freshness unfold one after another, releasing the island's fragrance into the air.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_16.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_16.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_10.png"
+  },
+  {
+   "id": 221003,
+   "name": "Feast of Prosperity",
+   "category": "Other",
+   "unlock": "Use the Feast of Prosperity Scroll (from: Guild Shop)",
+   "unlock_type": "scroll",
+   "unlock_item": "Feast of Prosperity Scroll",
+   "unlock_item_sources": [
+    "Guild Shop"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +50",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Felyne Moxie: When above a certain health threshold, you will not faint from damage that exceeds your remaining health (1 time).",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 500,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Elegant platters of a wide variety of seafood. The dragon rises and brings wealth and good fortune.\nHandpicked treasures from the sea, brought to life through masterful technique to reveal layers of freshness, sweetness, aroma, and depth, presented as a magnificent seafood banquet.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_17.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_17.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_03.png"
+  },
+  {
+   "id": 221004,
+   "name": "Golden Tonic Soup",
+   "category": "Other",
+   "unlock": "Use the Nourishing Goldspring Broth Scroll (from: Trial Expedition: floor 120)",
+   "unlock_type": "scroll",
+   "unlock_item": "Nourishing Goldspring Broth Scroll",
+   "unlock_item_sources": [
+    "Trial Expedition: floor 120"
+   ],
+   "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
+   "effects": [
+    "Health +50",
+    "Stamina +50",
+    "Satiety +100"
+   ],
+   "skill": "Felyne Safeguard: Prevents your squad from being penalized the first time a member faints.",
+   "skill_modifiers": [],
+   "duration_minutes": 60,
+   "cost": [
+    {
+     "item": "Research Points",
+     "count": 500,
+     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_SurveyPoints.png"
+    }
+   ],
+   "description": "Premium cuts of meat meticulously simmered in a rich, savory broth until every bit of flavor is released. Steam rises like mist from a hot spring. The broth is warm and mellow, spreading comfort from the stomach as if washing away fatigue and restoring one's vigor.",
+   "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_18.png",
+   "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_18.png",
+   "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_03.png"
+  }
+ ]
+}

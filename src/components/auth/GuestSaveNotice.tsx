@@ -13,7 +13,7 @@ const SHOW_AGAIN_AFTER = 5; // extra items before a dismissed notice returns
 
 interface GuestSaveNoticeProps {
   /** Which collection, used for the dismiss memory. */
-  collection: 'visage' | 'buddy' | 'adventurer';
+  collection: 'visage' | 'buddy' | 'adventurer' | 'meal';
   /** How many items the visitor has saved in this browser. */
   count: number;
   /** Plural noun for the items, e.g. "cards", "buddies". */

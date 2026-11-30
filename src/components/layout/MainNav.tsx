@@ -39,6 +39,7 @@ import {
   ScrollText,
   Eye,
   ScanSearch,
+  UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
@@ -407,6 +408,7 @@ export default function MainNav() {
       ...[{ onRail: isBuddiesSpilled, id: 'challenges-buddies', label: 'Buddies', icon: Cat, iconSrc: '/img/ui/Buddy%20Icon.png', iconZoom: 0.75, active: isBuddiesActive, to: '/challenges/buddies' }],
       ...[{ onRail: isMonstersSpilled, id: 'challenges-monsters', label: 'Monsters', icon: Footprints, iconSrc: '/img/ui/monster.png', iconZoom: 0.85, active: isMonstersActive, to: '/challenges/monsters' }],
       ...[{ onRail: isWeaponsSpilled, id: 'challenges-weapons', label: 'Weapons', icon: Sword, iconSrc: '/img/ui/Weapons%20Icon.png', iconZoom: 0.75, active: isWeaponsActive, to: '/challenges/weapons' }],
+      { id: 'challenges-meals', label: 'Meals', icon: UtensilsCrossed, iconSrc: '/img/ui/meal.png', iconZoom: 0.85, active: pathname.startsWith('/challenges/meals'), to: '/challenges/meals' },
     ],
   };
 

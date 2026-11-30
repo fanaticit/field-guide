@@ -101,7 +101,7 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
   if (isLoading || gifts.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-mh-slate-750 bg-mh-slate-900/60 p-4 space-y-2">
+    <div className="rounded-xl border border-mh-slate-700 bg-mh-slate-900/60 p-4 space-y-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
           <Gift size={13} className="text-mh-gold-400" />

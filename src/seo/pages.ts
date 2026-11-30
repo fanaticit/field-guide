@@ -168,6 +168,15 @@ export const PAGES = {
     related: [REFERENCE_LINKS.weapons],
     section: 'Challenges',
   },
+  challengeMeals: {
+    path: '/challenges/meals',
+    title: 'Meals Guide – How to Unlock Every Canteen Meal | Monster Hunter Outlanders',
+    heading: 'Meals',
+    description:
+      'Every Monster Hunter Outlanders canteen meal with its buff, health and stamina, how to unlock the recipe, and the ingredients or Research Points it costs.',
+    related: [],
+    section: 'Challenges',
+  },
   investigationJourney: {
     path: '/investigation-journey',
     title: 'Investigation Journey – How to Unlock the 10 Hidden Monsters | Monster Hunter Outlanders',

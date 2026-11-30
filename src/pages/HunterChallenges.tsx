@@ -161,7 +161,7 @@ function statusStyle(status: ChallengeStatus) {
 
 // ── Collection categories ─────────────────────────────────────
 
-type ItemCategory = 'weapon' | 'armour' | 'visage' | 'adventurer' | 'buddy' | 'monster';
+type ItemCategory = 'weapon' | 'armour' | 'visage' | 'adventurer' | 'buddy' | 'monster' | 'meal';
 type CategoryFilter = 'all' | ItemCategory;
 
 const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
@@ -172,10 +172,11 @@ const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
   { id: 'visage',     label: 'Visage Cards' },
   { id: 'adventurer', label: 'Adventurers' },
   { id: 'buddy',      label: 'Buddies' },
+  { id: 'meal',       label: 'Meals' },
 ];
 
 const CATEGORY_SINGULAR: Record<ItemCategory, string> = {
-  weapon: 'Weapon', armour: 'Armour', visage: 'Visage', adventurer: 'Adventurer', buddy: 'Buddy', monster: 'Monster Study',
+  weapon: 'Weapon', armour: 'Armour', visage: 'Visage', adventurer: 'Adventurer', buddy: 'Buddy', monster: 'Monster Study', meal: 'Meal',
 };
 
 const CATEGORY_COLLECTION_PATH: Record<ItemCategory, string> = {
@@ -185,11 +186,15 @@ const CATEGORY_COLLECTION_PATH: Record<ItemCategory, string> = {
   buddy: '/challenges/buddies',
   visage: '/gallery/collection',
   monster: '/challenges/monsters',
+  meal: '/challenges/meals',
 };
 
 /** Deep-link URL to open the specific item's guide and inspection modal */
 export function getChallengeDetailUrl(c: HunterChallenge): string {
   // Item types first: weapons, armour and visage challenges also carry a monster_id
+  if (c.challenge_type === 'meal' || c.meal_id) {
+    return `/challenges/meals${c.meal_id ? `?meal=${encodeURIComponent(c.meal_id)}` : ''}`;
+  }
   if (c.challenge_type === 'adventurer' || c.adventurer_id) {
     const id = c.adventurer_id ?? c.set_name;
     return `/challenges/adventurers${id ? `?id=${encodeURIComponent(id)}` : ''}`;
@@ -217,9 +222,10 @@ export function getChallengeDetailUrl(c: HunterChallenge): string {
 
 /** Weapons, armour, visage cards and monster study come from monsters; adventurers and buddies come from recruitment. */
 const HUNT_CATEGORIES: ItemCategory[] = ['weapon', 'armour', 'visage', 'monster'];
-const RECRUIT_CATEGORIES: ItemCategory[] = ['adventurer', 'buddy'];
+const RECRUIT_CATEGORIES: ItemCategory[] = ['adventurer', 'buddy', 'meal'];
 
 function getCategory(c: HunterChallenge): ItemCategory {
+  if (c.challenge_type === 'meal' || c.meal_id) return 'meal';
   if (c.challenge_type === 'monster') return 'monster';
   if (c.challenge_type === 'visage_set' || c.visage_id) return 'visage';
   if (c.challenge_type === 'weapon' || c.weapon_id) return 'weapon';
@@ -251,6 +257,7 @@ function projectLevelLabel(c: HunterChallenge): string {
     case 'visage':     return cur > 0 ? `Have ${VISAGE_TARGET_LABELS[Math.min(4, cur) - 1]}` : 'Not found yet';
     case 'adventurer': return cur > 0 ? `Insight ${adventurerInsightLabel(cur)}` : 'Not recruited';
     case 'buddy':      return cur > 0 ? `Tier ${Math.max(0, cur - 1)}` : 'Not recruited';
+    case 'meal':       return cur > 0 ? 'Unlocked' : 'Not unlocked';
     default:           return cur > 0 ? `Rarity ${cur}` : 'Not crafted';
   }
 }
@@ -262,6 +269,7 @@ function getSlotLabel(c: HunterChallenge): string {
     case 'weapon':     return `Weapon · ${c.weapon_type_id ?? 'Hunter Weapon'}`;
     case 'adventurer': return 'Adventurer · Playable Hero';
     case 'buddy':      return 'Companion · Buddy';
+    case 'meal':       return 'Meal · Recipe';
     default:           return SLOT_LABELS[c.armour_slot ?? ''] ?? c.armour_slot ?? '—';
   }
 }
@@ -387,6 +395,7 @@ function ChallengeCard({
   const showsSketch = isMonster || isVisage || c.challenge_type === 'armour_piece' || c.challenge_type === 'weapon' || Boolean(c.weapon_id);
   const isAdventurer = c.challenge_type === 'adventurer' || Boolean(c.adventurer_id);
   const isBuddy = c.challenge_type === 'buddy' || Boolean(c.buddy_id);
+  const isMeal = c.challenge_type === 'meal' || Boolean(c.meal_id);
 
   const challengeMonsterName = getChallengeMonsterName(c, weaponsMap, monstersMap);
 
@@ -483,6 +492,10 @@ function ChallengeCard({
                 {!isDone
                   ? c.current_rarity === 0 ? 'Recruit in Aesoland' : `Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`
                   : insightGoal ? 'Insight goal reached' : 'Recruited to Roster'}
+              </p>
+            ) : isMeal ? (
+              <p className="text-[10px] text-sky-400 truncate">
+                {!isDone ? 'Unlock the recipe' : 'Recipe unlocked'}
               </p>
             ) : isBuddy ? (
               <p className="text-[10px] text-sky-400 truncate">
@@ -583,6 +596,10 @@ function ChallengeCard({
                         ? ' · Recruit in Aesoland'
                         : ` · Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`}
                     </span>
+                  ) : null
+                ) : isMeal ? (
+                  !isDone ? (
+                    <span className="text-sky-500"> · Unlock the recipe</span>
                   ) : null
                 ) : isBuddy ? (
                   !isDone ? (
@@ -1135,8 +1152,8 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
   if (recruits.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
-        <p className="text-sm font-semibold text-sky-400">Nobody to recruit</p>
-        <p className="text-xs text-sky-600 mt-1">Add adventurers or buddies you want and they'll be listed here.</p>
+        <p className="text-sm font-semibold text-sky-400">Nothing to recruit or unlock</p>
+        <p className="text-xs text-sky-600 mt-1">Add adventurers, buddies or meals you want and they'll be listed here.</p>
       </div>
     );
   }
@@ -1144,6 +1161,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
   const sections: { cat: ItemCategory; title: string }[] = [
     { cat: 'adventurer', title: 'Adventurers' },
     { cat: 'buddy',      title: 'Buddies' },
+    { cat: 'meal',       title: 'Meals' },
   ];
 
   return (
@@ -1346,6 +1364,8 @@ export default function HunterChallenges() {
         return Array.from({ length: 7 }, (_, i) => ({ value: i + 1, label: i === 0 ? 'Recruit' : `Insight ${adventurerInsightLabel(i + 1)}` }));
       case 'buddy':
         return BUDDY_TARGET_LABELS.map((label, i) => ({ value: i + 1, label }));
+      case 'meal':
+        return [{ value: 1, label: 'Unlocked' }];
       default:
         return [{ value: 1, label: 'Done' }];
     }
@@ -1544,7 +1564,7 @@ export default function HunterChallenges() {
 
   // Open items per category, shown as counts on the category tabs
   const openCounts = useMemo(() => {
-    const counts: Record<CategoryFilter, number> = { all: 0, weapon: 0, armour: 0, monster: 0, visage: 0, adventurer: 0, buddy: 0 };
+    const counts: Record<CategoryFilter, number> = { all: 0, weapon: 0, armour: 0, monster: 0, visage: 0, adventurer: 0, buddy: 0, meal: 0 };
     for (const c of openChallenges) {
       counts.all += 1;
       counts[getCategory(c)] += 1;
@@ -1760,14 +1780,14 @@ export default function HunterChallenges() {
                 <div className="mb-1 pb-2 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <span className="text-[var(--theme-accent)] text-xs">❖</span>
-                    <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Recruitment List</h2>
+                    <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Recruit &amp; Unlock</h2>
                     {recruitChallenges.length > 0 && (
                       <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 text-[10px] font-mono font-bold text-sky-400">
-                        {recruitChallenges.length} to recruit
+                        {recruitChallenges.length} to go
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[10px] text-sky-500">Adventurers and buddies to aim for when recruiting — no hunting needed.</p>
+                  <p className="mt-1 text-[10px] text-sky-500">Adventurers and buddies to recruit, and meal recipes to unlock — no hunting needed.</p>
                 </div>
                 <RecruitmentPanel
                   recruits={recruitChallenges}

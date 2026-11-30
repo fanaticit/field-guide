@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // guestCollections — collections saved in the browser while logged out
 //
-// Logged-out visitors' Visage, Buddy and Adventurer collections live in
+// Logged-out visitors' Visage, Buddy, Adventurer and Meal collections live in
 // localStorage (this browser only). After they log in, mergeGuestCollections()
 // copies anything there into their account, keeping whichever entry is better
 // when the account already has the same item, then clears the browser copy.
@@ -24,12 +24,13 @@ export const GUEST_STORAGE_KEYS = {
   buddy: 'field-guide-user-buddy-collection',
   adventurer: 'field-guide-user-adventurer-collection',
   adventurerInsight: 'field-guide-user-adventurer-insight',
+  meal: 'field-guide-user-meal-collection',
 } as const;
 
 /** Fired on window whenever a browser copy changes outside its hook, so hooks reload it. */
 export const GUEST_COLLECTIONS_CHANGED_EVENT = 'fg:guest-collections-changed';
 
-export type GuestCollectionKind = 'visage' | 'buddy' | 'adventurer';
+export type GuestCollectionKind = 'visage' | 'buddy' | 'adventurer' | 'meal';
 
 const BACKUP_SUFFIX = '__imported_backup';
 const BACKUP_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -165,19 +166,26 @@ export function isBetterVisage(a: GuestVisageEntry, b: { rarity: string; quantit
   return ra > rb || (ra === rb && a.quantity > (b.quantity ?? 1));
 }
 
+/** Browser-saved unlocked meal ids. */
+export function readGuestMeals(): string[] {
+  const raw = readGuestJson<unknown>(GUEST_STORAGE_KEYS.meal);
+  return Array.isArray(raw) ? [...new Set(raw.filter((x): x is string => typeof x === 'string' && x.length > 0))] : [];
+}
+
 /** Number of items saved in this browser for each collection. */
 export function countGuestItems(): Record<GuestCollectionKind, number> {
   return {
     visage: Object.keys(readGuestVisages()).length,
     buddy: Object.keys(readGuestBuddies()).length,
     adventurer: Object.keys(readGuestAdventurers()).length,
+    meal: readGuestMeals().length,
   };
 }
 
 export function hasGuestItems(): boolean {
   try {
     const c = countGuestItems();
-    return c.visage + c.buddy + c.adventurer > 0;
+    return c.visage + c.buddy + c.adventurer + c.meal > 0;
   } catch {
     return false;
   }
@@ -189,6 +197,14 @@ export function hasGuestItems(): boolean {
  */
 export function forgetGuestItem(kind: GuestCollectionKind, id: string) {
   try {
+    if (kind === 'meal') {
+      const list = readGuestJson<unknown>(GUEST_STORAGE_KEYS.meal);
+      if (Array.isArray(list) && list.includes(id)) {
+        writeKey(GUEST_STORAGE_KEYS.meal, list.filter((x) => x !== id));
+        notifyChanged();
+      }
+      return;
+    }
     if (kind === 'adventurer') {
       const set = readGuestJson<unknown>(GUEST_STORAGE_KEYS.adventurer);
       const insight = readGuestJson<unknown>(GUEST_STORAGE_KEYS.adventurerInsight);
@@ -345,6 +361,21 @@ async function importAdventurers(userId: string): Promise<UpsertOutcome> {
   return outcome;
 }
 
+async function importMeals(userId: string): Promise<UpsertOutcome> {
+  const local = readGuestMeals();
+  if (local.length === 0) return { written: 0, skipped: 0 }; // nothing readable: leave it alone
+  const existing = new Set(
+    (await selectRows<{ meal_id: string }>('user_meal_collection', 'meal_id', userId)).map((r) => r.meal_id),
+  );
+  const now = new Date().toISOString();
+  const rows: Row[] = local
+    .filter((id) => !existing.has(id))
+    .map((id) => ({ user_id: userId, meal_id: id, updated_at: now }));
+  const outcome = await upsertResilient('user_meal_collection', rows, 'user_id,meal_id');
+  backupThenClear(GUEST_STORAGE_KEYS.meal);
+  return outcome;
+}
+
 export interface GuestMergeResult {
   /** Items added to (or improved in) the account, per collection. */
   added: Record<GuestCollectionKind, number>;
@@ -360,7 +391,7 @@ export interface GuestMergeResult {
  * keeps its browser copy (still shown on the pages) and is retried later.
  */
 export async function mergeGuestCollections(userId: string): Promise<GuestMergeResult> {
-  const result: GuestMergeResult = { added: { visage: 0, buddy: 0, adventurer: 0 }, skipped: 0, failed: [] };
+  const result: GuestMergeResult = { added: { visage: 0, buddy: 0, adventurer: 0, meal: 0 }, skipped: 0, failed: [] };
   try {
     pruneOldBackups();
   } catch {
@@ -370,6 +401,7 @@ export async function mergeGuestCollections(userId: string): Promise<GuestMergeR
     ['visage', importVisages],
     ['buddy', importBuddies],
     ['adventurer', importAdventurers],
+    ['meal', importMeals],
   ];
   for (const [kind, job] of jobs) {
     try {
