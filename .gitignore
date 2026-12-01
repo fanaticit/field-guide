@@ -30,3 +30,8 @@ scripts/card_importer/output_images/
 # React Router generated types
 .react-router/
 .wrangler/
+
+# Playwright tests
+playwright-report/
+test-results/
+tests/.test-data/

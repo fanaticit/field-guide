@@ -1,0 +1,122 @@
+# Field Guide tests
+
+Smoke tests to run on your machine before deploying. They open the site in a real browser (Chromium, through Playwright), check that every page loads, and show the results as a report grouped by area.
+
+## One-time setup
+
+```bash
+npm install -D @playwright/test
+npx playwright install chromium
+```
+
+## Running
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Builds the site exactly as `npm run deploy` does, serves `dist/client` the way Cloudflare Pages does (using wrangler, with `_redirects` and `404.html`), runs every test and opens the report. **Use this before you deploy.** |
+| `npm run test:quick` | Runs the same tests against the dev server (`npm run dev`), with no build. Reuses the dev server if it's already running. Good while you're working. |
+| `npm run test:report` | Re-opens the last report. |
+| `npm test -- tests/1-site-pages.spec.ts` | Runs just one group. |
+| `ALL_PAGES=1 npm test` | Opens **every** reference page in the browser, not just a sample. This is slower (several minutes). |
+
+The report opens in your browser when the run finishes. Press Ctrl+C in the terminal to close it. Failed tests include a screenshot and a trace you can step through.
+
+## What is checked
+
+| Group | Checks |
+| --- | --- |
+| **Site pages** | Every page in `src/seo/pages.ts` (home, armory, planner, gallery, challenges, privacy…) plus browser-only pages (settings, spoilers, old armour layouts). |
+| **Reference lists / detail pages** | `/monsters/`, `/weapons/`, `/adventurers/`, `/buddies/`, `/visages/`. For each section, the first, middle and last detail page in the sitemap is opened. |
+| **Sitemap** | Every site page is listed, and every URL in `sitemap.xml` (about 480) answers with HTTP 200. These are plain requests without a browser, so the check is fast. |
+| **Legacy redirects** | Each plain redirect in `public/_redirects` lands on the right page. |
+| **Unknown URLs** | An unknown address shows "Page not found" (with a real 404 in the build). |
+| **Machine-readable files** | `robots.txt`, `sitemap.xml`, `llms.txt`. |
+| **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`). One card per ink (12 cards): Power, Power for each element, Live Roll Rating, base tiers and verdict, resketch score, percentile, chance to improve, cost and verdict. Also: one card worn by each adventurer, the in-game Power readings, and one card entered through the controls. Cards and expected values are in `support/visage-cases.ts`. |
+
+For each page opened in the browser, the test **fails** if any of these happen:
+
+- the HTTP status is 400 or above;
+- the error page or "Page not found" is shown;
+- the main content area is missing or empty;
+- the tab title is wrong;
+- a JavaScript error is thrown;
+- a Supabase request fails;
+- one of the site's scripts or data files fails to load.
+
+Console errors, broken images and failures on other sites appear as **warnings** on the test in the report. They don't fail it.
+
+New pages added to `src/seo/pages.ts`, `routes.ts` reference sections or `_redirects` are picked up automatically.
+
+## When a Gallery test fails
+
+The Visage Card Checker tests compare the page with fixed numbers. A failure means the checker now shows something different for the same card. The report lists every value that changed, for example `Power: expected 399, received 327`.
+
+- **If you didn't mean to change it**, something in `src/lib/visagePower.ts`, `src/lib/visageCalc.ts` or `VisageCardChecker.tsx` changed the result. Find out what before you deploy.
+- **If you changed a rule on purpose**, or the game rebalanced, update the numbers in `support/visage-cases.ts` in the same commit. The Power values marked `inGame` are the game's own numbers, so only change those after a new in-game check.
+- **If the roll tables change** (`visage_resketch_pool`, `visage_base_effects`), the odds and ratings will move. Update the expected values.
+
+Cards are loaded through the page's saved-state cookie (format v3). If the cookie format changes, update `checkerState()` in `support/visage-checker.ts`.
+
+## The live database
+
+The local site and production use the same Supabase database. So:
+
+1. **Page tests are read-only, and a guard enforces it.** Every browser test blocks any insert, update, delete, upsert, storage upload, edge-function call or write RPC before it leaves the browser. The test then fails and names the request. Read-only RPCs are allowed in `READ_ONLY_RPCS` in `support/db-guard.ts`.
+
+2. **Tests that need to create data must use the `testData` fixture.** Every row it creates is recorded in a ledger file (`tests/.test-data/`) as soon as the row exists. The rows are deleted when the test ends, whether it passed, failed or timed out. If a run is killed (Ctrl+C, crash), leftovers are swept at the start and end of the next run. If a row can't be deleted, the test fails and the report says which row is still there.
+
+3. **Data is created as a dedicated test user, not as you.** Make a normal (non-admin) account for testing, then create `.env.test.local` in the project root. This file is git-ignored by the existing `*.local` rule.
+
+   ```
+   TEST_USER_EMAIL=fieldguide-tests@example.com
+   TEST_USER_PASSWORD=...
+   ```
+
+   Row-level security then limits tests to that user's own rows. Without these settings, any test that uses `testData` is skipped.
+
+### Example: a test that writes
+
+```ts
+import { test, expect } from './support/fixtures';
+
+test.describe('Visage sets (writes)', () => {
+  test.use({ allowDatabaseWrites: true });
+
+  test('a saved set appears in the gallery', async ({ page, testData }) => {
+    const title = testData.label('Gallery smoke test'); // "[e2e-test] Gallery smoke test"
+    // …sign in as the test user in the browser, create a set called `title`, save it…
+
+    // Register what the browser created so it is always deleted:
+    await testData.trackByMarker('mho_visage_builds', 'title');
+    // …or, for rows you insert directly:
+    // await testData.insert('mho_visage_builds', { title, … });
+
+    await page.goto('/gallery');
+    await expect(page.getByText(title)).toBeVisible();
+  }); // ← rows are deleted here, even if the expect above failed
+});
+```
+
+Rows are deleted newest first. To clean up child rows, register them after their parent so they are deleted before it.
+
+## Files
+
+```
+playwright.config.ts          which server to start, report settings
+tests/
+  1-site-pages.spec.ts        test groups (one file per group in the report)
+  2-reference-pages.spec.ts
+  3-sitemap.spec.ts
+  4-redirects-and-errors.spec.ts
+  5-machine-files.spec.ts
+  6-gallery.spec.ts           Visage Card Checker
+  support/
+    visage-cases.ts           checker test cards and their expected results
+    visage-checker.ts         loads a card into the checker and reads the page
+    page-check.ts             what "the page loaded" means
+    db-guard.ts               blocks database writes from the browser
+    test-data.ts              create-and-always-clean-up test rows
+    fixtures.ts               the `test` every spec imports
+    site.ts                   page lists read from the site's own config
+    global-setup.ts / global-teardown.ts   sweep leftover test rows
+```

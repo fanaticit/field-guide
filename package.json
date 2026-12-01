@@ -9,7 +9,10 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "npx wrangler pages dev dist/client",
-    "deploy": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide"
+    "deploy": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide",
+    "test": "npm run build && playwright test",
+    "test:quick": "TEST_TARGET=dev playwright test",
+    "test:report": "playwright show-report"
   },
   "dependencies": {
     "@react-router/node": "^8.5.2",
@@ -27,6 +30,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@react-router/dev": "^8.5.2",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.17",
