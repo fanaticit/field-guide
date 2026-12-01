@@ -1,19 +1,6 @@
 [
  {
   "Kind": "Adventurer",
-  "Item ID": 230021,
-  "Status": "Upcoming – Recruitment banner starts 2026-11-27",
-  "Monster (note)": "Legiana",
-  "Weapon (note)": "Bow",
-  "Name in designer note": "斯蒂莉娅",
-  "Designer note (Chinese)": "斯蒂莉娅_风漂龙弓冒险家",
-  "Game text name": "Stylia",
-  "Possible adventurer ID / English name (same weapon, not released)": "114004 Stylia – Heart of the Thaw",
-  "Evidence": "banner 3005 Heart of the Thaw (2026-11-27 03:00 to 2026-12-24 19:59); season 1 new adventurer id 114004 from 2026-11-27 03:00; season 2 new adventurer id 114004 from 2026-11-27 03:00; bond gift preferences for id 114004",
-  "Belongs to": ""
- },
- {
-  "Kind": "Adventurer",
   "Item ID": 230025,
   "Status": "Banner prepared (no dates yet)",
   "Monster (note)": "Teostra",
@@ -414,18 +401,5 @@
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
   "Belongs to": "item 230030 (Kirin Gunlance adventurer)"
- },
- {
-  "Kind": "Default buddy",
-  "Item ID": 320128,
-  "Status": "Upcoming – Recruitment banner starts 2026-11-27",
-  "Monster (note)": "Legiana",
-  "Weapon (note)": "Bow",
-  "Name in designer note": "",
-  "Designer note (Chinese)": "?_SSR风漂龙弓默认",
-  "Game text name": "Lynn",
-  "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "",
-  "Belongs to": "item 230021 (Legiana Bow adventurer)"
  }
 ]

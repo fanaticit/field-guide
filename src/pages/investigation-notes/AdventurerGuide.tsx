@@ -53,6 +53,8 @@ import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import LoginModal from '../../components/auth/LoginModal';
 import type { AdventurerChallengeActions } from './AdventurerChallengeButton';
 import GuestSaveNotice from '../../components/auth/GuestSaveNotice';
+import SpoilerIndicator from '../../components/spoilers/SpoilerIndicator';
+import { useAdventurerSpoilerCounts } from '../../hooks/useAdventurerInsights';
 import RoleIcon, { ROLE_ICONS } from '../../components/RoleIcon';
 import { cn } from '../../lib/utils';
 
@@ -86,6 +88,11 @@ export default function AdventurerGuide() {
   const { data: adventurers = [], isLoading } = usePublicAdventurers({
     showSpoilers: Boolean(profile?.show_spoilers),
   });
+
+  // Spoiler indicator: spoiler adventurers + insights not in the game yet
+  const { data: spoilerCounts } = useAdventurerSpoilerCounts();
+  const spoilerTotal = (spoilerCounts?.adventurers ?? 0) + (spoilerCounts?.insights ?? 0);
+  const spoilersShown = adventurers.filter((a) => a.is_spoiler).length + (spoilerCounts?.insights ?? 0);
 
   // Open adventurer detail modal if specified in URL (?adventurer=midori or ?id=102002)
   useEffect(() => {
@@ -316,6 +323,8 @@ export default function AdventurerGuide() {
             );
           })}
         </div>
+        {/* Spoilers: says what's being shown, or offers to show what's hidden */}
+        <SpoilerIndicator shown={spoilersShown} hidden={spoilerTotal} noun="spoilers" />
       </PageTitlePanel>
 
       <GuestSaveNotice collection="adventurer" count={collectionSet.size} noun="adventurers" />

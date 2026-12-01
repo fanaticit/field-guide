@@ -87,7 +87,7 @@
   "Name": "Midori",
   "Start (UTC)": "2026-10-28 21:00",
   "End (UTC)": "2026-11-27 02:59",
-  "Status": "Live",
+  "Status": "Ended",
   "Notes": "Long Sword; In game; shown on the season page from 2026-10-28 21:00"
  },
  {
@@ -100,7 +100,7 @@
   "Name": "Freya",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2027-01-22 02:59",
-  "Status": "Upcoming",
+  "Status": "Live",
   "Notes": "Great Sword; In game; shown on the season page from 2026-11-20 03:00"
  },
  {
@@ -113,8 +113,8 @@
   "Name": "Stylia",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2026-12-25 02:59",
-  "Status": "Upcoming",
-  "Notes": "Bow; Upcoming – Recruitment banner starts 2026-11-27; shown on the season page from 2026-11-20 03:00"
+  "Status": "Live",
+  "Notes": "Bow; In game; shown on the season page from 2026-11-20 03:00"
  },
  {
   "Season": 2,
@@ -126,7 +126,7 @@
   "Name": "Freya",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2027-01-22 02:59",
-  "Status": "Upcoming",
+  "Status": "Live",
   "Notes": "Great Sword; In game; shown on the season page from 2026-11-20 03:00"
  },
  {
@@ -139,8 +139,8 @@
   "Name": "Stylia",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2026-12-25 02:59",
-  "Status": "Upcoming",
-  "Notes": "Bow; Upcoming – Recruitment banner starts 2026-11-27; shown on the season page from 2026-11-20 03:00"
+  "Status": "Live",
+  "Notes": "Bow; In game; shown on the season page from 2026-11-20 03:00"
  },
  {
   "Season": 2,
@@ -204,7 +204,7 @@
   "Name": "Kushala Daora",
   "Start (UTC)": "2026-11-06 03:00",
   "End (UTC)": "2026-11-26 14:59",
-  "Status": "Live",
+  "Status": "Ended",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_134.png"
  },
  {
@@ -217,7 +217,7 @@
   "Name": "Nergigante",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2026-12-17 14:59",
-  "Status": "Upcoming",
+  "Status": "Live",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png"
  },
  {

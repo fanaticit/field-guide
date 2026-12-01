@@ -30,6 +30,8 @@ import { useAdventurerGifts, useAdventurerSkills, type FavouriteGift } from '../
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
 import { InsightPill, InsightRow } from './AdventurerInsight';
+import AdventurerInsightPlanner from './AdventurerInsightPlanner';
+import { useAdventurerInsights } from '../../hooks/useAdventurerInsights';
 import { AdventurerChallengeButton, type AdventurerChallengeActions } from './AdventurerChallengeButton';
 import { ROLE_ICONS } from '../../components/RoleIcon';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
@@ -71,11 +73,16 @@ export default function AdventurerModal({
     [rawAdventurer, gender],
   );
   const [imageError, setImageError] = useState(false);
+  // Once the portrait scrolls out of view, show the adventurer's icon and name in the title bar
+  const [showTitleIdentity, setShowTitleIdentity] = useState(false);
   const [backgroundError, setBackgroundError] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const { data: skills = [] } = useAdventurerSkills(open ? adventurer?.id : null);
   // Same request the Bond Gifts table uses (shared cache), filtered to favourites for the quick reference.
   const { data: gifts = [] } = useAdventurerGifts(open ? adventurer?.id : null);
+  // With insight data, large screens get a wide two-column profile: details left, Insights right
+  const { data: insightSets = [] } = useAdventurerInsights(open ? adventurer?.id : null);
+  const hasInsights = insightSets.some((s) => s.insights.length > 0);
   const favouriteGifts: FavouriteGift[] = gifts
     .filter((g) => g.preference === 'favourite')
     .map(({ gift_id, name, icon, bond_gained, multiplier }) => ({ gift_id, name, icon, bond_gained, multiplier }));
@@ -124,6 +131,7 @@ export default function AdventurerModal({
         aria-modal="true"
         className={cn(
           'relative isolate z-10 w-full max-w-xl overflow-hidden rounded-2xl border shadow-2xl animate-in zoom-in-95 duration-150',
+          hasInsights && 'lg:max-w-[min(96vw,104rem)]',
           'bg-gradient-to-b from-[#161a26] to-[#0f121a]',
           isRecruited
             ? 'border-mh-gold-500/50 shadow-mh-gold-500/10'
@@ -151,6 +159,22 @@ export default function AdventurerModal({
         {/* Header Bar */}
         <div className="relative flex items-center justify-between border-b border-mh-slate-800 bg-mh-slate-950/80 px-6 py-4">
           <div className="flex items-center gap-2 flex-wrap">
+            {showTitleIdentity && (
+              <span className="flex items-center gap-2 pr-1 animate-in fade-in slide-in-from-left-2 duration-200">
+                {adventurer.image && !imageError ? (
+                  <img
+                    src={adventurer.image}
+                    alt=""
+                    className="h-9 w-9 rounded-full border border-mh-gold-500/50 bg-mh-slate-900 object-cover object-top shadow"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-mh-slate-700 bg-mh-slate-900">
+                    <User size={16} className="text-mh-slate-400" />
+                  </span>
+                )}
+                <span className="font-display text-base font-bold text-mh-slate-100">{adventurer.name}</span>
+              </span>
+            )}
             {adventurer.is_default && (
               <span className="flex items-center gap-1 rounded-lg bg-mh-gold-500 px-2.5 py-1 text-xs font-black text-mh-slate-950 shadow-sm">
                 <Sparkles size={13} />
@@ -229,7 +253,14 @@ export default function AdventurerModal({
         </div>
 
         {/* Modal Body */}
-        <div className="relative p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div className={cn('relative', hasInsights && 'lg:grid lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)]')}>
+        <div
+          className="relative p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+          onScroll={(e) => {
+            const past = e.currentTarget.scrollTop > 170;
+            if (past !== showTitleIdentity) setShowTitleIdentity(past);
+          }}
+        >
           {/* Identity & Portrait (No extra border, large & visible) */}
           <div className="flex items-center gap-5">
             <div className="relative flex h-28 w-28 sm:h-32 sm:w-32 shrink-0 items-center justify-center">
@@ -380,9 +411,20 @@ export default function AdventurerModal({
                   </span>
                   <InsightPill level={currentInsight} />
                 </div>
-                <InsightRow level={currentInsight} onChange={(lvl) => onSetInsight?.(lvl)} />
+                {onSetInsight && <InsightRow level={currentInsight} onChange={onSetInsight} />}
               </div>
             )}
+          </div>
+
+          {/* Insights: level track, points and insight cards (set your Insight level here).
+              On large screens it moves to the right-hand column instead. */}
+          <div className={cn(hasInsights && 'lg:hidden')}>
+            <AdventurerInsightPlanner
+              adventurer={adventurer}
+              isRecruited={isRecruited}
+              insightLevel={currentInsight}
+              onSetInsight={onSetInsight}
+            />
           </div>
 
           {/* Community Builds Section Link */}
@@ -634,6 +676,19 @@ export default function AdventurerModal({
 
           {/* Bond gifts */}
           <AdventurerGifts adventurerId={adventurer.id} open={open} />
+        </div>
+
+        {hasInsights && (
+          <div className="relative hidden lg:block max-h-[80vh] overflow-y-auto border-l border-mh-slate-800 p-6">
+            <AdventurerInsightPlanner
+              adventurer={adventurer}
+              isRecruited={isRecruited}
+              insightLevel={currentInsight}
+              onSetInsight={onSetInsight}
+              layout="wide"
+            />
+          </div>
+        )}
         </div>
 
         {/* Footer */}

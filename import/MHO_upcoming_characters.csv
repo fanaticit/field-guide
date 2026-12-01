@@ -1,5 +1,4 @@
 ﻿Kind,Item ID,Status,Monster (note),Weapon (note),Name in designer note,Designer note (Chinese),Game text name,"Possible adventurer ID / English name (same weapon, not released)",Evidence,Belongs to
-Adventurer,230021,Upcoming – Recruitment banner starts 2026-11-27,Legiana,Bow,斯蒂莉娅,斯蒂莉娅_风漂龙弓冒险家,Stylia,114004 Stylia – Heart of the Thaw,banner 3005 Heart of the Thaw (2026-11-27 03:00 to 2026-12-24 19:59); season 1 new adventurer id 114004 from 2026-11-27 03:00; season 2 new adventurer id 114004 from 2026-11-27 03:00; bond gift preferences for id 114004,
 Adventurer,230025,Banner prepared (no dates yet),Teostra,Heavy Bowgun,莱恩,莱恩_炎王龙重弩冒险家,,113002 Ryan – Swift Flame King,banner 3008 (no name yet) (no dates yet); bond gift preferences for id 113002,
 Adventurer,230028,Scheduled – season debut 2026-12-25 03:00,Nergigante,Charge Blade,尤米娅,尤米娅_灭尽龙盾斧冒险家,(Test) Nergigante Charge Blade,110001 (Test) Nergigante Charge Blade,banner 3006 (no name yet) (no dates yet); season 2 new adventurer id 110001 from 2026-12-25 03:00; bond gift preferences for id 110001,
 Adventurer,230029,Scheduled – season debut 2027-01-22 03:00,Kushala Daora,Lance,维特兰娜,维特兰娜_钢龙长枪冒险家,,107004 (no English name yet),banner 3007 (no name yet) (no dates yet); season 2 new adventurer id 107004 from 2027-01-22 03:00; season 2 new adventurer id 107004 from 2027-02-19 03:00; bond gift preferences for id 107004,
@@ -31,4 +30,3 @@ Default buddy,320122,Planned – designer roster only,Deviljho,Dual Blades,,?_SS
 Default buddy,320123,Planned – designer roster only,河狸兽,Charge Blade,,?_SSR河狸兽盾斧默认,,,,
 Default buddy,320124,Planned – designer roster only,Teostra,Heavy Bowgun,,?_SSR炎王龙重弩默认,,,,item 230025 (Teostra Heavy Bowgun adventurer)
 Default buddy,320125,Planned – designer roster only,Kirin,Gunlance,,?_SSR麒麟铳枪默认,,,,item 230030 (Kirin Gunlance adventurer)
-Default buddy,320128,Upcoming – Recruitment banner starts 2026-11-27,Legiana,Bow,,?_SSR风漂龙弓默认,Lynn,,,item 230021 (Legiana Bow adventurer)

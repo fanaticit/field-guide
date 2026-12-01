@@ -75,11 +75,11 @@
    "id": 220007,
    "name": "Charred Prime Skewers",
    "category": "Damage Boost",
-   "unlock": "Use the Charcoal-Grilled Premium Skewers Scroll (from: Quest: An Aromatic Adventure (DR01_SQ036))",
+   "unlock": "Use the Charcoal-Grilled Premium Skewers Scroll (from: Quest: An Aromatic Adventure)",
    "unlock_type": "scroll",
    "unlock_item": "Charcoal-Grilled Premium Skewers Scroll",
    "unlock_item_sources": [
-    "Quest: An Aromatic Adventure (DR01_SQ036)"
+    "Quest: An Aromatic Adventure"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
    "effects": [
@@ -108,13 +108,13 @@
    "id": 220004,
    "name": "Twin Yolk Noodles",
    "category": "Damage Reduction",
-   "unlock": "Consume 20 Moonlit Mushroom to unlock the recipe (Moonlit Mushroom: Local Specialty Area - Giantwood Locale; Resource Center; Quest: Gathering Facilities! In Giantwood Locale! (FR01_SQ098))",
+   "unlock": "Consume 20 Moonlit Mushroom to unlock the recipe (Moonlit Mushroom: Local Specialty Area - Giantwood Locale; Resource Center; Quest: Gathering Facilities! In Giantwood Locale!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Moonlit Mushroom",
    "unlock_item_sources": [
     "Local Specialty Area - Giantwood Locale",
     "Resource Center",
-    "Quest: Gathering Facilities! In Giantwood Locale! (FR01_SQ098)"
+    "Quest: Gathering Facilities! In Giantwood Locale!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Toadstool.png",
    "effects": [
@@ -154,13 +154,13 @@
    "id": 220000,
    "name": "Felyne's Fruit Bowl",
    "category": "Recovery Up",
-   "unlock": "Consume 20 Divineapple to unlock the recipe (Divineapple: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040))",
+   "unlock": "Consume 20 Divineapple to unlock the recipe (Divineapple: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Divineapple",
    "unlock_item_sources": [
     "Local Specialty Area - Searing Plains",
     "Resource Center",
-    "Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040)"
+    "Quest: Gathering Facilities! In Searing Plains!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_TropicalPineapple.png",
    "effects": [
@@ -202,11 +202,11 @@
    "id": 220014,
    "name": "Seasoned Stone-Grilled Fish",
    "category": "Part Break Efficiency Up",
-   "unlock": "Use the Seasoned Stone-Grilled Fish Scroll (from: Quest: Early Spring Feast (FR02_SQ004))",
+   "unlock": "Use the Seasoned Stone-Grilled Fish Scroll (from: Quest: Early Spring Feast)",
    "unlock_type": "scroll",
    "unlock_item": "Seasoned Stone-Grilled Fish Scroll",
    "unlock_item_sources": [
-    "Quest: Early Spring Feast (FR02_SQ004)"
+    "Quest: Early Spring Feast"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
    "effects": [
@@ -363,11 +363,11 @@
    "id": 220015,
    "name": "Prosperity Sour Fish",
    "category": "Part Break Efficiency Up",
-   "unlock": "Use the Lucky Six Sour Fish Soup Scroll (from: Quest: Meowffin's Bistro Fishing Plan III (FR01_SQ084))",
+   "unlock": "Use the Lucky Six Sour Fish Soup Scroll (from: Quest: Meowffin's Bistro Fishing Plan III)",
    "unlock_type": "scroll",
    "unlock_item": "Lucky Six Sour Fish Soup Scroll",
    "unlock_item_sources": [
-    "Quest: Meowffin's Bistro Fishing Plan III (FR01_SQ084)"
+    "Quest: Meowffin's Bistro Fishing Plan III"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
    "effects": [
@@ -399,11 +399,11 @@
    "id": 220008,
    "name": "Exquisite Braised Delicacy",
    "category": "Damage Boost",
-   "unlock": "Use the Exquisite Braised Delicacy Scroll (from: Quest: Dung and the Art of Cooking (FR03_SQ019); Exploration: 40% completion of area 23 (Giantwood Locale); Exploration: 40% completion of area 28 (Rotfall Abyss))",
+   "unlock": "Use the Exquisite Braised Delicacy Scroll (from: Quest: Dung and the Art of Cooking; Exploration: 40% completion of area 23 (Giantwood Locale); Exploration: 40% completion of area 28 (Rotfall Abyss))",
    "unlock_type": "scroll",
    "unlock_item": "Exquisite Braised Delicacy Scroll",
    "unlock_item_sources": [
-    "Quest: Dung and the Art of Cooking (FR03_SQ019)",
+    "Quest: Dung and the Art of Cooking",
     "Exploration: 40% completion of area 23 (Giantwood Locale)",
     "Exploration: 40% completion of area 28 (Rotfall Abyss)"
    ],
@@ -465,13 +465,13 @@
    "id": 220002,
    "name": "Lava Cocoa Cake",
    "category": "Recovery Up",
-   "unlock": "Consume 75 Dragonbloom to unlock the recipe (Dragonbloom: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040))",
+   "unlock": "Consume 75 Dragonbloom to unlock the recipe (Dragonbloom: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Dragonbloom",
    "unlock_item_sources": [
     "Local Specialty Area - Searing Plains",
     "Resource Center",
-    "Quest: Gathering Facilities! In Searing Plains! (DR01_SQ040)"
+    "Quest: Gathering Facilities! In Searing Plains!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png",
    "effects": [
@@ -549,13 +549,13 @@
    "id": 220006,
    "name": "Crispy Spicy Tofu",
    "category": "Damage Boost",
-   "unlock": "Consume 75 Heavenberry to unlock the recipe (Heavenberry: Local Specialty Area - Rotfall Abyss; Resource Center; Quest: Gathering Facilities! In Rotfall Abyss! (RV01_SQ004))",
+   "unlock": "Consume 75 Heavenberry to unlock the recipe (Heavenberry: Local Specialty Area - Rotfall Abyss; Resource Center; Quest: Gathering Facilities! In Rotfall Abyss!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Heavenberry",
    "unlock_item_sources": [
     "Local Specialty Area - Rotfall Abyss",
     "Resource Center",
-    "Quest: Gathering Facilities! In Rotfall Abyss! (RV01_SQ004)"
+    "Quest: Gathering Facilities! In Rotfall Abyss!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_AdamantSeed.png",
    "effects": [
@@ -597,11 +597,11 @@
    "id": 221002,
    "name": "Master Dim Sum",
    "category": "Damage Reduction",
-   "unlock": "Use the Kung Fu Tea Snacks Scroll (from: Quest: Meowffin's Bistro Fishing Plan IV (FR01_SQ085))",
+   "unlock": "Use the Kung Fu Tea Snacks Scroll (from: Quest: Meowffin's Bistro Fishing Plan IV)",
    "unlock_type": "scroll",
    "unlock_item": "Kung Fu Tea Snacks Scroll",
    "unlock_item_sources": [
-    "Quest: Meowffin's Bistro Fishing Plan IV (FR01_SQ085)"
+    "Quest: Meowffin's Bistro Fishing Plan IV"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Scroll_CatRice.png",
    "effects": [
