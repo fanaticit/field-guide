@@ -23,6 +23,9 @@
 /investigation_journey               /investigation-journey/    301
 /investigation_journey/              /investigation-journey/    301
 /admin                              /admin/feedback            302
+# Seasonal has one page for now; 302 so it can become its own page later
+/seasonal                           /seasonal/objectives/      302
+/seasonal/                          /seasonal/objectives/      302
 
 # ── Browser-only pages (not pre-rendered) load the app shell ──
 # Note: Cloudflare applies a 200 rewrite even when a real file exists, so

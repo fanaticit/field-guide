@@ -158,18 +158,32 @@ export function JourneyLines({
   }, [containerRef, nodes]);
 
   useLayoutEffect(() => {
-    measure();
-    const container = containerRef.current;
-    if (!container) return;
-    const ro = new ResizeObserver(() => measure());
-    ro.observe(container);
+    let ro: ResizeObserver | null = null;
+    let t: number | undefined;
+    let raf: number | undefined;
+    let tries = 0;
+    // These lines sit inside the grid they measure. When both appear in the same render
+    // (e.g. opening /challenges/monsters?journey=1 with the monsters already loaded), React
+    // runs this before the grid's ref is attached, so wait a frame and try again.
+    const start = () => {
+      const container = containerRef.current;
+      if (!container) {
+        if (tries++ < 30) raf = window.requestAnimationFrame(start);
+        return;
+      }
+      measure();
+      ro = new ResizeObserver(() => measure());
+      ro.observe(container);
+      // Icons can finish loading after the first layout
+      t = window.setTimeout(measure, 400);
+    };
+    start();
     window.addEventListener('resize', measure);
-    // Icons can finish loading after the first layout
-    const t = window.setTimeout(measure, 400);
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       window.removeEventListener('resize', measure);
-      window.clearTimeout(t);
+      if (t !== undefined) window.clearTimeout(t);
+      if (raf !== undefined) window.cancelAnimationFrame(raf);
     };
   }, [measure, containerRef, watch]);
 

@@ -47,7 +47,10 @@ export default [
     route('challenges/weapons', 'routes/challenges-weapons.tsx'),
     route('challenges/meals', 'routes/challenges-meals.tsx'),
 
-    // ── 4. Reference pages (pre-rendered game data) ──
+    // ── 4. Seasonal (changes each season) ──
+    route('seasonal/objectives', 'routes/seasonal-objectives.tsx'),
+
+    // ── 5. Reference pages (pre-rendered game data) ──
     route('monsters', 'routes/db/index.tsx', { id: 'ref-monsters' }),
     route('monsters/:slug', 'routes/db/detail.tsx', { id: 'ref-monster' }),
     route('weapons', 'routes/db/index.tsx', { id: 'ref-weapons' }),
@@ -85,6 +88,7 @@ export default [
       'armour',
       'investigation_journey',
       'reset-password',
+      'seasonal',
     ].map((path) => route(path, 'routes/redirect.tsx', { id: `legacy:${path}` })),
 
     // Unknown URLs → proper not-found page

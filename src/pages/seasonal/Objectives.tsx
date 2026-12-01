@@ -1,0 +1,482 @@
+// ─────────────────────────────────────────────────────────────
+// Seasonal › Objectives — /seasonal/objectives
+// Track the Anonymous Requests you hold (max 10), see which ones you can
+// clear in the same hunt, spot duplicates, and count today's guaranteed
+// rewards. Journey: load your first quests → complete a few (one tap) →
+// buy more and add them (duplicates are called out).
+// ─────────────────────────────────────────────────────────────
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ChevronDown, Cloud, HardDrive, Layers, MapPinned, Trash2, Undo2, X } from 'lucide-react';
+import PageTitlePanel from '../../components/layout/PageTitlePanel';
+import { useUIStore } from '../../store/uiStore';
+import { DEFAULT_SECTION_THEMES } from '../../config/themes';
+import { cn } from '../../lib/utils';
+import { useAnonymousRequests } from '../../hooks/useAnonymousRequests';
+import { useToolState } from '../../hooks/useToolState';
+import { useAdminMonsters } from '../../hooks/useAdminMonsters';
+import { useAdminVisages } from '../../hooks/useAdminVisages';
+import { useUserVisageCollection } from '../../hooks/useVisageSets';
+import { useHunterChallenges } from '../../hooks/useHunterChallenges';
+import { useUserMonsterStudy } from '../../hooks/useUserMonsterStudy';
+import { buildJourneyPath } from '../../hooks/useInvestigationJourney';
+import { useAuthStore } from '../../store/authStore';
+import type { VisageRarity } from '../../data/schemas/visage';
+import { MonsterInfoContext, VISAGE_RARITY_ORDER, type MonsterInfo, type VisageOwnership } from '../../features/seasonal/monsterInfoContext';
+import {
+  DIFFICULTIES,
+  MAX_HELD,
+  ROMAN,
+  SEASON,
+  buildAreas,
+  buildGroups,
+  buildIndex,
+  countDuplicates,
+  fieldQuestLabel,
+  resolveHeld,
+  targetsFor,
+  type MonsterLite,
+  type HeldEntry,
+} from '../../features/seasonal/objectivesLogic';
+import {
+  OBJECTIVES_TOOL_KEY,
+  normalizeObjectivesState,
+  newUid,
+  readDifficulty,
+  saveDifficulty,
+} from '../../features/seasonal/objectivesState';
+import QuestPicker, { type AddRequest } from '../../features/seasonal/QuestPicker';
+import { AreaView, CombinedView } from '../../features/seasonal/QuestList';
+import DailyRewards from '../../features/seasonal/DailyRewards';
+import RulesPanel from '../../features/seasonal/RulesPanel';
+
+// The full Monster view, loaded only when a hunter opens a monster
+const MonsterModal = lazy(() => import('../investigation-notes/MonsterModal'));
+
+const INTRO_KEY = 'fg-seasonal-objectives-intro-hidden';
+const VIEW_KEY = 'fg-seasonal-objectives-view';
+const DIFF_STYLE = [
+  '',
+  'bg-slate-500/15 text-slate-200 border-slate-500/40',
+  'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+  'bg-blue-500/15 text-blue-300 border-blue-500/40',
+  'bg-purple-500/15 text-purple-300 border-purple-500/40',
+  'bg-amber-500/15 text-amber-300 border-amber-500/40',
+  'bg-red-500/15 text-red-300 border-red-500/40',
+];
+
+interface Toast {
+  id: number;
+  tone: 'ok' | 'warn' | 'error';
+  text: string;
+  undo?: () => void;
+}
+
+function useLocalFlag(key: string, initial: string) {
+  const [v, setV] = useState(() => (typeof window === 'undefined' ? initial : localStorage.getItem(key) ?? initial));
+  const set = (next: string) => {
+    setV(next);
+    try {
+      localStorage.setItem(key, next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  return [v, set] as const;
+}
+
+export default function SeasonalObjectives() {
+  const theme = useUIStore((s) => s.sectionThemes['/seasonal'] ?? DEFAULT_SECTION_THEMES['/seasonal']);
+  const [introHidden, setIntroHidden] = useLocalFlag(INTRO_KEY, '0');
+  const [view, setView] = useLocalFlag(VIEW_KEY, 'combine');
+
+  const { data, isLoading, error } = useAnonymousRequests(SEASON);
+  const idx = useMemo(() => (data ? buildIndex(data.quests, data.monsters) : null), [data]);
+  const { state, setState, signedIn, saving, saveError } = useToolState(OBJECTIVES_TOOL_KEY, normalizeObjectivesState);
+
+  // Free Hunt difficulty — one for every Free Hunt, saved in this browser
+  const [savedDifficulty, setSavedDifficulty] = useState(() => readDifficulty());
+  const difficulty = savedDifficulty || 1;
+  const [diffOpen, setDiffOpen] = useState(() => readDifficulty() === 0);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pickDifficulty = (d: number) => {
+    setSavedDifficulty(d);
+    saveDifficulty(d);
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setDiffOpen(false), 300);
+  };
+
+  // Toast (with Undo) and the "just added" highlight
+  const [toast, setToast] = useState<Toast | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const showToast = useCallback((t: Omit<Toast, 'id'>) => {
+    clearTimeout(toastTimer.current);
+    setToast({ ...t, id: Date.now() });
+    toastTimer.current = setTimeout(() => setToast(null), t.undo ? 6000 : 4000);
+  }, []);
+  const [flash, setFlash] = useState<string | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => {
+    clearTimeout(toastTimer.current);
+    clearTimeout(flashTimer.current);
+    clearTimeout(closeTimer.current);
+  }, []);
+
+  const resolved = useMemo(() => (idx ? resolveHeld(state.held, idx, difficulty) : []), [idx, state.held, difficulty]);
+  const dupCount = useMemo(() => countDuplicates(resolved), [resolved]);
+  const groups = useMemo(() => (idx ? buildGroups(resolved, idx, difficulty) : []), [idx, resolved, difficulty]);
+  const areas = useMemo(() => (idx ? buildAreas(resolved, idx) : []), [idx, resolved]);
+  const dupTotal = [...dupCount.values()].reduce((n, c) => n + (c > 1 ? c - 1 : 0), 0);
+
+  // ── Actions ──
+  const addQuest = (r: AddRequest) => {
+    if (!idx) return;
+    if (state.held.length >= MAX_HELD) {
+      showToast({ tone: 'error', text: `You can only hold ${MAX_HELD}. Complete one first.` });
+      return;
+    }
+    const uid = newUid();
+    const entry: HeldEntry = r.kind === 'free_hunt' ? { uid, kind: 'free_hunt', monsterId: r.monsterId, action: r.action, addedAt: Date.now() } : { uid, kind: 'field', questId: r.questId, addedAt: Date.now() };
+    const dup = state.held.some((h) =>
+      r.kind === 'free_hunt' ? h.kind === 'free_hunt' && h.monsterId === r.monsterId && h.action === r.action : h.kind === 'field' && h.questId === r.questId,
+    );
+    const name =
+      r.kind === 'free_hunt'
+        ? `${r.action === 'capture' ? 'Capture' : 'Hunt'} ${idx.monsters.get(r.monsterId)?.name ?? 'monster'}`
+        : (() => {
+            const q = idx.byId.get(r.questId);
+            return q ? fieldQuestLabel(q) : 'quest';
+          })();
+    setState((s) => ({ ...s, held: [...s.held, entry] }));
+    clearTimeout(flashTimer.current);
+    setFlash(uid);
+    flashTimer.current = setTimeout(() => setFlash(null), 2600);
+    showToast(
+      dup
+        ? { tone: 'warn', text: `Duplicate! You already hold “${name}”.`, undo: () => setState((s) => ({ ...s, held: s.held.filter((h) => h.uid !== uid) })) }
+        : { tone: 'ok', text: `Added “${name}” (${state.held.length + 1}/${MAX_HELD})`, undo: () => setState((s) => ({ ...s, held: s.held.filter((h) => h.uid !== uid) })) },
+    );
+  };
+
+  const completeQuests = (uids: string[]) => {
+    const removed = state.held.filter((h) => uids.includes(h.uid));
+    if (removed.length === 0) return;
+    setState((s) => ({ ...s, held: s.held.filter((h) => !uids.includes(h.uid)) }));
+    showToast({
+      tone: 'ok',
+      text: removed.length === 1 ? 'Quest complete' : `${removed.length} quests complete`,
+      undo: () =>
+        setState((s) => {
+          const have = new Set(s.held.map((h) => h.uid));
+          const back = removed.filter((h) => !have.has(h.uid));
+          return { ...s, held: [...s.held, ...back].sort((a, b) => a.addedAt - b.addedAt).slice(0, MAX_HELD) };
+        }),
+    });
+  };
+
+  const [confirmClear, setConfirmClear] = useState(false);
+  const clearAll = () => {
+    const before = state.held;
+    setConfirmClear(false);
+    setState((s) => ({ ...s, held: [] }));
+    showToast({ tone: 'ok', text: 'Cleared your quest list', undo: () => setState((s) => ({ ...s, held: before })) });
+  };
+
+  const toggleReward = (kind: 'superior' | 'epic', i: number) =>
+    setState((s) => ({ ...s, [kind]: s[kind].map((v, j) => (j === i ? !v : v)) }));
+  const resetRewards = () => {
+    const before = { superior: state.superior, epic: state.epic };
+    setState((s) => ({ ...s, superior: s.superior.map(() => false), epic: s.epic.map(() => false) }));
+    showToast({ tone: 'ok', text: 'Today’s rewards reset', undo: () => setState((s) => ({ ...s, ...before })) });
+  };
+
+  const hunts = groups.length;
+
+  // ── Monster extras: pop-up view, weaknesses, Visage Card rarity ──
+  const showSpoilers = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
+  const userId = useAuthStore((s) => s.user?.id);
+  const { data: hunterChallenges = [] } = useHunterChallenges(userId);
+  const { studyMap, journey } = useUserMonsterStudy();
+  const { data: allMonsters = [] } = useAdminMonsters({ isActive: true });
+  const { data: dbVisages = [] } = useAdminVisages({ isActive: true, showSpoilers });
+  const { collectionMap } = useUserVisageCollection();
+  const [openMonsterId, setOpenMonsterId] = useState<string | null>(null);
+  const fullMonsters = useMemo(() => new Map(allMonsters.map((m) => [m.id, m])), [allMonsters]);
+  const monsterIcons = useMemo(() => new Map(allMonsters.map((m) => [m.id, m.icon])), [allMonsters]);
+
+  const visageByMonster = useMemo(() => {
+    const out = new Map<string, VisageOwnership>();
+    if (!idx || dbVisages.length === 0) return out;
+    for (const m of idx.roster) {
+      const name = m.name.toLowerCase().trim();
+      const cards = dbVisages.filter(
+        (v) => v.monster_id === m.id || v.name?.toLowerCase().trim() === name || v.monster_name?.toLowerCase().trim() === name,
+      );
+      if (cards.length === 0) continue;
+      let best: VisageRarity | null = null;
+      const parts: string[] = [];
+      for (const card of cards) {
+        const inks = card.ink_types?.length ? card.ink_types : ['flames'];
+        for (const rawInk of inks) {
+          const ink = rawInk === 'fire' ? 'flames' : rawInk;
+          const got = collectionMap[`${card.id}:${ink.toLowerCase()}`] ?? null;
+          const inkName = ink.charAt(0).toUpperCase() + ink.slice(1);
+          parts.push(`${inks.length > 1 || cards.length > 1 ? `${inkName}: ` : ''}${got ? got.rarity.charAt(0).toUpperCase() + got.rarity.slice(1) : 'not collected'}`);
+          if (got && (!best || VISAGE_RARITY_ORDER.indexOf(got.rarity) > VISAGE_RARITY_ORDER.indexOf(best))) best = got.rarity;
+        }
+      }
+      out.set(m.id, { best, detail: parts.join(' · ') });
+    }
+    return out;
+  }, [idx, dbVisages, collectionMap]);
+
+  // Active challenges per monster (directly, or through one of its Visage Cards)
+  const challengesByMonster = useMemo(() => {
+    const out = new Map<string, string[]>();
+    const visageMonster = new Map(dbVisages.map((v) => [v.id, v.monster_id]));
+    const typeName: Record<string, string> = {
+      armour_piece: 'Armour',
+      weapon: 'Weapon',
+      visage_set: 'Visage Card',
+      monster: 'Monster study',
+      full_build: 'Build',
+    };
+    for (const c of hunterChallenges) {
+      if (c.status === 'completed' || c.status === 'abandoned') continue;
+      const mid = c.monster_id ?? (c.visage_id ? visageMonster.get(c.visage_id) ?? null : null);
+      if (!mid) continue;
+      const what = c.set_name ? `${typeName[c.challenge_type] ?? 'Challenge'} (${c.set_name})` : typeName[c.challenge_type] ?? 'Challenge';
+      out.set(mid, [...(out.get(mid) ?? []), what]);
+    }
+    return out;
+  }, [hunterChallenges, dbVisages]);
+
+  // The monster to study next for the Investigation Journey (same rule as the Monsters page)
+  const journeyMonsterId = useMemo(() => {
+    const path = buildJourneyPath(journey, (id) => studyMap[id]);
+    const next = path.find((n) => n.state === 'next');
+    return next?.step?.studies_monster_id ?? path.find((n) => n.state === 'current')?.monsterId ?? null;
+  }, [journey, studyMap]);
+
+  const monsterInfo = useMemo<MonsterInfo>(
+    () => ({
+      open: (id) => setOpenMonsterId(id),
+      weaknesses: (id) => (fullMonsters.get(id)?.weaknesses as string[] | undefined) ?? [],
+      visage: (id) => visageByMonster.get(id) ?? null,
+      challenges: (id) => challengesByMonster.get(id) ?? [],
+      journeyNext: (id) => id === journeyMonsterId,
+    }),
+    [fullMonsters, visageByMonster, challengesByMonster, journeyMonsterId],
+  );
+
+  const targetsByUid = useMemo(() => {
+    const m = new Map<string, MonsterLite[]>();
+    if (idx) for (const it of resolved) if (it.req.mode === 'field') m.set(it.uid, targetsFor(it.req, idx));
+    return m;
+  }, [idx, resolved]);
+  const openMonster = openMonsterId ? fullMonsters.get(openMonsterId) ?? null : null;
+
+  return (
+    <MonsterInfoContext.Provider value={monsterInfo}>
+    <div data-rarity-theme={theme} className="section-theme mx-auto flex w-full max-w-7xl flex-col gap-3 px-2 pb-24 pt-1 text-white sm:px-3 lg:pb-8">
+      <PageTitlePanel
+        icon="/img/ui/Objective.png"
+        title="Objectives"
+        hidden={introHidden === '1'}
+        onToggleHidden={() => setIntroHidden(introHidden === '1' ? '0' : '1')}
+        description={
+          <>
+            Add the Anonymous Requests you hold (up to 10). We group the ones you can clear in the same hunt and flag duplicates. Tap ✓ when a
+            quest is done, then add the new ones you buy.
+          </>
+        }
+      >
+        <button
+          type="button"
+          onClick={() => setDiffOpen((o) => !o)}
+          aria-expanded={diffOpen}
+          title="Change your Free Hunt difficulty"
+          className={cn(
+            'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
+            diffOpen ? 'border-[var(--theme-accent)] text-white' : 'border-mh-slate-600 text-mh-slate-300 hover:border-[var(--theme-accent)] hover:text-white',
+          )}
+        >
+          Free Hunt
+          <span className={cn('rounded border px-2 py-0.5 font-mono text-xs font-bold', DIFF_STYLE[difficulty])}>{ROMAN[difficulty]}</span>
+          <ChevronDown size={13} className={cn('transition-transform', diffOpen && 'rotate-180')} />
+        </button>
+        <span className="flex items-center gap-1 text-[10px] text-mh-slate-500" title={signedIn ? 'Saved to your account' : 'Saved in this browser only. Log in to keep it on every device.'}>
+          {signedIn ? <Cloud size={12} /> : <HardDrive size={12} />}
+          {saveError ? <span className="text-red-300">Not saved</span> : saving ? 'Saving…' : signedIn ? 'Saved' : 'This browser'}
+        </span>
+      </PageTitlePanel>
+
+      {diffOpen && (
+        <div className="rounded-2xl border border-[var(--theme-accent)]/50 bg-mh-slate-900/95 px-3 py-2.5 shadow-xl">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="shrink-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">Free Hunt difficulty</p>
+              <p className="text-[11px] text-mh-slate-400">
+                {savedDifficulty === 0 ? 'Pick the difficulty your Free Hunt quests are at' : 'All your Free Hunt quests use this difficulty'}
+              </p>
+            </div>
+            <div className="flex min-w-[240px] flex-1 gap-1" role="radiogroup" aria-label="Free Hunt difficulty">
+              {DIFFICULTIES.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  role="radio"
+                  aria-checked={d === savedDifficulty}
+                  onClick={() => pickDifficulty(d)}
+                  className={cn(
+                    'h-8 min-w-0 flex-1 rounded-lg border font-mono text-xs font-bold transition-all',
+                    d === savedDifficulty ? cn(DIFF_STYLE[d], 'scale-105 border-current ring-2 ring-current/40') : 'border-mh-slate-700 bg-mh-slate-950 text-mh-slate-400 hover:text-white',
+                  )}
+                >
+                  {ROMAN[d]}
+                </button>
+              ))}
+            </div>
+            {savedDifficulty !== 0 && (
+              <button type="button" onClick={() => setDiffOpen(false)} className="rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-on-accent)]">
+                Done
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      <DailyRewards superior={state.superior} epic={state.epic} onToggle={toggleReward} onReset={resetRewards} />
+
+      {/* ── My quests ── */}
+      <section className="mho-panel flex flex-col gap-3 px-3 py-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
+            <span className="text-[var(--theme-accent)]">❖</span> My quests{' '}
+            <span className={cn('font-mono', state.held.length >= MAX_HELD ? 'text-red-300' : 'text-mh-slate-400')}>
+              {state.held.length}/{MAX_HELD}
+            </span>
+          </h2>
+          {state.held.length > 0 && (
+            <span className="text-[11px] text-mh-slate-300">
+              {hunts === state.held.length ? (
+                <>{hunts} separate hunts</>
+              ) : (
+                <>
+                  <strong className="text-[var(--theme-accent)]">{hunts} hunts</strong> clear all {state.held.length}
+                </>
+              )}
+              {dupTotal > 0 && (
+                <span className="ml-2 inline-flex items-center gap-1 rounded bg-red-500 px-1.5 text-[10px] font-bold text-white">
+                  <AlertTriangle size={10} /> {dupTotal} duplicate{dupTotal > 1 ? 's' : ''}
+                </span>
+              )}
+            </span>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <div className="flex rounded-xl border border-mh-slate-700 bg-mh-slate-900/90 p-1 text-xs">
+              {(
+                [
+                  ['combine', 'Combine hunts', Layers],
+                  ['area', 'By area', MapPinned],
+                ] as const
+              ).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setView(id)}
+                  className={cn(
+                    'flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition-all',
+                    view === id ? 'bg-[var(--theme-accent)] font-bold text-[var(--theme-on-accent)]' : 'text-mh-slate-400 hover:text-white',
+                  )}
+                >
+                  <Icon size={13} /> {label}
+                </button>
+              ))}
+            </div>
+            {state.held.length > 0 &&
+              (confirmClear ? (
+                <span className="flex items-center gap-1">
+                  <button type="button" onClick={clearAll} className="rounded-lg bg-red-500 px-2 py-1 text-xs font-bold text-white">
+                    Clear all
+                  </button>
+                  <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg border border-mh-slate-600 px-2 py-1 text-xs text-mh-slate-300">
+                    Cancel
+                  </button>
+                </span>
+              ) : (
+                <button type="button" onClick={() => setConfirmClear(true)} title="Clear your quest list" className="rounded-lg border border-mh-slate-700 p-1.5 text-mh-slate-400 hover:border-red-400 hover:text-red-300">
+                  <Trash2 size={14} />
+                </button>
+              ))}
+          </div>
+        </div>
+
+        {isLoading || !idx ? (
+          error ? (
+            <p className="rounded-xl bg-red-500/10 p-4 text-xs text-red-200">Couldn’t load the Anonymous Requests. Please refresh the page.</p>
+          ) : (
+            <p className="p-4 text-xs text-mh-slate-400">Loading quests…</p>
+          )
+        ) : state.held.length === 0 ? (
+          <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-white/15 p-6 text-center">
+            <img src="/img/ui/Objective.png" alt="" className="h-10 w-10 object-contain opacity-80" />
+            <p className="text-sm font-bold text-white">No quests yet</p>
+            <p className="text-xs text-mh-slate-400">Tap the quests you hold in “Add quests” below.</p>
+          </div>
+        ) : view === 'area' ? (
+          <AreaView areas={areas} targetsByUid={targetsByUid} dupCount={dupCount} flash={flash} difficulty={difficulty} onDone={completeQuests} />
+        ) : (
+          <CombinedView groups={groups} dupCount={dupCount} flash={flash} difficulty={difficulty} onDone={completeQuests} />
+        )}
+      </section>
+
+      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} />}
+
+      <RulesPanel />
+
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          className={cn(
+            'fixed bottom-24 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border px-3 py-2 text-xs font-semibold shadow-2xl lg:bottom-6',
+            toast.tone === 'warn' && 'animate-pulse border-red-400 bg-red-600 text-white',
+            toast.tone === 'error' && 'border-red-400 bg-red-950 text-red-100',
+            toast.tone === 'ok' && 'border-white/15 bg-mh-slate-900 text-white',
+          )}
+        >
+          {toast.tone === 'warn' && <AlertTriangle size={16} className="shrink-0" />}
+          <span>{toast.text}</span>
+          {toast.undo && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.undo?.();
+                setToast(null);
+              }}
+              className="flex items-center gap-1 rounded-lg bg-white/15 px-2 py-1 font-bold hover:bg-white/25"
+            >
+              <Undo2 size={13} /> Undo
+            </button>
+          )}
+          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="text-white/60 hover:text-white">
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {openMonster && (
+        <Suspense fallback={null}>
+          <MonsterModal
+            monster={openMonster}
+            open
+            onClose={() => setOpenMonsterId(null)}
+            onOpenMonster={(id) => setOpenMonsterId(id)}
+            monsterIcons={monsterIcons}
+          />
+        </Suspense>
+      )}
+    </div>
+    </MonsterInfoContext.Provider>
+  );
+}

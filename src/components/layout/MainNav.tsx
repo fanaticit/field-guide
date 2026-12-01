@@ -7,7 +7,7 @@
 // The active item is lifted out of the bar in a notched bubble.
 // Click any item to open its sub-menu.
 //
-// Every icon wears its group's colour (Home, Armory, Gallery, Challenges),
+// Every icon wears its group's colour (Home, Armory, Gallery, Challenges, Seasonal),
 // so a page that sits on the bar by itself still shows which group it is
 // in; its group icon is marked too. Group pop-ups always list every page
 // of the group. On desktop, hovering the book (home) icon opens a map of
@@ -40,6 +40,7 @@ import {
   Eye,
   ScanSearch,
   UtensilsCrossed,
+  ListChecks,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
@@ -189,6 +190,7 @@ export default function MainNav() {
   const challengesTheme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
   const armoryTheme = useUIStore((s) => s.sectionThemes['/armory'] ?? DEFAULT_SECTION_THEMES['/armory']);
   const galleryTheme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
+  const seasonalTheme = useUIStore((s) => s.sectionThemes['/seasonal'] ?? DEFAULT_SECTION_THEMES['/seasonal']);
 
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
@@ -314,6 +316,7 @@ export default function MainNav() {
   const challengesActive = pathname.startsWith('/challenges') && !isChallengesChildSpilledAndActive;
   const galleryActive = pathname.startsWith('/gallery') && !isGalleryChildSpilledAndActive;
   const armoryActive = (pathname.startsWith('/armory') || pathname.startsWith('/build-planner')) && !isArmoryChildSpilledAndActive;
+  const seasonalActive = pathname.startsWith('/seasonal');
   const homeActive = (pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname === '/spoilers') && !(isUpdatesSpilled && isUpdatesActive);
 
   const homeSection: NavSection = {
@@ -412,7 +415,23 @@ export default function MainNav() {
     ],
   };
 
-  const sections: NavSection[] = [homeSection, armorySection, gallerySection, challengesSection];
+  // The season's icon changes each season (public/img/ui/season<N>.png)
+  const SEASON_ICON = '/img/ui/season0.png';
+  const seasonalSection: NavSection = {
+    id: 'seasonal',
+    path: '/seasonal/objectives',
+    label: 'Seasonal',
+    description: 'This season\'s tools',
+    iconSrc: SEASON_ICON,
+    iconZoom: 0.9,
+    accent: themeToNavAccent(seasonalTheme),
+    active: seasonalActive,
+    subItems: [
+      { id: 'seasonal-objectives', label: 'Objectives', icon: ListChecks, iconSrc: '/img/ui/Objective.png', iconZoom: 0.85, active: pathname.startsWith('/seasonal/objectives'), to: '/seasonal/objectives' },
+    ],
+  };
+
+  const sections: NavSection[] = [homeSection, armorySection, gallerySection, challengesSection, seasonalSection];
 
   const barItems: BarNavItem[] = [
     {
@@ -581,6 +600,15 @@ export default function MainNav() {
           },
         ]
       : []),
+    {
+      id: 'seasonal',
+      label: 'Seasonal',
+      iconSrc: SEASON_ICON,
+      iconZoom: 0.9,
+      accent: themeToNavAccent(seasonalTheme),
+      active: seasonalActive,
+      section: seasonalSection,
+    },
   ];
 
   // The bar's items, grouped by section (Home, Armory, Gallery, Challenges)
@@ -589,6 +617,7 @@ export default function MainNav() {
     armory: pathname.startsWith('/armory') || pathname.startsWith('/build-planner'),
     gallery: pathname.startsWith('/gallery'),
     challenges: pathname.startsWith('/challenges'),
+    seasonal: pathname.startsWith('/seasonal'),
   };
   const navGroups = sections
     .map((s) => ({

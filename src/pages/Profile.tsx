@@ -31,6 +31,7 @@ import {
   Palette,
   Eye,
   EyeOff,
+  ListChecks,
 } from 'lucide-react';
 import { useAuthStore, selectIsAdmin, selectCanModerate, type EquipmentGender } from '../store/authStore';
 import EquipmentGenderPicker from '../components/auth/EquipmentGenderPicker';
@@ -65,6 +66,7 @@ const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
   { id: 'adventurers', title: 'Adventurers', desc: 'Browse and track your adventurers', icon: UserCheck },
   { id: 'buddies', title: 'Buddies', desc: 'Track which buddies you have collected', icon: Cat },
   { id: 'weapons', title: 'Weapons', desc: 'Weapons collection and crafting progress', icon: Sword },
+  { id: 'objectives', title: 'Objectives', desc: 'Seasonal Anonymous Requests: plan hunts and track daily rewards', icon: ListChecks },
   {
     id: 'admin',
     title: 'Admin Panel',

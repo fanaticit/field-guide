@@ -14,6 +14,7 @@ export type Page =
   | 'adventurers'
   | 'buddies'
   | 'weapons'
+  | 'objectives'
   | 'admin'
   | 'settings'
   | 'profile'

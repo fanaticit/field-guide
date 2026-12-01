@@ -29,6 +29,7 @@ export const pageToPath: Record<string, string> = {
   'monsters': '/challenges/monsters',
   'challenges/monsters': '/challenges/monsters',
   'weapons': '/challenges/weapons',
+  'objectives': '/seasonal/objectives',
   'admin': '/admin/feedback',
   'settings': '/settings',
   'profile': '/settings',

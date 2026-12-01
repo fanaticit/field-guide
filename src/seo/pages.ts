@@ -17,7 +17,7 @@ export interface PageInfo {
   /** Related reference pages shown as links in the summary */
   related?: { label: string; path: string }[];
   /** Section label used for grouping in llms.txt */
-  section: 'Home' | 'Armory' | 'Gallery' | 'Challenges' | 'Reference' | 'About';
+  section: 'Home' | 'Armory' | 'Gallery' | 'Challenges' | 'Seasonal' | 'Reference' | 'About';
 }
 
 /** YouTube video for the Investigation Journey guide — paste the link here when it is live. */
@@ -176,6 +176,18 @@ export const PAGES = {
       'Every Monster Hunter Outlanders canteen meal with its buff, health and stamina, how to unlock the recipe, and the ingredients or Research Points it costs.',
     related: [],
     section: 'Challenges',
+  },
+  seasonalObjectives: {
+    path: '/seasonal/objectives',
+    title: 'Anonymous Requests Tracker – Seasonal Objectives | Monster Hunter Outlanders',
+    heading: 'Seasonal Objectives',
+    description:
+      'Track your 10 Monster Hunter Outlanders Anonymous Requests, see which ones you can clear in the same hunt, spot duplicates, and count today\u2019s guaranteed Epic Chest rewards.',
+    intro: [
+      'Pick the Anonymous Requests you hold and the page groups them into the fewest hunts: same monster, same species or any Radiant, in the same region and with a matching weapon type. It also explains the S0 Epic Chest drop rates and the daily appearance part and Radiant Crystal guarantees.',
+    ],
+    related: [REFERENCE_LINKS.monsters],
+    section: 'Seasonal',
   },
   investigationJourney: {
     path: '/investigation-journey',

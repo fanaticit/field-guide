@@ -29,6 +29,8 @@ const LEGACY_REDIRECTS: [RegExp, string][] = [
   [/^\/home\/spoilers\/?$/, '/spoilers'],
   [/^\/armour\/?$/, '/armory/armour'],
   [/^\/investigation_journey\/?$/, '/investigation-journey'],
+  // Seasonal has one page for now
+  [/^\/seasonal\/?$/, '/seasonal/objectives'],
   // Password-reset emails link here; Supabase reads the token from the URL as the app starts.
   [/^\/reset-password\/?$/, '/'],
 ];
