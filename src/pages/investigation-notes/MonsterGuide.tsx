@@ -30,11 +30,12 @@ import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
-import MonsterModal from './MonsterModal';
+import MonsterModal, { MONSTER_MODAL_TABS, type MonsterModalTab } from './MonsterModal';
 import MonsterGridCard, { type MonsterCardJourney } from './MonsterGridCard';
 import { JourneyBar, JourneyLines } from '../../components/monsters/JourneyOverlay';
 import {
   buildJourneyPath,
+  isJourneyMonster,
   monsterStudyCount,
   stepUnlocking,
   stepsNeedingStudiesOf,
@@ -167,14 +168,15 @@ export default function MonsterGuide() {
   }, []);
 
   // Selected Monster for Detail Modal
-  // Selected Monster for Detail Modal
   const [selectedMonster, setSelectedMonster] = useState<DBMonster | null>(null);
+  const [selectedModalTab, setSelectedModalTab] = useState<MonsterModalTab>('all');
 
   // Queries & Hooks
   const { data: monsters = [], isLoading } = useAdminMonsters({ isActive: true });
 
-  // Auto-open monster detail modal if navigated with ?monster=... or ?id=...
+  // Auto-open monster detail modal if navigated with ?monster=... (or ?id=...) and optional ?tab=...
   const initialMonsterParam = searchParams.get('monster') || searchParams.get('id');
+  const initialTabParam = searchParams.get('tab');
   useEffect(() => {
     if (initialMonsterParam && monsters.length > 0) {
       const match = monsters.find(
@@ -184,9 +186,13 @@ export default function MonsterGuide() {
       );
       if (match) {
         setSelectedMonster(match);
+        const normalizedTab = initialTabParam?.toLowerCase().trim() as MonsterModalTab | undefined;
+        setSelectedModalTab(
+          normalizedTab && MONSTER_MODAL_TABS.includes(normalizedTab) ? normalizedTab : 'all',
+        );
       }
     }
-  }, [initialMonsterParam, monsters]);
+  }, [initialMonsterParam, initialTabParam, monsters]);
   const {
     studyMap,
     isLoading: studyLoading,
@@ -224,13 +230,18 @@ export default function MonsterGuide() {
   );
   const monsterIcons = useMemo(() => new Map(monsters.map((m) => [m.id, m.icon])), [monsters]);
 
-  /** e.g. "2/5 studies of Radiant Paolumu" for the next unlock */
+  /** e.g. 2/5 studies of Radiant Paolumu for the next unlock */
   const nextNeed = useMemo(() => {
     const next = journeyPath.find((n) => n.state === 'next');
     const step = next?.step;
-    if (!step?.studies_monster_id || !step.monster_studies) return null;
+    if (!step?.studies_monster_id || !step.monster_studies || !step.studies_monster_name) return null;
     const have = monsterStudyCount(studyMap[step.studies_monster_id]);
-    return `${Math.min(have, step.monster_studies)}/${step.monster_studies} studies of ${step.studies_monster_name}`;
+    return {
+      have,
+      need: step.monster_studies,
+      monsterId: step.studies_monster_id,
+      monsterName: step.studies_monster_name,
+    };
   }, [journeyPath, studyMap]);
 
   const journeyFor = (monsterId: string): MonsterCardJourney | undefined => {
@@ -251,9 +262,12 @@ export default function MonsterGuide() {
     };
   };
 
-  const openMonsterById = (id: string) => {
+  const openMonsterById = (id: string, tab: MonsterModalTab = 'all') => {
     const m = monsters.find((x) => x.id === id);
-    if (m) setSelectedMonster(m);
+    if (m) {
+      setSelectedModalTab(tab);
+      setSelectedMonster(m);
+    }
   };
   const { data: challenges = [] } = useHunterChallenges(user?.id);
 
@@ -296,6 +310,7 @@ export default function MonsterGuide() {
         if (isDone) finishedCount++;
         if (
           study.unlocked ||
+          study.first_field_hunt ||
           (!isElder &&
             (study.photo_taken ||
               study.witnessed_behavior ||
@@ -367,6 +382,7 @@ export default function MonsterGuide() {
           return Boolean(
             s &&
               (s.unlocked ||
+                s.first_field_hunt ||
                 (!isElder &&
                   (s.photo_taken ||
                     s.witnessed_behavior ||
@@ -381,6 +397,7 @@ export default function MonsterGuide() {
           return (
             !s ||
             (!s.unlocked &&
+              !s.first_field_hunt &&
               (!isElder
                 ? !s.photo_taken &&
                   !s.witnessed_behavior &&
@@ -523,6 +540,7 @@ export default function MonsterGuide() {
             signedIn={Boolean(user)}
             path={journeyPath}
             nextNeed={nextNeed}
+            onOpenMonster={openMonsterById}
             hiddenByFilters={journeyHiddenByFilters}
             onClearFilters={clearFilters}
           />
@@ -822,13 +840,16 @@ export default function MonsterGuide() {
 
                 const isSmall = monster.tier === 'small';
                 const isElder = monster.tier === 'elder' || monster.species === 'elder_dragon';
+                const onJourney = isJourneyMonster(journey, monster.id);
                 const isFinished = isElder ? (study.unlocked || study.finished) : study.finished;
 
                 let completedCount = 0;
                 if (isElder) {
                   if (study.unlocked) completedCount++;
+                  if (onJourney && study.first_field_hunt) completedCount++;
                 } else if (!isSmall) {
                   if (study.unlocked) completedCount++;
+                  if (onJourney && study.first_field_hunt) completedCount++;
                   if (study.photo_taken) completedCount++;
                   if (study.witnessed_behavior) completedCount++;
                   if (study.hunted_10_plus) completedCount++;
@@ -841,14 +862,15 @@ export default function MonsterGuide() {
                 });
                 const totalTasks = isSmall
                   ? 0
-                  : isElder
-                  ? 1 + study.custom_tasks.length
-                  : 7 + study.custom_tasks.length;
+                  : (isElder ? 1 : 7) + (onJourney ? 1 : 0) + study.custom_tasks.length;
 
                 return (
                   <tr
                     key={monster.id}
-                    onClick={() => setSelectedMonster(monster)}
+                    onClick={() => {
+                      setSelectedModalTab('all');
+                      setSelectedMonster(monster);
+                    }}
                     className="hover:bg-mh-slate-800/50 transition-colors cursor-pointer group"
                   >
                     {/* Monster Thumbnail + Name */}
@@ -997,7 +1019,10 @@ export default function MonsterGuide() {
                   key={monster.id}
                   monster={monster}
                   study={study}
-                  onSelect={() => setSelectedMonster(monster)}
+                  onSelect={() => {
+                    setSelectedModalTab('all');
+                    setSelectedMonster(monster);
+                  }}
                   onToggleStandardTask={toggleStandardTask}
                   onToggleCustomTask={toggleCustomTask}
                   journey={journeyFor(monster.id)}
@@ -1014,7 +1039,11 @@ export default function MonsterGuide() {
       <MonsterModal
         monster={selectedMonster}
         open={Boolean(selectedMonster)}
-        onClose={() => setSelectedMonster(null)}
+        initialTab={selectedModalTab}
+        onClose={() => {
+          setSelectedMonster(null);
+          setSelectedModalTab('all');
+        }}
         onOpenMonster={openMonsterById}
         monsterIcons={monsterIcons}
       />

@@ -46,10 +46,14 @@ import {
 } from '../../features/seasonal/objectivesState';
 import QuestPicker, { type AddRequest } from '../../features/seasonal/QuestPicker';
 import { AreaView, CombinedView } from '../../features/seasonal/QuestList';
-import DailyRewards from '../../features/seasonal/DailyRewards';
+import DailyRewards, { RewardsMini } from '../../features/seasonal/DailyRewards';
+import OptionsPanel, { OptionsButton } from '../../features/seasonal/OptionsPanel';
+import { OBJECTIVES_OPTIONS_KEY, detectOptions, hasUnsetOption, normalizeOptions } from '../../features/seasonal/objectivesOptions';
+import { monsterStudyCount } from '../../hooks/useInvestigationJourney';
 import RulesPanel from '../../features/seasonal/RulesPanel';
 
 // The full Monster view, loaded only when a hunter opens a monster
+import type { MonsterModalTab } from '../investigation-notes/MonsterModal';
 const MonsterModal = lazy(() => import('../investigation-notes/MonsterModal'));
 
 const INTRO_KEY = 'fg-seasonal-objectives-intro-hidden';
@@ -157,20 +161,61 @@ export default function SeasonalObjectives() {
     );
   };
 
+  // ── Daily rewards panel: folded into the title bar unless needed ──
+  const [rewardsOpen, setRewardsOpenRaw] = useState(false);
+  const [optionsOpen, setOptionsOpenRaw] = useState(false);
+  // Only one title-bar panel open at a time (keeps the page short on phones)
+  const setRewardsOpen = (v: boolean | ((o: boolean) => boolean)) =>
+    setRewardsOpenRaw((o) => {
+      const next = typeof v === 'function' ? v(o) : v;
+      if (next) setOptionsOpenRaw(false);
+      return next;
+    });
+  const setOptionsOpen = (v: boolean | ((o: boolean) => boolean)) =>
+    setOptionsOpenRaw((o) => {
+      const next = typeof v === 'function' ? v(o) : v;
+      if (next) setRewardsOpenRaw(false);
+      return next;
+    });
+  /** Set after completing quests: ask "Did you get a reward?" in a sheet at the bottom */
+  const [rewardPrompt, setRewardPrompt] = useState<{ text: string; undo: () => void } | null>(null);
+  const promptTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(promptTimer.current), []);
+  // Scrolling down hides the open panel again
+  useEffect(() => {
+    if (!rewardsOpen && !optionsOpen) return;
+    const start = window.scrollY;
+    const onScroll = () => {
+      if (window.scrollY > start + 80) {
+        setRewardsOpenRaw(false);
+        setOptionsOpenRaw(false);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [rewardsOpen, optionsOpen]);
+  const allRewardsTicked = state.superior.every(Boolean) && state.epic.every(Boolean);
+
   const completeQuests = (uids: string[]) => {
     const removed = state.held.filter((h) => uids.includes(h.uid));
     if (removed.length === 0) return;
     setState((s) => ({ ...s, held: s.held.filter((h) => !uids.includes(h.uid)) }));
-    showToast({
-      tone: 'ok',
-      text: removed.length === 1 ? 'Quest complete' : `${removed.length} quests complete`,
-      undo: () =>
-        setState((s) => {
-          const have = new Set(s.held.map((h) => h.uid));
-          const back = removed.filter((h) => !have.has(h.uid));
-          return { ...s, held: [...s.held, ...back].sort((a, b) => a.addedAt - b.addedAt).slice(0, MAX_HELD) };
-        }),
-    });
+    const text = removed.length === 1 ? 'Quest complete' : `${removed.length} quests complete`;
+    const undo = () =>
+      setState((s) => {
+        const have = new Set(s.held.map((h) => h.uid));
+        const back = removed.filter((h) => !have.has(h.uid));
+        return { ...s, held: [...s.held, ...back].sort((a, b) => a.addedAt - b.addedAt).slice(0, MAX_HELD) };
+      });
+    if (allRewardsTicked) {
+      // Every guarantee is used up today: nothing to ask
+      showToast({ tone: 'ok', text, undo });
+    } else {
+      // The prompt carries the Undo, so no toast on top of it
+      setToast(null);
+      setRewardsOpen(false);
+      setRewardPrompt({ text, undo });
+    }
   };
 
   const [confirmClear, setConfirmClear] = useState(false);
@@ -181,8 +226,14 @@ export default function SeasonalObjectives() {
     showToast({ tone: 'ok', text: 'Cleared your quest list', undo: () => setState((s) => ({ ...s, held: before })) });
   };
 
-  const toggleReward = (kind: 'superior' | 'epic', i: number) =>
+  const toggleReward = (kind: 'superior' | 'epic', i: number) => {
     setState((s) => ({ ...s, [kind]: s[kind].map((v, j) => (j === i ? !v : v)) }));
+    // Answered the prompt: let the tick show for a moment, then tuck it away
+    if (rewardPrompt) {
+      clearTimeout(promptTimer.current);
+      promptTimer.current = setTimeout(() => setRewardPrompt(null), 700);
+    }
+  };
   const resetRewards = () => {
     const before = { superior: state.superior, epic: state.epic };
     setState((s) => ({ ...s, superior: s.superior.map(() => false), epic: s.epic.map(() => false) }));
@@ -194,12 +245,12 @@ export default function SeasonalObjectives() {
   // ── Monster extras: pop-up view, weaknesses, Visage Card rarity ──
   const showSpoilers = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
   const userId = useAuthStore((s) => s.user?.id);
-  const { data: hunterChallenges = [] } = useHunterChallenges(userId);
-  const { studyMap, journey } = useUserMonsterStudy();
+  const { data: hunterChallenges = [], isFetched: challengesFetched } = useHunterChallenges(userId);
+  const { studyMap, journey, isLoading: studyLoading } = useUserMonsterStudy();
   const { data: allMonsters = [] } = useAdminMonsters({ isActive: true });
   const { data: dbVisages = [] } = useAdminVisages({ isActive: true, showSpoilers });
-  const { collectionMap } = useUserVisageCollection();
-  const [openMonsterId, setOpenMonsterId] = useState<string | null>(null);
+  const { collectionMap, isLoadingCollection } = useUserVisageCollection();
+  const [openMonsterState, setOpenMonsterState] = useState<{ id: string; tab?: MonsterModalTab } | null>(null);
   const fullMonsters = useMemo(() => new Map(allMonsters.map((m) => [m.id, m])), [allMonsters]);
   const monsterIcons = useMemo(() => new Map(allMonsters.map((m) => [m.id, m.icon])), [allMonsters]);
 
@@ -237,18 +288,22 @@ export default function SeasonalObjectives() {
       armour_piece: 'Armour',
       weapon: 'Weapon',
       visage_set: 'Visage Card',
-      monster: 'Monster study',
       full_build: 'Build',
     };
+    const idByName = new Map(allMonsters.map((m) => [m.name.toLowerCase().trim(), m.id]));
     for (const c of hunterChallenges) {
+      // Same rules as the monster window's Challenges tab (study challenges live on its Study tab)
+      if (c.challenge_type === 'monster') continue;
       if (c.status === 'completed' || c.status === 'abandoned') continue;
-      const mid = c.monster_id ?? (c.visage_id ? visageMonster.get(c.visage_id) ?? null : null);
+      let mid: string | null = c.monster_id;
+      if (!mid && c.visage_id) mid = visageMonster.get(c.visage_id) ?? null;
+      if (!mid && c.monster_name) mid = idByName.get(c.monster_name.toLowerCase().trim()) ?? null;
       if (!mid) continue;
       const what = c.set_name ? `${typeName[c.challenge_type] ?? 'Challenge'} (${c.set_name})` : typeName[c.challenge_type] ?? 'Challenge';
       out.set(mid, [...(out.get(mid) ?? []), what]);
     }
     return out;
-  }, [hunterChallenges, dbVisages]);
+  }, [hunterChallenges, dbVisages, allMonsters]);
 
   // The monster to study next for the Investigation Journey (same rule as the Monsters page)
   const journeyMonsterId = useMemo(() => {
@@ -257,15 +312,38 @@ export default function SeasonalObjectives() {
     return next?.step?.studies_monster_id ?? path.find((n) => n.state === 'current')?.monsterId ?? null;
   }, [journey, studyMap]);
 
+  // ── Options (saved on the account; browser for guests; never imported on login) ──
+  const {
+    state: options,
+    setState: setOptions,
+    ready: optionsReady,
+  } = useToolState(OBJECTIVES_OPTIONS_KEY, normalizeOptions, { importLocal: false });
+  // First time only: switch on what the hunter already uses elsewhere on the site
+  const challengesReady = !userId || challengesFetched;
+  useEffect(() => {
+    if (!optionsReady || !hasUnsetOption(options) || !challengesReady || studyLoading || isLoadingCollection) return;
+    setOptions((o) =>
+      detectOptions(o, {
+        challenges: hunterChallenges.length > 0,
+        studyProgress: Object.values(studyMap).some((r) => r.unlocked || r.finished || monsterStudyCount(r) > 0),
+        visageCards: Object.keys(collectionMap).length > 0,
+      }),
+    );
+  }, [optionsReady, options, challengesReady, studyLoading, isLoadingCollection, hunterChallenges, studyMap, collectionMap, setOptions]);
+
   const monsterInfo = useMemo<MonsterInfo>(
     () => ({
-      open: (id) => setOpenMonsterId(id),
+      open: (id, tab) => setOpenMonsterState({ id, tab }),
+      // Monster icon: the Challenges tab when tracking challenges and it has some, else the monster
+      openMonster: (id) =>
+        setOpenMonsterState({ id, tab: options.trackChallenges && (challengesByMonster.get(id)?.length ?? 0) > 0 ? 'challenges' : undefined }),
       weaknesses: (id) => (fullMonsters.get(id)?.weaknesses as string[] | undefined) ?? [],
-      visage: (id) => visageByMonster.get(id) ?? null,
-      challenges: (id) => challengesByMonster.get(id) ?? [],
-      journeyNext: (id) => id === journeyMonsterId,
+      trackVisage: Boolean(options.trackVisage),
+      visage: (id) => (options.trackVisage ? visageByMonster.get(id) ?? null : null),
+      challenges: (id) => (options.trackChallenges ? challengesByMonster.get(id) ?? [] : []),
+      journeyNext: (id) => Boolean(options.trackJourney) && id === journeyMonsterId,
     }),
-    [fullMonsters, visageByMonster, challengesByMonster, journeyMonsterId],
+    [fullMonsters, visageByMonster, challengesByMonster, journeyMonsterId, options],
   );
 
   const targetsByUid = useMemo(() => {
@@ -273,7 +351,7 @@ export default function SeasonalObjectives() {
     if (idx) for (const it of resolved) if (it.req.mode === 'field') m.set(it.uid, targetsFor(it.req, idx));
     return m;
   }, [idx, resolved]);
-  const openMonster = openMonsterId ? fullMonsters.get(openMonsterId) ?? null : null;
+  const openMonster = openMonsterState ? fullMonsters.get(openMonsterState.id) ?? null : null;
 
   return (
     <MonsterInfoContext.Provider value={monsterInfo}>
@@ -290,6 +368,8 @@ export default function SeasonalObjectives() {
           </>
         }
       >
+        <RewardsMini superior={state.superior} epic={state.epic} open={rewardsOpen} onToggle={() => setRewardsOpen((o) => !o)} />
+        <OptionsButton open={optionsOpen} onToggle={() => setOptionsOpen((o) => !o)} />
         <button
           type="button"
           onClick={() => setDiffOpen((o) => !o)}
@@ -306,7 +386,7 @@ export default function SeasonalObjectives() {
         </button>
         <span className="flex items-center gap-1 text-[10px] text-mh-slate-500" title={signedIn ? 'Saved to your account' : 'Saved in this browser only. Log in to keep it on every device.'}>
           {signedIn ? <Cloud size={12} /> : <HardDrive size={12} />}
-          {saveError ? <span className="text-red-300">Not saved</span> : saving ? 'Saving…' : signedIn ? 'Saved' : 'This browser'}
+          {saveError ? <span className="text-red-300">Not saved</span> : <span className="hidden sm:inline">{saving ? 'Saving…' : signedIn ? 'Saved' : 'This browser'}</span>}
         </span>
       </PageTitlePanel>
 
@@ -345,7 +425,26 @@ export default function SeasonalObjectives() {
         </div>
       )}
 
-      <DailyRewards superior={state.superior} epic={state.epic} onToggle={toggleReward} onReset={resetRewards} />
+      {optionsOpen && (
+        <OptionsPanel
+          options={options}
+          signedIn={signedIn}
+          onChange={(key, value) => setOptions((o) => ({ ...o, [key]: value }))}
+          onClose={() => setOptionsOpen(false)}
+        />
+      )}
+
+      {rewardsOpen && !rewardPrompt && (
+        <DailyRewards
+          superior={state.superior}
+          epic={state.epic}
+          prompt={false}
+          onToggle={toggleReward}
+          onReset={resetRewards}
+          onCommon={() => setRewardsOpen(false)}
+          onClose={() => setRewardsOpen(false)}
+        />
+      )}
 
       {/* ── My quests ── */}
       <section className="mho-panel flex flex-col gap-3 px-3 py-3">
@@ -434,6 +533,25 @@ export default function SeasonalObjectives() {
 
       <RulesPanel />
 
+      {rewardPrompt && (
+        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Did you get a reward?">
+          <DailyRewards
+            superior={state.superior}
+            epic={state.epic}
+            prompt
+            promptText={rewardPrompt.text}
+            onUndo={() => {
+              rewardPrompt.undo();
+              setRewardPrompt(null);
+            }}
+            onToggle={toggleReward}
+            onReset={resetRewards}
+            onCommon={() => setRewardPrompt(null)}
+            onClose={() => setRewardPrompt(null)}
+          />
+        </div>
+      )}
+
       {toast && (
         <div
           key={toast.id}
@@ -470,8 +588,9 @@ export default function SeasonalObjectives() {
           <MonsterModal
             monster={openMonster}
             open
-            onClose={() => setOpenMonsterId(null)}
-            onOpenMonster={(id) => setOpenMonsterId(id)}
+            initialTab={openMonsterState?.tab}
+            onClose={() => setOpenMonsterState(null)}
+            onOpenMonster={(id, tab) => setOpenMonsterState({ id, tab })}
             monsterIcons={monsterIcons}
           />
         </Suspense>

@@ -72,6 +72,7 @@ export function useInvestigationJourney() {
 
 /** The parts of a study record that count as Investigation Notes studies. */
 export interface StudyCountSource {
+  first_field_hunt?: boolean;
   photo_taken: boolean;
   witnessed_behavior: boolean;
   hunted_10_plus: boolean;
@@ -83,12 +84,13 @@ export interface StudyCountSource {
 
 /**
  * Investigation Notes studies logged for one monster: each finished field study task
- * (photo, behaviour, hunted 10+, crowns, custom goals) plus the Free Hunt Study count.
+ * (first field hunt, photo, behaviour, hunted 10+, crowns, custom goals) plus the Free Hunt Study count.
  * "Unlocked" and "Finished" are states, not studies, so they don't count.
  */
 export function monsterStudyCount(s: StudyCountSource | undefined | null): number {
   if (!s) return 0;
   let c = 0;
+  if (s.first_field_hunt) c++;
   if (s.photo_taken) c++;
   if (s.witnessed_behavior) c++;
   if (s.hunted_10_plus) c++;
@@ -108,6 +110,11 @@ export function totalStudyCount(map: Record<string, StudyCountSource>): number {
 /** The step that unlocks this monster, if it is part of the journey. */
 export function stepUnlocking(steps: JourneyStep[], monsterId: string): JourneyStep | undefined {
   return steps.find((s) => !s.is_grand_prize && s.unlocks_monster_id === monsterId);
+}
+
+/** Whether this monster is on the Investigation Journey (unlocked by a step or needed by one). */
+export function isJourneyMonster(steps: JourneyStep[], monsterId: string): boolean {
+  return steps.some((s) => s.unlocks_monster_id === monsterId || s.studies_monster_id === monsterId);
 }
 
 /** Steps that need studies of this monster (it then shows a Free Hunt Study counter). */

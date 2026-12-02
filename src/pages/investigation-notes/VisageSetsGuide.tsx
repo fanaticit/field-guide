@@ -28,6 +28,7 @@ import { useVisageChallengeActions } from './useVisageChallengeActions';
 import { cn } from '../../lib/utils';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
+import PageTitlePanel from '../../components/layout/PageTitlePanel';
 
 // Shared pill styles that mirror the home page's gold button / panel look
 const ACTIVE_PILL =
@@ -36,7 +37,16 @@ const INACTIVE_PILL = 'text-[var(--text-secondary)] hover:text-white';
 const FIELD_INPUT =
   'w-full border border-[var(--border-subtle)] bg-black/30 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70';
 
+const INTRO_HIDDEN_KEY = 'visage-collection-intro-hidden';
+
 export default function VisageSetsGuide() {
+  const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
+  const toggleIntro = () => {
+    const next = !introHidden;
+    setIntroHidden(next);
+    localStorage.setItem(INTRO_HIDDEN_KEY, next ? '1' : '0');
+  };
+
   const [searchParams] = useSearchParams();
   const mode = searchParams.get('mode');
   const build = searchParams.get('build');
@@ -334,37 +344,37 @@ export default function VisageSetsGuide() {
 
   return (
     <div data-rarity-theme={theme} className="section-theme flex flex-col flex-1 min-h-0 h-full gap-3 p-2 sm:p-3 text-white overflow-hidden">
-      {/* ── Top Bar: Back to Gallery (Left), Centered Title (Center), Controls (Right) ── */}
+      {/* ── Top Bar: PageTitlePanel with description, hide/show, and controls ── */}
       <div className="relative z-20 shrink-0">
-        <div className="mho-panel mho-card-rarity flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2.5 shadow-xl">
-          {/* Left: Back to Gallery */}
-          <div className="order-1 flex items-center shrink-0">
+        <PageTitlePanel
+          backButton={
             <Link
               to="/gallery"
               className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
               title="Back to Gallery"
+              aria-label="Back to Gallery"
             >
               <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
               <span className="hidden sm:inline">Back to Gallery</span>
-              <span className="sm:hidden">Gallery</span>
             </Link>
-          </div>
+          }
+          icon="/img/ui/Visage%20Icon.png"
+          title="Visage Collection"
+          hidden={introHidden}
+          onToggleHidden={toggleIntro}
+          description={
+            <>
+              Track the Visage cards you own. Browse <span className="text-mh-slate-200 font-semibold">By Monster</span> or{' '}
+              <span className="text-mh-slate-200 font-semibold">By Set</span>, search by monster, set name or core
+              effect, and filter by rarity or set completion. Record the rarity and quantity of each card you collect,
+              or send missing cards to your challenges. The badge shows your overall progress and rarity breakdown. Use{' '}
+              <span className="text-mh-slate-200 font-semibold">New Visage Build</span> to assemble a 5-card set from
+              your collection.
+            </>
+          }
+        >
+          <div className="flex items-center gap-2 sm:gap-3 justify-end shrink-0">
 
-          {/* Center: Visage Collection Title with Icon */}
-          <div className="order-2 flex-1 flex items-center justify-center min-w-0">
-            <h1 className="inline-flex items-center gap-2 font-display text-sm sm:text-base md:text-lg font-bold tracking-wide text-white uppercase whitespace-nowrap">
-              <img
-                src="/img/ui/Visage%20Icon.png"
-                alt=""
-                draggable={false}
-                className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 object-contain"
-              />
-              <span>Visage Collection</span>
-            </h1>
-          </div>
-
-          {/* Right: Collected Info & New Visage Build button */}
-          <div className="order-3 flex items-center gap-2 sm:gap-3 justify-end shrink-0 ml-auto sm:ml-0">
             {isLoading && <Loader2 size={14} className="animate-spin text-[var(--theme-accent)] shrink-0" />}
 
             {/* Collected Info */}
@@ -478,37 +488,22 @@ export default function VisageSetsGuide() {
               </div>
             </div>
 
-            {/* "New Visage Build" button (desktop) */}
-            <div className="hidden sm:block shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  builder.reset();
-                  navigate('/gallery/set');
-                }}
-                className="btn-mho-gold shrink-0 !px-3 !py-1.5 !text-xs flex items-center gap-1.5 font-bold"
-              >
-                <Plus size={15} />
-                <span>New Visage Build</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2 (Mobile only): "New Visage Build" button centered */}
-          <div className="order-4 sm:hidden w-full flex justify-center pt-1 border-t border-white/5">
+            {/* "New Visage Build" button (icon-only on mobile) */}
             <button
               type="button"
               onClick={() => {
                 builder.reset();
                 navigate('/gallery/set');
               }}
-              className="btn-mho-gold w-full !py-1.5 !text-xs flex items-center justify-center gap-1.5 font-bold"
+              className="btn-mho-gold shrink-0 !px-2.5 sm:!px-3 !py-1.5 !text-xs flex items-center gap-1.5 font-bold"
+              title="New Visage Build"
+              aria-label="New Visage Build"
             >
               <Plus size={15} />
-              <span>New Visage Build</span>
+              <span className="hidden sm:inline">New Visage Build</span>
             </button>
           </div>
-        </div>
+        </PageTitlePanel>
       </div>
 
       {/* ── Main Book Container ── */}

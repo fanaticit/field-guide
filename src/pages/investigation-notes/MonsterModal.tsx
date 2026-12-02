@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // MonsterModal — Detailed Monster View & Study Progress Tracker
 // ─────────────────────────────────────────────────────────────
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X,
@@ -55,14 +55,36 @@ import {
   monsterStudyCount,
   stepUnlocking,
   stepsNeedingStudiesOf,
+  isJourneyMonster,
 } from '../../hooks/useInvestigationJourney';
+
+export type MonsterModalTab =
+  | 'all'
+  | 'study'
+  | 'challenges'
+  | 'hitzones'
+  | 'stats'
+  | 'weapons'
+  | 'visages';
+
+export const MONSTER_MODAL_TABS: readonly MonsterModalTab[] = [
+  'all',
+  'study',
+  'challenges',
+  'hitzones',
+  'stats',
+  'weapons',
+  'visages',
+];
 
 interface Props {
   monster: DBMonster | null;
   open: boolean;
   onClose: () => void;
+  /** Tab to select when the modal opens (defaults to 'all') */
+  initialTab?: MonsterModalTab;
   /** Open another monster (e.g. the one whose studies unlock this one) */
-  onOpenMonster?: (monsterId: string) => void;
+  onOpenMonster?: (monsterId: string, tab?: MonsterModalTab) => void;
   /** Monster id → icon, for the "How to unlock" pop-up */
   monsterIcons?: Map<string, string | null>;
 }
@@ -119,7 +141,55 @@ const ELEMENT_LABELS: Record<string, string> = {
   stun: 'Stun',
 };
 
-export default function MonsterModal({ monster, open, onClose, onOpenMonster, monsterIcons }: Props) {
+const CHALLENGE_TYPE_META: Record<string, { label: string; cls: string }> = {
+  armour_piece: { label: 'Armour', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+  weapon:       { label: 'Weapon', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' },
+  visage_set:   { label: 'Visage Card', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+  full_build:   { label: 'Build', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+  adventurer:   { label: 'Adventurer', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  buddy:        { label: 'Buddy', cls: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+  meal:         { label: 'Meal', cls: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
+};
+
+const VISAGE_RARITY_NAMES = ['Unowned', 'Fine', 'Rare', 'Epic', 'Superior'];
+
+function formatChallengeTitle(c: HunterChallenge, fallbackMonsterName: string): string {
+  const cap = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+  if (c.challenge_type === 'armour_piece') {
+    const base = c.set_name || fallbackMonsterName;
+    const variant = c.set_variant ? ` (${cap(c.set_variant)})` : '';
+    const slot = c.armour_slot ? ` · ${cap(c.armour_slot)}` : '';
+    return `${base}${variant}${slot}`;
+  }
+  if (c.challenge_type === 'weapon') {
+    const base = c.set_name || c.notes || fallbackMonsterName;
+    const wType = c.weapon_type_id ? ` · ${cap(c.weapon_type_id)}` : '';
+    return `${base}${wType}`;
+  }
+  if (c.challenge_type === 'visage_set') {
+    const base = c.set_name || fallbackMonsterName;
+    const ink = c.ink_type ? ` · ${cap(c.ink_type)} Ink` : '';
+    return `${base}${ink}`;
+  }
+  return c.set_name || c.notes || fallbackMonsterName;
+}
+
+function formatChallengeProgress(c: HunterChallenge): string | null {
+  if (c.challenge_type === 'visage_set') {
+    const cur = VISAGE_RARITY_NAMES[c.current_rarity] ?? `Tier ${c.current_rarity}`;
+    const goal = VISAGE_RARITY_NAMES[c.craft_rarity] ?? `Tier ${c.craft_rarity}`;
+    return `${cur} → ${goal}`;
+  }
+  if (c.challenge_type === 'armour_piece' || c.challenge_type === 'weapon') {
+    if (c.status === 'crafting') {
+      return `Forge Rarity ${c.craft_rarity}`;
+    }
+    return `Rarity ${c.current_rarity} → ${c.max_rarity}`;
+  }
+  return null;
+}
+
+export default function MonsterModal({ monster, open, onClose, initialTab, onOpenMonster, monsterIcons }: Props) {
   const navigate = useNavigate();
   const { user, profile } = useAuthStore();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -200,9 +270,47 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
     return linkedVisageItems.filter((item) => isCollected(item.card.id, item.ink)).length;
   }, [linkedVisageItems, isCollected]);
 
+  // Active (non-study) Hunter's Challenges linked to this monster
+  const linkedChallenges = useMemo(() => {
+    if (!monster) return [];
+    const monsterNameLower = (monster.name || '').toLowerCase().trim();
+    const linkedVisageIds = new Set(linkedVisageItems.map((i) => i.card.id));
+    const linkedWeaponIds = new Set(linkedWeapons.map((w) => w.id));
+
+    return challenges.filter((c) => {
+      if (c.challenge_type === 'monster') return false;
+      if (c.status === 'abandoned' || c.status === 'completed') return false;
+      if (c.monster_id && c.monster_id === monster.id) return true;
+      if (monsterNameLower && c.monster_name && c.monster_name.toLowerCase().trim() === monsterNameLower) return true;
+      if (c.visage_id && linkedVisageIds.has(c.visage_id)) return true;
+      if (c.weapon_id && linkedWeaponIds.has(c.weapon_id)) return true;
+      return false;
+    });
+  }, [challenges, monster, linkedVisageItems, linkedWeapons]);
+
   // Section tab navigation & filters
-  const [activeTab, setActiveTab] = useState<'all' | 'study' | 'hitzones' | 'stats' | 'weapons' | 'visages'>('all');
+  const [activeTab, setActiveTab] = useState<MonsterModalTab>(initialTab ?? 'all');
   const [contentFilter, setContentFilter] = useState<string>('all');
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
+
+  // Sync active tab & scroll position when opened or switched to another monster / requested tab
+  useEffect(() => {
+    if (!open) return;
+    const requested = initialTab ?? 'all';
+    const isSmallMonster = monster?.tier === 'small';
+    setActiveTab(isSmallMonster && requested === 'study' ? 'all' : requested);
+    setContentFilter('all');
+    setHeaderCollapsed(false);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [open, monster?.id, monster?.tier, initialTab]);
+
+  const handleModalScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const collapsed = e.currentTarget.scrollTop > 110;
+    setHeaderCollapsed((prev) => (prev === collapsed ? prev : collapsed));
+  }, []);
 
   // Hitzones & Levels queries
   const { data: hitzones = [], isLoading: isLoadingHitzones } = useMonsterHitzones(monster?.id);
@@ -248,6 +356,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
   // Investigation Journey: how this monster is unlocked, and which steps need its studies
   const unlockStep = stepUnlocking(journey, monster.id);
   const studyNeeds = stepsNeedingStudiesOf(journey, monster.id);
+  const onJourney = isJourneyMonster(journey, monster.id);
   const requiredStudies = unlockStep?.studies_monster_id ? monsterStudyCount(studyMap[unlockStep.studies_monster_id]) : 0;
   const requiredIcon = unlockStep?.studies_monster_id ? monsterIcons?.get(unlockStep.studies_monster_id) : null;
   const tierCfg = TIER_CONFIG[monster.tier] ?? { label: monster.tier, cls: 'rarity-1' };
@@ -348,6 +457,14 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
   };
 
   // Study progress metrics
+  const firstFieldHuntTask = {
+    key: 'first_field_hunt' as StandardStudyKey,
+    label: 'Hunt in field for the first time',
+    icon: Crosshair,
+    desc: 'Hunted this monster out in the field — counts as a study towards the next Investigation Journey step',
+    badge: 'Journey',
+  };
+
   const standardTasksList: {
     key: StandardStudyKey;
     label: string;
@@ -363,6 +480,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
           imgIcon: '/img/ui/lock.png',
           desc: 'Encountered and registered in Field Guide',
         },
+        ...(onJourney ? [firstFieldHuntTask] : []),
       ]
     : [
         {
@@ -371,6 +489,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
           imgIcon: '/img/ui/lock.png',
           desc: 'Encountered and registered in Field Guide',
         },
+        ...(onJourney ? [firstFieldHuntTask] : []),
         {
           key: 'photo_taken',
           label: 'Photo Taken',
@@ -438,8 +557,55 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
           onClick={(e) => e.stopPropagation()}
           className="relative flex flex-col w-full max-w-5xl max-h-[92vh] overflow-hidden rounded-2xl border border-mh-slate-750 bg-mh-slate-900 shadow-2xl"
         >
+          {/* Compact Sticky Header (appears when scrolled past the full banner) */}
+          <div
+            aria-hidden={!headerCollapsed}
+            className={cn(
+              'absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-3 border-b border-mh-slate-800 bg-mh-slate-950/95 px-3 sm:px-5 py-2 shadow-lg backdrop-blur-md transition-all duration-200',
+              headerCollapsed
+                ? 'translate-y-0 opacity-100'
+                : '-translate-y-full opacity-0 pointer-events-none',
+            )}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center">
+                {monster.icon ? (
+                  <img
+                    src={monster.icon}
+                    alt={monster.name}
+                    className="h-full w-full object-contain filter drop-shadow"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <Footprints size={20} className="text-mh-slate-500" />
+                )}
+              </div>
+              <h2 className="font-display text-sm sm:text-base font-black text-white truncate">
+                {monster.name}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              tabIndex={headerCollapsed ? 0 : -1}
+              className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 p-1.5 text-mh-slate-400 hover:bg-mh-slate-700 hover:text-white transition-colors shrink-0"
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          {/* Single Scrollable Container (full header scrolls out naturally; compact header takes over) */}
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleModalScroll}
+            className="flex-1 overflow-y-auto"
+          >
           {/* Header Banner with sketch backdrop */}
-          <div className="relative shrink-0 overflow-hidden border-b border-mh-slate-800 bg-gradient-to-r from-mh-slate-950 via-mh-slate-900 to-mh-slate-950 p-4 sm:p-6">
+          <div className="relative overflow-hidden border-b border-mh-slate-800 bg-gradient-to-r from-mh-slate-950 via-mh-slate-900 to-mh-slate-950 p-4 sm:p-6">
             {/* Sketch Background if available */}
             {monster.sketch && (
               <div className="pointer-events-none absolute inset-0 -z-0 opacity-20 overflow-hidden">
@@ -567,8 +733,8 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
             </div>
           </div>
 
-          {/* Modal Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          {/* Modal Body */}
+          <div className="p-4 sm:p-6 space-y-6">
             {/* Navigation Tabs Bar */}
             <div className="flex flex-wrap items-center gap-1.5 border-b border-mh-slate-800/80 pb-2">
               <button
@@ -598,6 +764,26 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                   <span>Study Progress</span>
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setActiveTab('challenges')}
+                className={cn(
+                  'px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5',
+                  activeTab === 'challenges'
+                    ? 'bg-mh-gold-500 text-slate-950 shadow-md'
+                    : 'text-mh-slate-400 hover:text-white hover:bg-mh-slate-800',
+                )}
+              >
+                <img
+                  src="/img/ui/Challenge%20Icon.png"
+                  alt=""
+                  className="h-3.5 w-3.5 object-contain shrink-0"
+                  draggable={false}
+                />
+                <span>
+                  Challenges {linkedChallenges.length > 0 && `(${linkedChallenges.length})`}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('hitzones')}
@@ -655,6 +841,134 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                 </button>
               )}
             </div>
+
+            {/* ── Current Challenges Summary (excludes Study Progress tasks) ── */}
+            {(activeTab === 'challenges' || (activeTab === 'all' && linkedChallenges.length > 0)) && (
+              <div className="rounded-2xl border border-amber-500/30 bg-mh-slate-950/80 p-4 sm:p-5 space-y-3.5 shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mh-slate-800/80 pb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 border border-amber-500/30 p-1">
+                      <img
+                        src="/img/ui/Challenge%20Icon.png"
+                        alt=""
+                        className="h-full w-full object-contain"
+                        draggable={false}
+                      />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-sm font-bold text-white tracking-wide flex items-center gap-2">
+                        <span>Current Challenges</span>
+                        <span className="text-[10px] font-normal text-mh-slate-400 bg-mh-slate-900 border border-mh-slate-800 px-2 py-0.5 rounded-full">
+                          {linkedChallenges.length} active
+                        </span>
+                      </h3>
+                      <p className="text-[11px] text-mh-slate-400">
+                        Active armour, weapon, and Visage Card goals linked to {monster.name}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      navigate('/challenges');
+                    }}
+                    className="flex items-center gap-1 text-[11px] font-semibold text-mh-gold-400 hover:text-mh-gold-300 transition-colors"
+                  >
+                    <span>Open Hunter&apos;s Challenges</span>
+                    <ExternalLink size={11} />
+                  </button>
+                </div>
+
+                {!user ? (
+                  <div className="rounded-xl border border-dashed border-mh-slate-800 bg-mh-slate-900/40 p-5 text-center space-y-2">
+                    <p className="text-xs text-mh-slate-400">
+                      Sign in to see your active Hunter&apos;s Challenges linked to {monster.name}.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLoginModalOpen(true)}
+                      className="rounded-xl bg-mh-gold-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-mh-gold-400 transition-colors"
+                    >
+                      Sign in
+                    </button>
+                  </div>
+                ) : linkedChallenges.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-mh-slate-800 bg-mh-slate-900/40 p-5 text-center text-xs text-mh-slate-400">
+                    No active armour, weapon, or Visage Card challenges are linked to {monster.name} right now.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {linkedChallenges.map((c) => {
+                      const typeMeta = CHALLENGE_TYPE_META[c.challenge_type] ?? {
+                        label: c.challenge_type.replace(/_/g, ' '),
+                        cls: 'bg-mh-slate-800 text-mh-slate-300 border-mh-slate-700',
+                      };
+                      const title = formatChallengeTitle(c, monster.name);
+                      const progress = formatChallengeProgress(c);
+                      const thumb = c.piece_image || c.set_icon || monster.icon;
+                      const statusCls =
+                        c.status === 'upgrading'
+                          ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                      const statusLabel = c.status === 'upgrading' ? 'Upgrading' : 'Crafting';
+                      const showNotes = Boolean(c.notes && c.notes.trim() && c.notes.trim() !== title);
+
+                      return (
+                        <div
+                          key={c.id}
+                          className="flex items-start gap-3 rounded-xl border border-mh-slate-800 bg-mh-slate-900/70 p-3 hover:border-mh-gold-500/40 transition-colors"
+                        >
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-mh-slate-800 bg-mh-slate-950/80 p-1">
+                            {thumb ? (
+                              <img
+                                src={thumb}
+                                alt={title}
+                                className="h-full w-full object-contain"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            ) : (
+                              <Target size={18} className="text-mh-slate-500" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className={cn('rounded border px-1.5 py-px text-[9px] font-bold uppercase tracking-wider', typeMeta.cls)}>
+                                {typeMeta.label}
+                              </span>
+                              <span className={cn('rounded border px-1.5 py-px text-[9px] font-bold uppercase tracking-wider', statusCls)}>
+                                {statusLabel}
+                              </span>
+                              {progress && (
+                                <span className="rounded border border-mh-slate-750 bg-mh-slate-950 px-1.5 py-px text-[9px] font-mono font-bold text-mh-gold-300">
+                                  {progress}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-mh-slate-100 leading-snug break-words">
+                              {title}
+                            </p>
+                            {c.missing_material && (
+                              <p className="text-[10px] text-rose-300/90 leading-snug">
+                                Needs: <span className="font-semibold">{c.missing_material}</span>
+                                {c.missing_material_activity ? ` (${c.missing_material_activity})` : ''}
+                              </p>
+                            )}
+                            {showNotes && (
+                              <p className="text-[10px] text-mh-slate-400 leading-snug line-clamp-2">
+                                {c.notes}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* ── Study Progress Section (Hidden for Small Monsters) ── */}
             {!isSmall && (activeTab === 'all' || activeTab === 'study') && (
@@ -750,7 +1064,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                     <div
                       key={task.key}
                       className={cn(
-                        'group flex items-center justify-between gap-3 rounded-xl border p-2.5 sm:p-3 transition-colors',
+                        'group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 rounded-xl border p-2.5 sm:p-3 transition-colors',
                         isChecked
                           ? 'border-emerald-500/30 bg-emerald-950/15'
                           : 'border-mh-slate-800 bg-mh-slate-900/60 hover:bg-mh-slate-850',
@@ -827,8 +1141,8 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                         </div>
                       </button>
 
-                      {/* Right action: Send to / Track in Challenges (pop-up with projects) */}
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      {/* Right action: Send to / Track in Challenges (moves to next row on narrow views) */}
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 pl-8 sm:pl-0">
                         {task.key === 'unlocked' && unlockStep && (
                           <>
                             {/* The monster studies this unlock needs, when the window has room */}
@@ -836,6 +1150,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                               step={unlockStep}
                               monsterStudies={requiredStudies}
                               monsterIcon={requiredIcon}
+                              onOpenMonster={onOpenMonster}
                               className="hidden md:flex"
                             />
                             <HowToUnlockButton
@@ -878,7 +1193,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                     <div
                       key={ct.id}
                       className={cn(
-                        'group flex items-center justify-between gap-3 rounded-xl border p-2.5 sm:p-3 transition-colors',
+                        'group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 rounded-xl border p-2.5 sm:p-3 transition-colors',
                         ct.completed
                           ? 'border-emerald-500/30 bg-emerald-950/15'
                           : 'border-mh-slate-800 bg-mh-slate-900/60 hover:bg-mh-slate-850',
@@ -915,7 +1230,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                         </div>
                       </button>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center justify-end gap-2 shrink-0 pl-8 sm:pl-0">
                         <SendToChallengesButton
                           userId={user?.id}
                           challenge={linkedChallenge ?? null}
@@ -1342,6 +1657,7 @@ export default function MonsterModal({ monster, open, onClose, onOpenMonster, mo
                 </div>
               </div>
             )}
+          </div>
           </div>
         </div>
       </div>

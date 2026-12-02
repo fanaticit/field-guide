@@ -33,12 +33,11 @@ export function WeaknessChips({ monsterId }: { monsterId: string }) {
         <span
           key={el}
           className={cn(
-            'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[15px] font-bold leading-none',
+            'inline-flex items-center rounded-md border p-0.5 leading-none',
             ELEMENT_COLOURS[el] ?? 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-300',
           )}
         >
-          <ElementIcon element={el} size={16} />
-          {label(el)}
+          <ElementIcon element={el} size={24} alt={label(el)} />
         </span>
       ))}
     </span>
@@ -47,17 +46,27 @@ export function WeaknessChips({ monsterId }: { monsterId: string }) {
 
 export const JOURNEY_LINK = '/challenges/monsters?journey=1';
 
-/** Challenges icon: the hunter has an active challenge for this monster */
+/** Challenges icon: the hunter has an active challenge for this monster — click to open the Challenges tab */
 export function ChallengeBadge({ monsterId, className }: { monsterId: string; className?: string }) {
-  const list = useMonsterInfo().challenges(monsterId);
+  const { challenges, open } = useMonsterInfo();
+  const list = challenges(monsterId);
   if (list.length === 0) return null;
   return (
-    <span
-      className={cn('pointer-events-none absolute z-10 flex items-center justify-center rounded-full bg-black/70 ring-1 ring-white/30', className)}
-      title={`In your Challenges: ${list.join(', ')}`}
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        open(monsterId, 'challenges');
+      }}
+      className={cn(
+        'absolute z-20 flex items-center justify-center rounded-full bg-black/75 ring-1 ring-white/30 transition-transform hover:scale-125 hover:ring-mh-gold-400',
+        className,
+      )}
+      title={`In your Challenges: ${list.join(', ')} — click to view`}
+      aria-label={`View Challenges for this monster: ${list.join(', ')}`}
     >
-      <img src="/img/ui/Challenge%20Icon.png" alt="In your Challenges" className="h-full w-full object-contain" draggable={false} />
-    </span>
+      <img src="/img/ui/Challenge%20Icon.png" alt="" className="h-full w-full object-contain" draggable={false} />
+    </button>
   );
 }
 
@@ -79,11 +88,14 @@ export function JourneyBadge({ monsterId, className }: { monsterId: string; clas
 }
 
 /**
- * A target monster as its Visage Card, in the rarity the hunter owns (greyed out if not collected).
- * Tap the card to open the monster. Badges: Challenges (top right), Investigation Journey (bottom left).
+ * A target monster.
+ *   Track Visage Collection on:  its Visage Card in the rarity you own (greyed out if not collected);
+ *                                tap → the monster window's Visage tab.
+ *   Off:                         just the monster icon; tap → the monster (Challenges tab if tracking them).
+ * Badges: Challenges (top right), Investigation Journey (bottom left) — each only when that option is on.
  */
 export function TargetCard({ monster }: { monster: MonsterLite }) {
-  const { open, visage, challenges } = useMonsterInfo();
+  const { open, openMonster, trackVisage, visage, challenges } = useMonsterInfo();
   const v = visage(monster.id);
   const owned = Boolean(v?.best);
   const ch = challenges(monster.id);
@@ -92,16 +104,20 @@ export function TargetCard({ monster }: { monster: MonsterLite }) {
     <div className="relative w-11 shrink-0">
       <button
         type="button"
-        onClick={() => open(monster.id)}
+        onClick={() => (trackVisage ? open(monster.id, 'visages') : openMonster(monster.id))}
         title={tip}
         aria-label={tip}
         className="block w-full rounded-md transition-transform hover:scale-110 active:scale-95"
       >
-        <VisageIcon
-          visage={{ name: monster.name, monster_icon: monster.icon }}
-          rarity={v?.best ?? 'fine'}
-          className={cn(!owned && 'opacity-45 grayscale')}
-        />
+        {trackVisage ? (
+          <VisageIcon
+            visage={{ name: monster.name, monster_icon: monster.icon }}
+            rarity={v?.best ?? 'fine'}
+            className={cn(!owned && 'opacity-45 grayscale')}
+          />
+        ) : (
+          <img src={monster.icon ?? undefined} alt={monster.name} className="aspect-square w-full object-contain" draggable={false} />
+        )}
       </button>
       <ChallengeBadge monsterId={monster.id} className="-right-1 -top-1 h-5 w-5 p-0.5" />
       <JourneyBadge monsterId={monster.id} className="-bottom-1 -left-1 h-5 w-5 p-0.5" />

@@ -49,6 +49,8 @@ export interface MonsterPage {
     icon: string | null;
     is_variant: boolean;
     is_radiant: boolean;
+    /** Field guide description (ecology & hunting tips) */
+    description: string | null;
   };
   parent: LinkRef | null;
   variants: LinkRef[];
@@ -576,6 +578,7 @@ export class PublicDataSource {
         icon: str(listedRow.icon),
         is_variant: bool(listedRow.is_variant),
         is_radiant: bool(listedRow.is_radiant),
+        description: str(listedRow.notes),
       },
       parent: await this.ref('monsters', str(listedRow.parent_id)),
       variants: monsters.rows

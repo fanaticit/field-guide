@@ -135,6 +135,20 @@ export function MonsterDetail({ page }: { page: MonsterPage }) {
         />
       </Section>
 
+      {m.description && (
+        <Section title={`About ${m.name}`} id="description">
+          {m.description
+            .split(/\n+/)
+            .map((para) => para.trim())
+            .filter(Boolean)
+            .map((para, i) => (
+              <p key={i} className="mb-3 text-sm leading-relaxed text-mh-slate-200 last:mb-0">
+                {para}
+              </p>
+            ))}
+        </Section>
+      )}
+
       {page.hitzones.length > 0 && (
         <Section title={`${m.name} hitzones`} id="hitzones">
           <p className="mb-2 text-xs text-mh-slate-400">

@@ -182,11 +182,14 @@ export default function MonsterGridCard({
     study.giant_crown,
   ]);
 
+  const onJourney = Boolean(journey?.unlockStep || (journey?.studyNeeds.length ?? 0) > 0);
+
   // Overall completion count
   const completedCount = useMemo(() => {
     if (isSmall) return 0;
     if (isElder) {
       let c = study.unlocked ? 1 : 0;
+      if (onJourney && study.first_field_hunt) c++;
       study.custom_tasks.forEach((t) => {
         if (t.completed) c++;
       });
@@ -194,6 +197,7 @@ export default function MonsterGridCard({
     }
     let c = 0;
     if (study.unlocked) c++;
+    if (onJourney && study.first_field_hunt) c++;
     if (study.photo_taken) c++;
     if (study.witnessed_behavior) c++;
     if (study.hunted_10_plus) c++;
@@ -204,13 +208,11 @@ export default function MonsterGridCard({
       if (t.completed) c++;
     });
     return c;
-  }, [isSmall, isElder, study]);
+  }, [isSmall, isElder, study, onJourney]);
 
   const totalTasks = isSmall
     ? 0
-    : isElder
-    ? 1 + study.custom_tasks.length
-    : 7 + study.custom_tasks.length;
+    : (isElder ? 1 : 7) + (onJourney ? 1 : 0) + study.custom_tasks.length;
 
   return (
     <div
@@ -359,6 +361,16 @@ export default function MonsterGridCard({
                       />
                     )}
                   />
+
+                  {/* Investigation Journey monsters: first field hunt counts as a study */}
+                  {onJourney && (
+                    <TaskRow
+                      label="Hunt in field for the first time"
+                      lucideIcon={<Target size={12} className="text-sky-400" />}
+                      completed={study.first_field_hunt}
+                      onClick={() => onToggleStandardTask(monster.id, 'first_field_hunt', isElder)}
+                    />
+                  )}
 
                   {/* Standard large monsters tasks (hidden for Elders) */}
                   {!isElder && (

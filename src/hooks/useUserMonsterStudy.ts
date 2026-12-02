@@ -5,7 +5,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
-import { useInvestigationJourney, monstersToAutoUnlock } from './useInvestigationJourney';
+import { useInvestigationJourney, monstersToAutoUnlock, isJourneyMonster } from './useInvestigationJourney';
 
 const STORAGE_KEY = 'field-guide-user-monster-study-v1';
 /** Monsters the Investigation Journey has already ticked "Unlocked" on (so a manual untick sticks) */
@@ -41,6 +41,8 @@ export interface CustomStudyTask {
 export interface MonsterStudyRecord {
   monster_id: string;
   unlocked: boolean;
+  /** Investigation Journey monsters: hunted in the field for the first time (counts as a study) */
+  first_field_hunt: boolean;
   photo_taken: boolean;
   witnessed_behavior: boolean;
   hunted_10_plus: boolean;
@@ -54,6 +56,7 @@ export interface MonsterStudyRecord {
 
 export type StandardStudyKey =
   | 'unlocked'
+  | 'first_field_hunt'
   | 'photo_taken'
   | 'witnessed_behavior'
   | 'hunted_10_plus'
@@ -64,6 +67,7 @@ export type StandardStudyKey =
 const DEFAULT_RECORD = (monsterId: string): MonsterStudyRecord => ({
   monster_id: monsterId,
   unlocked: false,
+  first_field_hunt: false,
   photo_taken: false,
   witnessed_behavior: false,
   hunted_10_plus: false,
@@ -128,6 +132,7 @@ export function useUserMonsterStudy() {
         map[row.monster_id] = {
           monster_id: row.monster_id,
           unlocked: Boolean(row.unlocked),
+          first_field_hunt: Boolean((row as { first_field_hunt?: boolean }).first_field_hunt),
           photo_taken: Boolean(row.photo_taken),
           witnessed_behavior: Boolean(row.witnessed_behavior),
           hunted_10_plus: Boolean(row.hunted_10_plus),
@@ -160,13 +165,20 @@ export function useUserMonsterStudy() {
             finished: record.finished,
             custom_tasks: record.custom_tasks,
             free_hunt_studies: record.free_hunt_studies ?? 0,
+            first_field_hunt: record.first_field_hunt ?? false,
             updated_at: new Date().toISOString(),
       };
       let { error } = await upsert(row);
-      // Before the free_hunt_studies migration is applied, save without it
-      if (error && (error.code === 'PGRST204' || error.code === '42703' || /free_hunt_studies/.test(error.message ?? ''))) {
-        const { free_hunt_studies: _f, ...rest } = row;
+      // Before the first_field_hunt / free_hunt_studies migrations are applied, save without them
+      const missingColumn = () =>
+        Boolean(error && (error.code === 'PGRST204' || error.code === '42703' || /first_field_hunt|free_hunt_studies/.test(error.message ?? '')));
+      if (missingColumn()) {
+        const { first_field_hunt: _ffh, ...rest } = row;
         ({ error } = await upsert(rest));
+        if (missingColumn()) {
+          const { free_hunt_studies: _f, ...older } = rest;
+          ({ error } = await upsert(older));
+        }
       }
       if (error) throw error;
     },
@@ -238,6 +250,7 @@ export function useUserMonsterStudy() {
   const toggleStandardTask = useCallback(
     async (monsterId: string, taskKey: StandardStudyKey, isElder: boolean = false) => {
       const current = getMonsterStudy(monsterId);
+      const onJourney = isJourneyMonster(journey, monsterId);
       let updated: MonsterStudyRecord;
 
       if (taskKey === 'finished') {
@@ -247,6 +260,7 @@ export function useUserMonsterStudy() {
           updated = {
             ...current,
             unlocked: true,
+            first_field_hunt: onJourney ? true : current.first_field_hunt,
             photo_taken: !isElder,
             witnessed_behavior: !isElder,
             hunted_10_plus: !isElder,
@@ -270,22 +284,25 @@ export function useUserMonsterStudy() {
         };
 
         if (isElder) {
-          // Elder dragons only have Unlocked study progress
+          // Elder dragons only have Unlocked (+ first_field_hunt if on the journey)
+          const allStandard =
+            updated.unlocked && (!onJourney || updated.first_field_hunt);
           const allCustom = updated.custom_tasks.every((t) => t.completed);
-          if (taskKey === 'unlocked') {
-            updated.finished = nextVal && allCustom;
+          if (allStandard && allCustom) {
+            updated.finished = true;
           } else if (!nextVal && current.finished) {
             updated.finished = false;
           }
         } else {
           // Standard large monsters
           const allStandard =
-            (taskKey === 'unlocked' ? nextVal : updated.unlocked) &&
-            (taskKey === 'photo_taken' ? nextVal : updated.photo_taken) &&
-            (taskKey === 'witnessed_behavior' ? nextVal : updated.witnessed_behavior) &&
-            (taskKey === 'hunted_10_plus' ? nextVal : updated.hunted_10_plus) &&
-            (taskKey === 'miniature_crown' ? nextVal : updated.miniature_crown) &&
-            (taskKey === 'giant_crown' ? nextVal : updated.giant_crown);
+            updated.unlocked &&
+            (!onJourney || updated.first_field_hunt) &&
+            updated.photo_taken &&
+            updated.witnessed_behavior &&
+            updated.hunted_10_plus &&
+            updated.miniature_crown &&
+            updated.giant_crown;
           const allCustom = updated.custom_tasks.every((t) => t.completed);
 
           if (allStandard && allCustom) {
@@ -298,17 +315,19 @@ export function useUserMonsterStudy() {
 
       await commit(updated);
     },
-    [getMonsterStudy, commit],
+    [getMonsterStudy, commit, journey],
   );
 
   const setFinished = useCallback(
     async (monsterId: string, finished: boolean, isElder: boolean = false) => {
       const current = getMonsterStudy(monsterId);
+      const onJourney = isJourneyMonster(journey, monsterId);
       let updated: MonsterStudyRecord;
       if (finished) {
         updated = {
           ...current,
           unlocked: true,
+          first_field_hunt: onJourney ? true : current.first_field_hunt,
           photo_taken: !isElder,
           witnessed_behavior: !isElder,
           hunted_10_plus: !isElder,
@@ -326,7 +345,7 @@ export function useUserMonsterStudy() {
       }
       await commit(updated);
     },
-    [getMonsterStudy, commit],
+    [getMonsterStudy, commit, journey],
   );
 
   const addCustomTask = useCallback(
@@ -353,11 +372,13 @@ export function useUserMonsterStudy() {
   const toggleCustomTask = useCallback(
     async (monsterId: string, taskId: string) => {
       const current = getMonsterStudy(monsterId);
+      const onJourney = isJourneyMonster(journey, monsterId);
       const updatedTasks = current.custom_tasks.map((t) =>
         t.id === taskId ? { ...t, completed: !t.completed } : t,
       );
       const allStandard =
         current.unlocked &&
+        (!onJourney || current.first_field_hunt) &&
         current.photo_taken &&
         current.witnessed_behavior &&
         current.hunted_10_plus &&
@@ -373,7 +394,7 @@ export function useUserMonsterStudy() {
       };
       await commit(updated);
     },
-    [getMonsterStudy, commit],
+    [getMonsterStudy, commit, journey],
   );
 
   const deleteCustomTask = useCallback(

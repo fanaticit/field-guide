@@ -13,6 +13,13 @@ import type { JourneyNode } from '../../hooks/useInvestigationJourney';
 
 // ── Bar ──────────────────────────────────────────────────────
 
+export interface JourneyNextNeed {
+  have: number;
+  need: number;
+  monsterId: string;
+  monsterName: string;
+}
+
 export function JourneyBar({
   active,
   onToggle,
@@ -20,6 +27,7 @@ export function JourneyBar({
   signedIn,
   path,
   nextNeed,
+  onOpenMonster,
   hiddenByFilters,
   onClearFilters,
 }: {
@@ -28,14 +36,33 @@ export function JourneyBar({
   spoilers: boolean;
   signedIn: boolean;
   path: JourneyNode[];
-  /** Studies still needed for the next unlock, e.g. "2/5 studies of Radiant Paolumu" */
-  nextNeed: string | null;
+  /** Studies still needed for the next unlock, e.g. 2/5 studies of Radiant Paolumu */
+  nextNeed: JourneyNextNeed | null;
+  onOpenMonster?: (monsterId: string) => void;
   hiddenByFilters: number;
   onClearFilters: () => void;
 }) {
   if (!path.length) return null;
   const unlocked = path.filter((n) => n.state === 'unlocked' || n.state === 'current').length;
   const next = path.find((n) => n.state === 'next');
+
+  const needFragment = nextNeed ? (
+    <>
+      {' · '}
+      {Math.min(nextNeed.have, nextNeed.need)}/{nextNeed.need} studies of{' '}
+      {onOpenMonster ? (
+        <button
+          type="button"
+          onClick={() => onOpenMonster(nextNeed.monsterId)}
+          className="font-semibold text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white"
+        >
+          {nextNeed.monsterName}
+        </button>
+      ) : (
+        nextNeed.monsterName
+      )}
+    </>
+  ) : null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -82,8 +109,8 @@ export function JourneyBar({
         <span className="text-[11px] text-mh-slate-300">
           {next
             ? spoilers
-              ? <>Next: <span className="font-semibold text-sky-300">{next.name}</span>{nextNeed ? ` · ${nextNeed}` : ''}</>
-              : <>Next unlock hidden{nextNeed ? ` · ${nextNeed}` : ''} — turn spoilers on to see it</>
+              ? <>Next: <span className="font-semibold text-sky-300">{next.name}</span>{needFragment}</>
+              : <>Next unlock hidden{needFragment} — turn spoilers on to see it</>
             : unlocked === path.length
               ? 'Every journey monster is unlocked'
               : null}

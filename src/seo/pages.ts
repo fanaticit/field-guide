@@ -156,7 +156,11 @@ export const PAGES = {
     heading: 'Monster Field Guide',
     description:
       'Monster Hunter Outlanders monsters with species, elements, weaknesses, hitzones and combat stats. Track your Monster Study progress for each monster.',
-    related: [REFERENCE_LINKS.monsters],
+    intro: [
+      'Browse every monster, their species classification, elements, and vulnerabilities. Filter by species to locate regional fauna and track your Study Progress checklist (Unlocked, Hunt in field for the first time, Photo Taken, Ecological Behavior, Hunted 10+, Gold Crowns, and Custom Goals).',
+      'Follow the Investigation Journey unlock path to see how many studies unlock each hidden monster, inspect hitzones, hunt levels, craftable weapons and Visage Cards, and send any research task to your Hunter’s Challenges to monitor during hunts.',
+    ],
+    related: [REFERENCE_LINKS.monsters, { label: 'Investigation Journey', path: '/investigation-journey/' }],
     section: 'Challenges',
   },
   challengeWeapons: {

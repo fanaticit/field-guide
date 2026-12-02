@@ -34,7 +34,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, onDone }: {
 }) {
   const r = item.req;
   const missing = r.mode === 'free_hunt' && !item.quest;
-  const { open } = useMonsterInfo();
+  const { openMonster } = useMonsterInfo();
   return (
     <div
       data-quest-uid={item.uid}
@@ -49,17 +49,17 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, onDone }: {
         <div className="relative shrink-0">
           <button
             type="button"
-            onClick={() => open(item.monster!.id)}
+            onClick={() => openMonster(item.monster!.id)}
             title={`Open ${item.monster.name}`}
             className="block rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
           >
-            <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={item.monster.name} className="h-8 w-8 object-contain" draggable={false} />
+            <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={item.monster.name} className="h-12 w-12 object-contain" draggable={false} />
           </button>
-          <ChallengeBadge monsterId={item.monster.id} className="-right-1.5 -top-1.5 h-4 w-4 p-px" />
-          <JourneyBadge monsterId={item.monster.id} className="-bottom-1.5 -left-1.5 h-4 w-4 p-px" />
+          <ChallengeBadge monsterId={item.monster.id} className="-right-1 -top-1 h-5 w-5 p-0.5" />
+          <JourneyBadge monsterId={item.monster.id} className="-bottom-1 -left-1 h-5 w-5 p-0.5" />
         </div>
       ) : (
-        <img src={OBJECTIVE_ICON} alt="" className="h-8 w-8 shrink-0 object-contain" draggable={false} />
+        <img src={OBJECTIVE_ICON} alt="" className="h-12 w-12 shrink-0 object-contain" draggable={false} />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-bold text-white" title={item.quest?.objective ?? item.label}>

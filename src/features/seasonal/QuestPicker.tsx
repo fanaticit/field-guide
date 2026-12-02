@@ -86,7 +86,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
   onAdd: (r: AddRequest) => void;
 }) {
   const [q, setQ] = useState('');
-  const { open } = useMonsterInfo();
+  const { openMonster } = useMonsterInfo();
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const h of held) if (h.kind === 'free_hunt') m.set(`${h.monsterId}|${h.action}`, (m.get(`${h.monsterId}|${h.action}`) ?? 0) + 1);
@@ -120,7 +120,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
             <div key={m.id} className={cn('flex items-center gap-1.5 rounded-lg px-1.5 py-1', m.is_radiant ? 'bg-amber-500/5' : 'hover:bg-white/5')}>
               <button
                 type="button"
-                onClick={() => open(m.id)}
+                onClick={() => openMonster(m.id)}
                 title={`Open ${m.name}`}
                 className="shrink-0 rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
               >

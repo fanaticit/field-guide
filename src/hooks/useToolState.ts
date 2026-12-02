@@ -3,7 +3,8 @@
 //
 // Signed in: one row in public.user_tool_state (user_id, tool_key, state).
 // Guests: this browser (localStorage key `fg-tool-state:<toolKey>`).
-// On sign-in, if the account has no row yet, the browser copy is uploaded.
+// On sign-in, if the account has no row yet, the browser copy is uploaded
+// (unless the tool passes { importLocal: false }).
 //
 // Writes are optimistic and debounced, so ticking boxes quickly sends one
 // request. Any tool can reuse this: pick a new tool_key and a state shape
@@ -39,7 +40,8 @@ function writeLocal(toolKey: string, state: unknown) {
  * @param toolKey  e.g. 'seasonal-objectives'
  * @param normalize turns whatever was saved (or null) into a valid state
  */
-export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T) {
+export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T, options?: { importLocal?: boolean }) {
+  const importLocal = options?.importLocal ?? true;
   const user = useAuthStore((s) => s.user);
   const qc = useQueryClient();
   const normalizeRef = useRef(normalize);
@@ -51,6 +53,8 @@ export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pending = useRef<T | null>(null);
   const loadedFor = useRef<string | null>(null);
+  /** The account copy has been loaded (always true for guests) */
+  const [readyFor, setReadyFor] = useState<string | null>(null);
 
   const { data: remote, isLoading } = useQuery({
     queryKey: ['user-tool-state', toolKey, user?.id],
@@ -91,8 +95,12 @@ export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T)
     }
     if (!remote || loadedFor.current === user.id) return;
     loadedFor.current = user.id;
+    setReadyFor(user.id);
     if (remote.exists) {
       setStateRaw(normalizeRef.current(remote.state));
+    } else if (!importLocal) {
+      // The account starts fresh; the browser copy stays for when they log out
+      setStateRaw(normalizeRef.current(null));
     } else {
       const local = readLocal(toolKey);
       if (local) {
@@ -102,7 +110,7 @@ export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T)
         void flush();
       }
     }
-  }, [user, remote, toolKey, flush]);
+  }, [user, remote, toolKey, flush, importLocal]);
 
   // Save whatever is pending when the page closes
   useEffect(() => {
@@ -134,5 +142,6 @@ export function useToolState<T>(toolKey: string, normalize: (raw: unknown) => T)
     [user, toolKey, flush],
   );
 
-  return { state, setState, isLoading: Boolean(user) && isLoading, saving, saveError, signedIn: Boolean(user) };
+  const ready = !user || readyFor === user.id;
+  return { state, setState, isLoading: Boolean(user) && isLoading, ready, saving, saveError, signedIn: Boolean(user) };
 }

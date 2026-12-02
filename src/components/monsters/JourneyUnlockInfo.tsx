@@ -129,7 +129,23 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 font-semibold">
                     {monsterIcon && <img src={monsterIcon} alt="" className="h-5 w-5 object-contain" />}
-                    <span>{needStudies} studies of {step.studies_monster_name}</span>
+                    <span>
+                      {needStudies} studies of{' '}
+                      {onOpenMonster && step.studies_monster_id ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpen(false);
+                            onOpenMonster(step.studies_monster_id!);
+                          }}
+                          className="text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white"
+                        >
+                          {step.studies_monster_name}
+                        </button>
+                      ) : (
+                        step.studies_monster_name
+                      )}
+                    </span>
                     {monsterStudies >= needStudies && <Check size={12} className="text-emerald-400" />}
                   </p>
                   <ProgressLine have={monsterStudies} need={needStudies} />
@@ -195,21 +211,34 @@ export function UnlockProgressInline({
   step,
   monsterStudies,
   monsterIcon,
+  onOpenMonster,
   className,
 }: {
   step: JourneyStep;
   monsterStudies: number;
   monsterIcon?: string | null;
+  /** Open the required (previous) monster */
+  onOpenMonster?: (monsterId: string) => void;
   className?: string;
 }) {
   const need = step.monster_studies ?? 0;
   if (!need || !step.studies_monster_name) return null;
   const done = monsterStudies >= need;
   const pct = Math.min(100, Math.round((monsterStudies / need) * 100));
+  const target = step.studies_monster_id;
+  const clickable = Boolean(onOpenMonster && target);
   return (
     <div
-      className={cn('items-center gap-1.5 rounded-lg border border-mh-slate-800 bg-mh-slate-950/60 px-2 py-1', className)}
-      title={`${need} Investigation Notes studies of ${step.studies_monster_name} unlock this monster`}
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onClick={clickable ? (e) => { e.stopPropagation(); onOpenMonster!(target!); } : undefined}
+      onKeyDown={clickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenMonster!(target!); } } : undefined}
+      className={cn(
+        'items-center gap-1.5 rounded-lg border border-mh-slate-800 bg-mh-slate-950/60 px-2 py-1',
+        clickable && 'cursor-pointer hover:border-sky-500/50 hover:bg-mh-slate-900',
+        className,
+      )}
+      title={`${need} Investigation Notes studies of ${step.studies_monster_name} unlock this monster${clickable ? ` — click to open ${step.studies_monster_name}` : ''}`}
     >
       {monsterIcon ? <img src={monsterIcon} alt="" className="h-5 w-5 shrink-0 object-contain" /> : <Crosshair size={12} className="shrink-0 text-rose-400" />}
       <span className="max-w-[9rem] truncate text-[10px] font-semibold text-mh-slate-200">{step.studies_monster_name}</span>

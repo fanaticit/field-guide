@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { createContext, useContext } from 'react';
 import type { VisageRarity } from '../../data/schemas/visage';
+import type { MonsterModalTab } from '../../pages/investigation-notes/MonsterModal';
 
 export interface VisageOwnership {
   /** Best rarity owned across the card's inks; null = not collected */
@@ -15,7 +16,11 @@ export interface VisageOwnership {
 }
 
 export interface MonsterInfo {
-  open: (monsterId: string) => void;
+  open: (monsterId: string, tab?: MonsterModalTab) => void;
+  /** Tap on a monster icon: Challenges tab if tracking challenges and it has some, otherwise just the monster */
+  openMonster: (monsterId: string) => void;
+  /** "Track Visage Collection" is on: show Visage Cards instead of plain monster icons */
+  trackVisage: boolean;
   weaknesses: (monsterId: string) => string[];
   visage: (monsterId: string) => VisageOwnership | null;
   /** The hunter's active challenges linked to this monster (gear, visage, study…) */
@@ -26,6 +31,8 @@ export interface MonsterInfo {
 
 export const MonsterInfoContext = createContext<MonsterInfo>({
   open: () => {},
+  openMonster: () => {},
+  trackVisage: false,
   weaknesses: () => [],
   visage: () => null,
   challenges: () => [],
