@@ -6,7 +6,7 @@
 // buy more and add them (duplicates are called out).
 // ─────────────────────────────────────────────────────────────
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Cloud, HardDrive, Layers, MapPinned, Trash2, Undo2, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Cloud, HardDrive, Layers, MapPinned, Plus, Trash2, Undo2, X } from 'lucide-react';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
@@ -455,6 +455,15 @@ export default function SeasonalObjectives() {
               {state.held.length}/{MAX_HELD}
             </span>
           </h2>
+          <button
+            type="button"
+            onClick={() => document.getElementById('add-quests')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            title="Add quests"
+            aria-label="Go to Add quests"
+            className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--theme-accent)] text-[var(--theme-on-accent)] shadow transition-transform hover:scale-110 active:scale-95"
+          >
+            <Plus size={16} strokeWidth={3} />
+          </button>
           {state.held.length > 0 && (
             <span className="text-[11px] text-mh-slate-300">
               {hunts === state.held.length ? (

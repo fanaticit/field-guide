@@ -19,7 +19,8 @@
 export const MAX_HELD = 10;
 export const SEASON = 'S0';
 
-export const REGIONS = ['Giantwood Locale', 'Grand Archipelago', 'Searing Plains', 'Rotfall Abyss'] as const;
+/** In the order the game unlocks them */
+export const REGIONS = ['Giantwood Locale', 'Searing Plains', 'Rotfall Abyss', 'Grand Archipelago'] as const;
 export const SPECIES_ORDER = ['fanged_wyvern', 'bird_wyvern', 'brute_wyvern', 'flying_wyvern', 'piscine_wyvern'] as const;
 export const DIFFICULTIES = [1, 2, 3, 4, 5, 6] as const;
 export const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];

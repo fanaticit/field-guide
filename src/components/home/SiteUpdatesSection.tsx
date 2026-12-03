@@ -32,10 +32,11 @@ export default function SiteUpdatesSection() {
     Boolean(currentRelease.youtube_url?.includes('/shorts/'));
 
   const formattedDate = currentRelease.date
-    ? new Date(currentRelease.date + 'T00:00:00').toLocaleDateString(undefined, {
+    ? new Date(`${currentRelease.date}T00:00:00Z`).toLocaleDateString('en-GB', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        timeZone: 'UTC',
       })
     : null;
 

@@ -17,6 +17,7 @@ import {
   speciesLabel,
   type AnonQuest,
   type HeldEntry,
+  type MonsterLite,
   type QuestIndex,
 } from './objectivesLogic';
 
@@ -92,7 +93,71 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
     for (const h of held) if (h.kind === 'free_hunt') m.set(`${h.monsterId}|${h.action}`, (m.get(`${h.monsterId}|${h.action}`) ?? 0) + 1);
     return m;
   }, [held]);
-  const roster = idx.roster.filter((m) => !q || m.name.toLowerCase().includes(q.toLowerCase()));
+  // Each monster with its Radiant twin to its right: 2 columns (one pair a row), 4 on wide screens
+  const pairs = useMemo(() => {
+    const out: [MonsterLite | null, MonsterLite | null][] = [];
+    const used = new Set<string>();
+    for (const base of idx.roster) {
+      if (base.is_radiant) continue;
+      const twin = idx.roster.find((r) => r.is_radiant && !used.has(r.id) && (r.parent_id === base.id || r.name === `Radiant ${base.name}`)) ?? null;
+      if (twin) used.add(twin.id);
+      out.push([base, twin]);
+    }
+    for (const r of idx.roster) if (r.is_radiant && !used.has(r.id)) out.push([null, r]);
+    return out;
+  }, [idx.roster]);
+  const needle = q.trim().toLowerCase();
+  const shown = pairs.filter((p) => !needle || p.some((m) => m?.name.toLowerCase().includes(needle)));
+
+  const cell = (m: MonsterLite | null, key: string) => {
+    if (!m) return <div key={key} />;
+    const hunt = idx.freeHunt.get(`${m.id}|hunt|${difficulty}`);
+    const cap = idx.freeHunt.get(`${m.id}|capture|${difficulty}`);
+    const nh = counts.get(`${m.id}|hunt`) ?? 0;
+    const nc = counts.get(`${m.id}|capture`) ?? 0;
+    return (
+      <div key={key} className={cn('flex min-w-0 items-center gap-1.5 rounded-lg px-1 py-1', m.is_radiant ? 'bg-amber-500/5' : 'bg-white/[0.02]')}>
+        <button
+          type="button"
+          onClick={() => openMonster(m.id)}
+          title={`Open ${m.name}`}
+          className="shrink-0 rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
+        >
+          <img src={m.icon ?? undefined} alt={m.name} className="h-9 w-9 object-contain" draggable={false} />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className={cn('truncate text-[11px] font-bold leading-tight', m.is_radiant ? 'text-amber-200' : 'text-white')} title={m.name}>
+            {m.name}
+          </p>
+          <div className="mt-1 flex gap-1">
+            <div className="min-w-0 flex-1">
+              <AddBox
+                tone={m.is_radiant ? 'radiant' : 'hunt'}
+                label="Hunt"
+                held={nh}
+                disabled={full || !hunt}
+                title={!hunt ? `No Difficulty ${ROMAN[difficulty]} hunt for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Hunt ${m.name}`}
+                onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'hunt' })}
+              />
+            </div>
+            {/* Radiant monsters can't be captured */}
+            {!m.is_radiant && (
+              <div className="min-w-0 flex-1">
+                <AddBox
+                  tone="capture"
+                  label="Capture"
+                  held={nc}
+                  disabled={full || !cap}
+                  title={!cap ? `No Difficulty ${ROMAN[difficulty]} capture for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Capture ${m.name}`}
+                  onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'capture' })}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-2">
@@ -107,58 +172,12 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
           />
         </label>
         <p className="text-[11px] text-mh-slate-400">
-          Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. Greyed boxes aren’t offered at this difficulty.
+          Each monster has its Radiant beside it. Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. Greyed boxes aren’t offered at this difficulty.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-3">
-        {roster.map((m) => {
-          const hunt = idx.freeHunt.get(`${m.id}|hunt|${difficulty}`);
-          const cap = idx.freeHunt.get(`${m.id}|capture|${difficulty}`);
-          const nh = counts.get(`${m.id}|hunt`) ?? 0;
-          const nc = counts.get(`${m.id}|capture`) ?? 0;
-          return (
-            <div key={m.id} className={cn('flex items-center gap-1.5 rounded-lg px-1.5 py-1', m.is_radiant ? 'bg-amber-500/5' : 'hover:bg-white/5')}>
-              <button
-                type="button"
-                onClick={() => openMonster(m.id)}
-                title={`Open ${m.name}`}
-                className="shrink-0 rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
-              >
-                <img src={m.icon ?? undefined} alt={m.name} className="h-8 w-8 object-contain" draggable={false} />
-              </button>
-              <span className={cn('min-w-0 flex-1 truncate text-[12px] font-bold', m.is_radiant ? 'text-amber-200' : 'text-white')} title={m.name}>
-                {m.name}
-              </span>
-              <div className="w-[64px] shrink-0">
-                <AddBox
-                  tone={m.is_radiant ? 'radiant' : 'hunt'}
-                  label="Hunt"
-                  held={nh}
-                  disabled={full || !hunt}
-                  title={!hunt ? `No Difficulty ${ROMAN[difficulty]} hunt for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Hunt ${m.name}`}
-                  onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'hunt' })}
-                />
-              </div>
-              <div className="w-[64px] shrink-0">
-                {m.is_radiant ? (
-                  <div className="flex min-h-[38px] items-center justify-center text-[9px] leading-tight text-mh-slate-600" title="Radiant monsters can’t be captured">
-                    no capture
-                  </div>
-                ) : (
-                  <AddBox
-                    tone="capture"
-                    label="Capture"
-                    held={nc}
-                    disabled={full || !cap}
-                    title={!cap ? `No Difficulty ${ROMAN[difficulty]} capture for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Capture ${m.name}`}
-                    onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'capture' })}
-                  />
-                )}
-              </div>
-            </div>
-          );
-        })}
-        {roster.length === 0 && <p className="px-2 py-3 text-xs text-mh-slate-500">No monster matches “{q}”.</p>}
+      <div className="grid grid-cols-2 gap-1 lg:grid-cols-4">
+        {shown.flatMap(([base, twin], i) => [cell(base, `b${i}`), cell(twin, `r${i}`)])}
+        {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">No monster matches “{q}”.</p>}
       </div>
     </div>
   );
@@ -166,18 +185,46 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
 
 // ── Field ─────────────────────────────────────────────────────
 
-// main = the big heading, sub = the small line under it
-const FIELD_COLUMNS: { key: string; label: string; sub: string; match: (q: AnonQuest) => boolean }[] = [
-  { key: 'any-melee', label: 'Melee weapon', sub: 'Any region', match: (q) => !q.region && q.weapon === 'melee' },
-  { key: 'any-ranged', label: 'Ranged weapon', sub: 'Any region', match: (q) => !q.region && q.weapon === 'ranged' },
-  ...REGIONS.map((r) => ({ key: r, label: r, sub: 'Any weapon', match: (q: AnonQuest) => q.region === r })),
-];
+/** A target's quests in one table cell, stacked; empty slots keep the rows lined up */
+function StackCell({ items, counts, full, onAdd }: {
+  items: { quest: AnonQuest | undefined; label: string; tone: Tone }[];
+  counts: Map<string, number>;
+  full: boolean;
+  onAdd: (r: AddRequest) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      {items.map((it) =>
+        it.quest ? (
+          <AddBox
+            key={it.label}
+            tone={it.tone}
+            label={it.label}
+            held={counts.get(it.quest.id) ?? 0}
+            disabled={full}
+            title={full ? `You already hold ${MAX_HELD}` : `Add: ${it.quest.objective}`}
+            onClick={() => onAdd({ kind: 'field', questId: it.quest!.id })}
+          />
+        ) : (
+          <div key={it.label} className="min-h-[38px] rounded-lg border border-dashed border-white/5" />
+        ),
+      )}
+    </div>
+  );
+}
 
 const FIELD_ROWS: { key: string; label: string; radiant: boolean; species: string | null }[] = [
   ...SPECIES_ORDER.map((s) => ({ key: s, label: speciesLabel(s), radiant: false, species: s as string | null })),
   { key: 'radiant', label: 'Any Radiant', radiant: true, species: null },
 ];
 
+// Solid background for the pinned Target column, so columns scroll underneath it
+const STICKY_BG = 'bg-[rgb(29,29,34)]';
+
+/**
+ * Field quests. Target rows (pinned on the left) × columns that scroll sideways on phones:
+ * Weapon (any region: Melee / Ranged), then each region in unlock order (Hunt / Capture).
+ */
 function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEntry[]; full: boolean; onAdd: (r: AddRequest) => void }) {
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -185,56 +232,67 @@ function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEn
     return m;
   }, [held]);
   const rowsUsed = FIELD_ROWS.filter((row) => idx.field.some((q) => q.is_radiant === row.radiant && (row.radiant ? !q.species : q.species === row.species)));
+  const find = (row: (typeof FIELD_ROWS)[number], f: (q: AnonQuest) => boolean) =>
+    idx.field.find((q) => q.is_radiant === row.radiant && (row.radiant ? !q.species : q.species === row.species) && f(q));
 
   return (
     <div className="space-y-2">
       <p className="text-[11px] text-mh-slate-400">
-        Find your quest’s target on the left and where it’s asked for along the top.{' '}
-        <span className="text-emerald-300">Green = hunt</span>, <span className="text-sky-300">blue = capture</span>,{' '}
-        <span className="text-amber-300">gold = Radiant</span>.
+        Find your quest’s target on the left, then where it’s asked for. <span className="text-emerald-300">Green = hunt</span>,{' '}
+        <span className="text-sky-300">blue = capture</span>, <span className="text-amber-300">gold = Radiant</span>. Areas are in the order you unlock them.
       </p>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] border-separate border-spacing-1 text-[11px]">
+      <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-1">
+        <table className="w-max border-separate border-spacing-1 text-[11px]">
           <thead>
             <tr className="text-[10px] text-mh-slate-400">
-              <th className="px-1 text-left font-semibold">Target</th>
-              {FIELD_COLUMNS.map((c) => (
-                <th key={c.key} className="px-1 font-semibold">
-                  <span className="block text-[12px] font-bold text-white">{c.label}</span>
-                  <span className="block font-normal text-mh-slate-500">{c.sub}</span>
+              <th className={cn('sticky left-0 z-10 w-[92px] min-w-[92px] px-1 text-left font-semibold', STICKY_BG)}>Target</th>
+              <th className="w-[72px] min-w-[72px] px-1 align-bottom font-semibold">
+                <span className="block text-[12px] font-bold text-white">Weapon</span>
+                <span className="block font-normal text-mh-slate-500">Any region</span>
+              </th>
+              {REGIONS.map((r) => (
+                <th key={r} className="w-[72px] min-w-[72px] px-1 align-bottom font-semibold">
+                  <span className="block text-[11px] font-bold leading-tight text-white">{r}</span>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rowsUsed.map((row) => (
-              <tr key={row.key}>
-                <td className={cn('px-1.5 py-1 font-bold', row.radiant ? 'text-amber-200' : 'text-white')}>{row.label}</td>
-                {FIELD_COLUMNS.map((c) => {
-                  const qs = idx.field
-                    .filter((q) => q.is_radiant === row.radiant && (row.radiant ? !q.species : q.species === row.species) && c.match(q))
-                    .sort((a, b) => (a.action === b.action ? 0 : a.action === 'hunt' ? -1 : 1));
-                  if (qs.length === 0) return <td key={c.key} />;
-                  return (
-                    <td key={c.key} className="align-top">
-                      <div className="flex flex-col gap-1">
-                        {qs.map((q) => (
-                          <AddBox
-                            key={q.id}
-                            tone={q.is_radiant ? 'radiant' : q.action === 'capture' ? 'capture' : 'hunt'}
-                            label={q.action === 'capture' ? 'Capture' : 'Hunt'}
-                            held={counts.get(q.id) ?? 0}
-                            disabled={full}
-                            title={full ? `You already hold ${MAX_HELD}` : `Add: ${q.objective}`}
-                            onClick={() => onAdd({ kind: 'field', questId: q.id })}
-                          />
-                        ))}
-                      </div>
+            {rowsUsed.map((row) => {
+              const tone: Tone = row.radiant ? 'radiant' : 'hunt';
+              return (
+                <tr key={row.key}>
+                  <td className={cn('sticky left-0 z-10 px-1.5 py-1 align-middle text-[12px] font-bold leading-tight', STICKY_BG, row.radiant ? 'text-amber-200' : 'text-white')}>
+                    {row.label}
+                  </td>
+                  <td className="align-top">
+                    <StackCell
+                      counts={counts}
+                      full={full}
+                      onAdd={onAdd}
+                      items={[
+                        { label: 'Melee', tone, quest: find(row, (q) => !q.region && q.weapon === 'melee') },
+                        { label: 'Ranged', tone, quest: find(row, (q) => !q.region && q.weapon === 'ranged') },
+                      ]}
+                    />
+                  </td>
+                  {REGIONS.map((r) => (
+                    <td key={r} className="align-top">
+                      <StackCell
+                        counts={counts}
+                        full={full}
+                        onAdd={onAdd}
+                        items={[
+                          { label: 'Hunt', tone, quest: find(row, (q) => q.region === r && q.action === 'hunt') },
+                          // Radiant monsters can't be captured
+                          ...(row.radiant ? [] : [{ label: 'Capture', tone: 'capture' as Tone, quest: find(row, (q) => q.region === r && q.action === 'capture') }]),
+                        ]}
+                      />
                     </td>
-                  );
-                })}
-              </tr>
-            ))}
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -253,7 +311,7 @@ export default function QuestPicker({ idx, difficulty, held, onAdd }: {
   const [tab, setTab] = useState<'free_hunt' | 'field'>('free_hunt');
   const full = held.length >= MAX_HELD;
   return (
-    <section className="mho-panel flex flex-col gap-3 px-3 py-3">
+    <section id="add-quests" className="mho-panel flex scroll-mt-3 flex-col gap-3 px-3 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
           <span className="text-[var(--theme-accent)]">❖</span> Add quests
