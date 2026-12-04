@@ -83,6 +83,7 @@ import {
   type UpgradeStep,
 } from '../hooks/useChallengeProjects';
 import { LevelStepper } from '../components/challenges/LevelStepper';
+import { MonsterIconStrip } from '../components/challenges/MonsterIconStrip';
 import {
   ProjectSwitcher,
   ProjectOverview,
@@ -903,11 +904,13 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {/* Monsters list */}
-      <div className="space-y-2">
-        {sortedMonsters.map(([monsterId, group]) => {
+  const pickMonster = (monsterId: string | null) => {
+    const group = monsterId ? monsterGroups.get(monsterId) : null;
+    setExpandedMonster(monsterId);
+    onSelect(group ? { kind: 'monster', value: group.monsterName } : null);
+  };
+
+  const renderMonster = ([monsterId, group]: [string, { monsterName: string; setIcon: string | null; challenges: HunterChallenge[] }]) => {
           const isExpanded = expandedMonster === monsterId;
           const challengeCount = group.challenges.length;
 
@@ -1073,7 +1076,31 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
               )}
             </div>
           );
-        })}
+  };
+
+  const expandedEntry = sortedMonsters.find(([id]) => id === expandedMonster);
+
+  return (
+    <div className="space-y-4">
+      {/* Narrow layout (panel above the list): monster icons with task counts; tap one for its details */}
+      <div className="space-y-2 lg:hidden">
+        <MonsterIconStrip
+          items={sortedMonsters.map(([id, g]) => ({
+            key: id,
+            name: g.monsterName,
+            icon: g.setIcon,
+            count: g.challenges.length,
+            general: id === '__general__' || g.monsterName === 'General / Material',
+          }))}
+          activeKey={expandedMonster}
+          onPick={pickMonster}
+        />
+        {expandedEntry && renderMonster(expandedEntry)}
+      </div>
+
+      {/* Wide layout (panel beside the list): the full monster list */}
+      <div className="hidden space-y-2 lg:block">
+        {sortedMonsters.map(renderMonster)}
       </div>
 
       {/* Activities list */}

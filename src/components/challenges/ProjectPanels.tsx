@@ -6,6 +6,7 @@
 //                       to reach their targets, with the hunt level that drops each tier
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { MonsterIconStrip } from './MonsterIconStrip';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import {
@@ -397,40 +398,25 @@ export function ProjectHuntList({
   nameOf: (challengeId: string) => string;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  // Narrow layout: the monster picked from the icon strip (its row shows open below the strip)
+  const [picked, setPicked] = useState<string | null>(null);
+  // Most tasks first, then most parts; "other materials" last
+  const sortedMonsters = useMemo(
+    () => [...monsters].sort((a, b) =>
+      Number(a.monsterId === '__general__') - Number(b.monsterId === '__general__')
+      || b.challengeIds.length - a.challengeIds.length
+      || b.total - a.total),
+    [monsters],
+  );
 
-  return (
-    <div className="mho-panel-deep space-y-3 p-3">
-      <div className="mb-1 border-b border-white/10 pb-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-[var(--theme-accent)]">❖</span>
-          <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Monsters to Hunt</h2>
-          {monsters.length > 0 && (
-            <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-400">
-              {monsters.filter((m) => m.monsterId !== '__general__').length} monsters
-            </span>
-          )}
-        </div>
-        <p className="mt-1 text-[10px] text-sky-500">
-          Every part the weapon and armour still need to reach this project's targets. Tap a monster to see the items that need it.
-        </p>
-      </div>
-
-      {monsters.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
-          <Crosshair size={28} className="mx-auto mb-2 text-sky-700" />
-          <p className="text-xs font-semibold text-sky-400">Nothing left to hunt</p>
-          <p className="mt-1 text-[10px] text-sky-600">The weapon and armour in this project have reached their targets.</p>
-        </div>
-      ) : (
-        <ul className="space-y-1.5">
-          {monsters.map((m) => {
+  const renderMonster = (m: HuntMonster, forceOpen = false) => {
             const key = m.challengeIds.join(',');
             const isSelected = selectedIds === key;
-            const isOpen = expanded === m.monsterId;
+            const isOpen = forceOpen || expanded === m.monsterId;
             const levels = huntLevels.get(m.monsterId);
             const general = m.monsterId === '__general__';
             return (
-              <li key={m.monsterId} className={cn('rounded-lg border', isSelected ? 'border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_10%,transparent)]' : 'border-white/10 bg-black/20')}>
+              <li key={m.monsterId} className={cn('list-none rounded-lg border', isSelected ? 'border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_10%,transparent)]' : 'border-white/10 bg-black/20')}>
                 <div className="flex items-center gap-2 px-2 py-1.5">
                   <button type="button" onClick={() => onSelect(isSelected ? null : m)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/10 bg-black/40">
@@ -452,9 +438,15 @@ export function ProjectHuntList({
                       </span>
                     )}
                   </button>
-                  <button type="button" onClick={() => setExpanded(isOpen ? null : m.monsterId)} className="shrink-0 text-sky-500 hover:text-white" title="Show parts">
-                    {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </button>
+                  {forceOpen ? (
+                    <button type="button" onClick={() => { setPicked(null); onSelect(null); }} className="shrink-0 text-sky-500 hover:text-white" title="Close">
+                      <X size={14} />
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => setExpanded(isOpen ? null : m.monsterId)} className="shrink-0 text-sky-500 hover:text-white" title="Show parts">
+                      {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    </button>
+                  )}
                 </div>
 
                 {isOpen && (
@@ -482,8 +474,60 @@ export function ProjectHuntList({
                 )}
               </li>
             );
-          })}
-        </ul>
+  };
+
+  const pickedMonster = sortedMonsters.find((m) => m.monsterId === picked) ?? null;
+
+  return (
+    <div className="mho-panel-deep space-y-3 p-3">
+      <div className="mb-1 border-b border-white/10 pb-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-[var(--theme-accent)]">❖</span>
+          <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Monsters to Hunt</h2>
+          {monsters.length > 0 && (
+            <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-400">
+              {monsters.filter((m) => m.monsterId !== '__general__').length} monsters
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-[10px] text-sky-500">
+          Every part the weapon and armour still need to reach this project's targets. Tap a monster to see the items that need it.
+        </p>
+      </div>
+
+      {monsters.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
+          <Crosshair size={28} className="mx-auto mb-2 text-sky-700" />
+          <p className="text-xs font-semibold text-sky-400">Nothing left to hunt</p>
+          <p className="mt-1 text-[10px] text-sky-600">The weapon and armour in this project have reached their targets.</p>
+        </div>
+      ) : (
+        <>
+          {/* Narrow layout (panel above the list): icons with task counts; tap one for its details */}
+          <div className="space-y-2 lg:hidden">
+            <MonsterIconStrip
+              items={sortedMonsters.map((m) => ({
+                key: m.monsterId,
+                name: m.monsterName,
+                icon: m.icon,
+                count: m.challengeIds.length,
+                general: m.monsterId === '__general__',
+              }))}
+              activeKey={picked}
+              onPick={(key) => {
+                const m = sortedMonsters.find((x) => x.monsterId === key) ?? null;
+                setPicked(m?.monsterId ?? null);
+                onSelect(m);
+              }}
+            />
+            {pickedMonster && <ul>{renderMonster(pickedMonster, true)}</ul>}
+          </div>
+
+          {/* Wide layout (panel beside the list): the full list */}
+          <ul className="hidden space-y-1.5 lg:block">
+            {sortedMonsters.map((m) => renderMonster(m))}
+          </ul>
+        </>
       )}
       <p className="text-[9px] leading-relaxed text-sky-600">
         Part tiers (I–VI) are matched to the monster's Hunt difficulty (★1–★6) as a guide.
