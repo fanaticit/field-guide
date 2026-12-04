@@ -538,7 +538,7 @@ export default function SeasonalObjectives() {
         )}
       </section>
 
-      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} />}
+      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'warn', text })} />}
 
       <RulesPanel />
 

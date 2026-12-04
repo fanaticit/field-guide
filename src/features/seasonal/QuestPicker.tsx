@@ -10,6 +10,7 @@ import { Plus, Search } from 'lucide-react';
 import { useMonsterInfo } from './monsterInfoContext';
 import { cn } from '../../lib/utils';
 import {
+  DIFFICULTIES,
   MAX_HELD,
   REGIONS,
   ROMAN,
@@ -33,33 +34,42 @@ export type AddRequest =
   | { kind: 'free_hunt'; monsterId: string; action: 'hunt' | 'capture' }
   | { kind: 'field'; questId: string };
 
-function AddBox({ tone, label, sub, held, disabled, title, onClick }: {
+/**
+ * One clickable quest box. When `blocked` is set the box is greyed out but still
+ * hoverable/tappable: it shows `blocked.short` on its face, `blocked.full` as the
+ * hover tooltip, and tapping it calls `onBlocked(blocked.full)` so the page can
+ * explain why it can't be added (native `disabled` would swallow both).
+ */
+function AddBox({ tone, label, sub, held, blocked, title, onClick, onBlocked }: {
   tone: Tone;
   label: string;
   sub?: string;
   held: number;
-  disabled?: boolean;
+  blocked?: { short: string; full: string } | null;
   title: string;
   onClick: () => void;
+  onBlocked?: (reason: string) => void;
 }) {
   const t = TONE[tone];
+  const disabled = Boolean(blocked);
+  const subText = blocked ? blocked.short : sub;
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
+      onClick={() => (blocked ? onBlocked?.(blocked.full) : onClick())}
+      aria-disabled={disabled || undefined}
+      title={blocked ? blocked.full : title}
       className={cn(
         'group/add relative flex min-h-[38px] w-full flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center transition-all select-none',
         t.box,
         disabled
-          ? 'cursor-not-allowed opacity-35'
+          ? 'cursor-help opacity-40 hover:opacity-70'
           : 'cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:ring-2 hover:ring-[var(--theme-accent)]/60 active:scale-95',
         held > 0 && 'ring-1 ring-white/40',
       )}
     >
       <span className={cn('font-mono text-[11px] font-bold leading-tight', t.text)}>{label}</span>
-      {sub && <span className="text-[9px] leading-tight text-mh-slate-400">{sub}</span>}
+      {subText && <span className={cn('text-[9px] leading-tight', disabled ? 'text-mh-slate-300' : 'text-mh-slate-400')}>{subText}</span>}
       {!disabled && (
         <Plus size={11} className="absolute right-1 top-1 text-[var(--theme-accent)] opacity-0 transition-opacity group-hover/add:opacity-100" />
       )}
@@ -79,12 +89,30 @@ function AddBox({ tone, label, sub, held, disabled, title, onClick }: {
 
 // ── Free Hunt ─────────────────────────────────────────────────
 
-function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
+const fullReason = { short: `${MAX_HELD}/${MAX_HELD} held`, full: `You already hold ${MAX_HELD} quests (the most allowed). Complete or remove one to add more.` };
+
+/** Why a Free Hunt box can't be added right now, or null if it can */
+function freeHuntBlock(idx: QuestIndex, m: MonsterLite, action: 'hunt' | 'capture', difficulty: number, full: boolean) {
+  const verb = action === 'hunt' ? 'Hunt' : 'Capture';
+  if (!idx.freeHunt.get(`${m.id}|${action}|${difficulty}`)) {
+    const at = DIFFICULTIES.filter((d) => idx.freeHunt.has(`${m.id}|${action}|${d}`)).map((d) => ROMAN[d]);
+    return {
+      short: `Not in ${ROMAN[difficulty]}`,
+      full: at.length
+        ? `There's no "${verb} ${m.name}" Free Hunt at Difficulty ${ROMAN[difficulty]}. It's only offered at Difficulty ${at.join(', ')}. Change the difficulty at the top of the page to add it.`
+        : `There's no "${verb} ${m.name}" Free Hunt this season.`,
+    };
+  }
+  return full ? fullReason : null;
+}
+
+function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
   idx: QuestIndex;
   difficulty: number;
   held: HeldEntry[];
   full: boolean;
   onAdd: (r: AddRequest) => void;
+  onBlocked?: (reason: string) => void;
 }) {
   const [q, setQ] = useState('');
   const { openMonster } = useMonsterInfo();
@@ -111,8 +139,6 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
 
   const cell = (m: MonsterLite | null, key: string) => {
     if (!m) return <div key={key} />;
-    const hunt = idx.freeHunt.get(`${m.id}|hunt|${difficulty}`);
-    const cap = idx.freeHunt.get(`${m.id}|capture|${difficulty}`);
     const nh = counts.get(`${m.id}|hunt`) ?? 0;
     const nc = counts.get(`${m.id}|capture`) ?? 0;
     return (
@@ -135,8 +161,9 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
                 tone={m.is_radiant ? 'radiant' : 'hunt'}
                 label="Hunt"
                 held={nh}
-                disabled={full || !hunt}
-                title={!hunt ? `No Difficulty ${ROMAN[difficulty]} hunt for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Hunt ${m.name}`}
+                blocked={freeHuntBlock(idx, m, 'hunt', difficulty, full)}
+                title={`Add: Hunt ${m.name}`}
+                onBlocked={onBlocked}
                 onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'hunt' })}
               />
             </div>
@@ -147,8 +174,9 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
                   tone="capture"
                   label="Capture"
                   held={nc}
-                  disabled={full || !cap}
-                  title={!cap ? `No Difficulty ${ROMAN[difficulty]} capture for ${m.name}` : full ? `You already hold ${MAX_HELD}` : `Add: Capture ${m.name}`}
+                  blocked={freeHuntBlock(idx, m, 'capture', difficulty, full)}
+                  title={`Add: Capture ${m.name}`}
+                  onBlocked={onBlocked}
                   onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'capture' })}
                 />
               </div>
@@ -172,7 +200,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
           />
         </label>
         <p className="text-[11px] text-mh-slate-400">
-          Each monster has its Radiant beside it. Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. Greyed boxes aren’t offered at this difficulty.
+          Each monster has its Radiant beside it. Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-1 lg:grid-cols-4">
@@ -186,11 +214,12 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd }: {
 // ── Field ─────────────────────────────────────────────────────
 
 /** A target's quests in one table cell, stacked; empty slots keep the rows lined up */
-function StackCell({ items, counts, full, onAdd }: {
+function StackCell({ items, counts, full, onAdd, onBlocked }: {
   items: { quest: AnonQuest | undefined; label: string; tone: Tone }[];
   counts: Map<string, number>;
   full: boolean;
   onAdd: (r: AddRequest) => void;
+  onBlocked?: (reason: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
@@ -201,8 +230,9 @@ function StackCell({ items, counts, full, onAdd }: {
             tone={it.tone}
             label={it.label}
             held={counts.get(it.quest.id) ?? 0}
-            disabled={full}
-            title={full ? `You already hold ${MAX_HELD}` : `Add: ${it.quest.objective}`}
+            blocked={full ? fullReason : null}
+            title={`Add: ${it.quest.objective}`}
+            onBlocked={onBlocked}
             onClick={() => onAdd({ kind: 'field', questId: it.quest!.id })}
           />
         ) : (
@@ -225,7 +255,7 @@ const STICKY_BG = 'bg-[rgb(29,29,34)]';
  * Field quests. Target rows (pinned on the left) × columns that scroll sideways on phones:
  * Weapon (any region: Melee / Ranged), then each region in unlock order (Hunt / Capture).
  */
-function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEntry[]; full: boolean; onAdd: (r: AddRequest) => void }) {
+function FieldPicker({ idx, held, full, onAdd, onBlocked }: { idx: QuestIndex; held: HeldEntry[]; full: boolean; onAdd: (r: AddRequest) => void; onBlocked?: (reason: string) => void }) {
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const h of held) if (h.kind === 'field') m.set(h.questId, (m.get(h.questId) ?? 0) + 1);
@@ -270,6 +300,7 @@ function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEn
                       counts={counts}
                       full={full}
                       onAdd={onAdd}
+                      onBlocked={onBlocked}
                       items={[
                         { label: 'Melee', tone, quest: find(row, (q) => !q.region && q.weapon === 'melee') },
                         { label: 'Ranged', tone, quest: find(row, (q) => !q.region && q.weapon === 'ranged') },
@@ -282,6 +313,7 @@ function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEn
                         counts={counts}
                         full={full}
                         onAdd={onAdd}
+                        onBlocked={onBlocked}
                         items={[
                           { label: 'Hunt', tone, quest: find(row, (q) => q.region === r && q.action === 'hunt') },
                           // Radiant monsters can't be captured
@@ -302,11 +334,13 @@ function FieldPicker({ idx, held, full, onAdd }: { idx: QuestIndex; held: HeldEn
 
 // ── Panel ─────────────────────────────────────────────────────
 
-export default function QuestPicker({ idx, difficulty, held, onAdd }: {
+export default function QuestPicker({ idx, difficulty, held, onAdd, onBlocked }: {
   idx: QuestIndex;
   difficulty: number;
   held: HeldEntry[];
   onAdd: (r: AddRequest) => void;
+  /** Called with a plain-English reason when a faded (unavailable) box is tapped */
+  onBlocked?: (reason: string) => void;
 }) {
   const [tab, setTab] = useState<'free_hunt' | 'field'>('free_hunt');
   const full = held.length >= MAX_HELD;
@@ -336,9 +370,9 @@ export default function QuestPicker({ idx, difficulty, held, onAdd }: {
         </span>
       </div>
       {tab === 'free_hunt' ? (
-        <FreeHuntPicker idx={idx} difficulty={difficulty} held={held} full={full} onAdd={onAdd} />
+        <FreeHuntPicker idx={idx} difficulty={difficulty} held={held} full={full} onAdd={onAdd} onBlocked={onBlocked} />
       ) : (
-        <FieldPicker idx={idx} held={held} full={full} onAdd={onAdd} />
+        <FieldPicker idx={idx} held={held} full={full} onAdd={onAdd} onBlocked={onBlocked} />
       )}
     </section>
   );
