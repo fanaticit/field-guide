@@ -21,6 +21,7 @@ import {
 } from '../../hooks/useHunterChallenges';
 import VisageCard, { InkIconComponent } from './VisageCard';
 import VisageModal from './VisageModal';
+import { VisageInkRollButton } from './VisageInkRollChallenge';
 import LoginModal from '../../components/auth/LoginModal';
 import GuestSaveNotice from '../../components/auth/GuestSaveNotice';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
@@ -29,6 +30,7 @@ import { cn } from '../../lib/utils';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
+import VisageAlbumReward from '../../components/visage/VisageAlbumReward';
 
 // Shared pill styles that mirror the home page's gold button / panel look
 const ACTIVE_PILL =
@@ -62,6 +64,7 @@ export default function VisageSetsGuide() {
     setCardRarity,
     setCardQuantity,
     removeCardFromCollection,
+    addSuperiorCopies,
   } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
   const isAdmin = useAuthStore(selectIsAdmin);
   const navigate = useNavigate();
@@ -367,7 +370,10 @@ export default function VisageSetsGuide() {
               Track the Visage cards you own. Browse <span className="text-mh-slate-200 font-semibold">By Monster</span> or{' '}
               <span className="text-mh-slate-200 font-semibold">By Set</span>, search by monster, set name or core
               effect, and filter by rarity or set completion. Record the rarity and quantity of each card you collect,
-              or send missing cards to your challenges. The badge shows your overall progress and rarity breakdown. Use{' '}
+              or send missing cards to your challenges. Reached level 25 of the Visage Album? Use{' '}
+              <span className="text-mh-slate-200 font-semibold">Album Lv 25</span> to add a Superior copy of every card. On a
+              Superior card, <span className="text-mh-slate-200 font-semibold">Hunt a better roll</span> tracks a new copy with the
+              base effects you want. The badge shows your overall progress and rarity breakdown. Use{' '}
               <span className="text-mh-slate-200 font-semibold">New Visage Build</span> to assemble a 5-card set from
               your collection.
             </>
@@ -487,6 +493,13 @@ export default function VisageSetsGuide() {
                 )}
               </div>
             </div>
+
+            {/* Visage Album Lv 25: add a Superior copy of every card */}
+            <VisageAlbumReward
+              cards={dbVisages}
+              collectionMap={collectionMap}
+              addSuperiorCopies={addSuperiorCopies}
+            />
 
             {/* "New Visage Build" button (icon-only on mobile) */}
             <button
@@ -771,6 +784,12 @@ export default function VisageSetsGuide() {
                           <span className="font-mono text-xs font-bold text-green-400 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded-md">
                             {activeSet.collectedCards}/{activeSet.totalCards}
                           </span>
+                          <VisageInkRollButton
+                            ink={activeSet.id}
+                            onRequireLogin={() => setLoginModalOpen(true)}
+                            label="Roll whole set"
+                            className="py-1"
+                          />
                         </div>
                       </>
                     ) : (
@@ -846,9 +865,18 @@ export default function VisageSetsGuide() {
                                   Points: {col.points}
                                 </span>
                               </div>
-                              <span className="font-mono text-xs font-semibold text-green-400">
-                                {col.collectedCount}/{col.totalCount}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <VisageInkRollButton
+                                  ink={activeSet.id}
+                                  points={col.points}
+                                  onRequireLogin={() => setLoginModalOpen(true)}
+                                  label="Roll"
+                                  className="px-2 py-0.5"
+                                />
+                                <span className="font-mono text-xs font-semibold text-green-400">
+                                  {col.collectedCount}/{col.totalCount}
+                                </span>
+                              </div>
                             </div>
 
                             {/* Card Grid within this Point Group */}

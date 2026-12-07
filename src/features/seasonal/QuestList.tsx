@@ -40,9 +40,9 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, onDone }: {
       data-quest-uid={item.uid}
       className={cn(
         'flex items-center gap-2 rounded-xl border px-2 py-1.5 transition-colors',
-        isDuplicate ? 'border-red-500/70 bg-red-500/10' : 'border-white/10 bg-black/25',
+        isDuplicate ? 'border-emerald-500/70 bg-emerald-500/10' : 'border-white/10 bg-black/25',
         flashing && 'animate-pulse ring-2 ring-[var(--theme-accent)]',
-        flashing && isDuplicate && 'ring-red-400',
+        flashing && isDuplicate && 'ring-emerald-400',
       )}
     >
       {item.monster ? (
@@ -75,7 +75,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, onDone }: {
           {r.radiant && <Chip className="bg-amber-500/20 text-amber-200">Radiant</Chip>}
           {r.weapon !== 'any' && <Chip className="bg-purple-500/20 text-purple-200">{weaponLabel(r.weapon).replace(/^a /, '')}</Chip>}
           {isDuplicate && (
-            <Chip className="flex items-center gap-1 bg-red-500 text-white">
+            <Chip className="flex items-center gap-1 bg-emerald-600 text-white">
               <Copy size={15} /> Duplicate
             </Chip>
           )}
@@ -125,7 +125,7 @@ function GroupCard({ group, dupCount, flash, difficulty, onDone }: {
     <div
       className={cn(
         'flex flex-col gap-2 rounded-2xl border p-2.5',
-        group.hasDuplicate ? 'border-red-500/60 bg-red-950/20' : multi ? 'border-[var(--theme-accent)]/50 bg-[var(--bg-superior)]' : 'border-white/10 bg-white/[0.03]',
+        group.hasDuplicate ? 'border-emerald-500/60 bg-emerald-950/20' : multi ? 'border-[var(--theme-accent)]/50 bg-[var(--bg-superior)]' : 'border-white/10 bg-white/[0.03]',
       )}
     >
       <div className="flex flex-wrap items-start gap-2">
@@ -143,7 +143,7 @@ function GroupCard({ group, dupCount, flash, difficulty, onDone }: {
             {multi ? (
               <>
                 <strong className="text-[var(--theme-accent)]">{group.items.length} quests in one hunt</strong>
-                {group.hasDuplicate && <span className="text-red-300"> · includes duplicates</span>}
+                {group.hasDuplicate && <span className="text-emerald-300"> · includes duplicates</span>}
               </>
             ) : (
               'On its own'

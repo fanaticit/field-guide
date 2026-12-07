@@ -38,7 +38,8 @@ export const POLLS: PollDef[] = [
     after: 'results',
     thanksMessage: 'Thanks for voting! We’ll build it if enough hunters want it.',
     page: '/gallery/check',
-    active: true,
+    // Taken off the Visage Card Checker for now (votes so far stay in the admin Polls tab)
+    active: false,
     goal: { answer: 'yes', percent: 50, note: 'Build "save card for set stats" if half the voters say yes.' },
     started: '2026-11-25',
   },

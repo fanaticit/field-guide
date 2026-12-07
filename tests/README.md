@@ -31,6 +31,7 @@ The report opens in your browser when the run finishes. Press Ctrl+C in the term
 | **Legacy redirects** | Each plain redirect in `public/_redirects` lands on the right page. |
 | **Unknown URLs** | An unknown address shows "Page not found" (with a real 404 in the build). |
 | **Machine-readable files** | `robots.txt`, `sitemap.xml`, `llms.txt`. |
+| **Armory** (`7-armory.spec.ts`) | Armour page (`/armory/armour`). Opens 16 example builds through the page's share link and checks the build panel: pieces, rarity, defence, every skill and level (including wasted levels), set bonuses, the next skill change and pieces above your rarity. Nine builds together show all 88 skills armour can give. Seven more each test a rule: lowest rarity, 3-piece bonus, skill over its cap, locked pieces, fixed rarity, an unfinished bonus. Two of them also check the skills-at-every-rarity table. Two more tests use the page itself: changing rarity, and adding pieces one by one. Builds and expected results are in `support/armour-builds.ts`. |
 | **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`). One card per ink (12 cards): Power, Power for each element, Live Roll Rating, base tiers and verdict, resketch score, percentile, chance to improve, cost and verdict. Also: one card worn by each adventurer, the in-game Power readings, and one card entered through the controls. Cards and expected values are in `support/visage-cases.ts`. |
 
 For each page opened in the browser, the test **fails** if any of these happen:
@@ -56,6 +57,18 @@ The Visage Card Checker tests compare the page with fixed numbers. A failure mea
 - **If the roll tables change** (`visage_resketch_pool`, `visage_base_effects`), the odds and ratings will move. Update the expected values.
 
 Cards are loaded through the page's saved-state cookie (format v3). If the cookie format changes, update `checkerState()` in `support/visage-checker.ts`.
+
+## When an Armory test fails
+
+The armour tests compare the build panel with fixed results, so **they will fail when armour, upgrades or skills are updated**. That is the point of them. After an armour or skills update:
+
+1. Run `npm run test:quick -- tests/7-armory.spec.ts`.
+2. In the report, check each difference, for example `Skills … expected ["Wrecker", 3, 0], received ["Wrecker", 4, 0]`. Each one should be a change you expect from the update.
+3. Update the numbers in `support/armour-builds.ts` in the same commit as the update.
+
+If a difference isn't explained by the update, something in `src/features/armour-lab/logic.ts`, or in how the data was imported, has changed what the page shows. Find out before you deploy.
+
+If a piece is removed or its id changes, the build it's in loads with fewer pieces. The test then fails on "Build panel". Swap in another piece and update that build's numbers.
 
 ## The live database
 
@@ -110,7 +123,10 @@ tests/
   4-redirects-and-errors.spec.ts
   5-machine-files.spec.ts
   6-gallery.spec.ts           Visage Card Checker
+  7-armory.spec.ts            Armour page builds
   support/
+    armour-builds.ts          armour test builds and their expected results
+    armour-page.ts            opens a build on the armour page and reads the build panel
     visage-cases.ts           checker test cards and their expected results
     visage-checker.ts         loads a card into the checker and reads the page
     page-check.ts             what "the page loaded" means

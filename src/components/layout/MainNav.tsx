@@ -13,6 +13,12 @@
 // of the group. On desktop, hovering the book (home) icon opens a map of
 // every page.
 //
+// Pages pop out of their group onto the bar as it gets room, in a set order
+// (DEFAULT_SPILL_ORDER). Any page in a group menu or the map can be pinned
+// (pin icon); pinned pages pop out first, in the order they were pinned, and
+// the set order carries on after them. The eye button turns "pinned pages
+// first" on and off without losing the pins. Saved in localStorage (uiStore).
+//
 // Every item that leads to a page is a real link (<a href>), so search
 // engines and AI crawlers can follow the navigation. Section icons link to
 // their main page; a plain click opens the sub-menu instead, while
@@ -35,6 +41,7 @@ import {
   BookMarked,
   Layers,
   ChevronUp,
+  Pin,
   X,
   ScrollText,
   Eye,
@@ -182,6 +189,68 @@ function setCookie(name: string, value: string, days = 365) {
   document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
 
+/** Pin / unpin a page to the bar */
+function PinButton({ label, pinned, onToggle, small }: { label: string; pinned: boolean; onToggle: () => void; small?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-pressed={pinned}
+      aria-label={pinned ? `Unpin ${label} from the bar` : `Pin ${label} to the bar`}
+      title={pinned ? 'Unpin from the bar' : 'Pin to the bar'}
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-md transition-colors cursor-pointer',
+        small ? 'h-6 w-6' : 'h-7 w-7',
+        pinned
+          ? 'text-[var(--nav-accent)] hover:bg-white/5'
+          : 'text-[#6B6E78] hover:bg-white/5 hover:text-white',
+      )}
+    >
+      <Pin
+        size={small ? 12 : 14}
+        strokeWidth={2.25}
+        className={cn('transition-transform', pinned ? 'fill-current' : 'rotate-45')}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
+/**
+ * Turns "show pinned pages on the bar first" on or off.
+ * Off → open eye ("show them first"); on → closed eye ("stop showing them first").
+ * The closed eye's artwork is drawn smaller inside its square (70px vs 84px wide
+ * in a 128px image), so it is scaled up to match the open eye.
+ */
+function PinsFirstToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onToggle();
+      }}
+      aria-pressed={on}
+      aria-label={on ? 'Stop showing pinned pages first' : 'Show pinned pages first'}
+      title={on ? 'Stop showing pinned pages first' : 'Show pinned pages first'}
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-white/10 cursor-pointer"
+    >
+      <img
+        src={on ? '/img/ui/eye_close.png' : '/img/ui/eye_open.png'}
+        alt=""
+        draggable={false}
+        className="h-full w-full object-contain"
+        style={{ transform: `scale(${on ? 1.2 : 1})` }}
+      />
+    </button>
+  );
+}
+
 export default function MainNav() {
   const { pathname } = useLocation();
   const { user, profile, signOut } = useAuthStore();
@@ -191,6 +260,10 @@ export default function MainNav() {
   const armoryTheme = useUIStore((s) => s.sectionThemes['/armory'] ?? DEFAULT_SECTION_THEMES['/armory']);
   const galleryTheme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   const seasonalTheme = useUIStore((s) => s.sectionThemes['/seasonal'] ?? DEFAULT_SECTION_THEMES['/seasonal']);
+  const pinnedNav = useUIStore((s) => s.pinnedNav);
+  const pinsFirst = useUIStore((s) => s.pinsFirst);
+  const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
+  const setPinsFirst = useUIStore((s) => s.setPinsFirst);
 
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
@@ -265,27 +338,23 @@ export default function MainNav() {
   const visageSetBuildId = useVisageBuilderStore((s) => s.buildId);
   const visageSetPath = visageSetBuildId ? `/gallery/set?build=${visageSetBuildId}` : '/gallery/set';
 
-  // Priority order for spill-out items:
-  // 1 - Armour (/armory/armour) — spills out first, returns last.
-  // 2 - Check my Card (/gallery/check)
-  // 3 - Weapons (/challenges/weapons)
-  // 4 - Monsters (/challenges/monsters)
-  // 5 - Visage Collection (/gallery/collection)
-  // 6 - Buddies (/challenges/buddies)
-  // 7 - Build Set (/gallery/set)
-  // 8 - Build Planner (/armory/planner)
-  // 9 - Adventurer (/challenges/adventurers)
-  // 10 - Game Updates (/updates) — spills out last, returns first.
-  const isArmourSpilled = capacity >= 1;
-  const isCardCheckSpilled = capacity >= 2;
-  const isWeaponsSpilled = capacity >= 3;
-  const isMonstersSpilled = capacity >= 4;
-  const isVisageSpilled = capacity >= 5;
-  const isBuddiesSpilled = capacity >= 6;
-  const isBuildSetSpilled = capacity >= 7;
-  const isBuildPlannerSpilled = capacity >= 8;
-  const isAdventurerSpilled = capacity >= 9;
-  const isUpdatesSpilled = capacity >= 10;
+  // Pages that pop out of their group onto the bar, in the order they pop out
+  // as the bar gets more room (first = pops out first, goes back last).
+  // Pages the hunter has pinned pop out before all of these (while "show
+  // pinned pages first" is on), then this list carries on, skipping any page
+  // that is already out.
+  const DEFAULT_SPILL_ORDER = [
+    'armory-armour',
+    'gallery-check',
+    'challenges-weapons',
+    'challenges-monsters',
+    'gallery-collection',
+    'challenges-buddies',
+    'gallery-builder',
+    'armory-planner',
+    'challenges-adventurers',
+    'home-updates',
+  ];
 
   const isArmourActive = pathname.startsWith('/armory/armour');
   const isCardCheckActive = pathname.startsWith('/gallery/check');
@@ -298,26 +367,14 @@ export default function MainNav() {
   const isAdventurerActive = pathname.startsWith('/challenges/adventurers');
   const isUpdatesActive = pathname === '/updates';
 
-  const isChallengesChildSpilledAndActive =
-    (isWeaponsSpilled && isWeaponsActive) ||
-    (isMonstersSpilled && isMonstersActive) ||
-    (isBuddiesSpilled && isBuddiesActive) ||
-    (isAdventurerSpilled && isAdventurerActive);
-
-  const isGalleryChildSpilledAndActive =
-    (isCardCheckSpilled && isCardCheckActive) ||
-    (isVisageSpilled && isVisageActive) ||
-    (isBuildSetSpilled && isBuildSetActive);
-
-  const isArmoryChildSpilledAndActive =
-    (isArmourSpilled && isArmourActive) ||
-    (isBuildPlannerSpilled && isBuildPlannerActive);
-
-  const challengesActive = pathname.startsWith('/challenges') && !isChallengesChildSpilledAndActive;
-  const galleryActive = pathname.startsWith('/gallery') && !isGalleryChildSpilledAndActive;
-  const armoryActive = (pathname.startsWith('/armory') || pathname.startsWith('/build-planner')) && !isArmoryChildSpilledAndActive;
-  const seasonalActive = pathname.startsWith('/seasonal');
-  const homeActive = (pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname === '/spoilers') && !(isUpdatesSpilled && isUpdatesActive);
+  // You are somewhere in this group (before taking out pages that sit on the bar by themselves)
+  const groupPathActive: Record<string, boolean> = {
+    home: pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname === '/spoilers',
+    armory: pathname.startsWith('/armory') || pathname.startsWith('/build-planner'),
+    gallery: pathname.startsWith('/gallery'),
+    challenges: pathname.startsWith('/challenges'),
+    seasonal: pathname.startsWith('/seasonal'),
+  };
 
   const homeSection: NavSection = {
     id: 'home',
@@ -327,9 +384,9 @@ export default function MainNav() {
     iconSrc: '/img/ui/Home%20Icon.png',
     iconZoom: 1,
     accent: themeToNavAccent(homeTheme),
-    active: homeActive,
+    active: groupPathActive.home,
     subItems: [
-      ...[{ onRail: isUpdatesSpilled, id: 'home-updates', label: 'Game Updates', icon: ScrollText, iconSrc: '/img/ui/game_updates.png', active: isUpdatesActive, to: '/updates' }],
+      { id: 'home-updates', label: 'Game Updates', icon: ScrollText, iconSrc: '/img/ui/game_updates.png', active: isUpdatesActive, to: '/updates' },
       ...(isLoggedIn
         ? [{ id: 'home-settings', label: 'Profile & Settings', icon: Settings, iconSrc: '/img/ui/profile_and_settings.png', active: pathname === '/settings', to: '/settings' }]
         : [{ id: 'home-login', label: 'Login', icon: LogIn, iconSrc: '/img/ui/logout.png', active: false, onSelect: () => setLoginModalOpen(true) }]),
@@ -350,18 +407,11 @@ export default function MainNav() {
     iconSrc: '/img/ui/community_builds.png',
     iconZoom: 1.275,
     accent: themeToNavAccent(armoryTheme),
-    active: armoryActive,
+    active: groupPathActive.armory,
     subItems: [
       { id: 'armory-builds', label: 'Community Builds', icon: LayoutGrid, iconSrc: '/img/ui/community_builds.png', iconZoom: 1.275, active: pathname === '/armory' || pathname === '/armory/builds', to: '/armory' },
-      ...[{ onRail: isArmourSpilled, id: 'armory-armour', label: 'Armour', icon: Shield, iconSrc: '/img/ui/Equipment%20Icon.png', iconZoom: 0.75, active: isArmourActive, to: '/armory/armour' }],
-      ...[{ onRail: isBuildPlannerSpilled,
-            id: 'armory-planner',
-            label: 'Build Planner',
-            icon: Sword,
-            iconSrc: '/img/ui/build_planner.png',
-            active: isBuildPlannerActive,
-            to: plannerPath,
-          }],
+      { id: 'armory-armour', label: 'Armour', icon: Shield, iconSrc: '/img/ui/Equipment%20Icon.png', iconZoom: 0.75, active: isArmourActive, to: '/armory/armour' },
+      { id: 'armory-planner', label: 'Build Planner', icon: Sword, iconSrc: '/img/ui/build_planner.png', active: isBuildPlannerActive, to: plannerPath },
     ],
   };
 
@@ -373,26 +423,12 @@ export default function MainNav() {
     iconSrc: '/img/ui/Visage%20Icon.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
-    active: galleryActive,
+    active: groupPathActive.gallery,
     subItems: [
       { id: 'gallery-sets', label: 'Visage Sets', icon: Sparkles, iconSrc: '/img/ui/visage_sets.png', active: pathname === '/gallery' || pathname === '/gallery/sets', to: '/gallery' },
-      ...[{ onRail: isCardCheckSpilled,
-            id: 'gallery-check',
-            label: 'Check my Card',
-            icon: ScanSearch,
-            iconSrc: '/img/ui/study.png',
-            active: isCardCheckActive,
-            to: '/gallery/check',
-          }],
-      ...[{ onRail: isBuildSetSpilled,
-            id: 'gallery-builder',
-            label: 'Build Set',
-            icon: Layers,
-            iconSrc: '/img/ui/build_set.png',
-            active: isBuildSetActive,
-            to: visageSetPath,
-          }],
-      ...[{ onRail: isVisageSpilled, id: 'gallery-collection', label: 'Visage Collection', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' }],
+      { id: 'gallery-check', label: 'Check my Card', icon: ScanSearch, iconSrc: '/img/ui/study.png', active: isCardCheckActive, to: '/gallery/check' },
+      { id: 'gallery-builder', label: 'Build Set', icon: Layers, iconSrc: '/img/ui/build_set.png', active: isBuildSetActive, to: visageSetPath },
+      { id: 'gallery-collection', label: 'Visage Collection', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' },
     ],
   };
 
@@ -404,13 +440,13 @@ export default function MainNav() {
     iconSrc: '/img/ui/Challenge%20Icon.png',
     iconZoom: 1,
     accent: themeToNavAccent(challengesTheme),
-    active: challengesActive,
+    active: groupPathActive.challenges,
     subItems: [
       { id: 'challenges-my', label: 'My Challenges', icon: Target, iconSrc: '/img/ui/my_challenges.png', active: pathname === '/challenges', to: '/challenges' },
-      ...[{ onRail: isAdventurerSpilled, id: 'challenges-adventurers', label: 'Adventurer', icon: UserCheck, iconSrc: '/img/ui/Adventurer%20Icon.png', active: isAdventurerActive, to: '/challenges/adventurers' }],
-      ...[{ onRail: isBuddiesSpilled, id: 'challenges-buddies', label: 'Buddies', icon: Cat, iconSrc: '/img/ui/Buddy%20Icon.png', iconZoom: 0.75, active: isBuddiesActive, to: '/challenges/buddies' }],
-      ...[{ onRail: isMonstersSpilled, id: 'challenges-monsters', label: 'Monsters', icon: Footprints, iconSrc: '/img/ui/monster.png', iconZoom: 0.85, active: isMonstersActive, to: '/challenges/monsters' }],
-      ...[{ onRail: isWeaponsSpilled, id: 'challenges-weapons', label: 'Weapons', icon: Sword, iconSrc: '/img/ui/Weapons%20Icon.png', iconZoom: 0.75, active: isWeaponsActive, to: '/challenges/weapons' }],
+      { id: 'challenges-adventurers', label: 'Adventurer', icon: UserCheck, iconSrc: '/img/ui/Adventurer%20Icon.png', active: isAdventurerActive, to: '/challenges/adventurers' },
+      { id: 'challenges-buddies', label: 'Buddies', icon: Cat, iconSrc: '/img/ui/Buddy%20Icon.png', iconZoom: 0.75, active: isBuddiesActive, to: '/challenges/buddies' },
+      { id: 'challenges-monsters', label: 'Monsters', icon: Footprints, iconSrc: '/img/ui/monster.png', iconZoom: 0.85, active: isMonstersActive, to: '/challenges/monsters' },
+      { id: 'challenges-weapons', label: 'Weapons', icon: Sword, iconSrc: '/img/ui/Weapons%20Icon.png', iconZoom: 0.75, active: isWeaponsActive, to: '/challenges/weapons' },
       { id: 'challenges-meals', label: 'Meals', icon: UtensilsCrossed, iconSrc: '/img/ui/meal.png', iconZoom: 0.85, active: pathname.startsWith('/challenges/meals'), to: '/challenges/meals' },
     ],
   };
@@ -425,7 +461,7 @@ export default function MainNav() {
     iconSrc: SEASON_ICON,
     iconZoom: 0.9,
     accent: themeToNavAccent(seasonalTheme),
-    active: seasonalActive,
+    active: groupPathActive.seasonal,
     subItems: [
       { id: 'seasonal-objectives', label: 'Objectives', icon: ListChecks, iconSrc: '/img/ui/Objective.png', iconZoom: 0.85, active: pathname.startsWith('/seasonal/objectives'), to: '/seasonal/objectives' },
     ],
@@ -433,192 +469,54 @@ export default function MainNav() {
 
   const sections: NavSection[] = [homeSection, armorySection, gallerySection, challengesSection, seasonalSection];
 
-  const barItems: BarNavItem[] = [
-    {
-      id: 'home',
-      label: 'Home',
-      iconSrc: '/img/ui/Home%20Icon.png',
-      iconZoom: 1,
-      accent: themeToNavAccent(homeTheme),
-      active: homeActive,
-      section: homeSection,
-    },
-    ...(isUpdatesSpilled
-      ? [
-          {
-            id: 'home-updates-spill',
-            label: 'Game Updates',
-            iconSrc: '/img/ui/game_updates.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(homeTheme),
-            active: isUpdatesActive,
-            to: '/updates',
-          },
-        ]
-      : []),
-    {
-      id: 'armory',
-      label: 'Armory',
-      iconSrc: '/img/ui/community_builds.png',
-      iconZoom: 1.275,
-      accent: themeToNavAccent(armoryTheme),
-      active: armoryActive,
-      section: armorySection,
-    },
-    ...(isArmourSpilled
-      ? [
-          {
-            id: 'armory-armour-spill',
-            label: 'Armour',
-            iconSrc: '/img/ui/Equipment%20Icon.png',
-            iconZoom: 0.75,
-            accent: themeToNavAccent(armoryTheme),
-            active: isArmourActive,
-            to: '/armory/armour',
-          },
-        ]
-      : []),
-    ...(isBuildPlannerSpilled
-      ? [
-          {
-            id: 'armory-planner-spill',
-            label: 'Build Planner',
-            iconSrc: '/img/ui/build_planner.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(armoryTheme),
-            active: isBuildPlannerActive,
-            to: plannerPath,
-          },
-        ]
-      : []),
-    {
-      id: 'gallery',
-      label: 'Gallery',
-      iconSrc: '/img/ui/Visage%20Icon.png',
-      iconZoom: 0.85,
-      accent: themeToNavAccent(galleryTheme),
-      active: galleryActive,
-      section: gallerySection,
-    },
-    ...(isCardCheckSpilled
-      ? [
-          {
-            id: 'gallery-check-spill',
-            label: 'Check my Card',
-            iconSrc: '/img/ui/study.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(galleryTheme),
-            active: isCardCheckActive,
-            to: '/gallery/check',
-          },
-        ]
-      : []),
-    ...(isBuildSetSpilled
-      ? [
-          {
-            id: 'gallery-set-spill',
-            label: 'Build Set',
-            iconSrc: '/img/ui/build_set.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(galleryTheme),
-            active: isBuildSetActive,
-            to: visageSetPath,
-          },
-        ]
-      : []),
-    ...(isVisageSpilled
-      ? [
-          {
-            id: 'gallery-collection-spill',
-            label: 'Visage Collection',
-            iconSrc: '/img/ui/visage_collection.png',
-            iconZoom: 1.275,
-            accent: themeToNavAccent(galleryTheme),
-            active: isVisageActive,
-            to: '/gallery/collection',
-          },
-        ]
-      : []),
-    {
-      id: 'challenges',
-      label: 'Challenges',
-      iconSrc: '/img/ui/Challenge%20Icon.png',
-      iconZoom: 1,
-      accent: themeToNavAccent(challengesTheme),
-      active: challengesActive,
-      section: challengesSection,
-    },
-    ...(isAdventurerSpilled
-      ? [
-          {
-            id: 'challenges-adventurers-spill',
-            label: 'Adventurer',
-            iconSrc: '/img/ui/Adventurer%20Icon.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(challengesTheme),
-            active: isAdventurerActive,
-            to: '/challenges/adventurers',
-          },
-        ]
-      : []),
-    ...(isBuddiesSpilled
-      ? [
-          {
-            id: 'challenges-buddies-spill',
-            label: 'Buddies',
-            iconSrc: '/img/ui/Buddy%20Icon.png',
-            iconZoom: 0.75,
-            accent: themeToNavAccent(challengesTheme),
-            active: isBuddiesActive,
-            to: '/challenges/buddies',
-          },
-        ]
-      : []),
-    ...(isMonstersSpilled
-      ? [
-          {
-            id: 'challenges-monsters-spill',
-            label: 'Monsters',
-            iconSrc: '/img/ui/monster.png',
-            iconZoom: 0.85,
-            accent: themeToNavAccent(challengesTheme),
-            active: isMonstersActive,
-            to: '/challenges/monsters',
-          },
-        ]
-      : []),
-    ...(isWeaponsSpilled
-      ? [
-          {
-            id: 'challenges-weapons-spill',
-            label: 'Weapons',
-            iconSrc: '/img/ui/Weapons%20Icon.png',
-            iconZoom: 0.75,
-            accent: themeToNavAccent(challengesTheme),
-            active: isWeaponsActive,
-            to: '/challenges/weapons',
-          },
-        ]
-      : []),
-    {
-      id: 'seasonal',
-      label: 'Seasonal',
-      iconSrc: SEASON_ICON,
-      iconZoom: 0.9,
-      accent: themeToNavAccent(seasonalTheme),
-      active: seasonalActive,
-      section: seasonalSection,
-    },
+  // Any page in a group menu can be pinned (a group with a single page already
+  // goes straight to it from its own icon, so there is nothing to pin there).
+  const pinnable = new Set<string>();
+  sections.forEach((s) => {
+    if (s.subItems.length > 1) s.subItems.forEach((sub) => { if (sub.to) pinnable.add(sub.id); });
+  });
+  const validPins = pinnedNav.filter((id) => pinnable.has(id));
+  const pinsActive = pinsFirst && validPins.length > 0;
+  const spillOrder = [
+    ...(pinsActive ? validPins : []),
+    ...DEFAULT_SPILL_ORDER.filter((id) => pinnable.has(id) && !(pinsActive && validPins.includes(id))),
   ];
+  const spilled = new Set(spillOrder.slice(0, capacity));
+
+  // Mark the pages that sit on the bar; a group icon is only "active" when the
+  // page you are on is not already on the bar by itself.
+  sections.forEach((s) => {
+    s.subItems.forEach((sub) => { sub.onRail = spilled.has(sub.id); });
+    s.active = s.active && !s.subItems.some((sub) => sub.onRail && sub.active);
+  });
+
+  // Bar ids kept from before so existing ids (nav-…-spill) stay the same
+  const BAR_ID: Record<string, string> = { 'gallery-builder': 'gallery-set' };
+
+  const barItems: BarNavItem[] = sections.flatMap((s) => [
+    {
+      id: s.id,
+      label: s.label,
+      iconSrc: s.iconSrc,
+      iconZoom: s.iconZoom,
+      accent: s.accent,
+      active: s.active,
+      section: s,
+    },
+    ...s.subItems
+      .filter((sub) => sub.onRail && sub.to)
+      .map((sub) => ({
+        id: `${BAR_ID[sub.id] ?? sub.id}-spill`,
+        label: sub.label,
+        iconSrc: sub.iconSrc ?? s.iconSrc,
+        iconZoom: sub.iconZoom ?? 0.85,
+        accent: s.accent,
+        active: sub.active,
+        to: sub.to,
+      })),
+  ]);
 
   // The bar's items, grouped by section (Home, Armory, Gallery, Challenges)
-  const groupPathActive: Record<string, boolean> = {
-    home: pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname === '/spoilers',
-    armory: pathname.startsWith('/armory') || pathname.startsWith('/build-planner'),
-    gallery: pathname.startsWith('/gallery'),
-    challenges: pathname.startsWith('/challenges'),
-    seasonal: pathname.startsWith('/seasonal'),
-  };
   const navGroups = sections
     .map((s) => ({
       id: s.id,
@@ -936,13 +834,16 @@ export default function MainNav() {
           data-accent={openSection.accent}
           style={{ '--anchor-y': `${anchorY}px` } as React.CSSProperties}
         >
-          <div className="px-2 pb-1.5 pt-1">
-            <p className="font-display text-sm font-bold leading-none tracking-wide text-[var(--nav-accent)]">
-              {openSection.label}
-            </p>
-            <p className="mt-1 truncate text-[10px] uppercase tracking-widest text-[#A3A3A3]">
-              {openSection.description}
-            </p>
+          <div className="flex items-start gap-2 px-2 pb-1.5 pt-1">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold leading-none tracking-wide text-[var(--nav-accent)]">
+                {openSection.label}
+              </p>
+              <p className="mt-1 truncate text-[10px] uppercase tracking-widest text-[#A3A3A3]">
+                {openSection.description}
+              </p>
+            </div>
+            {validPins.length > 0 && <PinsFirstToggle on={pinsFirst} onToggle={() => setPinsFirst(!pinsFirst)} />}
           </div>
           <div className="flex flex-col gap-0.5">
             {openSection.subItems.map((sub) => {
@@ -985,16 +886,24 @@ export default function MainNav() {
                 </>
               );
               return sub.to ? (
-                <Link
-                  key={sub.id}
-                  to={linkPath(sub.to)}
-                  role="menuitem"
-                  aria-current={sub.active ? 'page' : undefined}
-                  onClick={() => setOpenId(null)}
-                  className={className}
-                >
-                  {content}
-                </Link>
+                <div key={sub.id} className="flex items-center gap-0.5">
+                  <Link
+                    to={linkPath(sub.to)}
+                    role="menuitem"
+                    aria-current={sub.active ? 'page' : undefined}
+                    onClick={() => setOpenId(null)}
+                    className={cn(className, 'min-w-0 flex-1')}
+                  >
+                    {content}
+                  </Link>
+                  {pinnable.has(sub.id) && (
+                    <PinButton
+                      label={sub.label}
+                      pinned={pinnedNav.includes(sub.id)}
+                      onToggle={() => togglePinnedNav(sub.id)}
+                    />
+                  )}
+                </div>
               ) : (
                 <button
                   key={sub.id}
@@ -1023,6 +932,16 @@ export default function MainNav() {
           onMouseEnter={() => clearTimeout(mapTimer.current)}
           onMouseLeave={mapLeave}
         >
+          {validPins.length > 0 && (
+            <div className="main-nav-map__pins">
+              <span className="text-[11px] text-[#A3A3A3]">
+                <Pin size={11} className="mr-1 inline -translate-y-px" aria-hidden="true" />
+                {validPins.length} pinned {validPins.length === 1 ? 'page' : 'pages'} ·{' '}
+                {pinsFirst ? 'shown on the bar first' : 'not shown first'}
+              </span>
+              <PinsFirstToggle on={pinsFirst} onToggle={() => setPinsFirst(!pinsFirst)} />
+            </div>
+          )}
           {sections.map((section) => (
             <section key={section.id} className="main-nav-map__group" data-accent={section.accent}>
               <header className="flex items-center gap-2 px-1.5 pb-1">
@@ -1046,9 +965,19 @@ export default function MainNav() {
                   </>
                 );
                 return sub.to ? (
-                  <Link key={sub.id} to={linkPath(sub.to)} className={cls} aria-current={sub.active ? 'page' : undefined} onClick={() => setMapOpen(false)}>
-                    {inner}
-                  </Link>
+                  <div key={sub.id} className="flex items-center gap-0.5">
+                    <Link to={linkPath(sub.to)} className={cn(cls, 'min-w-0 flex-1')} aria-current={sub.active ? 'page' : undefined} onClick={() => setMapOpen(false)}>
+                      {inner}
+                    </Link>
+                    {pinnable.has(sub.id) && (
+                      <PinButton
+                        small
+                        label={sub.label}
+                        pinned={pinnedNav.includes(sub.id)}
+                        onToggle={() => togglePinnedNav(sub.id)}
+                      />
+                    )}
+                  </div>
                 ) : (
                   <button key={sub.id} type="button" className={cls} onClick={() => { setMapOpen(false); sub.onSelect?.(); }}>
                     {inner}

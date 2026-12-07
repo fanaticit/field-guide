@@ -13,7 +13,7 @@ import { WEAPON_FORGE_MATERIALS } from '../data/core/gear-materials';
 // ── Types ────────────────────────────────────────────────────
 
 export type ChallengeStatus = 'crafting' | 'upgrading' | 'completed' | 'abandoned';
-export type ChallengeType   = 'armour_piece' | 'weapon' | 'visage_set' | 'adventurer' | 'buddy' | 'full_build' | 'monster' | 'meal';
+export type ChallengeType   = 'armour_piece' | 'weapon' | 'visage_set' | 'visage_roll' | 'adventurer' | 'buddy' | 'full_build' | 'monster' | 'meal';
 
 export interface HunterChallenge {
   id:               string;
@@ -40,6 +40,13 @@ export interface HunterChallenge {
   // Visage-specific
   visage_id:        string | null;
   ink_type:         string | null;
+
+  // Visage roll: a new Superior copy of an owned card with the wanted base effects
+  roll_visage_id?:  string | null;
+  roll_effects?:    string[] | null;
+  /** Set roll: every card of the group shares this id and is completed together */
+  roll_group_id?:   string | null;
+  roll_group_label?: string | null;
 
   // Adventurer-specific
   adventurer_id:    string | null;
@@ -166,6 +173,18 @@ export interface AddMealChallengePayload {
   notes?:          string | null;
   /** Already unlocked: the challenge is created as completed */
   completed?:      boolean;
+}
+
+export interface AddVisageRollChallengePayload {
+  userId:          string;
+  game?:           string;
+  visageId:        string;
+  visageName:      string;
+  inkType:         string;
+  /** Wanted base effect per slot, e.g. ['Affinity', 'Affinity'] */
+  effects:         string[];
+  monsterId?:      string | null;
+  pieceImage?:     string | null;
 }
 
 export const VISAGE_RARITY_INDEX: Record<string, number> = {
@@ -383,6 +402,196 @@ export function useAddVisageChallenge() {
 
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY, variables.userId] });
+    },
+  });
+}
+
+// ── Visage roll challenges ────────────────────────────────────
+// Looking for a new Superior copy of a card the hunter already owns, with the base
+// effects they want (e.g. Radiant Odogaron with 2× Affinity).
+
+/** True for a "roll a better Superior copy" challenge. */
+export function isVisageRollChallenge(c: Pick<HunterChallenge, 'challenge_type' | 'roll_visage_id'>): boolean {
+  return c.challenge_type === 'visage_roll' || Boolean(c.roll_visage_id);
+}
+
+/** The open roll challenge for a card + ink, if there is one. */
+export function getVisageRollChallenge(
+  challenges: HunterChallenge[],
+  visageId: string,
+  inkType?: string,
+): HunterChallenge | undefined {
+  const normInk = (inkType || '').toLowerCase();
+  return challenges.find(
+    (c) =>
+      isVisageRollChallenge(c) &&
+      c.roll_visage_id === visageId &&
+      (!normInk || (c.ink_type || '').toLowerCase() === normInk) &&
+      isChallengeOpen(c),
+  );
+}
+
+export function useAddVisageRollChallenge() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: AddVisageRollChallengePayload) => {
+      const normInk = (payload.inkType || 'flames').toLowerCase();
+      const { data: existing } = await supabase
+        .from('hunter_challenges')
+        .select('*')
+        .eq('user_id', payload.userId)
+        .eq('roll_visage_id', payload.visageId)
+        .eq('ink_type', normInk)
+        .in('status', ['crafting', 'upgrading'])
+        .maybeSingle();
+
+      // Already looking for this card: just change the wanted effects
+      if (existing) {
+        const { data, error } = await supabase
+          .from('hunter_challenges')
+          .update({ roll_effects: payload.effects })
+          .eq('id', existing.id)
+          .select()
+          .single();
+        if (error) throw error;
+        return { challenge: data as HunterChallenge, wasAlreadyTracked: true };
+      }
+
+      const row = {
+        user_id:         payload.userId,
+        challenge_type:  'visage_roll' as const,
+        game:            payload.game || 'mho',
+        roll_visage_id:  payload.visageId,
+        roll_effects:    payload.effects,
+        ink_type:        normInk,
+        monster_id:      payload.monsterId || null,
+        set_name:        payload.visageName,
+        piece_image:     payload.pieceImage ?? null,
+        set_icon:        payload.pieceImage ?? null,
+        monster_name:    payload.visageName,
+        craft_rarity:    1,
+        current_rarity:  0,
+        max_rarity:      1,
+        status:          'crafting' as const,
+      };
+
+      const { data, error } = await supabase
+        .from('hunter_challenges')
+        .insert(row)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return { challenge: data as HunterChallenge, wasAlreadyTracked: false };
+    },
+
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY, variables.userId] });
+    },
+  });
+}
+
+export interface AddVisageRollChallengesPayload {
+  userId:   string;
+  game?:    string;
+  inkType:  string;
+  /** Wanted base effects, the same for every card */
+  effects:  string[];
+  /** What the group covers, e.g. "Ink of Water · 4-point cards" */
+  groupLabel: string;
+  cards:    Array<{ visageId: string; visageName: string; monsterId?: string | null; pieceImage?: string | null }>;
+}
+
+/**
+ * One roll challenge per card for an ink set (or part of one): cards already being
+ * rolled in that ink get the new effects, the rest get a new challenge.
+ */
+export function useAddVisageRollChallenges() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: AddVisageRollChallengesPayload) => {
+      const normInk = (payload.inkType || 'flames').toLowerCase();
+      const ids = [...new Set(payload.cards.map((c) => c.visageId))];
+      if (ids.length === 0) return { challenges: [] as HunterChallenge[], groupId: null, added: 0, updated: 0 };
+
+      const { data: existing, error: readError } = await supabase
+        .from('hunter_challenges')
+        .select('*')
+        .eq('user_id', payload.userId)
+        .eq('ink_type', normInk)
+        .in('roll_visage_id', ids)
+        .in('status', ['crafting', 'upgrading']);
+      if (readError) throw readError;
+
+      // One group: shown as a single challenge, completed together
+      const groupId = crypto.randomUUID();
+      const group = { roll_group_id: groupId, roll_group_label: payload.groupLabel };
+
+      const open = (existing ?? []) as HunterChallenge[];
+      const openIds = new Set(open.map((c) => c.roll_visage_id));
+      let updated: HunterChallenge[] = [];
+      if (open.length) {
+        const { data, error } = await supabase
+          .from('hunter_challenges')
+          .update({ roll_effects: payload.effects, ...group })
+          .in('id', open.map((c) => c.id))
+          .select();
+        if (error) throw error;
+        updated = (data ?? []) as HunterChallenge[];
+      }
+
+      const seen = new Set<string>();
+      const rows = payload.cards
+        .filter((c) => !openIds.has(c.visageId) && !seen.has(c.visageId) && seen.add(c.visageId))
+        .map((c) => ({
+          user_id:         payload.userId,
+          challenge_type:  'visage_roll' as const,
+          game:            payload.game || 'mho',
+          roll_visage_id:  c.visageId,
+          roll_effects:    payload.effects,
+          ...group,
+          ink_type:        normInk,
+          monster_id:      c.monsterId || null,
+          set_name:        c.visageName,
+          piece_image:     c.pieceImage ?? null,
+          set_icon:        c.pieceImage ?? null,
+          monster_name:    c.visageName,
+          craft_rarity:    1,
+          current_rarity:  0,
+          max_rarity:      1,
+          status:          'crafting' as const,
+        }));
+      let inserted: HunterChallenge[] = [];
+      if (rows.length) {
+        const { data, error } = await supabase.from('hunter_challenges').insert(rows).select();
+        if (error) throw error;
+        inserted = (data ?? []) as HunterChallenge[];
+      }
+      return { challenges: [...updated, ...inserted], groupId, added: inserted.length, updated: updated.length };
+    },
+
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
+    },
+  });
+}
+
+/** Change the base effects an open roll challenge is looking for. */
+export function useUpdateVisageRollEffects() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ challengeId, groupId, effects }: { challengeId: string; groupId?: string | null; effects: string[] }) => {
+      // A set roll changes for every card of the group
+      const q = supabase.from('hunter_challenges').update({ roll_effects: effects });
+      const { data, error } = await (groupId ? q.eq('roll_group_id', groupId) : q.eq('id', challengeId)).select();
+      if (error) throw error;
+      return ((data ?? []) as HunterChallenge[]).find((c) => c.id === challengeId) ?? (data?.[0] as HunterChallenge);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
     },
   });
 }
@@ -625,7 +834,7 @@ export function challengeMaxRarity(c: HunterChallenge): number {
   if (c.challenge_type === 'buddy' || c.buddy_id) {
     return Math.min(3, Math.max(1, c.max_rarity || 1));
   }
-  if (c.challenge_type === 'monster' || c.challenge_type === 'meal' || c.meal_id) return 1;
+  if (c.challenge_type === 'monster' || c.challenge_type === 'meal' || c.meal_id || isVisageRollChallenge(c)) return 1;
   // Visage goals are 1-4 (Fine → Superior); older rows without a goal aim for Superior
   if (c.challenge_type === 'visage_set' || c.visage_id) return Math.min(4, Math.max(1, c.max_rarity || 4));
   return c.max_rarity || 16;
@@ -708,6 +917,17 @@ export function useSetChallengeLevel() {
 
   return useMutation({
     mutationFn: async ({ challenge, level }: { challenge: HunterChallenge; level: number }) => {
+      // A set roll moves as one: finding the roll on any card completes the whole group
+      if (challenge.roll_group_id) {
+        const { data, error } = await supabase
+          .from('hunter_challenges')
+          .update(levelUpdates(challenge, level))
+          .eq('roll_group_id', challenge.roll_group_id)
+          .neq('status', 'abandoned')
+          .select();
+        if (error) throw error;
+        return ((data ?? []) as HunterChallenge[]).find((c) => c.id === challenge.id) ?? challenge;
+      }
       const { data, error } = await supabase
         .from('hunter_challenges')
         .update(levelUpdates(challenge, level))
@@ -726,7 +946,10 @@ export function useSetChallengeLevel() {
         { queryKey: [HUNTER_CHALLENGES_KEY], exact: false },
         (old: unknown) => {
           if (!Array.isArray(old)) return old;
-          return (old as HunterChallenge[]).map((c) => (c.id === challenge.id ? { ...c, ...updates } : c));
+          const gid = challenge.roll_group_id;
+          return (old as HunterChallenge[]).map((c) =>
+            c.id === challenge.id || (gid && c.roll_group_id === gid && c.status !== 'abandoned') ? { ...c, ...updates } : c,
+          );
         },
       );
     },
@@ -912,6 +1135,42 @@ export function useDeleteChallenge() {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
     },
+  });
+}
+
+/** Remove every card of a set roll group. */
+export function useDeleteRollGroup() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (groupId: string) => {
+      const { error } = await supabase.from('hunter_challenges').delete().eq('roll_group_id', groupId);
+      if (error) throw error;
+    },
+    onMutate: async (groupId) => {
+      await qc.cancelQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
+      qc.setQueriesData(
+        { queryKey: [HUNTER_CHALLENGES_KEY], exact: false },
+        (old: unknown) => (Array.isArray(old) ? (old as HunterChallenge[]).filter((c) => c.roll_group_id !== groupId) : old),
+      );
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
+    },
+  });
+}
+
+/**
+ * Show each set roll group once: keeps the first challenge of every group (in list order)
+ * and drops the other cards of that group.
+ */
+export function collapseRollGroups<T extends Pick<HunterChallenge, 'roll_group_id'>>(list: T[]): T[] {
+  const seen = new Set<string>();
+  return list.filter((c) => {
+    if (!c.roll_group_id) return true;
+    if (seen.has(c.roll_group_id)) return false;
+    seen.add(c.roll_group_id);
+    return true;
   });
 }
 
@@ -1173,6 +1432,12 @@ export function groupChallengesByMonster(
 
 /** Human-readable status label */
 export function challengeStatusLabel(c: HunterChallenge): string {
+  if (isVisageRollChallenge(c)) {
+    if (c.status === 'completed') return 'Rolled';
+    if (c.status === 'abandoned') return 'Abandoned';
+    return 'Rolling';
+  }
+
   const isVisage = c.challenge_type === 'visage_set' || Boolean(c.visage_id);
   if (isVisage) {
     if (c.status === 'crafting') return 'Find (Fine)';

@@ -304,7 +304,7 @@ function RarityTable({ data, build, myRarity, wanted, onRarity }: { data: LabDat
   );
 }
 
-export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClear, exportButton }: {
+export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClear, exportButton, challengesButton }: {
   empty: boolean;
   onShare: () => void;
   onSendToPlanner: () => void;
@@ -312,6 +312,8 @@ export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClea
   onClear: () => void;
   /** Optional "Export image" button, shown first in the top row */
   exportButton?: (className: string) => ReactNode;
+  /** Optional "Add set to Challenges" button, shown full width under the top row */
+  challengesButton?: (className: string) => ReactNode;
 }) {
   const base = 'flex items-center justify-center gap-1.5 rounded-xl border py-2 px-2 text-xs font-bold disabled:opacity-40';
   // Top row: the sharing buttons; bottom row: the lesser ones
@@ -325,6 +327,7 @@ export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClea
       <button type="button" disabled={empty} onClick={onSendToPlanner} className={cn(base, top, 'border-mh-gold-400/70 bg-mh-gold-500/15 text-mh-gold-200 hover:bg-mh-gold-500 hover:text-black')}>
         <ArrowUpRight size={13} /> Build Planner
       </button>
+      {challengesButton?.(cn(base, 'col-span-6'))}
       <button type="button" onClick={onImport} className={cn(base, 'col-span-3 border-mh-slate-700 font-semibold text-mh-slate-400 hover:text-white')}>
         <Import size={13} /> From planner
       </button>

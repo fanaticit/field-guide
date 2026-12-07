@@ -32,6 +32,12 @@ interface UIState {
   setSectionTheme: (sectionPath: string, theme: RarityTheme) => void;
   resetSectionThemes: () => void;
   getThemeForPath: (pathname: string) => RarityTheme;
+  /** Menu pages the hunter has pinned to the nav bar, in the order they were pinned */
+  pinnedNav: string[];
+  /** Pinned pages pop out onto the bar before the usual ones */
+  pinsFirst: boolean;
+  togglePinnedNav: (id: string) => void;
+  setPinsFirst: (on: boolean) => void;
 }
 
 export const useUIStore = create<UIState>()(
@@ -51,6 +57,16 @@ export const useUIStore = create<UIState>()(
       getThemeForPath: (pathname: string) => {
         return resolveSectionTheme(pathname, get().sectionThemes);
       },
+      pinnedNav: [],
+      pinsFirst: true,
+      togglePinnedNav: (id) =>
+        set((state) =>
+          state.pinnedNav.includes(id)
+            ? { pinnedNav: state.pinnedNav.filter((p) => p !== id) }
+            // Pinning a page also turns "show pinned pages first" back on
+            : { pinnedNav: [...state.pinnedNav, id], pinsFirst: true },
+        ),
+      setPinsFirst: (on) => set({ pinsFirst: on }),
     }),
     {
       name: 'field-guide-ui',
@@ -70,6 +86,8 @@ export const useUIStore = create<UIState>()(
       partialize: (state) => ({
         defaultGame: state.defaultGame,
         sectionThemes: state.sectionThemes,
+        pinnedNav: state.pinnedNav,
+        pinsFirst: state.pinsFirst,
       }),
     }
   )

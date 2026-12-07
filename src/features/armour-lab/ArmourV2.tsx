@@ -30,6 +30,7 @@ import {
 import { BuildActions, BuildSkillsList, LockedWarning, RarityOutlook, SetBonusList, WantedProgress } from './build-ui';
 import { LabLoading, LabNotices, LabOverlays, useLabPage, type LabPage } from './page-kit';
 import { ExportArmourImage } from './export';
+import { AddSetToChallenges } from './challenges';
 import {
   BuildRow,
   FLOATING_BAR_CLASS,
@@ -273,6 +274,7 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
         onImport={lab.actions.importFromPlanner}
         onClear={lab.actions.clear}
         exportButton={(className) => <ExportArmourImage lab={lab} className={className} />}
+        challengesButton={(className) => <AddSetToChallenges lab={lab} className={className} />}
       />
     </div>
   );

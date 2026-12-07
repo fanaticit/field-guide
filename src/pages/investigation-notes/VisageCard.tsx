@@ -17,7 +17,6 @@ import {
   Activity,
   Plus,
   Trash2,
-  Target,
   CheckCircle2,
 } from 'lucide-react';
 import type { DBVisage, VisageRarity } from '../../data/schemas/visage';
@@ -28,10 +27,18 @@ import {
   VISAGE_RARITY_OPTIONS,
 } from '../../data/schemas/visage';
 import type { CardCollectionEntry } from '../../hooks/useVisageSets';
-import type { HunterChallenge } from '../../hooks/useHunterChallenges';
+import {
+  useHunterChallenges,
+  getVisageRollChallenge,
+  isChallengeOpen,
+  type HunterChallenge,
+} from '../../hooks/useHunterChallenges';
+import { useAuthStore } from '../../store/authStore';
+import { describeRollEffects } from '../../lib/visageRoll';
 import { cn } from '../../lib/utils';
 import { isInChallengePopup } from '../../components/challenges/challengePopup';
 import { VisageChallengeButton } from './VisageChallengeButton';
+import { VisageRollChallengeButton } from './VisageRollChallengeButton';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
 
@@ -141,8 +148,17 @@ export default function VisageCard({
   const currentRarity = collectionEntry?.rarity;
   const currentQty = collectionEntry?.quantity ?? 1;
 
-  const isTracked = Boolean(challenge && challenge.status !== 'abandoned');
-  const isChallengeDone = challenge?.status === 'completed';
+  // In Challenges = an open search for this card or an open roll challenge for it (this ink)
+  const userId = useAuthStore((s) => s.user?.id);
+  const { data: allChallenges = [] } = useHunterChallenges(userId);
+  const rollChallenge = getVisageRollChallenge(allChallenges, card.id, currentInk || 'flames');
+  const searchOpen = isChallengeOpen(challenge);
+  const isTracked = searchOpen || Boolean(rollChallenge);
+  // The flag takes the colour of the rarity being hunted: the next rarity, or Superior for a roll
+  const flagRarity: VisageRarity = searchOpen
+    ? VISAGE_RARITY_OPTIONS[Math.min(VISAGE_RARITY_OPTIONS.length - 1, currentRarity ? VISAGE_RARITY_OPTIONS.indexOf(currentRarity) + 1 : 0)]
+    : 'superior';
+  const flagCfg = VISAGE_RARITY_CONFIG[flagRarity];
   const isMaxed = currentRarity === 'superior';
   const isInBuild = buildMode && buildCount > 0;
 
@@ -200,7 +216,7 @@ export default function VisageCard({
         isOwned && rarityCfg
           ? cn(rarityCfg.borderClass, rarityCfg.hoverBorderClass)
           : 'border-mh-slate-800 opacity-55 grayscale hover:opacity-95 hover:grayscale-0 hover:border-mh-slate-600',
-        isTracked && !isChallengeDone && !isInBuild && 'ring-2 ring-blue-400/80 ring-offset-1 ring-offset-black',
+        isTracked && !isInBuild && 'ring-2 ring-blue-400/80 ring-offset-1 ring-offset-black',
         isInBuild && 'ring-2 ring-mh-gold-400 ring-offset-2 ring-offset-black opacity-100 grayscale-0',
         buildMode && buildDisabled && !isInBuild && 'cursor-not-allowed',
       )}
@@ -222,18 +238,26 @@ export default function VisageCard({
       >
         <VisageIcon visage={card} rarity={currentRarity ?? DEFAULT_VISAGE_RARITY} />
 
-        {/* Challenge Tracking Active Indicator Badge */}
+        {/* In Challenges: the challenge icon (nothing once the challenge is done) */}
         {isTracked && (
-          <div
-            className="absolute top-1 right-1 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500 text-slate-950 shadow-md ring-1 ring-white/50"
-            title={
-              isChallengeDone
-                ? 'Found Superior Card'
-                : `Active Challenge: Search for ${nextRarityName}`
-            }
+          <span
+            className={cn(
+              'absolute top-0.5 right-0.5 z-10 flex h-6 w-6 items-center justify-center rounded-full ring-2 ring-black/70',
+              flagCfg.dotClass,
+            )}
+            style={{ boxShadow: `0 0 8px 2px ${flagCfg.glowColor}, 0 2px 4px rgba(0,0,0,0.8)` }}
+            title={[
+              searchOpen ? `In Challenges: search for ${nextRarityName}` : null,
+              rollChallenge ? `In Challenges: roll ${describeRollEffects(rollChallenge.roll_effects)}` : null,
+            ].filter(Boolean).join('\n')}
           >
-            {isChallengeDone ? <CheckCircle2 size={10} /> : <Target size={10} />}
-          </div>
+            <img
+              src="/img/ui/Challenge%20Icon.png"
+              alt="In Challenges"
+              draggable={false}
+              className="h-[18px] w-[18px] object-contain drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]"
+            />
+          </span>
         )}
 
         {/* Coming Indicator Badge */}
@@ -436,7 +460,21 @@ export default function VisageCard({
 
               {/* ── Add / Track Challenge Button (Above Unown / Remove) ── */}
               <div className="pt-1.5 pb-1 border-t border-mh-slate-800">
-                {isMaxed ? (
+                {isMaxed && challengeActions ? (
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 rounded-lg">
+                      <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                      <span className="truncate">Found (Superior)</span>
+                    </div>
+                    <VisageRollChallengeButton
+                      card={card}
+                      ink={currentInk || 'flames'}
+                      onRequireLogin={challengeActions.onRequireLogin}
+                      label="Hunt a better roll"
+                      className="w-full justify-center rounded-lg px-2 py-1.5"
+                    />
+                  </div>
+                ) : isMaxed ? (
                   <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 rounded-lg">
                     <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
                     <span className="truncate">Found (Superior)</span>

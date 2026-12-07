@@ -23,6 +23,14 @@ export interface CardCollectionEntry {
   quantity: number; // 1 to 5 (5 = 5+)
 }
 
+/** What adding one Superior copy of many cards changed. */
+export interface SuperiorCopiesResult {
+  /** Cards that were not owned, or owned below Superior, and are now Superior */
+  newSuperior: number;
+  /** Cards already at Superior that got one more copy */
+  extraCopies: number;
+}
+
 export interface GroupedPointsColumn {
   points: number;
   cards: DBVisage[];
@@ -247,6 +255,59 @@ export function useUserVisageCollection() {
     },
   });
 
+  /**
+   * Add one Superior copy of each card + ink (the in-game Visage Album Lv 25 reward).
+   * Not owned / below Superior → Superior ×1; already Superior → one more copy (max 5+).
+   */
+  const addSuperiorCopies = async (
+    slots: Array<{ visageId: string; inkType: string }>,
+  ): Promise<SuperiorCopiesResult> => {
+    const result: SuperiorCopiesResult = { newSuperior: 0, extraCopies: 0 };
+    const entries = new Map<string, { visageId: string; inkType: string; entry: CardCollectionEntry }>();
+    for (const { visageId, inkType } of slots) {
+      const normInk = (inkType || 'flames').toLowerCase();
+      const key = `${visageId}:${normInk}`;
+      if (entries.has(key)) continue;
+      const existing = collectionMap[key];
+      if (existing?.rarity === 'superior') {
+        result.extraCopies += 1;
+        entries.set(key, { visageId, inkType: normInk, entry: { rarity: 'superior', quantity: Math.min(5, existing.quantity + 1) } });
+      } else {
+        result.newSuperior += 1;
+        entries.set(key, { visageId, inkType: normInk, entry: { rarity: 'superior', quantity: 1 } });
+      }
+    }
+    if (entries.size === 0) return result;
+
+    if (!user) {
+      const next = { ...localMap };
+      for (const [key, { entry }] of entries) next[key] = entry;
+      saveLocal(next);
+      return result;
+    }
+
+    const now = new Date().toISOString();
+    const rows = [...entries.values()].map(({ visageId, inkType, entry }) => ({
+      user_id: user.id,
+      visage_id: visageId,
+      ink_type: inkType,
+      rarity: entry.rarity,
+      quantity: entry.quantity,
+      updated_at: now,
+    }));
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await supabase
+        .from('user_visage_collection')
+        .upsert(rows.slice(i, i + 500), { onConflict: 'user_id,visage_id,ink_type' });
+      if (error) {
+        await qc.invalidateQueries({ queryKey: [USER_COLLECTION_QUERY_KEY, user.id] });
+        throw error;
+      }
+    }
+    await qc.invalidateQueries({ queryKey: [USER_COLLECTION_QUERY_KEY, user.id] });
+    return result;
+  };
+
   // Helper APIs for components
   const getCardCollection = (cardId: string, inkType: string): CardCollectionEntry | null => {
     const key = `${cardId}:${(inkType || 'flames').toLowerCase()}`;
@@ -284,6 +345,7 @@ export function useUserVisageCollection() {
     setCardRarity,
     setCardQuantity,
     removeCardFromCollection,
+    addSuperiorCopies,
   };
 }
 

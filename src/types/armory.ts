@@ -7,6 +7,7 @@ export const FALLBACK_MONSTER_ICONS: Record<string, { name: string; icon: string
   leather: { name: 'Leather', icon: '/images/monsters/MHNow-Leather_Icon.png' },
   rath_heart: { name: 'Pink Rathian', icon: '/images/monsters/MHNow-Pink_Rathian_Icon.png' },
   pink_rathian: { name: 'Pink Rathian', icon: '/images/monsters/MHNow-Pink_Rathian_Icon.png' },
+  king_beetle: { name: 'King Beetle', icon: '/images/monsters/MonsterIcon_Vespoid.png' },
 };
 
 /** Fallback icon of a set that is not linked to a monster: its stored name ("Bone", "High Metal" …) or an old slug */

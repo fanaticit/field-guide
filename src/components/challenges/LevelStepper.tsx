@@ -10,14 +10,15 @@
 // ─────────────────────────────────────────────────────────────
 import { Check, ChevronLeft, ChevronRight, Loader2, Plus, Undo2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { challengeLevels, challengeMaxRarity, type HunterChallenge } from '../../hooks/useHunterChallenges';
+import { challengeLevels, challengeMaxRarity, isVisageRollChallenge, type HunterChallenge } from '../../hooks/useHunterChallenges';
 import { adventurerInsightLabel } from '../../data/schemas/adventurer';
 import { getRarityBadgeStyle } from '../../data/schemas/weapon';
 
-type Kind = 'gear' | 'visage' | 'adventurer' | 'buddy' | 'monster';
+type Kind = 'gear' | 'visage' | 'roll' | 'adventurer' | 'buddy' | 'monster';
 
 function kindOf(c: HunterChallenge): Kind {
   if (c.challenge_type === 'monster') return 'monster';
+  if (isVisageRollChallenge(c)) return 'roll';
   if (c.challenge_type === 'visage_set' || c.visage_id) return 'visage';
   if (c.challenge_type === 'adventurer' || c.adventurer_id) return 'adventurer';
   if (c.challenge_type === 'buddy' || c.buddy_id) return 'buddy';
@@ -41,6 +42,7 @@ function levelName(c: HunterChallenge, level: number): string {
     case 'adventurer': return level === 0 ? 'Not recruited' : challengeMaxRarity(c) > 1 ? `Insight ${adventurerInsightLabel(level)}` : 'Recruited';
     case 'buddy': return level === 0 ? 'Not recruited' : challengeMaxRarity(c) > 1 ? (level >= 3 ? 'Tier Max' : `Tier ${level - 1}`) : 'Recruited';
     case 'monster': return level > 0 ? 'Complete' : 'In progress';
+    case 'roll': return level > 0 ? 'Rolled' : 'Rolling';
     default: return level === 0 ? 'Not crafted' : `R${level}`;
   }
 }
@@ -51,6 +53,7 @@ function levelHeading(kind: Kind): string {
     case 'visage': return 'Best card';
     case 'adventurer': case 'buddy': return 'Now';
     case 'monster': return 'Study';
+    case 'roll': return 'Roll';
     default: return 'Crafted';
   }
 }
@@ -62,6 +65,7 @@ function upLabel(c: HunterChallenge, cur: number, next: number): string {
     case 'adventurer': return cur === 0 ? 'Mark as recruited' : `Raise to ${levelName(c, next)}`;
     case 'buddy': return cur === 0 ? 'Mark as recruited' : `Raise to ${levelName(c, next)}`;
     case 'monster': return 'Complete study task';
+    case 'roll': return 'Got the roll I wanted';
     default: return cur === 0 ? `Mark as crafted (R${next})` : `Upgrade to R${next}`;
   }
 }

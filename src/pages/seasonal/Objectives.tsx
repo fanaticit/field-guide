@@ -6,7 +6,7 @@
 // buy more and add them (duplicates are called out).
 // ─────────────────────────────────────────────────────────────
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, Cloud, HardDrive, Layers, MapPinned, Plus, Trash2, Undo2, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Cloud, Copy, HardDrive, Info, Layers, MapPinned, Plus, Trash2, Undo2, X } from 'lucide-react';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
@@ -70,7 +70,7 @@ const DIFF_STYLE = [
 
 interface Toast {
   id: number;
-  tone: 'ok' | 'warn' | 'error';
+  tone: 'ok' | 'warn' | 'error' | 'info' | 'dup';
   text: string;
   undo?: () => void;
 }
@@ -156,7 +156,7 @@ export default function SeasonalObjectives() {
     flashTimer.current = setTimeout(() => setFlash(null), 2600);
     showToast(
       dup
-        ? { tone: 'warn', text: `Duplicate! You already hold “${name}”.`, undo: () => setState((s) => ({ ...s, held: s.held.filter((h) => h.uid !== uid) })) }
+        ? { tone: 'dup', text: `Duplicate! You already hold “${name}”.`, undo: () => setState((s) => ({ ...s, held: s.held.filter((h) => h.uid !== uid) })) }
         : { tone: 'ok', text: `Added “${name}” (${state.held.length + 1}/${MAX_HELD})`, undo: () => setState((s) => ({ ...s, held: s.held.filter((h) => h.uid !== uid) })) },
     );
   };
@@ -288,6 +288,7 @@ export default function SeasonalObjectives() {
       armour_piece: 'Armour',
       weapon: 'Weapon',
       visage_set: 'Visage Card',
+      visage_roll: 'Visage Roll',
       full_build: 'Build',
     };
     const idByName = new Map(allMonsters.map((m) => [m.name.toLowerCase().trim(), m.id]));
@@ -474,8 +475,8 @@ export default function SeasonalObjectives() {
                 </>
               )}
               {dupTotal > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 rounded bg-red-500 px-1.5 text-[10px] font-bold text-white">
-                  <AlertTriangle size={10} /> {dupTotal} duplicate{dupTotal > 1 ? 's' : ''}
+                <span className="ml-2 inline-flex items-center gap-1 rounded bg-emerald-600 px-1.5 text-[10px] font-bold text-white">
+                  <Copy size={10} /> {dupTotal} duplicate{dupTotal > 1 ? 's' : ''}
                 </span>
               )}
             </span>
@@ -538,7 +539,7 @@ export default function SeasonalObjectives() {
         )}
       </section>
 
-      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'warn', text })} />}
+      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'info', text })} />}
 
       <RulesPanel />
 
@@ -569,10 +570,14 @@ export default function SeasonalObjectives() {
             'fixed bottom-24 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl border px-3 py-2 text-xs font-semibold shadow-2xl lg:bottom-6',
             toast.tone === 'warn' && 'animate-pulse border-red-400 bg-red-600 text-white',
             toast.tone === 'error' && 'border-red-400 bg-red-950 text-red-100',
+            toast.tone === 'dup' && 'border-emerald-400 bg-emerald-700 text-white',
+            toast.tone === 'info' && 'max-w-[min(92vw,30rem)] border-amber-400/60 bg-mh-slate-900 text-amber-100',
             toast.tone === 'ok' && 'border-white/15 bg-mh-slate-900 text-white',
           )}
         >
           {toast.tone === 'warn' && <AlertTriangle size={16} className="shrink-0" />}
+          {toast.tone === 'dup' && <Copy size={16} className="shrink-0" />}
+          {toast.tone === 'info' && <Info size={16} className="shrink-0 text-amber-300" />}
           <span>{toast.text}</span>
           {toast.undo && (
             <button

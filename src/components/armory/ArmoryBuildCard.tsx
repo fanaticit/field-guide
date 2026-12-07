@@ -48,7 +48,8 @@ export function ArmoryBuildCard({ build, monsterMap }: ArmoryBuildCardProps) {
     } catch {}
     desc = desc.replace(exceptionsMatch[0], '');
   }
-  desc = desc.trim();
+  // Strip any remaining hidden metadata tags (e.g. <!-- class:Disrupter -->)
+  desc = desc.replace(/<!--[\s\S]*?-->/g, '').trim();
 
   // Helper to resolve monster icon and name
   const resolveMonster = (monsterId?: string | null) => {

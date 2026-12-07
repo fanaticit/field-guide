@@ -37,9 +37,13 @@ import {
   getChallengeMonsterName,
   challengeStatusLabel,
   challengeMaxRarity,
+  isVisageRollChallenge,
+  collapseRollGroups,
+  useDeleteRollGroup,
   type HunterChallenge,
   type ChallengeStatus,
 } from '../hooks/useHunterChallenges';
+import { describeRollEffects } from '../lib/visageRoll';
 import LoginModal from '../components/auth/LoginModal';
 import { cn } from '../lib/utils';
 import { adventurerInsightLabel } from '../data/schemas/adventurer';
@@ -83,7 +87,8 @@ import {
   type UpgradeStep,
 } from '../hooks/useChallengeProjects';
 import { LevelStepper } from '../components/challenges/LevelStepper';
-import { MonsterIconStrip } from '../components/challenges/MonsterIconStrip';
+import { MonsterIconStrip, HuntViewToggle } from '../components/challenges/MonsterIconStrip';
+import { useHuntIconsPreference } from '../components/challenges/huntView';
 import {
   ProjectSwitcher,
   ProjectOverview,
@@ -118,6 +123,8 @@ const SLOT_ICONS: Record<string, string> = {
 // ── Helpers ───────────────────────────────────────────────────
 
 export function getChallengeDisplayName(c: HunterChallenge, weaponsMap?: Map<string, DBWeapon>): string {
+  // A set roll is one challenge for many cards
+  if (c.roll_group_id && c.roll_group_label) return c.roll_group_label;
   if (c.challenge_type === 'monster') {
     return c.monster_name ?? c.set_name ?? 'Monster Study';
   }
@@ -211,7 +218,7 @@ export function getChallengeDetailUrl(c: HunterChallenge): string {
   if (c.challenge_type === 'weapon' || c.weapon_id) {
     return `/challenges/weapons${c.weapon_id ? `?weapon=${encodeURIComponent(c.weapon_id)}` : ''}`;
   }
-  if (c.challenge_type === 'visage_set' || c.visage_id) {
+  if (c.challenge_type === 'visage_set' || c.visage_id || isVisageRollChallenge(c)) {
     return '/gallery/collection';
   }
   if (c.challenge_type === 'monster' || c.monster_id) {
@@ -228,7 +235,7 @@ const RECRUIT_CATEGORIES: ItemCategory[] = ['adventurer', 'buddy', 'meal'];
 function getCategory(c: HunterChallenge): ItemCategory {
   if (c.challenge_type === 'meal' || c.meal_id) return 'meal';
   if (c.challenge_type === 'monster') return 'monster';
-  if (c.challenge_type === 'visage_set' || c.visage_id) return 'visage';
+  if (c.challenge_type === 'visage_set' || c.visage_id || isVisageRollChallenge(c)) return 'visage';
   if (c.challenge_type === 'weapon' || c.weapon_id) return 'weapon';
   if (c.challenge_type === 'adventurer' || c.adventurer_id) return 'adventurer';
   if (c.challenge_type === 'buddy' || c.buddy_id) return 'buddy';
@@ -255,7 +262,9 @@ const BUDDY_TARGET_LABELS = ['Recruit', 'Tier 1', 'Tier Max'];
 function projectLevelLabel(c: HunterChallenge): string {
   const cur = c.current_rarity ?? 0;
   switch (getCategory(c)) {
-    case 'visage':     return cur > 0 ? `Have ${VISAGE_TARGET_LABELS[Math.min(4, cur) - 1]}` : 'Not found yet';
+    case 'visage':
+      if (isVisageRollChallenge(c)) return cur > 0 ? 'Rolled' : 'Still rolling';
+      return cur > 0 ? `Have ${VISAGE_TARGET_LABELS[Math.min(4, cur) - 1]}` : 'Not found yet';
     case 'adventurer': return cur > 0 ? `Insight ${adventurerInsightLabel(cur)}` : 'Not recruited';
     case 'buddy':      return cur > 0 ? `Tier ${Math.max(0, cur - 1)}` : 'Not recruited';
     case 'meal':       return cur > 0 ? 'Unlocked' : 'Not unlocked';
@@ -266,7 +275,7 @@ function projectLevelLabel(c: HunterChallenge): string {
 function getSlotLabel(c: HunterChallenge): string {
   switch (getCategory(c)) {
     case 'monster':    return `Monster Study · ${c.notes || 'Research'}`;
-    case 'visage':     return `Visage Card · ${c.ink_type ? c.ink_type.charAt(0).toUpperCase() + c.ink_type.slice(1) : 'Ink Set'}`;
+    case 'visage':     return `${isVisageRollChallenge(c) ? 'Visage Roll' : 'Visage Card'} · ${c.ink_type ? c.ink_type.charAt(0).toUpperCase() + c.ink_type.slice(1) : 'Ink Set'}`;
     case 'weapon':     return `Weapon · ${c.weapon_type_id ?? 'Hunter Weapon'}`;
     case 'adventurer': return 'Adventurer · Playable Hero';
     case 'buddy':      return 'Companion · Buddy';
@@ -346,10 +355,27 @@ interface ChallengeCardProps {
   nextStepLevel?: number | null;
   /** "Add to project" control shown next to the remove button */
   projectMenu?: ReactNode;
+  /** Every card of a set roll group (the card stands for the whole group) */
+  groupMembers?: HunterChallenge[];
+}
+
+/** The cards of a set roll group, as small icons. */
+function RollGroupCards({ members, compact = false }: { members: HunterChallenge[]; compact?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1" aria-label="Cards in this roll challenge">
+      {members.map((m) => (
+        <span key={m.id} title={m.set_name ?? 'Visage'} className="inline-flex">
+          {visageArt(m, compact ? 'h-5 w-5' : 'h-7 w-7')}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /** The rarity of the visage card being searched for: Fine -> Rare -> Epic -> Superior. */
 function visageTargetRarity(c: HunterChallenge): VisageRarity {
+  // A roll is always for a new Superior copy
+  if (isVisageRollChallenge(c)) return 'superior';
   const idx = Math.min(Math.max(c.current_rarity || 0, 0), VISAGE_RARITY_OPTIONS.length - 1);
   return VISAGE_RARITY_OPTIONS[idx];
 }
@@ -380,7 +406,12 @@ function ChallengeCard({
   huntLevels,
   nextStepLevel,
   projectMenu,
+  groupMembers,
 }: ChallengeCardProps) {
+  const groupSize = groupMembers?.length ?? 0;
+  const rollTarget = groupSize > 1
+    ? `any of ${groupSize} cards with ${describeRollEffects(c.roll_effects)}`
+    : `a Superior copy with ${describeRollEffects(c.roll_effects)}`;
   const [isEditingMaterial, setIsEditingMaterial] = useState(false);
   const [editMaterial, setEditMaterial] = useState(c.missing_material ?? '');
   const [editActivity, setEditActivity] = useState(c.missing_material_activity ?? '');
@@ -391,7 +422,8 @@ function ChallengeCard({
   };
 
   const isMonster = c.challenge_type === 'monster';
-  const isVisage = c.challenge_type === 'visage_set' || Boolean(c.visage_id);
+  const isVisageRoll = isVisageRollChallenge(c);
+  const isVisage = c.challenge_type === 'visage_set' || Boolean(c.visage_id) || isVisageRoll;
   // Armour pieces, weapons and monster challenges show the sketch of the monster
   const showsSketch = isMonster || isVisage || c.challenge_type === 'armour_piece' || c.challenge_type === 'weapon' || Boolean(c.weapon_id);
   const isAdventurer = c.challenge_type === 'adventurer' || Boolean(c.adventurer_id);
@@ -482,6 +514,10 @@ function ChallengeCard({
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone ? `Goal: ${c.notes || 'Field Research'}` : 'Research complete'}
               </p>
+            ) : isVisageRoll ? (
+              <p className="text-[10px] text-sky-400 truncate">
+                {!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
+              </p>
             ) : isVisage ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone
@@ -541,6 +577,7 @@ function ChallengeCard({
               <span className="truncate">{c.missing_material}</span>
             </p>
           )}
+          {groupSize > 1 && <div className="mt-1"><RollGroupCards members={groupMembers!} compact /></div>}
           <LevelStepper challenge={c} onSetLevel={(l) => onSetLevel(c, l)} busy={levelBusy} compact />
         </div>
 
@@ -584,6 +621,10 @@ function ChallengeCard({
                       {' · '}Goal: {c.notes || 'Field Research'}
                     </span>
                   ) : null
+                ) : isVisageRoll ? (
+                  <span className="text-sky-500">
+                    {' · '}{!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
+                  </span>
                 ) : isVisage ? (
                   !isDone ? (
                     <span className="text-sky-500">
@@ -639,6 +680,8 @@ function ChallengeCard({
               </button>
             </div>
           </div>
+
+          {groupSize > 1 && <div className="mt-2"><RollGroupCards members={groupMembers!} /></div>}
 
           {/* Level: where it is now, step up, or go back */}
           <div className="mt-3">
@@ -832,9 +875,11 @@ interface HuntingTargetsPanelProps {
   weaponsMap?: Map<string, DBWeapon>;
   armourUpgradesMap?: Map<string, Map<number, GearMaterialRequirement[]>>;
   weaponUpgradesMap?: Map<string, Map<number, GearMaterialRequirement[]>>;
+  /** Show the icon grid on wide screens too (narrow screens always use it) */
+  iconsOnWide?: boolean;
 }
 
-function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, weaponsMap, armourUpgradesMap, weaponUpgradesMap }: HuntingTargetsPanelProps) {
+function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, weaponsMap, armourUpgradesMap, weaponUpgradesMap, iconsOnWide = false }: HuntingTargetsPanelProps) {
   const [expandedMonster, setExpandedMonster] = useState<string | null>(null);
   const selectedMonster = selection?.kind === 'monster' ? selection.value : null;
   const selectedActivity = selection?.kind === 'activity' ? selection.value : null;
@@ -1028,7 +1073,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                           </div>
 
                           <span className={cn('rounded px-1.5 py-0.5 text-[9px] font-bold border shrink-0', style.badge)}>
-                            {isVisageItem ? 'Find' : c.challenge_type === 'monster' ? 'Study' : c.status === 'crafting' ? 'Craft' : c.status === 'upgrading' ? `→R${c.max_rarity}` : 'Done'}
+                            {isVisageItem ? (isVisageRollChallenge(c) ? 'Roll' : 'Find') : c.challenge_type === 'monster' ? 'Study' : c.status === 'crafting' ? 'Craft' : c.status === 'upgrading' ? `→R${c.max_rarity}` : 'Done'}
                           </span>
                         </div>
 
@@ -1083,7 +1128,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
   return (
     <div className="space-y-4">
       {/* Narrow layout (panel above the list): monster icons with task counts; tap one for its details */}
-      <div className="space-y-2 lg:hidden">
+      <div className={cn('space-y-2', !iconsOnWide && 'lg:hidden')}>
         <MonsterIconStrip
           items={sortedMonsters.map(([id, g]) => ({
             key: id,
@@ -1099,7 +1144,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
       </div>
 
       {/* Wide layout (panel beside the list): the full monster list */}
-      <div className="hidden space-y-2 lg:block">
+      <div className={cn('hidden space-y-2', !iconsOnWide && 'lg:block')}>
         {sortedMonsters.map(renderMonster)}
       </div>
 
@@ -1304,6 +1349,14 @@ export default function HunterChallenges() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: projects = [], isSuccess: projectsLoaded } = useChallengeProjects(user?.id);
   const challengesById = useMemo(() => new Map(allChallenges.map((c) => [c.id, c])), [allChallenges]);
+  // Set roll groups: group id → every card in it
+  const rollGroups = useMemo(() => {
+    const map = new Map<string, HunterChallenge[]>();
+    for (const c of allChallenges) {
+      if (c.roll_group_id && c.status !== 'abandoned') map.set(c.roll_group_id, [...(map.get(c.roll_group_id) ?? []), c]);
+    }
+    return map;
+  }, [allChallenges]);
   const activeProjectId = searchParams.get('project');
   const activeProject = projects.find((p) => p.id === activeProjectId) ?? null;
   const projectProgressById = useMemo(
@@ -1527,7 +1580,7 @@ export default function HunterChallenges() {
     if (!activeProject) return [];
     const inProject = new Set(activeProject.items.map((i) => i.challenge_id));
     const order: ItemCategory[] = ['weapon', 'armour', 'monster', 'visage', 'adventurer', 'buddy'];
-    return allChallenges
+    return collapseRollGroups(allChallenges)
       .filter((c) => !inProject.has(c.id) && c.status !== 'abandoned')
       .map((c) => {
         const cat = order.find((k) => matchesCategory(c, k));
@@ -1583,7 +1636,8 @@ export default function HunterChallenges() {
       });
     }
 
-    return list;
+    // A set roll shows once, whichever of its cards matched
+    return collapseRollGroups(list);
   }, [challenges, category, showCollected, selection, weaponsMap, monstersMap]);
 
   const openChallenges = useMemo(() => challenges.filter(isOpen), [challenges]);
@@ -1592,7 +1646,7 @@ export default function HunterChallenges() {
   // Open items per category, shown as counts on the category tabs
   const openCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = { all: 0, weapon: 0, armour: 0, monster: 0, visage: 0, adventurer: 0, buddy: 0, meal: 0 };
-    for (const c of openChallenges) {
+    for (const c of collapseRollGroups(openChallenges)) {
       counts.all += 1;
       counts[getCategory(c)] += 1;
     }
@@ -1620,15 +1674,21 @@ export default function HunterChallenges() {
   };
 
   const setChallengeLevel = useSetChallengeLevel();
+  // Hunting Targets as icons on wide screens too (remembered on this device)
+  const [huntIcons, setHuntIcons] = useHuntIconsPreference();
 
 
   // Removing asks first: it only removes the challenge, never the item from the hunter's account
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const handleDelete = (id: string) => setPendingDeleteId(id);
   const pendingDelete = pendingDeleteId ? challengesById.get(pendingDeleteId) ?? null : null;
+  const deleteRollGroup = useDeleteRollGroup();
   const confirmDelete = async () => {
     if (!pendingDeleteId) return;
-    await deleteChallenge.mutateAsync(pendingDeleteId);
+    // A set roll is removed as one, with every card in it
+    const groupId = challengesById.get(pendingDeleteId)?.roll_group_id;
+    if (groupId) await deleteRollGroup.mutateAsync(groupId);
+    else await deleteChallenge.mutateAsync(pendingDeleteId);
     setPendingDeleteId(null);
   };
 
@@ -1787,6 +1847,7 @@ export default function HunterChallenges() {
                         {monsterGroups.size} monsters
                       </span>
                     )}
+                    {monsterGroups.size > 0 && <HuntViewToggle icons={huntIcons} onChange={setHuntIcons} />}
                   </div>
                   <p className="mt-1 text-[10px] text-sky-500">Monsters to hunt for your weapons, armour and visage cards.</p>
                 </div>
@@ -1798,6 +1859,7 @@ export default function HunterChallenges() {
                   weaponsMap={weaponsMap}
                   armourUpgradesMap={armourUpgradesMap}
                   weaponUpgradesMap={weaponUpgradesMap}
+                  iconsOnWide={huntIcons}
                 />
               </div>
             )}
@@ -1914,6 +1976,7 @@ export default function HunterChallenges() {
                           huntLevels={huntLevels}
                           nextStepLevel={nextStepLevelFor(c)}
                           projectMenu={projectMenuFor(c)}
+                          groupMembers={c.roll_group_id ? rollGroups.get(c.roll_group_id) : undefined}
                         />
                       );
                     })}
@@ -1940,6 +2003,7 @@ export default function HunterChallenges() {
                           huntLevels={huntLevels}
                           nextStepLevel={nextStepLevelFor(c)}
                           projectMenu={projectMenuFor(c)}
+                          groupMembers={c.roll_group_id ? rollGroups.get(c.roll_group_id) : undefined}
                           compact
                         />
                       );
@@ -1963,7 +2027,7 @@ export default function HunterChallenges() {
         <RemoveChallengeDialog
           name={getChallengeDisplayName(pendingDelete, weaponsMap)}
           projectNames={projects.filter((p) => p.items.some((i) => i.challenge_id === pendingDelete.id)).map((p) => p.name)}
-          busy={deleteChallenge.isPending}
+          busy={deleteChallenge.isPending || deleteRollGroup.isPending}
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={confirmDelete}
         />

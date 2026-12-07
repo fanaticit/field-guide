@@ -6,7 +6,8 @@
 //                       to reach their targets, with the hunt level that drops each tier
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { MonsterIconStrip } from './MonsterIconStrip';
+import { MonsterIconStrip, HuntViewToggle } from './MonsterIconStrip';
+import { useHuntIconsPreference } from './huntView';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import {
@@ -400,6 +401,7 @@ export function ProjectHuntList({
   const [expanded, setExpanded] = useState<string | null>(null);
   // Narrow layout: the monster picked from the icon strip (its row shows open below the strip)
   const [picked, setPicked] = useState<string | null>(null);
+  const [iconsOnWide, setIconsOnWide] = useHuntIconsPreference();
   // Most tasks first, then most parts; "other materials" last
   const sortedMonsters = useMemo(
     () => [...monsters].sort((a, b) =>
@@ -489,6 +491,7 @@ export function ProjectHuntList({
               {monsters.filter((m) => m.monsterId !== '__general__').length} monsters
             </span>
           )}
+          {monsters.length > 0 && <HuntViewToggle icons={iconsOnWide} onChange={setIconsOnWide} />}
         </div>
         <p className="mt-1 text-[10px] text-sky-500">
           Every part the weapon and armour still need to reach this project's targets. Tap a monster to see the items that need it.
@@ -504,7 +507,7 @@ export function ProjectHuntList({
       ) : (
         <>
           {/* Narrow layout (panel above the list): icons with task counts; tap one for its details */}
-          <div className="space-y-2 lg:hidden">
+          <div className={cn('space-y-2', !iconsOnWide && 'lg:hidden')}>
             <MonsterIconStrip
               items={sortedMonsters.map((m) => ({
                 key: m.monsterId,
@@ -524,7 +527,7 @@ export function ProjectHuntList({
           </div>
 
           {/* Wide layout (panel beside the list): the full list */}
-          <ul className="hidden space-y-1.5 lg:block">
+          <ul className={cn('hidden space-y-1.5', !iconsOnWide && 'lg:block')}>
             {sortedMonsters.map((m) => renderMonster(m))}
           </ul>
         </>

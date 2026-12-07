@@ -182,6 +182,12 @@ export interface BuildProjectInput {
   buildId?: string | null;
   /** Re-sync this existing project instead of creating a new one */
   projectId?: string | null;
+  /**
+   * sync (default): the project becomes exactly this build (name/targets updated, items not in the build unlinked).
+   * append: add the build's items to the existing projectId and leave everything else in it alone.
+   * none: only add the challenges, no project.
+   */
+  mode?: 'sync' | 'append' | 'none';
   weaponId?: string | null;
   armour: Partial<Record<'helm' | 'chest' | 'gloves' | 'waist' | 'greaves', string | null>>;
   adventurerId?: string | null;
@@ -368,8 +374,13 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
   }
 
   // Create or update the project
+  const mode = input.mode ?? 'sync';
   let projectId = input.projectId ?? null;
-  if (projectId) {
+  if (mode === 'none') {
+    projectId = null;
+  } else if (projectId && mode === 'append') {
+    // Leave the project's name and targets as they are
+  } else if (projectId) {
     const { error } = await supabase.from('challenge_projects')
       .update({ name: input.name, build_id: input.buildId ?? null, weapon_target_rarity: input.weaponTarget, armour_target_rarity: input.armourTarget })
       .eq('id', projectId);
@@ -383,11 +394,14 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
     projectId = (data as { id: string }).id;
   }
 
-  // Existing links of this project (when re-syncing)
-  const { data: linkData } = await supabase.from('challenge_project_items').select('*').eq('project_id', projectId);
+  // Existing links of this project (when re-syncing / appending)
+  const { data: linkData } = projectId
+    ? await supabase.from('challenge_project_items').select('*').eq('project_id', projectId)
+    : { data: [] };
   const links = (linkData ?? []) as ChallengeProjectItem[];
+  const sortBase = mode === 'append' ? links.reduce((m, l) => Math.max(m, l.sort_order + 1), 0) : 0;
 
-  const result: BuildProjectResult = { projectId: projectId!, added: 0, alreadyTracked: 0, alreadyDone: 0 };
+  const result: BuildProjectResult = { projectId: projectId ?? '', added: 0, alreadyTracked: 0, alreadyDone: 0 };
   const items: Omit<ChallengeProjectItem, 'project_id'>[] = [];
   const now = new Date().toISOString();
 
@@ -430,17 +444,20 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
       if (status === 'completed') result.alreadyDone += 1;
     }
     if (!items.some((i) => i.challenge_id === challengeId)) {
-      items.push({ challenge_id: challengeId, user_id: userId, slot: plan.slot, target_level: plan.target, added_by_project: addedByProject, sort_order: n });
+      items.push({ challenge_id: challengeId, user_id: userId, slot: plan.slot, target_level: plan.target, added_by_project: addedByProject, sort_order: sortBase + n });
     }
   }
 
+  if (!projectId) return result;
   if (items.length) {
     const { error } = await supabase.from('challenge_project_items')
       .upsert(items.map((i) => ({ ...i, project_id: projectId })), { onConflict: 'project_id,challenge_id' });
     if (error) throw error;
   }
   // Items no longer in the build are unlinked (their challenges stay)
-  const stale = links.filter((l) => !items.some((i) => i.challenge_id === l.challenge_id)).map((l) => l.challenge_id);
+  const stale = mode === 'sync'
+    ? links.filter((l) => !items.some((i) => i.challenge_id === l.challenge_id)).map((l) => l.challenge_id)
+    : [];
   if (stale.length) {
     await supabase.from('challenge_project_items').delete().eq('project_id', projectId).in('challenge_id', stale);
   }

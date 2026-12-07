@@ -63,6 +63,12 @@ export interface SendToChallengesButtonProps {
   defaultGoal?: number;
   /** Changes the goal of the tracked challenge. Omit to hide the goal chips when tracked. */
   onChangeGoal?: (goal: number) => Promise<unknown>;
+  /** The tracked challenge's goal, when it isn't stored as max_rarity (e.g. a visage roll's effects) */
+  activeGoal?: number;
+  /** Heading of the goal chips (default "Goal") */
+  goalHeading?: string;
+  /** false: no countdown, the pop-up waits for the hunter to pick a goal and confirm */
+  autoAdd?: boolean;
   /** Removes the challenge. Omit to hide "Remove from Challenges". */
   onRemove?: () => Promise<unknown>;
   /** Called instead of opening when nobody is signed in */
@@ -83,6 +89,9 @@ export function SendToChallengesButton({
   goals,
   defaultGoal,
   onChangeGoal,
+  activeGoal,
+  goalHeading = 'Goal',
+  autoAdd = true,
   onRemove,
   onRequireLogin,
   itemName,
@@ -221,13 +230,13 @@ export function SendToChallengesButton({
 
   const openPopup = () => {
     if (!userId) { onRequireLogin?.(); return; }
-    if (open) { if (phase === 'countdown') void justAdd(); else close(); return; }
+    if (open) { if (phase === 'countdown' && autoAdd) void justAdd(); else close(); return; }
     madeRef.current = null;
     setError(null);
     setMessage(null);
     setCreating(false);
     setPaused(false);
-    setHeld(false);
+    setHeld(!autoAdd);
     setGoal(goals?.length ? (goals.some((g) => g.value === defaultGoal) ? defaultGoal : goals[0].value) : undefined);
     setRemaining(AUTO_ADD_SECONDS * 1000);
     setPhase(tracked ? 'manage' : 'countdown');
@@ -239,7 +248,7 @@ export function SendToChallengesButton({
   };
 
   const changeGoal = async (value: number) => {
-    if (!onChangeGoal || value === challenge?.max_rarity) return;
+    if (!onChangeGoal || value === (activeGoal ?? challenge?.max_rarity)) return;
     setGoalBusy(value);
     setError(null);
     try {
@@ -327,7 +336,7 @@ export function SendToChallengesButton({
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
       if (popRef.current?.contains(t) || btnRef.current?.contains(t)) return;
-      if (phaseRef.current === 'countdown') void justAdd();
+      if (phaseRef.current === 'countdown' && autoAdd) void justAdd();
       else if (phaseRef.current !== 'working') close();
     };
     const onKey = (e: KeyboardEvent) => {
@@ -341,7 +350,7 @@ export function SendToChallengesButton({
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey, true);
     };
-  }, [open, close, justAdd]);
+  }, [open, close, justAdd, autoAdd]);
 
   const seconds = Math.ceil(remaining / 1000);
   const counting = phase === 'countdown' || (phase === 'working' && !tracked);
@@ -447,8 +456,8 @@ export function SendToChallengesButton({
                 </div>
                 {onChangeGoal && goals?.length ? (
                   <div className="space-y-1">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-sky-500">Goal</p>
-                    {goalChips(challenge?.max_rarity ?? undefined, (v) => void changeGoal(v), goalBusy !== null || phase === 'working')}
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-sky-500">{goalHeading}</p>
+                    {goalChips(activeGoal ?? challenge?.max_rarity ?? undefined, (v) => void changeGoal(v), goalBusy !== null || phase === 'working')}
                   </div>
                 ) : null}
               </div>

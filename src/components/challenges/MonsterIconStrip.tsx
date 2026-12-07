@@ -3,7 +3,7 @@
 // a badge for how many tasks need it, most first. Used when the panel sits
 // above the challenge list (narrow screens) instead of beside it.
 // ─────────────────────────────────────────────────────────────
-import { Package, Shield } from 'lucide-react';
+import { LayoutGrid, List, Package, Shield } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export interface MonsterIconItem {
@@ -66,6 +66,32 @@ export function MonsterIconStrip({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Icons / List switch for wide screens (narrow screens always show icons). */
+export function HuntViewToggle({ icons, onChange, className }: { icons: boolean; onChange: (icons: boolean) => void; className?: string }) {
+  return (
+    <div className={cn('hidden items-center rounded-md border border-white/10 bg-black/30 p-0.5 lg:flex', className)} role="group" aria-label="Hunting targets view">
+      {[
+        { on: true, label: 'Icons', Icon: LayoutGrid },
+        { on: false, label: 'List', Icon: List },
+      ].map(({ on, label, Icon }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={() => onChange(on)}
+          aria-pressed={icons === on}
+          title={`Show monsters as ${label.toLowerCase()}`}
+          className={cn(
+            'flex h-5 w-6 items-center justify-center rounded transition-colors',
+            icons === on ? 'bg-sky-700 text-white' : 'text-sky-500 hover:text-white',
+          )}
+        >
+          <Icon size={12} />
+        </button>
+      ))}
     </div>
   );
 }

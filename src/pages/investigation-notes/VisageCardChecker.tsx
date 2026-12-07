@@ -5,7 +5,6 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
-import PollPrompt from '../../components/polls/PollPrompt';
 import {
   ArrowLeft,
   Sparkles,
@@ -35,6 +34,7 @@ import {
 } from '../../data/schemas/visage';
 import VisageIcon from '../../components/visage/VisageIcon';
 import { InkIconComponent } from './VisageCard';
+import RollChallengeMatchPrompt from './RollChallengeMatchPrompt';
 import { cn } from '../../lib/utils';
 import { pct, baseTierRarity, type RollRarity } from '../../lib/visageCalc';
 import {
@@ -944,10 +944,16 @@ export default function VisageCardChecker() {
           </div>
         )}
 
-        {/* Quick poll: in line with the floating header's buttons once the visitor scrolls.
-            Phones are too narrow for everything on one line, so there it sits in a slim row underneath. */}
+        {/* Roll challenge check: where the poll sat once scrolled (a slim row underneath on phones) */}
         {isScrolled && (
-          <PollPrompt pollId="visage-card-save" className="order-last basis-full sm:order-none sm:basis-auto min-w-0 sm:flex-1" />
+          <RollChallengeMatchPrompt
+            card={currentCard}
+            ink={selectedInk}
+            quality={cardQuality}
+            baseEffects={baseRolls.slice(0, MAX_BASE_SLOTS).map((r) => r?.effect ?? '')}
+            compact
+            className="order-last basis-full sm:order-none sm:basis-auto sm:flex-1"
+          />
         )}
 
         {/* Live Card Score Rating Badge & Clear Button */}
@@ -1070,6 +1076,17 @@ export default function VisageCardChecker() {
               <span>Clear</span>
             </button>
           </div>
+        )}
+
+        {/* Roll challenge check, full header: its own row under the title */}
+        {!isScrolled && (
+          <RollChallengeMatchPrompt
+            card={currentCard}
+            ink={selectedInk}
+            quality={cardQuality}
+            baseEffects={baseRolls.slice(0, MAX_BASE_SLOTS).map((r) => r?.effect ?? '')}
+            className="basis-full"
+          />
         )}
       </div>
 

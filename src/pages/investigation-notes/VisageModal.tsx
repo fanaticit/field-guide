@@ -16,6 +16,8 @@ import type { HunterChallenge } from '../../hooks/useHunterChallenges';
 import { InkIconComponent } from './VisageCard';
 import { cn } from '../../lib/utils';
 import { VisageChallengeButton } from './VisageChallengeButton';
+import { VisageRollChallengeButton, VisageRollEffectsInfo } from './VisageRollChallengeButton';
+import { VisageInkRollButton } from './VisageInkRollChallenge';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
 
@@ -110,7 +112,6 @@ export default function VisageModal({
                   </span>
                 )}
               </div>
-              <p className="font-mono text-[11px] text-mh-slate-500">ID: {card.id}</p>
             </div>
           </div>
 
@@ -225,6 +226,17 @@ export default function VisageModal({
             </div>
           </div>
 
+          {/* Core Inherent Effect Box */}
+          <div className="rounded-xl bg-gradient-to-b from-mh-slate-950 to-mh-slate-900 p-4 border border-mh-gold-500/30 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-mh-gold-400">
+              <Sparkles size={14} />
+              <span>Core Inherent Effect</span>
+            </div>
+            <p className="text-sm text-mh-slate-200 leading-relaxed font-sans">
+              {card.core_effect || 'Increases hunter capabilities and boosts set resonance in Aesoland hunts.'}
+            </p>
+          </div>
+
           {/* Collection Status & Rarity Picker Box */}
           <div className="rounded-xl bg-mh-slate-950/90 p-4 border border-mh-slate-800 space-y-3.5">
             <div className="flex items-center justify-between">
@@ -276,7 +288,9 @@ export default function VisageModal({
                   <p className="text-xs font-bold text-mh-slate-200">Personal Hunter's Challenge</p>
                   <p className="text-[10px] text-mh-slate-400">
                     {isMaxed
-                      ? 'Already found maximum Superior card'
+                      ? challengeActions
+                        ? 'You have it at Superior — hunt a new copy with the base effects you want'
+                        : 'Already found maximum Superior card'
                       : isTracked
                       ? `Currently searching: Goal ${nextRarityName}`
                       : `Set goal to search for next card: ${nextRarityName}`}
@@ -284,7 +298,14 @@ export default function VisageModal({
                 </div>
               </div>
 
-              {isMaxed ? (
+              {isMaxed && challengeActions ? (
+                <VisageRollChallengeButton
+                  card={card}
+                  ink={primaryInk}
+                  onRequireLogin={challengeActions.onRequireLogin}
+                  className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
+                />
+              ) : isMaxed ? (
                 <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300">
                   <CheckCircle2 size={13} className="text-emerald-400" />
                   <span>Found (Superior)</span>
@@ -300,6 +321,35 @@ export default function VisageModal({
                 />
               ) : null}
             </div>
+
+            {/* Ink set roll: the same base effect on any card of the ink set, or of the cards worth the same points */}
+            {challengeActions && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] text-mh-slate-400">Hunt a base effect roll on any {inkCfg.shortName} card</p>
+                  <VisageInkRollButton
+                    ink={primaryInk}
+                    variant="standard"
+                    onRequireLogin={challengeActions.onRequireLogin}
+                    label={<span>Hunt <strong className="font-extrabold text-white">Whole {inkCfg.shortName} set</strong></span>}
+                    className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] text-mh-slate-400">…or only the {card.points}-point {inkCfg.shortName} cards</p>
+                  <VisageInkRollButton
+                    ink={primaryInk}
+                    points={card.points}
+                    variant="standard"
+                    onRequireLogin={challengeActions.onRequireLogin}
+                    label={<span>Hunt <strong className="font-extrabold text-white">All {card.points}-point {inkCfg.shortName} cards</strong></span>}
+                    className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {isMaxed && challengeActions && <VisageRollEffectsInfo card={card} />}
 
             {/* Quantity Selector if Owned */}
             {isOwned && (
@@ -336,16 +386,6 @@ export default function VisageModal({
             )}
           </div>
 
-          {/* Core Inherent Effect Box */}
-          <div className="rounded-xl bg-gradient-to-b from-mh-slate-950 to-mh-slate-900 p-4 border border-mh-gold-500/30 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-mh-gold-400">
-              <Sparkles size={14} />
-              <span>Core Inherent Effect</span>
-            </div>
-            <p className="text-sm text-mh-slate-200 leading-relaxed font-sans">
-              {card.core_effect || 'Increases hunter capabilities and boosts set resonance in Aesoland hunts.'}
-            </p>
-          </div>
         </div>
 
         {/* Modal Footer */}

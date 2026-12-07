@@ -77,7 +77,7 @@ function AddBox({ tone, label, sub, held, blocked, title, onClick, onBlocked }: 
         <span
           className={cn(
             'absolute -right-1.5 -top-1.5 rounded-full px-1.5 text-[10px] font-bold leading-[16px]',
-            held > 1 ? 'bg-red-500 text-white' : 'bg-white text-black',
+            held > 1 ? 'bg-emerald-500 text-white' : 'bg-white text-black',
           )}
         >
           ×{held}
