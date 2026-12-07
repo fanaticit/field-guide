@@ -4,8 +4,8 @@
 //  • Level track: the seven Insight medallions with the points each level needs.
 //    Recruited: tapping a medallion sets your Insight level. Not recruited: it previews a level.
 //  • Points bar: how many Insight Points your picks use against what your level gives.
-//  • Insight cards: tap to equip. Cards your points can't cover are locked and show the
-//    level they'd need ("Plan beyond my level" lifts the lock to plan ahead).
+//  • Insight cards: text first (name, cost, full description), tap to equip. Cards your points
+//    can't cover are locked and show the level they'd need ("Plan beyond my level" lifts the lock to plan ahead).
 //  • Fated Adventurer: one insight set per weapon, plus the game's recommended loadouts.
 // Picks are remembered in this browser per adventurer and weapon.
 // ─────────────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ interface Props {
   /** 1-7 when recruited */
   insightLevel: number;
   onSetInsight?: (level: number) => void;
-  /** 'wide': cards on the left, details column on the right (large screens). Default: one column. */
+  /** 'wide': a little more padding for the large-screen column. Cards size themselves to fit either way. */
   layout?: 'stacked' | 'wide';
 }
 
@@ -129,7 +129,6 @@ export default function AdventurerInsightPlanner({
   const [previewLevel, setPreviewLevel] = useState(INSIGHT_MAX_LEVEL);
   const level = isRecruited ? Math.max(1, insightLevel) : previewLevel;
   const [planAhead, setPlanAhead] = useState(false);
-  const [focusId, setFocusId] = useState<string | null>(null);
 
   // Picks, remembered per adventurer + weapon
   const key = set ? storageKey(adventurer.id, set.weapon_type) : '';
@@ -172,14 +171,12 @@ export default function AdventurerInsightPlanner({
   const loadouts = set.recommended_loadouts.filter((l) =>
     l.cards.every((name) => visibleInsights.some((i) => i.name === name)),
   );
-  const focus = byId.get(focusId ?? '') ?? selected[selected.length - 1] ?? uniques[0];
 
   const isPicked = (i: AdventurerInsight) => picks.includes(i.id);
   const neededWith = (i: AdventurerInsight) => levelNeeded([...selected, i], levelPoints);
   const fits = (i: AdventurerInsight) => isPicked(i) || selectionCost([...selected, i], level) <= budget;
 
   const toggle = (i: AdventurerInsight) => {
-    setFocusId(i.id);
     if (isPicked(i)) savePicks(picks.filter((id) => id !== i.id));
     else if (fits(i) || planAhead) savePicks([...picks, i.id]);
   };
@@ -196,114 +193,116 @@ export default function AdventurerInsightPlanner({
   };
 
   /**
-   * One insight card. Sized by container queries, so it adapts to the space it gets:
-   *  • In a narrow area (under 26rem, the "ins" container): one column of wide rows,
-   *    icon on the left and the full name + description beside it.
-   *  • With room: a parchment card whose icon and text scale with the card's own width (cqw),
-   *    showing the description too once the card is wide enough to read it.
+   * One insight card, text first: name, type and cost, then the full description across the
+   * card's width, with the skill image faded into the middle of the card behind the text.
+   * Cards sit in a grid that never makes them narrower than ~15rem, so the description is
+   * always readable on the card itself.
    */
-  const card = (i: AdventurerInsight, small: boolean) => {
+  const card = (i: AdventurerInsight) => {
     const picked = isPicked(i);
     const locked = !picked && !fits(i) && !planAhead;
     const lvlFor = neededWith(i);
     const cost = insightCost(i, level);
     const free = cost === 0 && i.cost > 0;
     const t = i.type ? typeIcon.get(i.type) : undefined;
+    const text = i.description_markup || i.description || '';
     return (
       <button
         key={i.id}
         type="button"
         onClick={() => toggle(i)}
-        onMouseEnter={() => setFocusId(i.id)}
-        onFocus={() => setFocusId(i.id)}
         aria-pressed={picked}
-        title={locked ? `Needs Insight Lv ${lvlFor ?? 7} with your other picks` : i.name}
+        title={locked ? `Needs Insight Lv ${lvlFor ?? 7} with your other picks` : undefined}
         className={cn(
-          '@container group relative flex h-full flex-row items-center gap-3 overflow-hidden rounded-xl border-2 p-2.5 pr-14 text-left transition-all duration-200',
-          '@min-[26rem]/ins:flex-col @min-[26rem]/ins:items-center @min-[26rem]/ins:gap-[3cqw] @min-[26rem]/ins:px-[6cqw] @min-[26rem]/ins:pt-[9cqw] @min-[26rem]/ins:pb-8 @min-[26rem]/ins:text-center',
+          'group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-xl border-2 px-5 py-4 text-left transition-all duration-200',
           picked
-            ? 'border-mh-gold-400 shadow-[0_0_16px_rgba(251,191,36,0.45)] -translate-y-0.5'
+            ? 'border-mh-gold-400 shadow-[0_0_16px_rgba(251,191,36,0.45)]'
             : locked
-              ? 'border-mh-slate-700 opacity-55 grayscale'
-              : 'border-[#6b5434] hover:border-mh-gold-500/70 hover:-translate-y-0.5',
-          focus?.id === i.id && !picked && 'ring-1 ring-mh-gold-500/50',
+              ? 'border-mh-slate-700'
+              : 'border-[#6b5434] hover:border-mh-gold-500/70',
         )}
         style={{ backgroundImage: `url(${PARCHMENT})`, backgroundSize: '100% 100%' }}
       >
-        {/* cost */}
-        <span
-          className={cn(
-            'absolute right-1.5 top-1.5 z-10 rounded-md px-2 py-1 text-xs font-black leading-none shadow',
-            '@min-[26rem]/ins:text-[clamp(11px,6cqw,16px)]',
-            free ? 'bg-emerald-600 text-white' : picked ? 'bg-mh-gold-500 text-slate-950' : 'bg-[#3b2a17] text-amber-100',
-          )}
-        >
-          {free ? (
-            <>
-              <s className="mr-0.5 opacity-70">{i.cost}</s>Free
-            </>
-          ) : (
-            cost
-          )}
-        </span>
-        {/* type */}
-        {t?.icon && (
-          <img
-            src={t.icon}
-            alt={t.name}
-            title={t.name}
-            className={cn('absolute left-1.5 top-1.5 z-10 h-6 w-6 object-contain drop-shadow', '@min-[26rem]/ins:h-[13cqw] @min-[26rem]/ins:w-[13cqw] @min-[26rem]/ins:max-h-9 @min-[26rem]/ins:max-w-9')}
-          />
-        )}
+        {/* Skill image, faded into the middle of the card behind the text */}
         {i.icon && (
-          <img
-            src={i.icon}
-            alt=""
-            loading="lazy"
-            className={cn(
-              'aspect-square shrink-0 object-contain',
-              small ? 'h-12 w-12' : 'h-16 w-16',
-              '@min-[26rem]/ins:h-auto @min-[26rem]/ins:w-[54cqw]',
-              t?.icon && 'ml-6',
-              '@min-[26rem]/ins:ml-0',
-            )}
-          />
+          <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <img
+              src={i.icon}
+              alt=""
+              loading="lazy"
+              className={cn(
+                'h-[78%] max-h-44 w-auto object-contain opacity-[0.24] transition-opacity group-hover:opacity-[0.36]',
+                picked && 'opacity-[0.36]',
+                locked && 'grayscale',
+              )}
+            />
+          </span>
         )}
-        <span className={cn('flex min-w-0 flex-1 flex-col gap-1', '@min-[26rem]/ins:w-full @min-[26rem]/ins:items-center @min-[26rem]/ins:flex-none')}>
+
+        {/* Header: name + type, cost */}
+        <span className="relative flex items-start gap-2.5">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="font-display text-[15px] font-bold leading-tight text-[#2e2010]">{i.name}</span>
+            <span className="flex flex-wrap items-center gap-1">
+              {t && (
+                <span className="inline-flex items-center gap-1 rounded bg-[#3b2a17]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#4a3520]">
+                  {t.icon && <img src={t.icon} alt="" className="h-3.5 w-3.5 object-contain" />}
+                  {t.name}
+                </span>
+              )}
+              {!i.is_live && (
+                <span className="rounded-full border border-amber-500/60 bg-amber-950/90 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-200">
+                  Not in game
+                </span>
+              )}
+            </span>
+          </span>
+          {picked && (
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mh-gold-500 text-slate-950 shadow">
+              <Check size={13} strokeWidth={3} />
+            </span>
+          )}
           <span
             className={cn(
-              'font-display font-bold leading-tight text-[#3b2a17]',
-              small ? 'text-[13px]' : 'text-sm',
-              small ? '@min-[26rem]/ins:text-[clamp(11px,8.5cqw,19px)]' : '@min-[26rem]/ins:text-[clamp(12px,8cqw,22px)]',
+              'shrink-0 rounded-md px-2 py-1 text-xs font-black leading-none shadow',
+              free ? 'bg-emerald-600 text-white' : picked ? 'bg-mh-gold-500 text-slate-950' : 'bg-[#3b2a17] text-amber-100',
             )}
           >
-            {i.name}
+            {free ? (
+              <>
+                <s className="mr-0.5 opacity-70">{i.cost}</s>Free
+              </>
+            ) : (
+              cost
+            )}
           </span>
-          {!i.is_live && (
-            <span className="self-start rounded-full border border-amber-500/60 bg-amber-950/90 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-200 @min-[26rem]/ins:self-center">
-              Not in game
-            </span>
-          )}
-          {(i.description_markup || i.description) && (
-            <span
-              className={cn(
-                'whitespace-pre-line text-xs leading-snug text-[#4a3520]',
-                '@min-[26rem]/ins:text-[clamp(10px,5.2cqw,14px)]',
-                '@max-[10rem]:hidden', // card too narrow to read it: the details panel shows it instead
-              )}
-            >
-              <Markup text={i.description_markup || i.description || ''} dark />
-            </span>
-          )}
         </span>
-        {picked && (
-          <span className="absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-mh-gold-500 text-slate-950 shadow">
-            <Check size={14} strokeWidth={3} />
+
+        {/* Description: the important part */}
+        {text && (
+          <span className={cn('relative whitespace-pre-line text-[13px] leading-snug text-[#3b2a17]', locked && 'opacity-75')}>
+            <Markup text={text} dark />
           </span>
         )}
-        {locked && (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-bold text-white">
-            <Lock size={10} /> {lvlFor ? `Needs Lv ${lvlFor}` : 'Too many'}
+
+        {/* Footer: lock reason on the left, the skill icon on the right */}
+        {(locked || i.icon) && (
+          <span className="relative mt-auto flex items-end justify-between gap-2">
+            {locked ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <Lock size={10} /> {lvlFor ? `Needs Insight Lv ${lvlFor}` : 'Too many points'}
+              </span>
+            ) : (
+              <span />
+            )}
+            {i.icon && (
+              <img
+                src={i.icon}
+                alt=""
+                loading="lazy"
+                className={cn('-mb-1 -mr-2 h-10 w-10 shrink-0 object-contain drop-shadow', locked && 'grayscale opacity-60')}
+              />
+            )}
           </span>
         )}
       </button>
@@ -474,12 +473,7 @@ export default function AdventurerInsightPlanner({
           </p>
         </div>
 
-        {wide ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,15rem)] gap-4 items-start">
-            <div className="space-y-4">
-        <p className="text-[11px] text-mh-slate-500">
-          {wide ? 'Point at a card to read what it does, tap it to equip.' : 'Tap a card to equip it and read what it does below.'}
-        </p>
+        <p className="text-[11px] text-mh-slate-500">Tap a card to equip or remove it.</p>
 
         {/* Unique insights */}
         <div className="space-y-1.5">
@@ -487,10 +481,8 @@ export default function AdventurerInsightPlanner({
             <span>Unique Insights</span>
             <span className="font-mono normal-case tracking-normal">{uniques[0]?.cost ?? 30} points each</span>
           </div>
-          <div className="@container/ins">
-            <div className="grid grid-cols-1 gap-2.5 @min-[26rem]/ins:grid-cols-2 @min-[32rem]/ins:grid-cols-3">
-              {uniques.map((i) => card(i, false))}
-            </div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2.5">
+            {uniques.map((i) => card(i))}
           </div>
         </div>
 
@@ -501,10 +493,8 @@ export default function AdventurerInsightPlanner({
               <span>Common Insights</span>
               <span className="font-mono normal-case tracking-normal text-emerald-300/80">Free from Lv 7</span>
             </div>
-            <div className="@container/ins">
-              <div className="grid grid-cols-1 gap-2.5 @min-[26rem]/ins:grid-cols-2 @min-[40rem]/ins:grid-cols-4">
-                {commons.map((i) => card(i, true))}
-              </div>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2.5">
+              {commons.map((i) => card(i))}
             </div>
           </div>
         )}
@@ -542,247 +532,6 @@ export default function AdventurerInsightPlanner({
             </button>
           </div>
         </div>
-            </div>
-            <div className="sticky top-0 space-y-4">
-        {/* Focused insight details */}
-        {focus && (
-          <div className={cn('rounded-xl border border-white/10 bg-black/50 p-3', wide ? 'space-y-2.5' : 'flex gap-3')}>
-            {focus.icon && (
-              <div
-                className={cn('shrink-0 rounded-lg border border-[#6b5434] p-1', wide ? 'mx-auto h-28 w-28' : 'h-14 w-14')}
-                style={{ backgroundImage: `url(${PARCHMENT})`, backgroundSize: '100% 100%' }}
-              >
-                <img src={focus.icon} alt="" className="h-full w-full object-contain" />
-              </div>
-            )}
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className={cn('font-bold text-white', wide ? 'font-display text-base' : 'text-sm')}>{focus.name}</span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-mh-slate-300">{focus.kind}</span>
-                {focus.type && (
-                  <span className="flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-mh-slate-300">
-                    {typeIcon.get(focus.type)?.icon && <img src={typeIcon.get(focus.type)!.icon!} alt="" className="h-3 w-3" />}
-                    {focus.type}
-                  </span>
-                )}
-                <span className="rounded bg-mh-gold-500/20 px-1.5 py-0.5 text-[9px] font-bold text-mh-gold-300">
-                  {insightCost(focus, level) === 0 && focus.cost > 0 ? 'Free at Lv 7' : `${focus.cost} points`}
-                </span>
-              </div>
-              {!focus.is_live && (
-                <p className="text-[11px] font-semibold text-amber-300">Spoiler: this insight isn't in the game yet.</p>
-              )}
-              <p className={cn('whitespace-pre-line leading-relaxed text-mh-slate-300', wide ? 'text-[13px]' : 'text-xs')}>
-                <Markup text={focus.description_markup || focus.description || ''} />
-              </p>
-              {!isPicked(focus) && !fits(focus) && (
-                <p className="text-[11px] text-amber-300">
-                  {neededWith(focus)
-                    ? `Adding this needs Insight Lv ${neededWith(focus)} with your current picks.`
-                    : 'Too many points with your current picks.'}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Equipped insights with what they do */}
-        {selected.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-              <span>Equipped ({selected.length})</span>
-              <span className="font-mono normal-case tracking-normal">{used} points</span>
-            </div>
-            <ul className="space-y-1.5">
-              {selected.map((i) => (
-                <li key={i.id}>
-                  <button
-                    type="button"
-                    onClick={() => setFocusId(i.id)}
-                    className={cn(
-                      'flex w-full gap-2 rounded-lg border p-2 text-left transition-colors',
-                      focus?.id === i.id ? 'border-mh-gold-500/50 bg-mh-gold-500/10' : 'border-white/10 bg-black/30 hover:border-white/20',
-                    )}
-                  >
-                    {i.icon && (
-                      <span
-                        className="h-9 w-9 shrink-0 rounded-md border border-[#6b5434] p-0.5"
-                        style={{ backgroundImage: `url(${PARCHMENT})`, backgroundSize: '100% 100%' }}
-                      >
-                        <img src={i.icon} alt="" className="h-full w-full object-contain" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-bold text-white">{i.name}</span>
-                        <span className="shrink-0 font-mono text-[10px] text-mh-gold-300">
-                          {insightCost(i, level) === 0 && i.cost > 0 ? 'Free' : insightCost(i, level)}
-                        </span>
-                      </span>
-                      <span className="line-clamp-2 text-[11px] leading-snug text-mh-slate-400">{i.description}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-            </div>
-          </div>
-        ) : (
-          <>
-        <p className="text-[11px] text-mh-slate-500">
-          {wide ? 'Point at a card to read what it does, tap it to equip.' : 'Tap a card to equip it and read what it does below.'}
-        </p>
-
-        {/* Unique insights */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-            <span>Unique Insights</span>
-            <span className="font-mono normal-case tracking-normal">{uniques[0]?.cost ?? 30} points each</span>
-          </div>
-          <div className="@container/ins">
-            <div className="grid grid-cols-1 gap-2.5 @min-[26rem]/ins:grid-cols-2 @min-[32rem]/ins:grid-cols-3">
-              {uniques.map((i) => card(i, false))}
-            </div>
-          </div>
-        </div>
-
-        {/* Common insights */}
-        {commons.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-              <span>Common Insights</span>
-              <span className="font-mono normal-case tracking-normal text-emerald-300/80">Free from Lv 7</span>
-            </div>
-            <div className="@container/ins">
-              <div className="grid grid-cols-1 gap-2.5 @min-[26rem]/ins:grid-cols-2 @min-[40rem]/ins:grid-cols-4">
-                {commons.map((i) => card(i, true))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Focused insight details */}
-        {focus && (
-          <div className={cn('rounded-xl border border-white/10 bg-black/50 p-3', wide ? 'space-y-2.5' : 'flex gap-3')}>
-            {focus.icon && (
-              <div
-                className={cn('shrink-0 rounded-lg border border-[#6b5434] p-1', wide ? 'mx-auto h-28 w-28' : 'h-14 w-14')}
-                style={{ backgroundImage: `url(${PARCHMENT})`, backgroundSize: '100% 100%' }}
-              >
-                <img src={focus.icon} alt="" className="h-full w-full object-contain" />
-              </div>
-            )}
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className={cn('font-bold text-white', wide ? 'font-display text-base' : 'text-sm')}>{focus.name}</span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-mh-slate-300">{focus.kind}</span>
-                {focus.type && (
-                  <span className="flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-mh-slate-300">
-                    {typeIcon.get(focus.type)?.icon && <img src={typeIcon.get(focus.type)!.icon!} alt="" className="h-3 w-3" />}
-                    {focus.type}
-                  </span>
-                )}
-                <span className="rounded bg-mh-gold-500/20 px-1.5 py-0.5 text-[9px] font-bold text-mh-gold-300">
-                  {insightCost(focus, level) === 0 && focus.cost > 0 ? 'Free at Lv 7' : `${focus.cost} points`}
-                </span>
-              </div>
-              {!focus.is_live && (
-                <p className="text-[11px] font-semibold text-amber-300">Spoiler: this insight isn't in the game yet.</p>
-              )}
-              <p className={cn('whitespace-pre-line leading-relaxed text-mh-slate-300', wide ? 'text-[13px]' : 'text-xs')}>
-                <Markup text={focus.description_markup || focus.description || ''} />
-              </p>
-              {!isPicked(focus) && !fits(focus) && (
-                <p className="text-[11px] text-amber-300">
-                  {neededWith(focus)
-                    ? `Adding this needs Insight Lv ${neededWith(focus)} with your current picks.`
-                    : 'Too many points with your current picks.'}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Equipped insights with what they do */}
-        {selected.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-              <span>Equipped ({selected.length})</span>
-              <span className="font-mono normal-case tracking-normal">{used} points</span>
-            </div>
-            <ul className="space-y-1.5">
-              {selected.map((i) => (
-                <li key={i.id}>
-                  <button
-                    type="button"
-                    onClick={() => setFocusId(i.id)}
-                    className={cn(
-                      'flex w-full gap-2 rounded-lg border p-2 text-left transition-colors',
-                      focus?.id === i.id ? 'border-mh-gold-500/50 bg-mh-gold-500/10' : 'border-white/10 bg-black/30 hover:border-white/20',
-                    )}
-                  >
-                    {i.icon && (
-                      <span
-                        className="h-9 w-9 shrink-0 rounded-md border border-[#6b5434] p-0.5"
-                        style={{ backgroundImage: `url(${PARCHMENT})`, backgroundSize: '100% 100%' }}
-                      >
-                        <img src={i.icon} alt="" className="h-full w-full object-contain" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-bold text-white">{i.name}</span>
-                        <span className="shrink-0 font-mono text-[10px] text-mh-gold-300">
-                          {insightCost(i, level) === 0 && i.cost > 0 ? 'Free' : insightCost(i, level)}
-                        </span>
-                      </span>
-                      <span className="line-clamp-2 text-[11px] leading-snug text-mh-slate-400">{i.description}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-          <label className="flex cursor-pointer items-center gap-2 text-[11px] text-mh-slate-300">
-            <input
-              type="checkbox"
-              checked={planAhead}
-              onChange={(e) => setPlanAhead(e.target.checked)}
-              className="accent-mh-gold-500"
-            />
-            Plan beyond my level
-          </label>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {loadouts.map((l) => (
-              <button
-                key={l.loadout}
-                type="button"
-                onClick={() => applyLoadout(l.cards)}
-                className="flex items-center gap-1 rounded-lg border border-mh-gold-500/40 bg-mh-gold-500/10 px-2 py-1 text-[11px] font-semibold text-mh-gold-300 hover:bg-mh-gold-500/20"
-                title={l.cards.join(', ')}
-              >
-                <Wand2 size={11} /> Recommended {l.loadout}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => savePicks([])}
-              disabled={!picks.length}
-              className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-semibold text-mh-slate-300 hover:text-white disabled:opacity-40"
-            >
-              <RotateCcw size={11} /> Clear
-            </button>
-          </div>
-        </div>
-          </>
-        )}
       </div>
     </section>
   );
