@@ -148,8 +148,8 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Add to</span>
                   <div className="grid grid-cols-3 gap-1.5" role="radiogroup">
                     {([
-                      { id: 'new', label: 'New project' },
-                      { id: 'existing', label: 'A project', disabled: projects.length === 0 },
+                      { id: 'new', label: 'New Project' },
+                      { id: 'existing', label: 'A Project', disabled: projects.length === 0 },
                       { id: 'none', label: 'Just Challenges' },
                     ] as { id: Destination; label: string; disabled?: boolean }[]).map((o) => (
                       <button
