@@ -16,6 +16,7 @@ import {
 } from '../../hooks/useChallengeProjects';
 import { LAB_SLOTS, slotLabel, type LabPiece, type LabSlot } from './logic';
 import type { LabPage } from './page-kit';
+import { CopyChoice } from '../../components/challenges/CopyChoice';
 
 type Destination = 'new' | 'existing' | 'none';
 
@@ -44,6 +45,8 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
   const [target, setTarget] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<(BuildProjectResult & { label: string }) | null>(null);
+  // Pieces already tracked that should get a new copy instead of using the existing one
+  const [another, setAnother] = useState<Partial<Record<LabSlot, boolean>>>({});
 
   const defaultName = () => {
     const sets = [...new Set(pieces.map((p) => p.piece.setName))];
@@ -58,6 +61,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
     setProjectId(projects.find((p) => p.is_focus)?.id ?? projects[0]?.id ?? '');
     setError(null);
     setResult(null);
+    setAnother({});
     setOpen(true);
   };
 
@@ -73,6 +77,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
         mode: dest === 'existing' ? 'append' : dest === 'none' ? 'none' : 'sync',
         armour: Object.fromEntries(pieces.map((p) => [p.slot, p.piece.id])),
         visages: [],
+        newCopies: another,
         weaponTarget: 1,
         armourTarget: target,
         visageTarget: 1,
@@ -212,14 +217,22 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                 </label>
 
                 <div className="max-h-48 divide-y divide-white/5 overflow-y-auto rounded-lg border border-white/10 bg-black/30">
+                  {pieces.some((p) => tracked(p.piece.id)) && (
+                    <p className="px-3 py-1.5 text-[10px] text-mh-slate-400">
+                      You already track some of these. <b className="text-mh-slate-200">Same one</b> shares their progress;
+                      {' '}<b className="text-mh-slate-200">Another</b> starts a separate copy.
+                    </p>
+                  )}
                   {pieces.map(({ slot, piece }) => (
                     <div key={slot} className="flex items-center gap-2 px-3 py-1.5 text-xs">
                       {piece.image && <img src={piece.image} alt="" className="h-6 w-6 shrink-0 object-contain" loading="lazy" />}
                       <span className="w-14 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{slotLabel(slot)}</span>
                       <span className="min-w-0 flex-1 truncate text-mh-slate-200">{piece.setName}</span>
-                      <span className={cn('text-[10px]', tracked(piece.id) ? 'text-sky-300' : 'text-emerald-300')}>
-                        {tracked(piece.id) ? 'Already tracked' : 'New'}
-                      </span>
+                      {tracked(piece.id) ? (
+                        <CopyChoice another={Boolean(another[slot])} onChange={(v) => setAnother((a) => ({ ...a, [slot]: v }))} />
+                      ) : (
+                        <span className="text-[10px] text-emerald-300">New</span>
+                      )}
                     </div>
                   ))}
                 </div>

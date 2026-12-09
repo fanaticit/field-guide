@@ -18,6 +18,7 @@ import { cn } from '../../lib/utils';
 import type { HunterChallenge } from '../../hooks/useHunterChallenges';
 import {
   PROJECT_SLOT_LABELS,
+  projectItemProgress,
   tierNumber,
   type ChallengeProject,
   type ChallengeProjectItem,
@@ -181,6 +182,8 @@ export interface ProjectOverviewItem {
   levelLabel: string;
   targetOptions: TargetOption[];
   plan: HuntItemPlan | null;
+  /** Weapon / armour copies this item can use (incl. 'new'); only set when there's a choice */
+  copyOptions?: { value: string; label: string }[];
 }
 
 export function ProjectOverview({
@@ -196,6 +199,8 @@ export function ProjectOverview({
   removingId,
   onToggleFocus,
   focusBusy = false,
+  onSwitchCopy,
+  switchingCopy,
 }: {
   project: ChallengeProject;
   progress: ProjectProgress;
@@ -212,10 +217,17 @@ export function ProjectOverview({
   /** Make this the focus project (or stop it being the focus) */
   onToggleFocus?: () => void;
   focusBusy?: boolean;
+  /** Use another copy of the same weapon / armour piece for this item ('new' starts one) */
+  onSwitchCopy?: (item: ChallengeProjectItem, to: string) => void;
+  switchingCopy?: string | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(project.name);
-  const [showItems, setShowItems] = useState(true);
+  // Summary (progress at a glance) or Items & Targets (edit each item's goal)
+  const [view, setView] = useState<'summary' | 'edit'>('summary');
+  const showItems = view === 'edit';
+  const openItems = items.filter((i) => i.challenge.status !== 'completed');
+  const doneItems = items.filter((i) => i.challenge.status === 'completed');
 
   const saveName = async () => {
     const next = name.trim();
@@ -282,16 +294,28 @@ export function ProjectOverview({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setShowItems((v) => !v)}
-        className="flex w-full items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-400 hover:text-white"
-      >
-        {showItems ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-        Items &amp; targets
-      </button>
+      <div className="flex rounded-lg border border-white/10 bg-black/30 p-0.5" role="tablist">
+        {([
+          { id: 'summary', label: 'Summary' },
+          { id: 'edit', label: 'Items & Targets' },
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={view === t.id}
+            onClick={() => setView(t.id)}
+            className={cn(
+              'flex-1 rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors',
+              view === t.id ? 'bg-sky-700 text-white' : 'text-sky-400 hover:text-white',
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      {showItems && items.length === 0 && (
+      {items.length === 0 && (
         <div className="rounded-lg border border-dashed border-white/15 bg-white/5 p-3 text-center">
           <p className="text-[11px] font-semibold text-sky-300">This project is empty</p>
           <p className="mt-0.5 text-[10px] text-sky-500">
@@ -300,9 +324,66 @@ export function ProjectOverview({
         </div>
       )}
 
+      {/* Summary: what's left, each with a green bar for how far along it is; finished items as icons below */}
+      {!showItems && items.length > 0 && (
+        <div className="space-y-2">
+          {openItems.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5">
+              {openItems.map(({ item, challenge, name: itemName, image, levelLabel, targetOptions, plan }) => {
+                const pct = Math.round(projectItemProgress(item, challenge) * 100);
+                const goal = targetOptions.find((o) => o.value === item.target_level)?.label;
+                return (
+                  <li
+                    key={item.challenge_id}
+                    title={`${itemName} · ${levelLabel}${goal ? ` of ${goal}` : ''} · ${pct}% done`}
+                    className="relative flex min-w-0 grow basis-[8.5rem] items-center gap-2 overflow-hidden rounded-lg border border-white/10 bg-black/30 px-2 py-1.5"
+                  >
+                    {/* Progress fill: empty until the item is crafted / found / recruited */}
+                    <span aria-hidden className="absolute inset-y-0 left-0 bg-emerald-500/20 transition-all" style={{ width: `${pct}%` }} />
+                    <span aria-hidden className="absolute bottom-0 left-0 h-0.5 bg-emerald-400 transition-all" style={{ width: `${pct}%` }} />
+                    <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md border border-white/10 bg-black/40">
+                      {image && <img src={image} alt="" loading="lazy" className="h-full w-full object-contain" />}
+                    </span>
+                    <span className="relative min-w-0 flex-1">
+                      <span className="block truncate text-[11px] font-semibold text-white">{itemName}</span>
+                      <span className="block truncate text-[10px] text-sky-400">
+                        {levelLabel}{goal ? ` → ${goal}` : ''}
+                        {plan?.requiredLevel ? ` · Lv ${plan.requiredLevel}` : ''}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {openItems.length === 0 && (
+            <p className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-[11px] font-bold text-emerald-300">
+              <CheckCircle2 size={13} /> Everything in this project is done
+            </p>
+          )}
+          {doneItems.length > 0 && (
+            <div className="space-y-1">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">Done ({doneItems.length})</p>
+              <ul className="flex flex-wrap gap-1">
+                {doneItems.map(({ item, name: itemName, image }) => (
+                  <li
+                    key={item.challenge_id}
+                    title={itemName}
+                    className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md border border-emerald-500/40 bg-emerald-500/10"
+                  >
+                    {image && <img src={image} alt={itemName} loading="lazy" className="h-full w-full object-contain" />}
+                    <CheckCircle2 size={12} className="absolute bottom-0 right-0 rounded-full bg-black text-emerald-400" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
       {showItems && (
         <ul className="space-y-1.5">
-          {items.map(({ item, challenge, name: itemName, image, levelLabel, targetOptions, plan }) => {
+          {items.map(({ item, challenge, name: itemName, image, levelLabel, targetOptions, plan, copyOptions }) => {
             const done = challenge.status === 'completed';
             return (
               <li
@@ -322,6 +403,20 @@ export function ProjectOverview({
                     {item.slot ? PROJECT_SLOT_LABELS[item.slot] : 'Item'} · {levelLabel}
                     {plan?.requiredLevel ? ` · needs Lv ${plan.requiredLevel}` : ''}
                   </p>
+                  {copyOptions && onSwitchCopy && (
+                    <label className="mt-1 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-amber-300/90" title="Several projects can share one piece, or each use their own copy">
+                      Uses
+                      <select
+                        value={item.challenge_id}
+                        disabled={switchingCopy === item.challenge_id}
+                        onChange={(e) => onSwitchCopy(item, e.target.value)}
+                        className="min-w-0 flex-1 truncate rounded border border-amber-400/30 bg-black/60 px-1 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-amber-100 disabled:opacity-50"
+                      >
+                        {copyOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                      {switchingCopy === item.challenge_id && <Loader2 size={10} className="animate-spin" />}
+                    </label>
+                  )}
                 </div>
                 {targetOptions.length > 1 ? (
                   <select

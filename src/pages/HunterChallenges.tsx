@@ -3,7 +3,7 @@
 // Desktop: two-column layout — Hunting Targets (left) + Challenge list (right).
 // Mobile:  single-column compact list with monster strip at top.
 // ─────────────────────────────────────────────────────────────
-import { useState, useMemo, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useMemo, useEffect, useRef, lazy, Suspense, type ReactNode, type MouseEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
   Target,
@@ -23,6 +23,7 @@ import {
   Package,
   ArrowRight,
   ExternalLink,
+  Copy,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
@@ -31,6 +32,9 @@ import {
   useHunterChallenges,
   useSetChallengeLevel,
   useUpdateChallengeMaterial,
+  canHaveCopies,
+  challengeCopies,
+  copyOrdinal,
   useDeleteChallenge,
   groupChallengesByMonster,
   getChallengeMonsterId,
@@ -71,6 +75,7 @@ import {
   useAddChallengesToProject,
   useRemoveChallengesFromProject,
   useSetFocusProject,
+  useSwitchProjectItemCopy,
   projectErrorMessage,
   useWeaponUpgradeSteps,
   useMonsterHuntLevels,
@@ -88,6 +93,8 @@ import {
 } from '../hooks/useChallengeProjects';
 import { LevelStepper } from '../components/challenges/LevelStepper';
 import { MonsterIconStrip, HuntViewToggle } from '../components/challenges/MonsterIconStrip';
+// Item pop-ups opened from "Details" (loaded the first time one is opened)
+const ChallengeDetails = lazy(() => import('../components/challenges/ChallengeDetails'));
 import { useHuntIconsPreference } from '../components/challenges/huntView';
 import {
   ProjectSwitcher,
@@ -330,6 +337,27 @@ function MonsterSketchBackground({ src, fill = false }: { src?: string | null; f
   );
 }
 
+/** "Details": a plain click opens the item's pop-up on this page; Ctrl/⌘/Shift/middle click still opens its page. */
+function openDetailsHere(e: MouseEvent, c: HunterChallenge, onOpen?: (c: HunterChallenge) => void) {
+  if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  e.stopPropagation();
+  onOpen(c);
+}
+
+// ── Copy chip (more than one copy of the same weapon / armour piece) ──
+
+function CopyChip({ note, className }: { note: string; className?: string }) {
+  return (
+    <span
+      className={cn('inline-flex max-w-full shrink-0 items-center gap-1 truncate rounded border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-bold text-amber-200', className)}
+      title="You're tracking more than one of these; each copy has its own progress"
+    >
+      <Copy size={9} className="shrink-0" /> {note}
+    </span>
+  );
+}
+
 // ── Challenge Card ────────────────────────────────────────────
 
 interface ChallengeCardProps {
@@ -355,6 +383,10 @@ interface ChallengeCardProps {
   nextStepLevel?: number | null;
   /** "Add to project" control shown next to the remove button */
   projectMenu?: ReactNode;
+  /** When the hunter tracks more than one copy of this weapon / armour piece: "2nd copy · for Bow build" */
+  copyNote?: string | null;
+  /** Opens the item's own pop-up over this page (Ctrl/⌘-click still opens its page) */
+  onOpenDetails?: (challenge: HunterChallenge) => void;
   /** Every card of a set roll group (the card stands for the whole group) */
   groupMembers?: HunterChallenge[];
 }
@@ -407,6 +439,8 @@ function ChallengeCard({
   nextStepLevel,
   projectMenu,
   groupMembers,
+  copyNote,
+  onOpenDetails,
 }: ChallengeCardProps) {
   const groupSize = groupMembers?.length ?? 0;
   const rollTarget = groupSize > 1
@@ -494,8 +528,10 @@ function ChallengeCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1.5">
             <p className="text-xs font-bold text-sky-100 truncate">{getChallengeDisplayName(c, weaponsMap)}</p>
+            {copyNote && <CopyChip note={copyNote} />}
             <a
               href={detailUrl}
+              onClick={(e) => openDetailsHere(e, c, onOpenDetails)}
               className="inline-flex items-center gap-0.5 text-[10px] font-bold text-sky-400 hover:text-sky-200 transition-colors shrink-0"
               title="View details in guide"
             >
@@ -613,6 +649,7 @@ function ChallengeCard({
               <h3 className="font-display text-sm font-bold text-white truncate">
                 {getChallengeDisplayName(c, weaponsMap)}
               </h3>
+              {copyNote && <CopyChip note={copyNote} className="mt-1" />}
               <p className="text-xs text-sky-400 mt-0.5">
                 {slotLabel}
                 {isMonster ? (
@@ -660,6 +697,7 @@ function ChallengeCard({
             <div className="flex items-center gap-1.5 shrink-0">
               <a
                 href={detailUrl}
+              onClick={(e) => openDetailsHere(e, c, onOpenDetails)}
                 className="inline-flex items-center gap-1 rounded-lg border border-sky-700/60 bg-sky-900/40 px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-sky-800 hover:text-white hover:border-sky-500 transition-colors"
                 title="View details in guide"
               >
@@ -1451,6 +1489,34 @@ export default function HunterChallenges() {
     }
   };
 
+  // ── Copies of the same weapon / armour piece ──
+  const switchCopy = useSwitchProjectItemCopy();
+  const projectNamesUsing = (challengeId: string) =>
+    projects.filter((p) => p.items.some((i) => i.challenge_id === challengeId)).map((p) => p.name);
+  /** "2nd copy · for Bow build" when the hunter tracks more than one copy; null otherwise */
+  const copyNoteFor = (c: HunterChallenge): string | null => {
+    const raw = challengesById.get(c.id) ?? c;
+    if (challengeCopies(allChallenges, raw).length < 2) return null;
+    const names = projectNamesUsing(raw.id);
+    return `${copyOrdinal(raw.copy_number ?? 1)} copy${names.length ? ` · for ${names.join(', ')}` : ' · not in a project'}`;
+  };
+  /** The copies a project item can switch between (only offered when there's a choice to make) */
+  const copyOptionsFor = (c: HunterChallenge): { value: string; label: string }[] | undefined => {
+    const raw = challengesById.get(c.id) ?? c;
+    if (!canHaveCopies(raw)) return undefined;
+    const copies = challengeCopies(allChallenges, raw);
+    const sharedElsewhere = projects.some((p) => p.id !== activeProject?.id && p.items.some((i) => i.challenge_id === raw.id));
+    if (copies.length < 2 && !sharedElsewhere) return undefined;
+    return [
+      ...copies.map((x) => {
+        const others = projects.filter((p) => p.id !== activeProject?.id && p.items.some((i) => i.challenge_id === x.id)).map((p) => p.name);
+        const lvl = (x.current_rarity ?? 0) > 0 ? `R${x.current_rarity}` : 'not crafted';
+        return { value: x.id, label: `${copyOrdinal(x.copy_number ?? 1)} copy (${lvl})${others.length ? ` · shared with ${others.join(', ')}` : ''}` };
+      }),
+      { value: 'new', label: '+ Craft another (new copy)' },
+    ];
+  };
+
   const overviewItems: ProjectOverviewItem[] = useMemo(() => {
     if (!activeProject) return [];
     const itemsById = new Map(activeProject.items.map((i) => [i.challenge_id, i]));
@@ -1460,15 +1526,17 @@ export default function HunterChallenges() {
       return [{
         item,
         challenge: c,
-        name: getChallengeDisplayName(c, weaponsMap),
+        name: getChallengeDisplayName(c, weaponsMap)
+          + (challengeCopies(allChallenges, challengesById.get(c.id) ?? c).length > 1 ? ` (${copyOrdinal(c.copy_number ?? 1)})` : ''),
         image: c.piece_image ?? c.set_icon ?? null,
         levelLabel: projectLevelLabel(c),
         targetOptions: targetOptionsFor(c),
         plan: projectPlans.get(c.id) ?? null,
+        copyOptions: copyOptionsFor(c),
       }];
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProject, challenges, weaponsMap, armourSteps, projectPlans]);
+  }, [activeProject, challenges, weaponsMap, armourSteps, projectPlans, allChallenges, projects]);
 
   const handleSetTarget = (item: ChallengeProjectItem, target: number) => {
     const raw = challengesById.get(item.challenge_id);
@@ -1542,6 +1610,8 @@ export default function HunterChallenges() {
   const addToProject = useAddChallengesToProject();
   const removeFromProject = useRemoveChallengesFromProject();
   const [pickingForProject, setPickingForProject] = useState(false);
+  // The challenge whose item pop-up is open over the page ("Details")
+  const [detailsFor, setDetailsFor] = useState<HunterChallenge | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
 
   const makeProject = async (name: string, withChallenge?: HunterChallenge) => {
@@ -1586,7 +1656,8 @@ export default function HunterChallenges() {
         const cat = order.find((k) => matchesCategory(c, k));
         return {
           challenge: c,
-          name: getChallengeDisplayName(c, weaponsMap),
+          name: getChallengeDisplayName(c, weaponsMap)
+            + (challengeCopies(allChallenges, c).length > 1 ? ` (${copyOrdinal(c.copy_number ?? 1)} copy)` : ''),
           image: c.piece_image ?? c.set_icon ?? null,
           group: cat ? CATEGORY_TABS.find((t) => t.id === cat)?.label ?? CATEGORY_SINGULAR[cat] : 'Other',
           detail: projectLevelLabel(c),
@@ -1901,6 +1972,8 @@ export default function HunterChallenges() {
                 onAddItems={() => { setPickError(null); setPickingForProject(true); }}
                 onRemoveItem={(item) => removeFromProject.mutate({ projectId: item.project_id, challengeIds: [item.challenge_id] })}
                 removingId={removeFromProject.isPending ? removeFromProject.variables?.challengeIds[0] ?? null : null}
+                onSwitchCopy={(item, to) => switchCopy.mutate({ item, to, allProjects: projects, challengesById }, { onError: (err) => window.alert(projectErrorMessage(err)) })}
+                switchingCopy={switchCopy.isPending ? switchCopy.variables?.item.challenge_id ?? null : null}
                 onToggleFocus={() => toggleFocus(activeProject.id)}
                 focusBusy={setFocusProject.isPending}
               />
@@ -1976,6 +2049,8 @@ export default function HunterChallenges() {
                           huntLevels={huntLevels}
                           nextStepLevel={nextStepLevelFor(c)}
                           projectMenu={projectMenuFor(c)}
+                          copyNote={copyNoteFor(c)}
+                          onOpenDetails={(x) => setDetailsFor(challengesById.get(x.id) ?? x)}
                           groupMembers={c.roll_group_id ? rollGroups.get(c.roll_group_id) : undefined}
                         />
                       );
@@ -2003,6 +2078,8 @@ export default function HunterChallenges() {
                           huntLevels={huntLevels}
                           nextStepLevel={nextStepLevelFor(c)}
                           projectMenu={projectMenuFor(c)}
+                          copyNote={copyNoteFor(c)}
+                          onOpenDetails={(x) => setDetailsFor(challengesById.get(x.id) ?? x)}
                           groupMembers={c.roll_group_id ? rollGroups.get(c.roll_group_id) : undefined}
                           compact
                         />
@@ -2031,6 +2108,16 @@ export default function HunterChallenges() {
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={confirmDelete}
         />
+      )}
+
+      {detailsFor && (
+        <Suspense fallback={null}>
+          <ChallengeDetails
+            challenge={challengesById.get(detailsFor.id) ?? detailsFor}
+            fullPageUrl={getChallengeDetailUrl(detailsFor)}
+            onClose={() => setDetailsFor(null)}
+          />
+        </Suspense>
       )}
 
       {pickingForProject && activeProject && (

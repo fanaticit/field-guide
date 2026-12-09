@@ -114,7 +114,7 @@ const SECTIONS: Section[] = [
       {
         title: 'Know what to hunt each time you log in',
         description:
-          'Add the armour and weapons you want to your challenges and your field guide lists the monsters to hunt next for each piece, and the materials you still need to collect.',
+          'Add the armour, weapons, meals and Visage Cards you want to your challenges, organize them into groups, and your field guide lists the monsters to hunt next and the materials you still need to collect.',
         to: '/challenges',
         linkLabel: 'Start a challenge',
       },

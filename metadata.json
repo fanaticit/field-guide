@@ -1,45 +1,85 @@
 {
   "name": "monster_hunter_field_guide",
-  "version": "1.3.0",
-  "update": "1.3.0",
-  "date": "2026-11-27",
-  "title": "Card Power Levels, Armour Redesign & Companion Enhancements",
-  "description": "Check My Card Power Levels & Calculation, Redesigned Armour with Detailed Skills & Build Export, Buddy Preferred Heroes & Tier Challenges, Adventurer Gift Guide, and Navigation/Account Import Upgrades",
-  "youtube_url": "https://youtu.be/mMDbL9L3cCs",
+  "version": "1.4.0",
+  "update": "1.4.0",
+  "date": "2026-12-09",
+  "title": "Meals, Adventurer Insights, S0 Objectives & Challenge Groups",
+  "description": "Canteen Meals Guide, Adventurer Insights & Video Tutorials, S0 Seasonal Objectives Tracker, Challenge Groups, and Monster Investigation Journey Updates",
+  "youtube_url": "https://youtube.com/shorts/HnxpEpBGGJo?feature=share",
   "video_aspect": "shorts",
   "changes": [
     {
-      "title": "Check My Card: Power Level & Calculations",
-      "description": "View each Visage Card's calculated Power level with a clear, detailed breakdown explaining how its stats and rolls are evaluated.",
-      "page_url": "/gallery/check",
-      "page_label": "Check My Card"
+      "title": "Meals Guide Added",
+      "description": "Every canteen meal in Aesoland: what it does, how to unlock the recipe, and what it costs to order. Follow the meal ladders for damage, damage taken, healing, and part break buffs to see what to chase next, or switch to the table to sort by buff, stats, unlock, or Research Point value.",
+      "page_url": "/challenges/meals",
+      "page_label": "Meals Guide"
     },
     {
-      "title": "Redesigned Armour, Piece Skills & Build Export",
-      "description": "Enjoy a fresh look for the Armour Guide with granular skill breakdowns on every piece, plus an image export option for custom builds.",
-      "page_url": "/armory/armour",
-      "page_label": "Armour Guide"
-    },
-    {
-      "title": "Buddy Preferred Heroes & Tier Challenges",
-      "description": "See preferred hero synergies directly on companion cards and test your setups with tier-based buddy challenges.",
-      "page_url": "/challenges/buddies",
-      "page_label": "Buddy Guide"
-    },
-    {
-      "title": "Adventurer Gifts & Bond Progression",
-      "description": "Discover the most effective gifts for each adventurer to strengthen bonds and boost companionship levels faster.",
+      "title": "Adventurer Insights & Video Tutorials",
+      "description": "Insights have been added to the Adventurer page. Read the full Insight descriptions, experiment with adding and equipping different Insights, and watch a linked YouTube tutorial for each character right from their profile.",
       "page_url": "/challenges/adventurers",
       "page_label": "Adventurer Guide"
     },
     {
-      "title": "Menu Grouping, SEO & Collection Import",
-      "description": "Organized navigation with rarity color themes, SEO enhancements, official YouTube channel links, and automatic collection import when creating an account.",
-      "page_url": "/settings",
-      "page_label": "Settings & Profile"
+      "title": "S0 – Objectives",
+      "description": "Add the Anonymous Requests you hold (up to 10) to automatically group quests you can clear in the same hunt, flag duplicates, and track your Free Hunt difficulty and today's guaranteed Epic Chest rewards.",
+      "page_url": "/seasonal/objectives",
+      "page_label": "S0 Objectives"
+    },
+    {
+      "title": "Challenges – Added Groups",
+      "description": "Organize your hunting challenges into Groups (Projects) to track full builds or custom goal sets together, monitor overall completion progress, and see the combined monsters and hunt levels needed for each group.",
+      "page_url": "/challenges",
+      "page_label": "Hunter's Challenges"
+    },
+    {
+      "title": "Monster Page – Updates",
+      "description": "Follow the Investigation Journey unlock path directly on the monster grid to see how many studies unlock each hidden monster, with expanded Study Progress tracking and tabbed monster details for hitzones, hunt levels, craftable weapons, and Visage Cards.",
+      "page_url": "/challenges/monsters",
+      "page_label": "Monster Field Guide"
     }
   ],
   "releases": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-09",
+      "title": "Meals, Adventurer Insights, S0 Objectives & Challenge Groups",
+      "description": "Canteen Meals Guide, Adventurer Insights & Video Tutorials, S0 Seasonal Objectives Tracker, Challenge Groups, and Monster Investigation Journey Updates",
+      "youtube_url": "https://youtube.com/shorts/HnxpEpBGGJo?feature=share",
+      "video_aspect": "shorts",
+      "changes": [
+        {
+          "title": "Meals Guide Added",
+          "description": "Every canteen meal in Aesoland: what it does, how to unlock the recipe, and what it costs to order. Follow the meal ladders for damage, damage taken, healing, and part break buffs to see what to chase next, or switch to the table to sort by buff, stats, unlock, or Research Point value.",
+          "page_url": "/challenges/meals",
+          "page_label": "Meals Guide"
+        },
+        {
+          "title": "Adventurer Insights & Video Tutorials",
+          "description": "Insights have been added to the Adventurer page. Read the full Insight descriptions, experiment with adding and equipping different Insights, and watch a linked YouTube tutorial for each character right from their profile.",
+          "page_url": "/challenges/adventurers",
+          "page_label": "Adventurer Guide"
+        },
+        {
+          "title": "S0 – Objectives",
+          "description": "Add the Anonymous Requests you hold (up to 10) to automatically group quests you can clear in the same hunt, flag duplicates, and track your Free Hunt difficulty and today's guaranteed Epic Chest rewards.",
+          "page_url": "/seasonal/objectives",
+          "page_label": "S0 Objectives"
+        },
+        {
+          "title": "Challenges – Added Groups",
+          "description": "Organize your hunting challenges into Groups (Projects) to track full builds or custom goal sets together, monitor overall completion progress, and see the combined monsters and hunt levels needed for each group.",
+          "page_url": "/challenges",
+          "page_label": "Hunter's Challenges"
+        },
+        {
+          "title": "Monster Page – Updates",
+          "description": "Follow the Investigation Journey unlock path directly on the monster grid to see how many studies unlock each hidden monster, with expanded Study Progress tracking and tabbed monster details for hitzones, hunt levels, craftable weapons, and Visage Cards.",
+          "page_url": "/challenges/monsters",
+          "page_label": "Monster Field Guide"
+        }
+      ]
+    },
     {
       "version": "1.3.0",
       "date": "2026-11-27",

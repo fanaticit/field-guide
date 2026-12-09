@@ -16,6 +16,7 @@ import { ARMOUR_FORGE_MATERIALS, WEAPON_FORGE_MATERIALS, type GearMaterialRequir
 import {
   HUNTER_CHALLENGES_KEY,
   VISAGE_RARITY_INDEX,
+  createChallengeCopy,
   type ChallengeStatus,
   type HunterChallenge,
 } from './useHunterChallenges';
@@ -81,6 +82,9 @@ export function projectErrorMessage(err: unknown): string {
   const message = typeof e.message === 'string' ? e.message : '';
   if ((code === '42P01' || code === 'PGRST205') && /challenge_project/i.test(message + String(e.details ?? ''))) {
     return 'The projects tables are not in the database yet. Apply the challenge projects migration first.';
+  }
+  if (/copy_number/.test(message)) {
+    return 'Tracking a second copy needs the latest database update. Apply the copies migration (20261208000001) first.';
   }
   if (/is_focus/.test(message)) {
     return 'Focus projects need the latest database update. Apply the focus migration (20261128000001) first.';
@@ -188,6 +192,11 @@ export interface BuildProjectInput {
    * none: only add the challenges, no project.
    */
   mode?: 'sync' | 'append' | 'none';
+  /**
+   * Slots (weapon / armour) to start a new copy for instead of using the one the hunter
+   * already tracks. Default: use the existing one (shared progress).
+   */
+  newCopies?: Partial<Record<ProjectSlot, boolean>>;
   weaponId?: string | null;
   armour: Partial<Record<'helm' | 'chest' | 'gloves' | 'waist' | 'greaves', string | null>>;
   adventurerId?: string | null;
@@ -406,7 +415,12 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
   const now = new Date().toISOString();
 
   for (const [n, plan] of planned.entries()) {
-    const found = existing.find(plan.match);
+    // Copies of this item, lowest first. Re-syncing keeps the copy the project already uses.
+    const copies = existing.filter(plan.match).sort((a, b) => (a.copy_number ?? 1) - (b.copy_number ?? 1));
+    const wantsNewCopy = Boolean(input.newCopies?.[plan.slot]) && copies.length > 0;
+    const found = wantsNewCopy
+      ? undefined
+      : copies.find((c) => links.some((l) => l.challenge_id === c.id)) ?? copies[0];
     let challengeId: string;
     let addedByProject = false;
     if (found) {
@@ -428,10 +442,15 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
       result.alreadyTracked += 1;
       if (current >= plan.target) result.alreadyDone += 1;
     } else {
-      const status = statusFor(plan.owned, plan.target);
+      const copyNumber = wantsNewCopy ? Math.max(...copies.map((c) => c.copy_number ?? 1)) + 1 : 1;
+      // A new copy starts from scratch; the first copy picks up what the hunter already owns
+      const owned = wantsNewCopy ? 0 : plan.owned;
+      const status = statusFor(owned, plan.target);
       const { data, error } = await supabase.from('hunter_challenges').insert({
         ...plan.newRow,
-        current_rarity: plan.owned,
+        // Only sent for extra copies, so builds still save before the copies migration is applied
+        ...(copyNumber > 1 ? { copy_number: copyNumber } : {}),
+        current_rarity: owned,
         max_rarity: plan.target,
         status,
         completed_at: status === 'completed' ? now : null,
@@ -439,7 +458,7 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
       if (error) throw error;
       challengeId = (data as { id: string }).id;
       addedByProject = true;
-      existing.push({ ...(plan.newRow as unknown as HunterChallenge), id: challengeId, current_rarity: plan.owned, max_rarity: plan.target, status });
+      existing.push({ ...(plan.newRow as unknown as HunterChallenge), id: challengeId, copy_number: copyNumber, current_rarity: owned, max_rarity: plan.target, status });
       result.added += 1;
       if (status === 'completed') result.alreadyDone += 1;
     }
@@ -513,6 +532,59 @@ export function useSetProjectItemTarget() {
       }
     },
     onSettled: () => invalidateAll(qc),
+  });
+}
+
+// ── Copies: which copy of a weapon / armour piece a project uses ──
+
+/**
+ * Point a project item at another copy of the same weapon / armour piece, or at a new copy
+ * (`to: 'new'`, starts not crafted). The copy it leaves is removed only when this project
+ * created it, no other project uses it and it was never started.
+ */
+export function useSwitchProjectItemCopy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ item, to, allProjects, challengesById }: {
+      item: ChallengeProjectItem;
+      to: string | 'new';
+      allProjects: ChallengeProject[];
+      challengesById: Map<string, HunterChallenge>;
+    }) => {
+      if (to === item.challenge_id) return;
+      const old = challengesById.get(item.challenge_id);
+      let targetId: string;
+      let addedByProject = false;
+      if (to === 'new') {
+        targetId = (await createChallengeCopy(item.challenge_id, item.target_level)).id;
+        addedByProject = true;
+      } else {
+        targetId = to;
+        const target = challengesById.get(to);
+        // The copy's own goal must cover this project's target
+        if (target && (target.max_rarity ?? 0) < item.target_level) {
+          const cur = target.current_rarity ?? 0;
+          const { error } = await supabase.from('hunter_challenges')
+            .update({ max_rarity: item.target_level, status: target.status === 'abandoned' ? target.status : statusFor(cur, item.target_level) })
+            .eq('id', target.id);
+          if (error) throw error;
+        }
+      }
+      const { error } = await supabase.from('challenge_project_items')
+        .update({ challenge_id: targetId, added_by_project: addedByProject })
+        .eq('project_id', item.project_id)
+        .eq('challenge_id', item.challenge_id);
+      if (error) throw error;
+
+      const usedElsewhere = allProjects.some((p) => p.id !== item.project_id && p.items.some((i) => i.challenge_id === item.challenge_id));
+      if (old && item.added_by_project && !usedElsewhere && (old.current_rarity ?? 0) === 0) {
+        await supabase.from('hunter_challenges').delete().eq('id', old.id);
+      }
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: [CHALLENGE_PROJECTS_KEY] });
+      qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
+    },
   });
 }
 

@@ -19,6 +19,7 @@ import {
   type ProjectSlot,
 } from '../../hooks/useChallengeProjects';
 import LoginModal from '../auth/LoginModal';
+import { CopyChoice } from '../challenges/CopyChoice';
 
 const ARMOUR_SLOTS = ['helm', 'chest', 'gloves', 'waist', 'greaves'] as const;
 const VISAGE_SLOTS: { slot: VisageSlot; key: ProjectSlot }[] = [
@@ -53,6 +54,8 @@ export function AddBuildToChallengesButton() {
   const [visageTarget, setVisageTarget] = useState(1);
   const [result, setResult] = useState<BuildProjectResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Weapon / armour already tracked that should get a new copy (default: use the same one)
+  const [another, setAnother] = useState<Partial<Record<ProjectSlot, boolean>>>({});
 
   const existingProject = store.buildId ? projects.find((p) => p.build_id === store.buildId) : undefined;
 
@@ -72,10 +75,10 @@ export function AddBuildToChallengesButton() {
   /** What the build holds, and whether each item is already in the hunter's challenges */
   const lines = useMemo(() => {
     const tracked = (pred: (c: (typeof challenges)[number]) => boolean) => challenges.some((c) => pred(c) && c.status !== 'abandoned');
-    const out: { label: string; name: string; tracked: boolean }[] = [];
-    if (store.weapon) out.push({ label: 'Weapon', name: store.weapon.name, tracked: tracked((c) => c.weapon_id === store.weapon!.id) });
+    const out: { label: string; name: string; tracked: boolean; slot?: ProjectSlot }[] = [];
+    if (store.weapon) out.push({ label: 'Weapon', name: store.weapon.name, tracked: tracked((c) => c.weapon_id === store.weapon!.id), slot: 'weapon' });
     for (const [slot, p] of armour) {
-      out.push({ label: slot[0].toUpperCase() + slot.slice(1), name: `${p!.set_name ?? p!.monster_name ?? ''} ${p!.set_variant ?? ''} ${slot}`.trim(), tracked: tracked((c) => c.armour_piece_id === p!.id) });
+      out.push({ label: slot[0].toUpperCase() + slot.slice(1), name: `${p!.set_name ?? p!.monster_name ?? ''} ${p!.set_variant ?? ''} ${slot}`.trim(), tracked: tracked((c) => c.armour_piece_id === p!.id), slot });
     }
     if (store.adventurer && !store.adventurer.is_default) {
       out.push({ label: 'Adventurer', name: store.adventurer.name, tracked: tracked((c) => c.adventurer_id === store.adventurer!.id) });
@@ -100,6 +103,7 @@ export function AddBuildToChallengesButton() {
     setWeaponTarget(Math.min(weaponMax, existingProject?.weapon_target_rarity ?? weaponMax));
     setArmourTarget(Math.min(armourMax, existingProject?.armour_target_rarity ?? armourMax));
     setResult(null);
+    setAnother({});
     setError(null);
     setOpen(true);
   };
@@ -122,6 +126,7 @@ export function AddBuildToChallengesButton() {
         weaponTarget,
         armourTarget,
         visageTarget,
+        newCopies: another,
       });
       setResult(res);
     } catch (err) {
@@ -250,9 +255,13 @@ export function AddBuildToChallengesButton() {
                     <div key={i} className="flex items-center gap-2 px-3 py-1.5 text-xs">
                       <span className="w-20 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{l.label}</span>
                       <span className="flex-1 min-w-0 truncate text-mh-slate-200">{l.name}</span>
-                      <span className={l.tracked ? 'text-sky-300 text-[10px]' : 'text-emerald-300 text-[10px]'}>
-                        {l.tracked ? 'Already tracked' : 'New'}
-                      </span>
+                      {l.tracked && l.slot ? (
+                        <CopyChoice another={Boolean(another[l.slot])} onChange={(v) => setAnother((a) => ({ ...a, [l.slot!]: v }))} />
+                      ) : (
+                        <span className={l.tracked ? 'text-sky-300 text-[10px]' : 'text-emerald-300 text-[10px]'}>
+                          {l.tracked ? 'Already tracked' : 'New'}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>

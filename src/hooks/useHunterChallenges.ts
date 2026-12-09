@@ -17,6 +17,8 @@ export type ChallengeType   = 'armour_piece' | 'weapon' | 'visage_set' | 'visage
 
 export interface HunterChallenge {
   id:               string;
+  /** 1 for the first copy of a weapon / armour piece, 2+ for extra copies (one per project, say) */
+  copy_number?:     number;
   user_id:          string;
   challenge_type:   ChallengeType;
   game:             string;
@@ -250,6 +252,8 @@ export function useAddArmourChallenge() {
         .eq('user_id', payload.userId)
         .eq('armour_piece_id', payload.armourPieceId)
         .in('status', ['crafting', 'upgrading'])
+        .order('created_at', { ascending: true }) // the first copy, when there are several
+        .limit(1)
         .maybeSingle();
 
       if (existing) {
@@ -304,6 +308,8 @@ export function useAddWeaponChallenge() {
         .eq('user_id', payload.userId)
         .eq('weapon_id', payload.weaponId)
         .in('status', ['crafting', 'upgrading'])
+        .order('created_at', { ascending: true }) // the first copy, when there are several
+        .limit(1)
         .maybeSingle();
 
       if (existing) {
@@ -1193,7 +1199,7 @@ export function getArmourPieceChallenge(
   challenges: HunterChallenge[],
   armourPieceId: string,
 ): HunterChallenge | undefined {
-  return challenges.find((c) => c.armour_piece_id === armourPieceId && c.status !== 'abandoned');
+  return firstCopy(challenges.filter((c) => c.armour_piece_id === armourPieceId && c.status !== 'abandoned'));
 }
 
 /** True if this weapon is currently active in hunter's challenges */
@@ -1213,11 +1219,65 @@ export function getWeaponChallenge(
   challenges: HunterChallenge[],
   weaponId: string,
 ): HunterChallenge | undefined {
-  return challenges.find(
-    (c) =>
-      c.weapon_id === weaponId &&
-      c.status !== 'abandoned',
-  );
+  return firstCopy(challenges.filter((c) => c.weapon_id === weaponId && c.status !== 'abandoned'));
+}
+
+// ── Copies (a weapon / armour piece crafted more than once) ───
+
+/** The lowest-numbered copy of a list of challenges for the same item. */
+function firstCopy(list: HunterChallenge[]): HunterChallenge | undefined {
+  return [...list].sort((a, b) => (a.copy_number ?? 1) - (b.copy_number ?? 1))[0];
+}
+
+/** True for challenge kinds that can have more than one copy. */
+export function canHaveCopies(c: Pick<HunterChallenge, 'weapon_id' | 'armour_piece_id'>): boolean {
+  return Boolean(c.weapon_id || c.armour_piece_id);
+}
+
+/** Every copy of the same weapon / armour piece as `c` (including `c`), lowest first. */
+export function challengeCopies(challenges: HunterChallenge[], c: HunterChallenge): HunterChallenge[] {
+  if (!canHaveCopies(c)) return [c];
+  return challenges
+    .filter((x) => x.status !== 'abandoned' && (c.armour_piece_id ? x.armour_piece_id === c.armour_piece_id : x.weapon_id === c.weapon_id))
+    .sort((a, b) => (a.copy_number ?? 1) - (b.copy_number ?? 1));
+}
+
+/** "2nd", "3rd" … for a copy number. */
+export function copyOrdinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+/**
+ * Start another copy of the same weapon / armour piece as an existing challenge:
+ * not crafted yet, its own progress. Returns the new challenge.
+ */
+export async function createChallengeCopy(sourceId: string, maxRarity?: number): Promise<HunterChallenge> {
+  const { data: src, error } = await supabase.from('hunter_challenges').select('*').eq('id', sourceId).single();
+  if (error) throw error;
+  const source = src as HunterChallenge;
+  if (!canHaveCopies(source)) throw new Error('Only weapons and armour pieces can have more than one copy.');
+  const col = source.armour_piece_id ? 'armour_piece_id' : 'weapon_id';
+  const { data: last } = await supabase.from('hunter_challenges')
+    .select('copy_number')
+    .eq('user_id', source.user_id)
+    .eq(col, (source.armour_piece_id ?? source.weapon_id)!)
+    .order('copy_number', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { id: _id, created_at: _c, updated_at: _u, completed_at: _d, missing_material: _m, missing_material_activity: _a, ...rest } =
+    source as HunterChallenge & { created_at?: string; updated_at?: string; missing_material?: string | null; missing_material_activity?: string | null };
+  const { data, error: e2 } = await supabase.from('hunter_challenges').insert({
+    ...rest,
+    copy_number: ((last as { copy_number?: number } | null)?.copy_number ?? 1) + 1,
+    current_rarity: 0,
+    max_rarity: maxRarity ?? source.max_rarity,
+    status: 'crafting',
+    completed_at: null,
+  }).select().single();
+  if (e2) throw e2;
+  return data as HunterChallenge;
 }
 
 /** True if this visage card is currently active in hunter's challenges */

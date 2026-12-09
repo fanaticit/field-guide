@@ -91,7 +91,7 @@ export default function SiteUpdatesSection() {
           <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto shrink-0">
             {/* Version Switcher Pills */}
             {siteMetadata.releases.length > 1 && (
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
+              <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-black/40 border border-white/10">
                 <History size={13} className="text-mh-slate-500 ml-1.5 mr-0.5 hidden sm:block" />
                 {siteMetadata.releases.map((rel, idx) => {
                   const isSelected = rel.version === currentRelease.version;

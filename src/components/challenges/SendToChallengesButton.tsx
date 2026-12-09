@@ -20,7 +20,16 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import { Check, FolderKanban, Loader2, Plus, Star, Target, Trash2, X, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import type { HunterChallenge } from '../../hooks/useHunterChallenges';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useHunterChallenges,
+  canHaveCopies,
+  challengeCopies,
+  copyOrdinal,
+  createChallengeCopy,
+  HUNTER_CHALLENGES_KEY,
+  type HunterChallenge,
+} from '../../hooks/useHunterChallenges';
 import {
   useChallengeProjects,
   useCreateProject,
@@ -129,7 +138,17 @@ export function SendToChallengesButton({
 
   const open = phase !== 'closed';
   const current = challenge ?? madeRef.current;
-  const memberOf = current ? projects.filter((p) => p.items.some((i) => i.challenge_id === current.id)) : [];
+  // Weapons / armour can have several copies (one per project, say): a project counts as
+  // holding the item when it uses any copy of it.
+  const qc = useQueryClient();
+  const { data: allChallenges = [] } = useHunterChallenges(userId);
+  const copies = current ? (canHaveCopies(current) ? challengeCopies(allChallenges, current) : [current]) : [];
+  const copyIds = new Set(copies.map((c) => c.id).concat(current ? [current.id] : []));
+  const copyIn = (p: ChallengeProject) => copies.find((c) => p.items.some((i) => i.challenge_id === c.id))
+    ?? (current && p.items.some((i) => i.challenge_id === current.id) ? current : undefined);
+  const memberOf = current ? projects.filter((p) => p.items.some((i) => copyIds.has(i.challenge_id))) : [];
+  // Project waiting for "use the same one / craft another"
+  const [choosingFor, setChoosingFor] = useState<string | null>(null);
 
   const close = useCallback(() => {
     setPhase('closed');
@@ -138,6 +157,7 @@ export function SendToChallengesButton({
     setHeld(false);
     setError(null);
     setMessage(null);
+    setChoosingFor(null);
   }, []);
 
   /** Make sure the challenge exists; returns it. */
@@ -185,11 +205,33 @@ export function SendToChallengesButton({
 
   const toggleProject = async (project: ChallengeProject, add: boolean) => {
     if (!current) return;
+    // A weapon / armour piece already tracked: ask whether this project shares it or gets its own
+    if (add && canHaveCopies(current) && choosingFor !== project.id) {
+      setChoosingFor(project.id);
+      return;
+    }
     setBusyProject(project.id);
     setError(null);
     try {
       if (add) await addToProject.mutateAsync({ project, challenges: [current] });
-      else await removeFromProject.mutateAsync({ projectId: project.id, challengeIds: [current.id] });
+      else await removeFromProject.mutateAsync({ projectId: project.id, challengeIds: [...copyIds] });
+    } catch (err) {
+      setError(projectErrorMessage(err));
+    } finally {
+      setBusyProject(null);
+    }
+  };
+
+  /** Answer to "use the same one / craft another" for a project */
+  const addWithCopyChoice = async (project: ChallengeProject, another: boolean) => {
+    if (!current) return;
+    setChoosingFor(null);
+    setBusyProject(project.id);
+    setError(null);
+    try {
+      const c = another ? await createChallengeCopy(current.id, current.max_rarity) : current;
+      await addToProject.mutateAsync({ project, challenges: [c] });
+      if (another) qc.invalidateQueries({ queryKey: [HUNTER_CHALLENGES_KEY] });
     } catch (err) {
       setError(projectErrorMessage(err));
     } finally {
@@ -502,8 +544,37 @@ export function SendToChallengesButton({
                           )}
                           <span className="truncate">{p.name}</span>
                           {p.is_focus && <Star size={10} className="shrink-0 fill-yellow-400 text-yellow-400" aria-label="Focus project" />}
+                          {inIt && copies.length > 1 && (
+                            <span className="shrink-0 rounded bg-amber-400/15 px-1 text-[9px] font-bold text-amber-200">{copyOrdinal(copyIn(p)?.copy_number ?? 1)}</span>
+                          )}
                           <span className="ml-auto shrink-0 font-mono text-[9px] text-sky-600">{p.items.length}</span>
                         </button>
+                        {choosingFor === p.id && current && (
+                          <div className="mx-1 mb-1 mt-0.5 space-y-1 rounded-md border border-amber-400/30 bg-amber-400/5 p-1.5">
+                            <p className="text-[10px] text-amber-100">
+                              You already have this{copies.length > 1 ? ` (${copies.length} copies)` : ''}. For “{p.name}”:
+                            </p>
+                            <div className="flex gap-1">
+                              <button
+                                type="button"
+                                autoFocus
+                                onClick={() => addWithCopyChoice(p, false)}
+                                className="flex-1 rounded border border-yellow-400 bg-yellow-400/20 px-1.5 py-1 text-[10px] font-bold text-white hover:bg-yellow-400/30"
+                                title="Progress is shared with the copy you already track"
+                              >
+                                Use the same one
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addWithCopyChoice(p, true)}
+                                className="flex-1 rounded border border-white/15 bg-black/30 px-1.5 py-1 text-[10px] font-bold text-sky-200 hover:text-white"
+                                title="A new copy with its own progress, starting not crafted"
+                              >
+                                Craft another
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </li>
                     );
                   })}
