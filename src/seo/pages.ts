@@ -174,11 +174,14 @@ export const PAGES = {
   },
   challengeMeals: {
     path: '/challenges/meals',
-    title: 'Meals Guide – How to Unlock Every Canteen Meal | Monster Hunter Outlanders',
+    title: 'Meals Tracker – Monster Hunter Outlanders Canteen Recipes',
     heading: 'Meals',
     description:
-      'Every Monster Hunter Outlanders canteen meal with its buff, health and stamina, how to unlock the recipe, and the ingredients or Research Points it costs.',
-    related: [],
+      'Track your unlocked Monster Hunter Outlanders canteen meals, follow the four buff upgrade ladders, compare Research Point value, and send recipes to Hunter’s Challenges.',
+    intro: [
+      'Track which canteen meals you have unlocked across Damage, Damage Taken, Healing, Part Break and Special skills. Filter by buff or unlock method, switch to the table to sort by Research Point value, and open the full Meals Guide for step-by-step unlock locations.',
+    ],
+    related: [{ label: 'Meals Guide & How to Unlock', path: '/meals/' }],
     section: 'Challenges',
   },
   seasonalObjectives: {
@@ -200,6 +203,15 @@ export const PAGES = {
     description:
       'How to unlock Radiant Paolumu, Radiant Rathalos, Black Diablos and the other hidden monsters in Monster Hunter Outlanders: the journey path, requirements and rewards.',
     related: [REFERENCE_LINKS.monsters],
+    section: 'Reference',
+  },
+  meals: {
+    path: '/meals',
+    title: 'Meals Guide – How to Unlock Every Canteen Meal | Monster Hunter Outlanders',
+    heading: 'Canteen Meals Guide',
+    description:
+      'How to unlock every canteen meal in Monster Hunter Outlanders: recipe scrolls, ingredient unlocks, meal ladders, buffs (Damage, Defence, Healing, Part Break, Felyne Moxie & Safeguard) and costs.',
+    related: [{ label: 'Meals Tracker', path: '/challenges/meals/' }],
     section: 'Reference',
   },
   privacy: {

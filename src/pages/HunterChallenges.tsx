@@ -644,57 +644,9 @@ function ChallengeCard({
         </div>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="font-display text-sm font-bold text-white truncate">
-                {getChallengeDisplayName(c, weaponsMap)}
-              </h3>
-              {copyNote && <CopyChip note={copyNote} className="mt-1" />}
-              <p className="text-xs text-sky-400 mt-0.5">
-                {slotLabel}
-                {isMonster ? (
-                  !isDone ? (
-                    <span className="text-sky-500">
-                      {' · '}Goal: {c.notes || 'Field Research'}
-                    </span>
-                  ) : null
-                ) : isVisageRoll ? (
-                  <span className="text-sky-500">
-                    {' · '}{!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
-                  </span>
-                ) : isVisage ? (
-                  !isDone ? (
-                    <span className="text-sky-500">
-                      {' · '}Search for {c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'} card
-                    </span>
-                  ) : null
-                ) : isAdventurer ? (
-                  !isDone ? (
-                    <span className="text-sky-500">
-                      {c.current_rarity === 0
-                        ? ' · Recruit in Aesoland'
-                        : ` · Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`}
-                    </span>
-                  ) : null
-                ) : isMeal ? (
-                  !isDone ? (
-                    <span className="text-sky-500"> · Unlock the recipe</span>
-                  ) : null
-                ) : isBuddy ? (
-                  !isDone ? (
-                    <span className="text-sky-500"> · Recruit Companion</span>
-                  ) : null
-                ) : challengeMonsterName && !isDone ? (
-                  <span className="text-sky-500">
-                    {' · '}Hunt {challengeMonsterName} {monsterRanks.length > 0 ? `at Rank ${monsterRanks.join(', ')}` : ''}
-                  </span>
-                ) : challengeMonsterName ? (
-                  <span className="text-sky-500"> · {challengeMonsterName}</span>
-                ) : null}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
+          {/* Buttons sit top-right; the title and description wrap around them and use the full width below */}
+          <div className="flow-root">
+            <div className="float-right mb-1 ml-2 flex items-center gap-1.5">
               <a
                 href={detailUrl}
               onClick={(e) => openDetailsHere(e, c, onOpenDetails)}
@@ -717,6 +669,57 @@ function ChallengeCard({
                 <Trash2 size={12} />
               </button>
             </div>
+            <h3
+              className="font-display text-sm font-bold leading-snug text-white break-words"
+              title={getChallengeDisplayName(c, weaponsMap)}
+            >
+              {getChallengeDisplayName(c, weaponsMap)}
+            </h3>
+
+            {copyNote && <CopyChip note={copyNote} className="mt-1" />}
+            <p className="text-xs text-sky-400 mt-0.5">
+              {slotLabel}
+              {isMonster ? (
+                !isDone ? (
+                  <span className="text-sky-500">
+                    {' · '}Goal: {c.notes || 'Field Research'}
+                  </span>
+                ) : null
+              ) : isVisageRoll ? (
+                <span className="text-sky-500">
+                  {' · '}{!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
+                </span>
+              ) : isVisage ? (
+                !isDone ? (
+                  <span className="text-sky-500">
+                    {' · '}Search for {c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'} card
+                  </span>
+                ) : null
+              ) : isAdventurer ? (
+                !isDone ? (
+                  <span className="text-sky-500">
+                    {c.current_rarity === 0
+                      ? ' · Recruit in Aesoland'
+                      : ` · Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`}
+                  </span>
+                ) : null
+              ) : isMeal ? (
+                !isDone ? (
+                  <span className="text-sky-500"> · Unlock the recipe</span>
+                ) : null
+              ) : isBuddy ? (
+                !isDone ? (
+                  <span className="text-sky-500"> · Recruit Companion</span>
+                ) : null
+              ) : challengeMonsterName && !isDone ? (
+                <span className="text-sky-500">
+                  {' · '}Hunt {challengeMonsterName} {monsterRanks.length > 0 ? `at Rank ${monsterRanks.join(', ')}` : ''}
+                </span>
+              ) : challengeMonsterName ? (
+                <span className="text-sky-500"> · {challengeMonsterName}</span>
+              ) : null}
+            </p>
+
           </div>
 
           {groupSize > 1 && <div className="mt-2"><RollGroupCards members={groupMembers!} /></div>}

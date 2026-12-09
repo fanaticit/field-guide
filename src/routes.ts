@@ -62,6 +62,7 @@ export default [
     route('visages', 'routes/db/index.tsx', { id: 'ref-visages' }),
     route('visages/:slug', 'routes/db/detail.tsx', { id: 'ref-visage' }),
     route('investigation-journey', 'routes/investigation-journey.tsx'),
+    route('meals', 'routes/meals.tsx'),
 
     // ── User & Admin (browser only) ──
     route('settings', 'routes/settings.tsx'),

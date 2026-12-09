@@ -3,7 +3,7 @@ import { ArrowRight, Crosshair, ExternalLink, Play } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
 
-type Accent = 'epic' | 'fine' | 'rare';
+type Accent = 'superior' | 'epic' | 'fine' | 'rare';
 
 interface Feature {
   title: string;
@@ -26,6 +26,23 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
+  {
+    accent: 'superior',
+    icon: '/img/ui/Objective.png',
+    title: 'Season 0',
+    tagline: "This season's tools for tracking Anonymous Request objectives.",
+    features: [
+      {
+        title: 'Season 0 Objectives - Find Duplicates',
+        description:
+          'Add the Anonymous Requests you hold (up to 10). We group the ones you can clear in the same hunt and flag duplicates. Tap ✓ when a quest is done, then add the new ones you buy.',
+        youtubeUrl: 'https://youtube.com/shorts/DFrg1RDjN_g?feature=share',
+        videoAspect: 'shorts',
+        to: '/seasonal/objectives',
+        linkLabel: 'Open Season 0 Objectives',
+      },
+    ],
+  },
   {
     accent: 'epic',
     icon: '/img/ui/Equipment%20Icon.png',
@@ -58,6 +75,41 @@ const SECTIONS: Section[] = [
         imageAlt: 'Build Planner showing equipment, visage cards and skills',
         to: '/armory/planner',
         linkLabel: 'Open the Build Planner',
+      },
+    ],
+  },
+  {
+    accent: 'rare',
+    icon: '/img/ui/Challenge%20Icon.png',
+    title: 'Challenges',
+    tagline: 'Your personal field guide for what to hunt next.',
+    features: [
+      {
+        title: 'Know what to hunt each time you log in',
+        description:
+          'Complete your collection of weapons, armour, visage cards, adventurers and buddies to unlock better builds. Weapons, armour and visage cards tell you which monsters to hunt; adventurers and buddies go on your recruitment list. Store and organize your goals into Projects to track full builds or custom sets together.',
+        youtubeUrl: 'https://youtube.com/shorts/DSptBWrux24?feature=share',
+        videoAspect: 'shorts',
+        to: '/challenges',
+        linkLabel: 'Start a challenge',
+      },
+      {
+        title: 'Track your buddies',
+        description:
+          'Mark which buddies you own and see at a glance whether your collection is complete. Missing one? Add it to your recruitment list so you know who to aim for.',
+        image: 'buddies',
+        imageAlt: 'Buddies collection with rarity, role and core passives',
+        to: '/challenges/buddies',
+        linkLabel: 'View buddies',
+      },
+      {
+        title: 'Compare Weapons',
+        description:
+          'Select and compare two weapons to see what damage and skills they have in later upgrade of rarity.',
+        image: 'compare-weapons',
+        imageAlt: 'Weapon comparison modal showing stats across all available rarity tiers',
+        to: '/challenges/weapons',
+        linkLabel: 'View Weapons',
       },
     ],
   },
@@ -105,42 +157,15 @@ const SECTIONS: Section[] = [
       },
     ],
   },
-  {
-    accent: 'rare',
-    icon: '/img/ui/Challenge%20Icon.png',
-    title: 'Challenges',
-    tagline: 'Your personal field guide for what to hunt next.',
-    features: [
-      {
-        title: 'Know what to hunt each time you log in',
-        description:
-          'Add the armour, weapons, meals and Visage Cards you want to your challenges, organize them into groups, and your field guide lists the monsters to hunt next and the materials you still need to collect.',
-        to: '/challenges',
-        linkLabel: 'Start a challenge',
-      },
-      {
-        title: 'Track your buddies',
-        description:
-          'Mark which buddies you own and see at a glance whether your collection is complete. Missing one? Add it to your recruitment list so you know who to aim for.',
-        image: 'buddies',
-        imageAlt: 'Buddies collection with rarity, role and core passives',
-        to: '/challenges/buddies',
-        linkLabel: 'View buddies',
-      },
-      {
-        title: 'Compare Weapons',
-        description:
-          'Select and compare two weapons to see what damage and skills they have in later upgrade of rarity.',
-        image: 'compare-weapons',
-        imageAlt: 'Weapon comparison modal showing stats across all available rarity tiers',
-        to: '/challenges/weapons',
-        linkLabel: 'View Weapons',
-      },
-    ],
-  },
 ];
 
 const ACCENT: Record<Accent, { text: string; border: string; bg: string; glow: string }> = {
+  superior: {
+    text: 'text-[var(--rarity-superior)]',
+    border: 'border-[var(--rarity-superior)]/40',
+    bg: 'bg-[var(--bg-superior)]',
+    glow: 'hover:shadow-[0_0_28px_rgba(222,194,103,0.28)]',
+  },
   epic: {
     text: 'text-[var(--rarity-epic)]',
     border: 'border-[var(--rarity-epic)]/40',

@@ -11,6 +11,7 @@
 //   content gated behind "Show Spoilers" never ends up in static HTML.
 // ─────────────────────────────────────────────────────────────
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { DBMeal, MealCostItem, MealCostType, MealSkillLine, MealUnlockType } from '../data/schemas/meal';
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -252,6 +253,15 @@ export interface JourneyPage {
   steps: JourneyPageStep[];
 }
 
+export interface MealPageEntry extends DBMeal {
+  slug: string;
+}
+
+export interface MealsPage {
+  fetchedAt: string;
+  meals: MealPageEntry[];
+}
+
 export type DetailPage = MonsterPage | WeaponPage | AdventurerPage | BuddyPage | VisagePage;
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -304,6 +314,7 @@ const IS_PUBLIC: Record<string, (r: Row) => boolean> = {
   buddies: (r) => bool(r.is_active) && !bool(r.is_spoiler) && !bool(r.is_debug),
   visages: (r) => bool(r.is_active) && !bool(r.is_spoiler),
   armour_pieces: (r) => r.is_active !== false && !bool(r.is_spoiler),
+  meals: (r) => bool(r.is_active),
 };
 
 /** Server-side filters matching IS_PUBLIC, so less data crosses the wire. */
@@ -314,6 +325,7 @@ const PUBLIC_FILTERS: Record<string, [string, unknown][]> = {
   buddies: [['is_active', true], ['is_spoiler', false]],
   visages: [['is_active', true], ['is_spoiler', false]],
   armour_pieces: [['is_spoiler', false]],
+  meals: [['is_active', true]],
 };
 
 const sortRows = (rows: Row[]) =>
@@ -929,6 +941,50 @@ export class PublicDataSource {
       })
       .sort((a, b) => a.journey - b.journey || a.step - b.step);
     return { fetchedAt: new Date().toISOString(), steps };
+  }
+
+  /** All active canteen meals for the pre-rendered /meals guide page. Empty if not imported yet. */
+  async mealsGuide(): Promise<MealsPage> {
+    let rows: Row[] = [];
+    try {
+      rows = await this.rows('meals');
+    } catch (err) {
+      console.warn(`[publicData] meals unavailable: ${(err as Error).message}`);
+    }
+    const sorted = sortRows(rows);
+    const slugs = assignSlugs(sorted.map((r) => ({ id: String(r.id), name: String(r.name ?? r.id) })));
+    const meals: MealPageEntry[] = sorted.map((r) => ({
+      id: String(r.id),
+      slug: slugs.get(String(r.id)) ?? slugify(String(r.name ?? r.id)),
+      name: String(r.name ?? ''),
+      category: str(r.category),
+      skill_line: (str(r.skill_line) ?? 'none') as MealSkillLine,
+      skill_value: num(r.skill_value),
+      skill_name: str(r.skill_name),
+      skill_description: str(r.skill_description),
+      skill_icon: str(r.skill_icon),
+      health: num(r.health),
+      stamina: num(r.stamina),
+      satiety: num(r.satiety),
+      duration_min: num(r.duration_min),
+      unlock_type: (str(r.unlock_type) ?? 'start') as MealUnlockType,
+      unlock_text: str(r.unlock_text),
+      unlock_item: str(r.unlock_item),
+      unlock_item_icon: str(r.unlock_item_icon),
+      unlock_count: num(r.unlock_count),
+      unlock_sources: arr<string>(r.unlock_sources),
+      cost_type: (str(r.cost_type) ?? 'research_points') as MealCostType,
+      research_points: num(r.research_points),
+      cost_items: arr<MealCostItem>(r.cost_items),
+      description: str(r.description),
+      icon: str(r.icon),
+      image: str(r.image),
+      youtube_url: str(r.youtube_url),
+      notes: str(r.notes),
+      is_active: bool(r.is_active),
+      sort_order: num(r.sort_order) ?? 0,
+    }));
+    return { fetchedAt: new Date().toISOString(), meals };
   }
 
   async allPaths(): Promise<string[]> {

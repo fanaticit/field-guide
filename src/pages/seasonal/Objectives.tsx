@@ -50,7 +50,6 @@ import DailyRewards, { RewardsMini } from '../../features/seasonal/DailyRewards'
 import OptionsPanel, { OptionsButton } from '../../features/seasonal/OptionsPanel';
 import { OBJECTIVES_OPTIONS_KEY, detectOptions, hasUnsetOption, normalizeOptions } from '../../features/seasonal/objectivesOptions';
 import { monsterStudyCount } from '../../hooks/useInvestigationJourney';
-import RulesPanel from '../../features/seasonal/RulesPanel';
 
 // The full Monster view, loaded only when a hunter opens a monster
 import type { MonsterModalTab } from '../investigation-notes/MonsterModal';
@@ -540,8 +539,6 @@ export default function SeasonalObjectives() {
       </section>
 
       {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'info', text })} />}
-
-      <RulesPanel />
 
       {rewardPrompt && (
         <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Did you get a reward?">

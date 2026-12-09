@@ -4,8 +4,8 @@
 // sortable table for comparing value. Click a meal for its details.
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router';
-import { Search, LayoutGrid, List, Utensils, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { Search, LayoutGrid, List, Utensils, ArrowUpDown, ArrowUp, ArrowDown, BookOpen } from 'lucide-react';
 import { usePublicMeals } from '../../hooks/useMeals';
 import { useUserMealCollection } from '../../hooks/useUserMealCollection';
 import {
@@ -261,7 +261,12 @@ export default function MealGuide() {
             Every canteen meal in Aesoland: what it does, how to unlock the recipe, and what it costs to order. Each meal buff
             (damage, damage taken, healing and part break) has stronger meals to unlock in any order, so start with the{' '}
             <span className="font-semibold text-mh-slate-200">meal ladders</span> to see what to chase next. Switch to the table
-            to sort by buff, stats, unlock or Research Point value.
+            to sort by buff, stats, unlock or Research Point value, or read the{' '}
+            <Link to="/meals/" className="inline-flex items-center gap-1 font-semibold text-sky-300 underline decoration-sky-400/40 underline-offset-2 hover:text-white">
+              <BookOpen size={12} aria-hidden="true" />
+              full Meals Guide &amp; FAQ
+            </Link>
+            .
           </>
         }
       >

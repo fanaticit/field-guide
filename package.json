@@ -9,6 +9,7 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "preview": "npx wrangler pages dev dist/client",
+    "preview:local": "node scripts/preview-local.mjs",
     "deploy": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide",
     "test": "npm run build && playwright test",
     "test:quick": "TEST_TARGET=dev playwright test",
