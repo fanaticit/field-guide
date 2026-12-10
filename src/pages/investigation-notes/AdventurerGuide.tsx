@@ -32,6 +32,8 @@ import {
 import { WEAPON_TYPES } from '../../data/core/weapon-types';
 import { useAllFavouriteGifts, usePublicAdventurers, useUpdateAdventurerWeapon } from '../../hooks/useAdminAdventurers';
 import { useUserAdventurerCollection } from '../../hooks/useUserAdventurerCollection';
+import { useBanners } from '../../hooks/useBanners';
+import { bannerState } from '../../lib/banners';
 import { useAdventurerCommunityStats, collectorStanding, COLLECTOR_TIER_CONFIG } from '../../hooks/useAdventurerCommunityStats';
 import { usePageGuide } from '../../hooks/usePageGuide';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
@@ -221,6 +223,20 @@ export default function AdventurerGuide() {
   );
   const pctOf = (n: number, of: number) => (of > 0 ? Math.round((100 * n) / of) : 0);
 
+  // Adventurers featured on a banner that is live right now → when that banner ends
+  const { data: banners = [] } = useBanners();
+  const liveBannerEnds = useMemo(() => {
+    const now = Date.now();
+    const ends = new Map<string, number>();
+    for (const b of banners) {
+      if (!b.featured_adventurer_id || bannerState(b, now) !== 'live') continue;
+      const end = b.end_at ? Date.parse(b.end_at) : Number.MAX_SAFE_INTEGER;
+      const prev = ends.get(b.featured_adventurer_id);
+      if (prev == null || end < prev) ends.set(b.featured_adventurer_id, end);
+    }
+    return ends;
+  }, [banners]);
+
   // Filtered roster of all adventurers (including player character)
   const filteredAdventurers = useMemo(() => {
     let list = [...adventurers];
@@ -269,16 +285,28 @@ export default function AdventurerGuide() {
       list = list.filter((a) => !isRecruited(a));
     }
 
-    // Default sorting: player character (is_default) first, then sort_order, then name
+    // Default sorting:
+    //   1. adventurers on a live recruitment banner (the one ending soonest first)
+    //   2. the Fated Adventurer (player character)
+    //   3. the most recruited by the community, then sort_order, then name
+    const owners = (a: DBAdventurer) => community?.byAdventurer.get(a.id)?.owners ?? -1;
     list.sort((a, b) => {
+      const ba = liveBannerEnds.get(a.id);
+      const bb = liveBannerEnds.get(b.id);
+      if (ba != null || bb != null) {
+        if (ba == null) return 1;
+        if (bb == null) return -1;
+        if (ba !== bb) return ba - bb;
+      }
       if (a.is_default && !b.is_default) return -1;
       if (!a.is_default && b.is_default) return 1;
+      if (owners(a) !== owners(b)) return owners(b) - owners(a);
       if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
       return a.name.localeCompare(b.name);
     });
 
     return list;
-  }, [adventurers, search, roleFilter, elementFilter, rarityFilter, weaponFilter, ownershipFilter, isRecruited]);
+  }, [adventurers, search, roleFilter, elementFilter, rarityFilter, weaponFilter, ownershipFilter, isRecruited, liveBannerEnds, community]);
 
   async function handleWeaponSwitch(weaponType: string) {
     if (!defaultAdventurer) return;
