@@ -35,7 +35,7 @@ export function isSupabaseUrl(url: string | URL): boolean {
 }
 
 /** RPCs that only read data and are safe to call during page tests. */
-export const READ_ONLY_RPCS = new Set(['poll_results']);
+export const READ_ONLY_RPCS = new Set(['poll_results', 'adventurer_community_stats']);
 
 export function isDatabaseWrite(req: Request): boolean {
   const method = req.method().toUpperCase();
