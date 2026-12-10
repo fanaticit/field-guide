@@ -8,6 +8,7 @@ import {
   Swords,
   Check,
   Plus,
+  Users,
 } from 'lucide-react';
 import {
   type DBAdventurer,
@@ -29,6 +30,7 @@ import ElementIcon from '../../components/ElementIcon';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import { FavouriteGiftIcons } from './AdventurerGifts';
 import type { FavouriteGift } from '../../hooks/useAdminAdventurers';
+import type { AdventurerCommunityEntry } from '../../hooks/useAdventurerCommunityStats';
 
 export const WEAPON_ICON_MAP: Record<string, string> = {
   great_sword: '/images/weapons/ArmsIcon/ArmsIcon_Sword.png',
@@ -61,6 +63,30 @@ interface AdventurerCardProps {
   onSelectWeapon?: (weaponType: string) => void;
   /** Favourite gifts shown as small icons for quick reference */
   favouriteGifts?: FavouriteGift[];
+  /** Share of hunters who own this adventurer and how far they've raised it */
+  communityStat?: AdventurerCommunityEntry;
+}
+
+/** "Owned by 77% · avg insight 1.3 · 4 maxed" — from hunters who track adventurers. */
+export function CommunityStatLine({ stat, className }: { stat: AdventurerCommunityEntry; className?: string }) {
+  return (
+    <p
+      data-testid="adventurer-community-stat"
+      title={`${stat.pct}% of hunters who track adventurers have recruited this one. Their average insight is ${stat.avgInsight.toFixed(1)}${stat.maxed > 0 ? `, and ${stat.maxed} have it at max insight` : ''}.`}
+      className={cn('flex items-center gap-1 text-[10px] text-mh-slate-400 min-w-0', className)}
+    >
+      <Users size={10} className="shrink-0 text-mh-slate-500" />
+      <span className="truncate">
+        Owned by <span className="font-bold text-mh-slate-200">{stat.pct}%</span>
+        {' · '}avg insight <span className="font-bold text-mh-slate-200">{stat.avgInsight.toFixed(1)}</span>
+        {stat.maxed > 0 && (
+          <>
+            {' · '}<span className="font-bold text-amber-300">{stat.maxed} maxed</span>
+          </>
+        )}
+      </span>
+    </p>
+  );
 }
 
 export default function AdventurerCard({
@@ -73,6 +99,7 @@ export default function AdventurerCard({
   challengeActions,
   onClick,
   favouriteGifts = [],
+  communityStat,
 }: AdventurerCardProps) {
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
@@ -252,6 +279,9 @@ export default function AdventurerCard({
 
           {/* Favourite gifts: icons only (hover for name and bond) */}
           <FavouriteGiftIcons gifts={favouriteGifts} size="sm" />
+
+          {/* Community: how many hunters own this adventurer and their average insight */}
+          {communityStat && <CommunityStatLine stat={communityStat} />}
         </div>
       </div>
 

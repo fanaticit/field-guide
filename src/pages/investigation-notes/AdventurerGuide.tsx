@@ -17,6 +17,7 @@ import {
   Video,
   ExternalLink,
   Swords,
+  Users,
 } from 'lucide-react';
 import {
   type DBAdventurer,
@@ -31,6 +32,7 @@ import {
 import { WEAPON_TYPES } from '../../data/core/weapon-types';
 import { useAllFavouriteGifts, usePublicAdventurers, useUpdateAdventurerWeapon } from '../../hooks/useAdminAdventurers';
 import { useUserAdventurerCollection } from '../../hooks/useUserAdventurerCollection';
+import { useAdventurerCommunityStats, collectorStanding, COLLECTOR_TIER_CONFIG } from '../../hooks/useAdventurerCommunityStats';
 import { usePageGuide } from '../../hooks/usePageGuide';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
 import {
@@ -44,7 +46,7 @@ import {
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
-import AdventurerCard, { WEAPON_ICON_MAP } from './AdventurerCard';
+import AdventurerCard, { WEAPON_ICON_MAP, CommunityStatLine } from './AdventurerCard';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import AdventurerModal from './AdventurerModal';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
@@ -197,8 +199,27 @@ export default function AdventurerGuide() {
 
     const maxInsightCount = eligibleAdventurers.filter((a) => getInsightLevel(a) >= ADVENTURER_MAX_INSIGHT).length;
 
-    return { total, recruitedCount, percent, rarity, maxInsightCount };
+    // Recruitable roster for the community comparison: the free Fated Adventurer doesn't count
+    const recruitable = eligibleAdventurers.filter((a) => !a.is_default);
+    const ssr = recruitable.filter((a) => a.rarity === 'superior');
+    const sr = recruitable.filter((a) => a.rarity === 'epic');
+    const ssrOwned = ssr.filter((a) => isRecruited(a)).length;
+    const srOwned = sr.filter((a) => isRecruited(a)).length;
+    const hasTracked = recruitable.some((a) => isRecruited(a));
+
+    return {
+      total, recruitedCount, percent, rarity, maxInsightCount,
+      ssrOwned, ssrTotal: ssr.length, srOwned, srTotal: sr.length, hasTracked,
+    };
   }, [adventurers, isRecruited, getInsightLevel]);
+
+  // Anonymous totals from every hunter who tracks adventurers
+  const { data: community } = useAdventurerCommunityStats();
+  const standing = useMemo(
+    () => (community && metrics.hasTracked ? collectorStanding(community, metrics.ssrOwned) : null),
+    [community, metrics.hasTracked, metrics.ssrOwned],
+  );
+  const pctOf = (n: number, of: number) => (of > 0 ? Math.round((100 * n) / of) : 0);
 
   // Filtered roster of all adventurers (including player character)
   const filteredAdventurers = useMemo(() => {
@@ -309,19 +330,62 @@ export default function AdventurerGuide() {
             </div>
           </div>
 
-          {ADVENTURER_RARITIES.map((r) => {
-            const cfg = ADVENTURER_RARITY_CONFIG[r];
-            const tier = metrics.rarity[r];
+          {/* SSR / SR owned (Fated Adventurer excluded), each against the community average */}
+          {([
+            { key: 'superior' as const, owned: metrics.ssrOwned, total: metrics.ssrTotal, avg: community?.ready ? community.avgSsr : null },
+            { key: 'epic' as const, owned: metrics.srOwned, total: metrics.srTotal, avg: community?.ready ? community.avgSr : null },
+          ]).map(({ key, owned, total, avg }) => {
+            const cfg = ADVENTURER_RARITY_CONFIG[key];
             return (
-              <div key={r} className="px-2 py-0.5 text-center" title={`${tier.recruited} of ${tier.total} ${cfg.short} adventurers recruited`}>
-                <span className="block text-[9px] font-bold" style={{ color: cfg.color }}>{cfg.label}</span>
+              <div
+                key={key}
+                data-testid={`adventurer-${cfg.short.toLowerCase()}-stat`}
+                className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]"
+                title={
+                  avg != null
+                    ? `You have ${owned} of ${total} ${cfg.short} adventurers (${pctOf(owned, total)}%). Hunters who track adventurers have ${avg.toFixed(1)} on average (${pctOf(avg, total)}%).`
+                    : `You have ${owned} of ${total} ${cfg.short} adventurers.`
+                }
+              >
+                <span className="block text-[9px] font-bold uppercase" style={{ color: cfg.color }}>{cfg.short}</span>
                 <div className="flex items-baseline justify-center gap-1">
-                  <span className="font-display text-xs font-bold" style={{ color: cfg.color }}>{tier.recruited}</span>
-                  <span className="text-[9px] text-mh-slate-500 font-bold">/ {tier.total}</span>
+                  <span className="font-display text-xs font-bold" style={{ color: cfg.color }}>{pctOf(owned, total)}%</span>
+                  <span className="text-[9px] text-mh-slate-500 font-bold">{owned}/{total}</span>
                 </div>
+                {avg != null && (
+                  <span className="block text-[9px] text-mh-slate-400">avg {pctOf(avg, total)}%</span>
+                )}
               </div>
             );
           })}
+
+          {/* Standing among hunters who track adventurers */}
+          {community?.ready && (
+            <div
+              data-testid="adventurer-standing"
+              className="px-2.5 py-0.5 text-center"
+              title={
+                standing
+                  ? `${COLLECTOR_TIER_CONFIG[standing.tier].hint} Compared by SSRs owned against ${community.trackers} hunters who track adventurers.`
+                  : `Mark the adventurers you've recruited to compare your roster with ${community.trackers} other hunters.`
+              }
+            >
+              <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
+                <Users size={10} />
+                <span>vs {community.trackers} hunters</span>
+              </div>
+              {standing ? (
+                <>
+                  <span className={cn('block font-display text-xs font-bold', COLLECTOR_TIER_CONFIG[standing.tier].className)}>
+                    {COLLECTOR_TIER_CONFIG[standing.tier].label}
+                  </span>
+                  <span className="block text-[9px] text-mh-slate-400">More SSRs than {standing.beatsPct}%</span>
+                </>
+              ) : (
+                <span className="block text-[10px] text-mh-slate-400">Mark recruits to compare</span>
+              )}
+            </div>
+          )}
         </div>
         {/* Spoilers: says what's being shown, or offers to show what's hidden */}
         <SpoilerIndicator shown={spoilersShown} hidden={spoilerTotal} noun="spoilers" />
@@ -513,6 +577,7 @@ export default function AdventurerGuide() {
                 challengeActions={challengeActions}
                 onClick={() => setInspectedAdventurer(adv)}
                 favouriteGifts={favouriteGiftsByAdventurer?.get(adv.id)}
+                communityStat={adv.is_default ? undefined : community?.byAdventurer.get(adv.id)}
               />
             ))}
           </div>
@@ -593,6 +658,9 @@ export default function AdventurerGuide() {
                             </div>
                             {adv.name_ja && (
                               <p className="text-[10px] text-mh-slate-500">{adv.name_ja}</p>
+                            )}
+                            {!adv.is_default && community?.byAdventurer.get(adv.id) && (
+                              <CommunityStatLine stat={community.byAdventurer.get(adv.id)!} />
                             )}
                           </div>
                         </div>
