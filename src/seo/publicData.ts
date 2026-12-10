@@ -221,6 +221,44 @@ export interface ArmourGuideData {
   weaponTypes: { id: string; name: string; count: number }[];
 }
 
+export interface WeaponStatSummary {
+  name: string;
+  maxName: string | null;
+  slug: string;
+  rarity: number | null;
+  maxRarity: number | null;
+  attack: number;
+  /** Raw affinity in basis points (e.g. 800 = +8%, -600 = -6%) */
+  affinity: number;
+  elementType: string | null;
+  elementDamage: number;
+  isApex: boolean;
+}
+
+export interface WeaponTypeSummary {
+  id: string;
+  name: string;
+  count: number;
+  /** Highest raw attack at max rarity across all in-game weapons of this type */
+  topOverall: WeaponStatSummary | null;
+  /** Highest raw attack at max rarity among non-Apex weapons */
+  topForged: WeaponStatSummary | null;
+  /** Highest Attack + Element combined among non-Apex elemental weapons (Fire/Water/Thunder/Ice/Dragon) */
+  topForgedElemental: WeaponStatSummary | null;
+  /** Highest positive affinity at max rarity */
+  topAffinity: WeaponStatSummary | null;
+  /** Highest-attack Apex elemental variant, if any */
+  topApexElemental: WeaponStatSummary | null;
+}
+
+export interface WeaponsGuideData {
+  fetchedAt: string;
+  weaponCount: number;
+  maxRarity: number;
+  apexCount: number;
+  types: WeaponTypeSummary[];
+}
+
 /** One monster on the Investigation Journey page */
 export interface JourneyMonsterRef {
   id: string | null;
@@ -364,6 +402,14 @@ export function weaponTypeName(id: string | null | undefined): string {
 
 export function labelOf(v: string | null | undefined): string {
   return titleCase(v ?? null);
+}
+
+/** Formats raw weapon affinity (hundredths of a percent, e.g. 800 -> "+8%", -600 -> "-6%"). */
+export function formatWeaponAffinity(raw: number | null | undefined): string | null {
+  if (raw == null || !Number.isFinite(raw)) return null;
+  if (raw === 0) return '0%';
+  const pct = raw / 100;
+  return `${pct > 0 ? '+' : ''}${pct}%`;
 }
 
 // ── Data source ───────────────────────────────────────────────
@@ -846,6 +892,135 @@ export class PublicDataSource {
         status_reason: str(v.status_reason),
       },
       monster: monsterRef ? { ...monsterRef, icon: str(joined?.icon) } : null,
+    };
+  }
+
+  /**
+   * Public weapon summaries by weapon type (max-rarity attack, elemental and
+   * affinity leaders) for the pre-rendered /weapons/ and /challenges/weapons/ guides.
+   */
+  async weaponsGuide(): Promise<WeaponsGuideData> {
+    const [{ slugs }, weaponRows, upgradeRows] = await Promise.all([
+      this.listed('weapons'),
+      this.rows('weapons', { select: '*' }),
+      this.rows('weapon_upgrades', {
+        select: 'weapon_id,rarity,name,attack,affinity,element_type,element_damage,required_level',
+      }),
+    ]);
+
+    const TRUE_ELEMENTS = new Set(['fire', 'water', 'thunder', 'ice', 'dragon']);
+    const TYPE_ORDER = Object.keys(WEAPON_TYPE_NAMES);
+
+    // Index the highest-rarity upgrade row per weapon id.
+    const maxUpgradeByWeapon = new Map<string, Row>();
+    for (const u of upgradeRows) {
+      const wid = String(u.weapon_id ?? '');
+      if (!wid) continue;
+      const prev = maxUpgradeByWeapon.get(wid);
+      if (!prev || (num(u.rarity) ?? 0) > (num(prev.rarity) ?? 0)) {
+        maxUpgradeByWeapon.set(wid, u);
+      }
+    }
+
+    const byType = new Map<string, WeaponStatSummary[]>();
+    const countsByType = new Map<string, number>();
+    let maxRarity = 1;
+    let apexCount = 0;
+
+    for (const w of weaponRows) {
+      const id = String(w.id);
+      const slug = slugs.get(id);
+      const typeId = String(w.weapon_type_id ?? '');
+      if (!slug || !typeId) continue;
+
+      countsByType.set(typeId, (countsByType.get(typeId) ?? 0) + 1);
+      const isApex = bool(w.is_apex) || str(w.source_type) === 'apex_forge' || str(w.source_type) === 'apex_variant';
+      if (isApex) apexCount += 1;
+
+      const topU = maxUpgradeByWeapon.get(id);
+      const rarity = num(w.rarity);
+      const weaponMaxRarity = num(topU?.rarity) ?? num(w.max_rarity) ?? rarity;
+
+      // Exclude unreleased weapons and tutorial-island starter weapons from endgame rankings & max rarity.
+      if (str(w.status) === 'not_in_game' || str(w.source_type) === 'starter') continue;
+      if (weaponMaxRarity != null && weaponMaxRarity > maxRarity) maxRarity = weaponMaxRarity;
+
+      const attack = num(topU?.attack) ?? num(w.attack) ?? 0;
+      const affinity = num(topU?.affinity) ?? num(w.affinity) ?? 0;
+      const elementType = (str(topU?.element_type) ?? str(w.element_type))?.toLowerCase() ?? null;
+      const elementDamage = num(topU?.element_damage) ?? num(w.element_damage) ?? 0;
+      const maxName = str(topU?.name) ?? str(w.max_name);
+
+      const entry: WeaponStatSummary = {
+        name: String(w.name),
+        maxName: maxName && maxName !== String(w.name) ? maxName : null,
+        slug,
+        rarity,
+        maxRarity: weaponMaxRarity,
+        attack,
+        affinity,
+        elementType,
+        elementDamage,
+        isApex,
+      };
+      const list = byType.get(typeId) ?? [];
+      list.push(entry);
+      byType.set(typeId, list);
+    }
+
+    const pickMax = (
+      items: WeaponStatSummary[],
+      score: (x: WeaponStatSummary) => number,
+      tiebreak: (x: WeaponStatSummary) => number = (x) => x.attack,
+    ): WeaponStatSummary | null => {
+      let best: WeaponStatSummary | null = null;
+      for (const item of items) {
+        const s = score(item);
+        if (s <= 0) continue;
+        if (!best) {
+          best = item;
+          continue;
+        }
+        const bs = score(best);
+        if (s > bs || (s === bs && tiebreak(item) > tiebreak(best))) {
+          best = item;
+        }
+      }
+      return best;
+    };
+
+    const typeIds = [...countsByType.keys()].sort((a, b) => {
+      const ia = TYPE_ORDER.indexOf(a);
+      const ib = TYPE_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return weaponTypeName(a).localeCompare(weaponTypeName(b));
+    });
+
+    const types: WeaponTypeSummary[] = typeIds.map((id) => {
+      const items = byType.get(id) ?? [];
+      const forged = items.filter((x) => !x.isApex);
+      const forgedElemental = forged.filter((x) => x.elementType != null && TRUE_ELEMENTS.has(x.elementType) && x.elementDamage > 0);
+      const apexElemental = items.filter((x) => x.isApex && x.elementType != null && TRUE_ELEMENTS.has(x.elementType) && x.elementDamage > 0);
+      return {
+        id,
+        name: weaponTypeName(id),
+        count: countsByType.get(id) ?? 0,
+        topOverall: pickMax(items, (x) => x.attack, (x) => x.affinity),
+        topForged: pickMax(forged, (x) => x.attack, (x) => x.affinity),
+        topForgedElemental: pickMax(forgedElemental, (x) => x.attack + x.elementDamage, (x) => x.affinity),
+        topAffinity: pickMax(items, (x) => x.affinity, (x) => x.attack),
+        topApexElemental: pickMax(apexElemental, (x) => x.attack + x.elementDamage, (x) => x.attack),
+      };
+    });
+
+    return {
+      fetchedAt: new Date().toISOString(),
+      weaponCount: weaponRows.length,
+      maxRarity,
+      apexCount,
+      types,
     };
   }
 

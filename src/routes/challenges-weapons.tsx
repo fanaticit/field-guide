@@ -1,28 +1,88 @@
-// Route module for an interactive tool page.
-// The tool itself needs the visitor's own data, so it only renders in the
-// browser. At build time the page's summary (ToolFallback) is pre-rendered
-// instead, so search engines and AI crawlers can read what the page is.
+// Route module for the Weapons Collection & Compare tool (/challenges/weapons).
+// The interactive tool needs the visitor's own data, so it renders in the
+// browser after hydration. At build time the page summary, highest-damage
+// weapons table and dynamic FAQ (from public game data) are pre-rendered so
+// search engines and AI assistants can read them. The guide is also shown
+// under the tool.
+import { useLoaderData } from 'react-router';
+import { useHydrated } from '../hooks/useHydrated';
 import WeaponGuide from '../pages/investigation-notes/WeaponGuide';
 import ToolFallback from '../components/seo/ToolFallback';
+import WeaponsPageGuide from '../components/guides/WeaponsPageGuide';
+import { buildWeaponFaqs } from '../components/guides/weaponGuideFaq';
+import { publicData, type WeaponsGuideData } from '../seo/publicData';
 import { PAGES } from '../seo/pages';
-import { buildMeta } from '../seo/meta';
+import { breadcrumbJsonLd, buildMeta } from '../seo/meta';
+import { absoluteUrl, canonicalPath } from '../seo/site';
 
 const page = PAGES.challengeWeapons;
 
-export function meta() {
-  return buildMeta({ title: page.title, description: page.description, path: page.path });
+/** Build time: public weapon stats & damage leaders by type for the guide/FAQ. */
+export async function loader(): Promise<WeaponsGuideData> {
+  return publicData().weaponsGuide();
 }
 
-// No data to load — this only tells React Router to render the tool in the
-// browser and to pre-render HydrateFallback at build time.
-export async function clientLoader() {
-  return null;
+/** Browser navigation: load public guide data without blocking the interactive tool. */
+export async function clientLoader(): Promise<WeaponsGuideData | null> {
+  try {
+    return await publicData().weaponsGuide();
+  } catch {
+    return null;
+  }
 }
 
-export function HydrateFallback() {
-  return <ToolFallback page={page} />;
+export function meta({ loaderData }: { loaderData?: WeaponsGuideData | null }) {
+  const faq = buildWeaponFaqs(loaderData ?? null);
+  const url = absoluteUrl(canonicalPath(page.path));
+  return buildMeta({
+    title: page.title,
+    description: page.description,
+    path: page.path,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        url,
+        mainEntity: faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Monster Hunter Outlanders Weapons Collection & Comparison Tool',
+        url,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+        description: page.description,
+      },
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Hunter’s Challenges', path: '/challenges' },
+        { name: 'Weapons', path: page.path },
+      ]),
+    ],
+  });
 }
 
 export default function Route() {
-  return <div className="px-1 sm:px-6 pb-6 pt-2 sm:pt-3 lg:px-8 lg:pb-8 lg:pt-4 min-h-full"><WeaponGuide /></div>;
+  const data = useLoaderData<typeof clientLoader>();
+  const hydrated = useHydrated();
+  return (
+    <>
+      {hydrated ? (
+        <div className="px-1 sm:px-6 pb-2 pt-2 sm:pt-3 lg:px-8 lg:pt-4">
+          <WeaponGuide />
+        </div>
+      ) : (
+        <div className="px-1 sm:px-6 pt-2 sm:pt-3 lg:px-8 lg:pt-4">
+          <ToolFallback page={page} />
+        </div>
+      )}
+      <WeaponsPageGuide data={data ?? null} />
+    </>
+  );
 }

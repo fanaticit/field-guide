@@ -168,8 +168,11 @@ export const PAGES = {
     title: 'Weapons Collection Tracker – Monster Hunter Outlanders',
     heading: 'Weapons Collection',
     description:
-      'Every Monster Hunter Outlanders weapon with attack, element, sharpness and upgrade materials. Compare weapons and track the ones you are crafting.',
-    related: [REFERENCE_LINKS.weapons],
+      'Compare Monster Hunter Outlanders weapons side by side across every rarity level: attack, element, affinity, sharpness, upgrade materials and highest-damage picks.',
+    intro: [
+      'Filter every weapon by type, element or max rarity, compare any two weapons side by side to see their exact damage at each rarity level, inspect forge and upgrade materials, and send crafting goals to your Hunter’s Challenges.',
+    ],
+    related: [REFERENCE_LINKS.weapons, REFERENCE_LINKS.monsters],
     section: 'Challenges',
   },
   challengeMeals: {
@@ -248,9 +251,9 @@ export const REFERENCE = {
     plural: 'Weapons',
     title: 'All Weapons – Stats & Upgrades | Monster Hunter Outlanders',
     description:
-      'Every weapon in Monster Hunter Outlanders by type, with attack, element, affinity, rarity and upgrade stats, and the monster each weapon is made from.',
+      'Every weapon in Monster Hunter Outlanders by type, with highest-damage picks, attack, element, affinity, rarity-by-rarity upgrade stats and source monsters.',
     toolPath: '/challenges/weapons',
-    toolLabel: 'Open the Weapons Collection',
+    toolLabel: 'Compare & track weapons',
   },
   adventurers: {
     singular: 'Adventurer',

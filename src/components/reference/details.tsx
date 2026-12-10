@@ -13,7 +13,7 @@ import type {
   AdventurerGift,
   BuddyPairingRef,
 } from '../../seo/publicData';
-import { labelOf, weaponTypeName } from '../../seo/publicData';
+import { formatWeaponAffinity, labelOf, weaponTypeName } from '../../seo/publicData';
 import { REFERENCE } from '../../seo/pages';
 import {
   adventurerSummary,
@@ -249,7 +249,7 @@ export function WeaponDetail({ page }: { page: WeaponPage }) {
             ['Series', w.series],
             ['Attack', w.attack],
             ['Element', w.element_type ? `${labelOf(w.element_type)}${w.element_damage ? ` ${w.element_damage}` : ''}` : null],
-            ['Affinity', w.affinity != null ? `${w.affinity}%` : null],
+            ['Affinity', formatWeaponAffinity(w.affinity)],
             ['Sharpness', w.sharpness],
             ['Decoration slots', w.deco_slots.length ? w.deco_slots.join(', ') : null],
             ['Rarity', w.rarity != null ? `${w.rarity}${w.max_rarity ? ` (max ${w.max_rarity})` : ''}` : null],
@@ -269,7 +269,7 @@ export function WeaponDetail({ page }: { page: WeaponPage }) {
               u.rarity,
               u.name ?? w.name,
               u.attack,
-              u.affinity != null ? `${u.affinity}%` : null,
+              formatWeaponAffinity(u.affinity),
               u.element_type && u.element_type !== 'raw' ? `${labelOf(u.element_type)} ${u.element_damage ?? ''}`.trim() : 'Raw',
               u.required_level,
             ])}

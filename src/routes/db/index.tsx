@@ -6,23 +6,33 @@
 import { Link, data, useLoaderData, useLocation } from 'react-router';
 import type { LoaderFunctionArgs, MetaArgs } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { publicData, type IndexEntry } from '../../seo/publicData';
+import { publicData, type IndexEntry, type WeaponsGuideData } from '../../seo/publicData';
 import { REFERENCE, type ReferenceKind } from '../../seo/pages';
 import { kindFromPath, loaderPath } from '../../seo/reference';
 import { breadcrumbJsonLd, buildMeta } from '../../seo/meta';
 import { absoluteUrl } from '../../seo/site';
 import ReferenceShell, { Section } from '../../components/reference/ReferenceShell';
+import { TopWeaponsTable, WeaponsFaqSection } from '../../components/guides/WeaponsPageGuide';
+import { buildWeaponFaqs } from '../../components/guides/weaponGuideFaq';
 import NotFoundView from '../../components/seo/NotFoundView';
 
 interface IndexData {
   kind: ReferenceKind;
   entries: IndexEntry[];
+  weaponGuide?: WeaponsGuideData | null;
   fetchedAt: string;
 }
 
 async function loadIndex(args: LoaderFunctionArgs): Promise<IndexData> {
   const kind = kindFromPath(loaderPath(args));
   if (!kind) throw data('Not found', { status: 404 });
+  if (kind === 'weapons') {
+    const [entries, weaponGuide] = await Promise.all([
+      publicData().index(kind),
+      publicData().weaponsGuide().catch(() => null),
+    ]);
+    return { kind, entries, weaponGuide, fetchedAt: new Date().toISOString() };
+  }
   const entries = await publicData().index(kind);
   return { kind, entries, fetchedAt: new Date().toISOString() };
 }
@@ -40,35 +50,51 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
   const ref = REFERENCE[kind];
   const path = `/${kind}`;
   const entries = loaderData?.entries ?? [];
+  const jsonLd: Record<string, unknown>[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: ref.title,
+      description: ref.description,
+      url: absoluteUrl(`${path}/`),
+      about: { '@type': 'VideoGame', name: 'Monster Hunter Outlanders' },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: entries.length,
+        itemListElement: entries.map((e, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: e.name,
+          url: absoluteUrl(`/${kind}/${e.slug}/`),
+        })),
+      },
+    },
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: ref.plural, path },
+    ]),
+  ];
+
+  if (kind === 'weapons') {
+    const faqs = buildWeaponFaqs(loaderData?.weaponGuide ?? null);
+    jsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      url: absoluteUrl(`${path}/`),
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    });
+  }
+
   return buildMeta({
     title: ref.title,
     rawTitle: true,
     description: ref.description,
     path,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: ref.title,
-        description: ref.description,
-        url: absoluteUrl(`${path}/`),
-        about: { '@type': 'VideoGame', name: 'Monster Hunter Outlanders' },
-        mainEntity: {
-          '@type': 'ItemList',
-          numberOfItems: entries.length,
-          itemListElement: entries.map((e, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            name: e.name,
-            url: absoluteUrl(`/${kind}/${e.slug}/`),
-          })),
-        },
-      },
-      breadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: ref.plural, path },
-      ]),
-    ],
+    jsonLd,
   });
 }
 
@@ -92,6 +118,15 @@ export default function ReferenceIndex() {
     queryFn: () => publicData().index(kind),
     initialData: initial.entries,
     initialDataUpdatedAt: Date.parse(initial.fetchedAt),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: weaponGuide } = useQuery({
+    queryKey: ['public-weapons-guide'],
+    queryFn: () => publicData().weaponsGuide(),
+    enabled: kind === 'weapons',
+    initialData: initial.weaponGuide ?? undefined,
+    initialDataUpdatedAt: initial.weaponGuide ? Date.parse(initial.weaponGuide.fetchedAt) : undefined,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -120,6 +155,26 @@ export default function ReferenceIndex() {
           unlock each one.
         </p>
       )}
+      {kind === 'weapons' && (
+        <>
+          <p className="px-1 text-xs text-mh-slate-400">
+            Want to compare two weapons and see their damage at every rarity level? Open the interactive{' '}
+            <Link to="/challenges/weapons/" className="text-sky-300 underline hover:text-white">
+              Weapons Collection &amp; Compare tool
+            </Link>
+            , or jump to{' '}
+            <a href="#top-weapons-by-type" className="text-sky-300 underline hover:text-white">
+              highest-damage weapons by type
+            </a>{' '}
+            and the{' '}
+            <a href="#faq" className="text-sky-300 underline hover:text-white">
+              weapons FAQ
+            </a>
+            .
+          </p>
+          <TopWeaponsTable data={weaponGuide ?? initial.weaponGuide ?? null} />
+        </>
+      )}
       {[...groups.entries()].map(([group, items]) => (
         <Section key={group} title={`${group} (${items.length})`}>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,6 +201,7 @@ export default function ReferenceIndex() {
           </ul>
         </Section>
       ))}
+      {kind === 'weapons' && <WeaponsFaqSection data={weaponGuide ?? initial.weaponGuide ?? null} />}
     </ReferenceShell>
   );
 }

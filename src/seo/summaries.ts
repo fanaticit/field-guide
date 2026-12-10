@@ -2,7 +2,7 @@
 // page's opening paragraph and its meta description — the sentence AI
 // answers and search snippets are most likely to quote.
 import type { AdventurerPage, BuddyPage, MonsterPage, VisagePage, WeaponPage } from './publicData';
-import { labelOf, weaponTypeName } from './publicData';
+import { formatWeaponAffinity, labelOf, weaponTypeName } from './publicData';
 
 const GAME = 'Monster Hunter Outlanders';
 const list = (items: string[]) =>
@@ -40,7 +40,10 @@ export function weaponSummary(p: WeaponPage): string {
   if (w.attack != null) stats.push(`${w.attack} attack`);
   if (w.element_type && w.element_type !== 'raw' && w.element_type !== 'none')
     stats.push(`${w.element_damage ?? ''} ${labelOf(w.element_type)} element`.trim());
-  if (w.affinity) stats.push(`${w.affinity}% affinity`);
+  if (w.affinity) {
+    const aff = formatWeaponAffinity(w.affinity);
+    if (aff) stats.push(`${aff} affinity`);
+  }
   if (stats.length) parts.push(`At rarity ${w.rarity ?? '?'} it has ${list(stats)}.`);
   if (w.max_rarity && w.max_rarity !== w.rarity) {
     parts.push(`It can be upgraded up to rarity ${w.max_rarity}${w.max_name && w.max_name !== w.name ? `, becoming ${w.max_name}` : ''}.`);
