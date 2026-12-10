@@ -19,6 +19,29 @@
 export const MAX_HELD = 10;
 export const SEASON = 'S0';
 
+/**
+ * Last day of the current season (server date, YYYY-MM-DD). Season-limited rewards
+ * end with it. Season 0 runs 29 Oct – 25 Dec 2026; the exact hour isn't published,
+ * so we count whole days. Update this when a new season starts (null hides the countdown).
+ */
+export const SEASON_END: { date: string; label: string } | null = { date: '2026-12-25', label: '25 Dec 2026' };
+
+/** Whole days from today until the season's last day: 0 on the last day, negative once it has ended. */
+export function seasonDaysLeft(now: number = Date.now()): number | null {
+  if (!SEASON_END) return null;
+  const [y, m, d] = SEASON_END.date.split('-').map(Number);
+  const today = new Date(now);
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return Math.round((Date.UTC(y, m - 1, d) - todayUtc) / 86_400_000);
+}
+
+/** e.g. "15 days left", "Last day", "Ended" */
+export function seasonEndText(days: number): string {
+  if (days < 0) return 'Ended';
+  if (days === 0) return 'Last day';
+  return `${days} day${days === 1 ? '' : 's'} left`;
+}
+
 /** In the order the game unlocks them */
 export const REGIONS = ['Giantwood Locale', 'Searing Plains', 'Rotfall Abyss', 'Grand Archipelago'] as const;
 export const SPECIES_ORDER = ['fanged_wyvern', 'bird_wyvern', 'brute_wyvern', 'flying_wyvern', 'piscine_wyvern'] as const;

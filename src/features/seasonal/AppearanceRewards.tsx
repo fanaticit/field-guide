@@ -8,15 +8,45 @@
 //                           post-quest Superior reward prompt)
 // ─────────────────────────────────────────────────────────────
 import { useMemo } from 'react';
-import { Check, ChevronDown, ChevronUp, Info, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Clock, Info, X } from 'lucide-react';
 import { THEME_REGISTRY } from '../../config/themes';
 import { cn } from '../../lib/utils';
+import { useNow } from '../../hooks/useNow';
+import { SEASON, SEASON_END, seasonDaysLeft, seasonEndText } from './objectivesLogic';
 import {
   groupRewardsByColour,
   type SeasonalAppearanceReward,
 } from '../../hooks/useSeasonalAppearanceRewards';
 
 const SUP = THEME_REGISTRY.superior;
+
+/** Days until the season (and its limited rewards) ends, refreshed hourly */
+function useSeasonDaysLeft(): number | null {
+  const now = useNow(Date.now(), 3_600_000);
+  return seasonDaysLeft(now);
+}
+
+/** Amber in the final week, muted once the season has ended */
+const endTone = (days: number) =>
+  days < 0 ? 'text-mh-slate-500' : days <= 7 ? 'text-amber-300' : 'text-mh-slate-300';
+
+/** "Season ends 25 Dec 2026 · 15 days left" for the full panel header */
+function SeasonEndsChip({ days }: { days: number }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold',
+        days < 0 ? 'border-white/10' : days <= 7 ? 'border-amber-400/50 bg-amber-500/10' : 'border-white/15 bg-white/[0.03]',
+        endTone(days),
+      )}
+      title={`${SEASON} season-limited rewards can only be earned until the season ends on ${SEASON_END?.label} (server time).`}
+    >
+      <Clock size={11} className="shrink-0" />
+      {days < 0 ? `${SEASON} ended ${SEASON_END?.label}` : `${SEASON} ends ${SEASON_END?.label}`}
+      {days >= 0 && <strong className="font-mono">· {seasonEndText(days)}</strong>}
+    </span>
+  );
+}
 const EP = THEME_REGISTRY.epic;
 
 const PART_RANK: Record<string, number> = {
@@ -66,13 +96,15 @@ export function AppearanceRewardsMini({
   const ownedEpic = ownedTotal - ownedSuperior;
   const chestLabel = rewards[0]?.chest || rewards[0]?.set_name || 'Season appearance rewards';
   const allOwned = totalCount > 0 && ownedTotal === totalCount;
+  const daysLeft = useSeasonDaysLeft();
+  const endNote = daysLeft === null ? '' : ` · ${SEASON} ${daysLeft < 0 ? 'ended' : 'ends'} ${SEASON_END?.label} (${seasonEndText(daysLeft)})`;
 
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      title={`${chestLabel}: ${ownedSuperior}/${superiorRewards.length} Superior, ${ownedEpic}/${epicCount} Epic (${ownedTotal}/${totalCount} collected)`}
+      title={`${chestLabel}: ${ownedSuperior}/${superiorRewards.length} Superior, ${ownedEpic}/${epicCount} Epic (${ownedTotal}/${totalCount} collected)${endNote}`}
       className={cn(
         'flex items-center gap-1.5 rounded-lg border px-1.5 py-1 transition-colors',
         open
@@ -111,6 +143,12 @@ export function AppearanceRewardsMini({
       >
         {ownedTotal}/{totalCount}
       </span>
+      {daysLeft !== null && daysLeft >= 0 && (
+        <span className={cn('flex items-center gap-0.5 font-mono text-[10px] font-bold leading-none', endTone(daysLeft))}>
+          <Clock size={10} />
+          {daysLeft === 0 ? 'last day' : `${daysLeft}d`}
+        </span>
+      )}
       {open ? (
         <ChevronUp size={13} className="text-mh-slate-300" />
       ) : (
@@ -176,6 +214,7 @@ export default function AppearanceRewards({
   const periodLabel = first?.season_half;
   const notedItems = useMemo(() => rewards.filter((r) => Boolean(r.notes)), [rewards]);
   const allCollected = stats.total > 0 && stats.owned === stats.total;
+  const daysLeft = useSeasonDaysLeft();
 
   return (
     <section
@@ -220,6 +259,7 @@ export default function AppearanceRewards({
                 Epic {stats.epOwned}/{stats.epTotal}
               </span>
             </span>
+            {daysLeft !== null && <SeasonEndsChip days={daysLeft} />}
           </div>
 
           {prompt ? (
