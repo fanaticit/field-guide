@@ -12,6 +12,10 @@ import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import { cn } from '../../lib/utils';
 import { useAnonymousRequests } from '../../hooks/useAnonymousRequests';
+import {
+  useActiveSeasonalAppearanceRewards,
+  type SeasonalAppearanceReward,
+} from '../../hooks/useSeasonalAppearanceRewards';
 import { useToolState } from '../../hooks/useToolState';
 import { useAdminMonsters } from '../../hooks/useAdminMonsters';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
@@ -47,6 +51,7 @@ import {
 import QuestPicker, { type AddRequest } from '../../features/seasonal/QuestPicker';
 import { AreaView, CombinedView } from '../../features/seasonal/QuestList';
 import DailyRewards, { RewardsMini } from '../../features/seasonal/DailyRewards';
+import AppearanceRewards, { AppearanceRewardsMini } from '../../features/seasonal/AppearanceRewards';
 import OptionsPanel, { OptionsButton } from '../../features/seasonal/OptionsPanel';
 import { OBJECTIVES_OPTIONS_KEY, detectOptions, hasUnsetOption, normalizeOptions } from '../../features/seasonal/objectivesOptions';
 import { monsterStudyCount } from '../../hooks/useInvestigationJourney';
@@ -93,8 +98,10 @@ export default function SeasonalObjectives() {
   const [view, setView] = useLocalFlag(VIEW_KEY, 'combine');
 
   const { data, isLoading, error } = useAnonymousRequests(SEASON);
+  const { data: activeAppearanceRewards = [] } = useActiveSeasonalAppearanceRewards();
   const idx = useMemo(() => (data ? buildIndex(data.quests, data.monsters) : null), [data]);
   const { state, setState, signedIn, saving, saveError } = useToolState(OBJECTIVES_TOOL_KEY, normalizeObjectivesState);
+  const ownedAppearanceSet = useMemo(() => new Set(state.ownedAppearance), [state.ownedAppearance]);
 
   // Free Hunt difficulty — one for every Free Hunt, saved in this browser
   const [savedDifficulty, setSavedDifficulty] = useState(() => readDifficulty());
@@ -160,39 +167,64 @@ export default function SeasonalObjectives() {
     );
   };
 
-  // ── Daily rewards panel: folded into the title bar unless needed ──
+  // ── Daily rewards & Appearance rewards panels: folded into the title bar unless needed ──
   const [rewardsOpen, setRewardsOpenRaw] = useState(false);
+  const [appearanceOpen, setAppearanceOpenRaw] = useState(false);
+  const [appearanceHint, setAppearanceHint] = useState<string | null>(null);
   const [optionsOpen, setOptionsOpenRaw] = useState(false);
   // Only one title-bar panel open at a time (keeps the page short on phones)
   const setRewardsOpen = (v: boolean | ((o: boolean) => boolean)) =>
     setRewardsOpenRaw((o) => {
       const next = typeof v === 'function' ? v(o) : v;
-      if (next) setOptionsOpenRaw(false);
+      if (next) {
+        setOptionsOpenRaw(false);
+        setAppearanceOpenRaw(false);
+        setAppearanceHint(null);
+      }
+      return next;
+    });
+  const setAppearanceOpen = (v: boolean | ((o: boolean) => boolean)) =>
+    setAppearanceOpenRaw((o) => {
+      const next = typeof v === 'function' ? v(o) : v;
+      if (next) {
+        setRewardsOpenRaw(false);
+        setOptionsOpenRaw(false);
+      } else {
+        setAppearanceHint(null);
+      }
       return next;
     });
   const setOptionsOpen = (v: boolean | ((o: boolean) => boolean)) =>
     setOptionsOpenRaw((o) => {
       const next = typeof v === 'function' ? v(o) : v;
-      if (next) setRewardsOpenRaw(false);
+      if (next) {
+        setRewardsOpenRaw(false);
+        setAppearanceOpenRaw(false);
+        setAppearanceHint(null);
+      }
       return next;
     });
   /** Set after completing quests: ask "Did you get a reward?" in a sheet at the bottom */
   const [rewardPrompt, setRewardPrompt] = useState<{ text: string; undo: () => void } | null>(null);
+  /** Opened right after selecting a Superior reward in rewardPrompt so the hunter can pick the piece */
+  const [appearancePrompt, setAppearancePrompt] = useState<{ text: string; undo?: () => void } | null>(null);
   const promptTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(promptTimer.current), []);
   // Scrolling down hides the open panel again
   useEffect(() => {
-    if (!rewardsOpen && !optionsOpen) return;
+    if (!rewardsOpen && !appearanceOpen && !optionsOpen) return;
     const start = window.scrollY;
     const onScroll = () => {
       if (window.scrollY > start + 80) {
         setRewardsOpenRaw(false);
+        setAppearanceOpenRaw(false);
+        setAppearanceHint(null);
         setOptionsOpenRaw(false);
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [rewardsOpen, optionsOpen]);
+  }, [rewardsOpen, appearanceOpen, optionsOpen]);
   const allRewardsTicked = state.superior.every(Boolean) && state.epic.every(Boolean);
 
   const completeQuests = (uids: string[]) => {
@@ -213,6 +245,8 @@ export default function SeasonalObjectives() {
       // The prompt carries the Undo, so no toast on top of it
       setToast(null);
       setRewardsOpen(false);
+      setAppearanceOpen(false);
+      setAppearancePrompt(null);
       setRewardPrompt({ text, undo });
     }
   };
@@ -226,11 +260,71 @@ export default function SeasonalObjectives() {
   };
 
   const toggleReward = (kind: 'superior' | 'epic', i: number) => {
+    const turningOn = !state[kind][i];
     setState((s) => ({ ...s, [kind]: s[kind].map((v, j) => (j === i ? !v : v)) }));
-    // Answered the prompt: let the tick show for a moment, then tuck it away
+
+    const hasActiveAppearance = activeAppearanceRewards.length > 0;
+    const hasUnownedAppearance = activeAppearanceRewards.some((r) => !ownedAppearanceSet.has(r.id));
+
     if (rewardPrompt) {
       clearTimeout(promptTimer.current);
-      promptTimer.current = setTimeout(() => setRewardPrompt(null), 700);
+      if (kind === 'superior' && turningOn && hasActiveAppearance) {
+        // Superior reward selected: transition to the appearance reward picker
+        const currentPrompt = rewardPrompt;
+        const prevSuperior = state.superior;
+        promptTimer.current = setTimeout(() => {
+          setRewardPrompt(null);
+          setAppearancePrompt({
+            text: currentPrompt.text,
+            undo: () => {
+              setState((s) => ({ ...s, superior: prevSuperior }));
+              currentPrompt.undo();
+            },
+          });
+        }, 350);
+      } else {
+        // Answered the prompt: let the tick show for a moment, then tuck it away
+        promptTimer.current = setTimeout(() => setRewardPrompt(null), 700);
+      }
+      return;
+    }
+
+    // Selected a Superior reward from the top Today's guaranteed rewards panel
+    if (kind === 'superior' && turningOn && hasActiveAppearance) {
+      setAppearanceHint(
+        hasUnownedAppearance
+          ? 'Superior reward selected — tap the appearance part you received.'
+          : 'Superior reward selected — you have already collected all active parts!',
+      );
+      setAppearanceOpen(true);
+    }
+  };
+
+  const toggleAppearanceReward = (reward: SeasonalAppearanceReward, fromPrompt = false) => {
+    const wasOwned = ownedAppearanceSet.has(reward.id);
+    setState((s) => ({
+      ...s,
+      ownedAppearance: wasOwned
+        ? s.ownedAppearance.filter((id) => id !== reward.id)
+        : [...new Set([...s.ownedAppearance, reward.id])],
+    }));
+
+    if (fromPrompt && !wasOwned) {
+      const nextCount =
+        activeAppearanceRewards.filter((r) => ownedAppearanceSet.has(r.id) || r.id === reward.id).length;
+      clearTimeout(promptTimer.current);
+      promptTimer.current = setTimeout(() => {
+        setAppearancePrompt(null);
+        showToast({
+          tone: 'ok',
+          text: `Collected “${reward.name}” (${nextCount}/${activeAppearanceRewards.length})`,
+          undo: () =>
+            setState((s) => ({
+              ...s,
+              ownedAppearance: s.ownedAppearance.filter((id) => id !== reward.id),
+            })),
+        });
+      }, 400);
     }
   };
   const resetRewards = () => {
@@ -369,6 +463,17 @@ export default function SeasonalObjectives() {
         }
       >
         <RewardsMini superior={state.superior} epic={state.epic} open={rewardsOpen} onToggle={() => setRewardsOpen((o) => !o)} />
+        {activeAppearanceRewards.length > 0 && (
+          <AppearanceRewardsMini
+            rewards={activeAppearanceRewards}
+            ownedIds={ownedAppearanceSet}
+            open={appearanceOpen}
+            onToggle={() => {
+              setAppearanceHint(null);
+              setAppearanceOpen((o) => !o);
+            }}
+          />
+        )}
         <OptionsButton open={optionsOpen} onToggle={() => setOptionsOpen((o) => !o)} />
         <button
           type="button"
@@ -443,6 +548,16 @@ export default function SeasonalObjectives() {
           onReset={resetRewards}
           onCommon={() => setRewardsOpen(false)}
           onClose={() => setRewardsOpen(false)}
+        />
+      )}
+
+      {appearanceOpen && !appearancePrompt && activeAppearanceRewards.length > 0 && (
+        <AppearanceRewards
+          rewards={activeAppearanceRewards}
+          ownedIds={ownedAppearanceSet}
+          hintText={appearanceHint}
+          onToggle={(r) => toggleAppearanceReward(r, false)}
+          onClose={() => setAppearanceOpen(false)}
         />
       )}
 
@@ -555,6 +670,27 @@ export default function SeasonalObjectives() {
             onReset={resetRewards}
             onCommon={() => setRewardPrompt(null)}
             onClose={() => setRewardPrompt(null)}
+          />
+        </div>
+      )}
+
+      {appearancePrompt && activeAppearanceRewards.length > 0 && (
+        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Which appearance part did you get?">
+          <AppearanceRewards
+            rewards={activeAppearanceRewards}
+            ownedIds={ownedAppearanceSet}
+            prompt
+            promptText={appearancePrompt.text}
+            onUndo={
+              appearancePrompt.undo
+                ? () => {
+                    appearancePrompt.undo?.();
+                    setAppearancePrompt(null);
+                  }
+                : undefined
+            }
+            onToggle={(r) => toggleAppearanceReward(r, true)}
+            onClose={() => setAppearancePrompt(null)}
           />
         </div>
       )}

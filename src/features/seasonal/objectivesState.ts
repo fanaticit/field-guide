@@ -23,7 +23,6 @@ export interface ObjectivesState {
   epic: boolean[];
   /**
    * Season appearance parts already owned (ids from public.seasonal_appearance_rewards).
-   * Reserved: the tracker for these is coming once the artwork is in.
    */
   ownedAppearance: string[];
 }
@@ -50,7 +49,9 @@ export function normalizeObjectivesState(raw: unknown): ObjectivesState {
     held: held.map((h) => ({ ...h, addedAt: typeof h.addedAt === 'number' ? h.addedAt : Date.now() })),
     superior: boolList(r.superior, SUPERIOR_DAILY),
     epic: boolList(r.epic, EPIC_DAILY),
-    ownedAppearance: Array.isArray(r.ownedAppearance) ? r.ownedAppearance.filter((x): x is string => typeof x === 'string') : [],
+    ownedAppearance: Array.isArray(r.ownedAppearance)
+      ? [...new Set(r.ownedAppearance.filter((x): x is string => typeof x === 'string'))]
+      : [],
   };
 }
 
