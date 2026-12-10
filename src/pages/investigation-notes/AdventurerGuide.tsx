@@ -388,7 +388,11 @@ export default function AdventurerGuide() {
           )}
         </div>
         {/* Spoilers: says what's being shown, or offers to show what's hidden */}
-        <SpoilerIndicator shown={spoilersShown} hidden={spoilerTotal} noun="spoilers" />
+        <SpoilerIndicator
+          shown={spoilersShown}
+          hidden={spoilerTotal}
+          noun={(spoilerCounts?.adventurers ?? 0) > 0 ? 'unreleased adventurers & insights' : 'unreleased insights'}
+        />
       </PageTitlePanel>
 
       <GuestSaveNotice collection="adventurer" count={collectionSet.size} noun="adventurers" />
@@ -660,7 +664,7 @@ export default function AdventurerGuide() {
                               <p className="text-[10px] text-mh-slate-500">{adv.name_ja}</p>
                             )}
                             {!adv.is_default && community?.byAdventurer.get(adv.id) && (
-                              <CommunityStatLine stat={community.byAdventurer.get(adv.id)!} />
+                              <CommunityStatLine stat={community.byAdventurer.get(adv.id)!} className="mt-1 w-fit max-w-full" />
                             )}
                           </div>
                         </div>
@@ -845,6 +849,8 @@ export default function AdventurerGuide() {
           onSetInsight={(level) => handleSetInsight(inspectedAdventurer, level)}
           challengeActions={challengeActions}
           onSelectWeapon={handleWeaponSwitch}
+          communityStat={inspectedAdventurer.is_default ? undefined : community?.byAdventurer.get(inspectedAdventurer.id)}
+          communityTrackers={community?.ready ? community.trackers : undefined}
         />
       )}
 

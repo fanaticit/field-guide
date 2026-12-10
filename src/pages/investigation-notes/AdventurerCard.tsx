@@ -67,25 +67,34 @@ interface AdventurerCardProps {
   communityStat?: AdventurerCommunityEntry;
 }
 
-/** "Owned by 77% · avg insight 1.3 · 4 maxed" — from hunters who track adventurers. */
+/** Share of trackers who own this adventurer, as a shaded bar with avg insight and maxed count. */
 export function CommunityStatLine({ stat, className }: { stat: AdventurerCommunityEntry; className?: string }) {
   return (
-    <p
+    <div
       data-testid="adventurer-community-stat"
       title={`${stat.pct}% of hunters who track adventurers have recruited this one. Their average insight is ${stat.avgInsight.toFixed(1)}${stat.maxed > 0 ? `, and ${stat.maxed} have it at max insight` : ''}.`}
-      className={cn('flex items-center gap-1 text-[10px] text-mh-slate-400 min-w-0', className)}
+      className={cn(
+        'relative isolate flex items-center gap-1.5 overflow-hidden rounded-md border border-sky-400/30 bg-black/40 px-2 py-0.5 text-[10px] text-sky-100 min-w-0',
+        className,
+      )}
     >
-      <Users size={10} className="shrink-0 text-mh-slate-500" />
+      {/* Shaded fill: how many hunters own this adventurer */}
+      <span
+        aria-hidden
+        className="absolute inset-y-0 left-0 -z-10 bg-gradient-to-r from-sky-500/45 to-sky-400/25"
+        style={{ width: `${Math.max(0, Math.min(100, stat.pct))}%` }}
+      />
+      <Users size={11} className="shrink-0 text-sky-300" />
       <span className="truncate">
-        Owned by <span className="font-bold text-mh-slate-200">{stat.pct}%</span>
-        {' · '}avg insight <span className="font-bold text-mh-slate-200">{stat.avgInsight.toFixed(1)}</span>
+        Owned by <span className="font-black text-white">{stat.pct}%</span>
+        {' · '}avg insight <span className="font-black text-white">{stat.avgInsight.toFixed(1)}</span>
         {stat.maxed > 0 && (
           <>
-            {' · '}<span className="font-bold text-amber-300">{stat.maxed} maxed</span>
+            {' · '}<span className="font-black text-amber-300">{stat.maxed} maxed</span>
           </>
         )}
       </span>
-    </p>
+    </div>
   );
 }
 

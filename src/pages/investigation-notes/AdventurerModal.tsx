@@ -14,6 +14,7 @@ import {
   Plus,
   ExternalLink,
   LayoutGrid,
+  Users,
 } from 'lucide-react';
 import {
   type DBAdventurer,
@@ -38,6 +39,7 @@ import { getYouTubeEmbedUrl } from '../../lib/youtube';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import FeedbackModal from '../../components/feedback/FeedbackModal';
 import AdventurerGifts, { FavouriteGiftIcons } from './AdventurerGifts';
+import type { AdventurerCommunityEntry } from '../../hooks/useAdventurerCommunityStats';
 
 interface AdventurerModalProps {
   adventurer: DBAdventurer | null;
@@ -52,6 +54,10 @@ interface AdventurerModalProps {
   /** Send to Challenges pop-up (goal choice, projects) */
   challengeActions?: AdventurerChallengeActions;
   onSelectWeapon?: (weapon: string) => void;
+  /** How many hunters own this adventurer and how far they've raised it */
+  communityStat?: AdventurerCommunityEntry;
+  /** Hunters who track adventurers (the base for communityStat) */
+  communityTrackers?: number;
 }
 
 export default function AdventurerModal({
@@ -65,6 +71,8 @@ export default function AdventurerModal({
   onSetInsight,
   challengeActions,
   onSelectWeapon,
+  communityStat,
+  communityTrackers,
 }: AdventurerModalProps) {
   const isAdmin = useAuthStore(selectIsAdmin);
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
@@ -412,6 +420,75 @@ export default function AdventurerModal({
                   <InsightPill level={currentInsight} />
                 </div>
                 {onSetInsight && <InsightRow level={currentInsight} onChange={onSetInsight} />}
+              </div>
+            )}
+
+            {/* Community: share of hunters who own this adventurer and their average insight */}
+            {communityStat && (
+              <div data-testid="adventurer-modal-community" className="space-y-2.5 pt-2 border-t border-mh-slate-800">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-200">
+                    <Users size={13} className="text-sky-300" />
+                    Community
+                  </span>
+                  {communityTrackers != null && (
+                    <span className="text-[10px] text-mh-slate-400">from {communityTrackers} hunters who track adventurers</span>
+                  )}
+                </div>
+
+                {/* Owned by: shaded bar */}
+                <div>
+                  <div className="flex items-baseline justify-between text-[11px]">
+                    <span className="text-mh-slate-200">Recruited by</span>
+                    <span className="font-display font-black text-white">{communityStat.pct}%</span>
+                  </div>
+                  <div className="mt-1 h-2.5 overflow-hidden rounded-full border border-sky-400/30 bg-black/50">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-sky-300"
+                      style={{ width: `${Math.max(0, Math.min(100, communityStat.pct))}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Average insight on the 1-7 scale, with your own level marked */}
+                <div>
+                  <div className="flex items-baseline justify-between text-[11px]">
+                    <span className="text-mh-slate-200">
+                      Average insight
+                      {communityStat.maxed > 0 && (
+                        <span className="ml-1.5 font-bold text-amber-300">· {communityStat.maxed} at max</span>
+                      )}
+                    </span>
+                    <span className="font-display font-black text-white">{communityStat.avgInsight.toFixed(1)}</span>
+                  </div>
+                  <div className="relative mt-1 h-2.5 rounded-full border border-amber-400/30 bg-black/50">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-300"
+                      style={{ width: `${Math.max(0, Math.min(100, (100 * (communityStat.avgInsight - 1)) / (ADVENTURER_MAX_INSIGHT - 1)))}%` }}
+                    />
+                    {isRecruited && (
+                      <span
+                        title={`Your insight: ${currentInsight}`}
+                        className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
+                        style={{ left: `${(100 * (currentInsight - 1)) / (ADVENTURER_MAX_INSIGHT - 1)}%` }}
+                      />
+                    )}
+                  </div>
+                  <div className="mt-1 flex justify-between text-[9px] text-mh-slate-500">
+                    <span>Lv 1</span>
+                    {isRecruited && (
+                      <span className="text-mh-slate-300">
+                        You: {currentInsight >= ADVENTURER_MAX_INSIGHT ? 'Max' : `Lv ${currentInsight}`}
+                        {currentInsight > communityStat.avgInsight + 0.05
+                          ? ' (above average)'
+                          : currentInsight < communityStat.avgInsight - 0.05
+                            ? ' (below average)'
+                            : ' (about average)'}
+                      </span>
+                    )}
+                    <span>Max</span>
+                  </div>
+                </div>
               </div>
             )}
           </div>
