@@ -21,6 +21,7 @@ import {
   User,
   UserX,
   Check,
+  ImageDown,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES, type RarityTheme } from '../../config/themes';
@@ -51,6 +52,13 @@ import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { useUserAdventurerCollection } from '../../hooks/useUserAdventurerCollection';
 import { useAuthStore } from '../../store/authStore';
 import { type DBAdventurer } from '../../data/schemas/adventurer';
+import { solidInkColor } from '../../lib/exportBuildImage';
+import type {
+  VerdictTone,
+  VisageCardImageData,
+  VisageExportArtMode,
+} from '../../lib/exportVisageCardImage';
+import { ExportVisageCardModal } from './ExportVisageCardModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -363,6 +371,7 @@ export default function VisageCardChecker() {
   const galleryThemeStyle = useMemo(() => getSectionThemeStyles(galleryTheme), [galleryTheme]);
   const [showBasePoolOverride, setShowBasePoolOverride] = useState<boolean | null>(null);
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
+  const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const adventurerPickerRef = useRef<HTMLDivElement>(null);
 
   // Close adventurer picker on outside click / escape
@@ -664,12 +673,23 @@ export default function VisageCardChecker() {
     if (filledBase.length === 0) return null;
     const brush = BRUSH_CONFIG[cardQuality].name;
     const fixed = filledBase.every((b) => b.maxTier <= 1);
+    const allSuperior = !fixed && filledBase.every((b) => baseTierRarity(b.tier, b.maxTier) === 'Superior');
     const allHigh = filledBase.every((b) => b.tier >= b.maxTier - 1);
     const anyLow = filledBase.some((b) => b.tier === 1);
-    const kind = fixed ? 'fixed' : allHigh ? 'high' : anyLow ? 'low' : 'mid';
+    const kind: 'fixed' | 'must_keep' | 'high' | 'low' | 'mid' = fixed
+      ? 'fixed'
+      : allSuperior
+        ? 'must_keep'
+        : allHigh
+          ? 'high'
+          : anyLow
+            ? 'low'
+            : 'mid';
 
     const style = {
       fixed: 'bg-amber-500/10 border-amber-500/40 text-amber-100',
+      must_keep:
+        'bg-gradient-to-r from-amber-950/60 to-amber-900/40 border-amber-400/70 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.22)]',
       high: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
       low: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
       mid: 'bg-blue-500/15 border-blue-500/40 text-blue-200',
@@ -677,6 +697,7 @@ export default function VisageCardChecker() {
 
     const badgeStyle = {
       fixed: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      must_keep: 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.45)]',
       high: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
       low: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
       mid: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
@@ -684,6 +705,7 @@ export default function VisageCardChecker() {
 
     const shortLabel = {
       fixed: 'Fixed Elder Base',
+      must_keep: 'Must Keep',
       high: 'High-Tier Base',
       low: 'Weak Base Roll',
       mid: 'Decent Base',
@@ -691,6 +713,7 @@ export default function VisageCardChecker() {
 
     const title = {
       fixed: 'Fixed Elder Base Effects',
+      must_keep: 'Must Keep — Max-Tier Base Roll',
       high: 'High-Tier Base (Worth Upgrading & Sketching)',
       low: 'Weak Base Roll',
       mid: 'Decent Base',
@@ -699,6 +722,7 @@ export default function VisageCardChecker() {
     const body = {
       fixed:
         "Elder visages always roll the same base values, so there's nothing better to farm for. This card's quality comes down to its resketch slots.",
+      must_keep: `Every base effect rolled the highest (Superior) tier for this pool. Base effects can't be changed, so keep this copy — you can always resketch the slots later with ${brush}es.`,
       high: `Your base effects rolled in the top tiers for this pool. This copy is a good home for your ${brush}es.`,
       low: `At least one base effect is Tier 1 — 40% of drops roll this low. Base effects can't be resketched, so if another copy is likely to drop, consider waiting before spending ${brush}es on this one.`,
       mid: `Middle-tier base rolls. Usable, but a higher-tier copy would be a better long-term home for your ${brush}es.`,
@@ -893,6 +917,167 @@ export default function VisageCardChecker() {
   const inkConfig = getInkConfig(selectedInk);
   const scoreText = (n: number) => (Math.round(n * 10) / 10).toString();
 
+  // Actionable resketch verdict (shared by the dashboard banner and exported card image)
+  const resketchVerdict = useMemo(() => {
+    if (!resketchAnalysis || !allSlotsFilled) return null;
+    const p = resketchAnalysis.chanceBetterPerResketch;
+    const top = Math.max(0.1, 100 - resketchAnalysis.currentSetIsBetterThan * 100).toFixed(1);
+    const attempts = resketchAnalysis.expectedResketches.toFixed(0);
+    const brushes = resketchAnalysis.expectedCost?.items.toLocaleString();
+    const brushName = resketchAnalysis.costPerResketch.item;
+
+    if (p < 0.01) {
+      return {
+        tone: 'gold' as VerdictTone,
+        style:
+          'bg-gradient-to-r from-amber-950/60 to-amber-900/40 border-amber-400/60 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.2)]',
+        title: '🏆 God Roll — Do Not Resketch!',
+        plainTitle: 'God Roll — Do Not Resketch!',
+        body: `Top ${top}% of all possible sets. Fewer than 1 in 100 resketches would beat it.`,
+      };
+    }
+    if (p < 0.05) {
+      return {
+        tone: 'emerald' as VerdictTone,
+        style:
+          'bg-gradient-to-r from-emerald-950/60 to-emerald-900/40 border-emerald-500/50 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
+        title: '💎 Excellent Set — Keep It',
+        plainTitle: 'Excellent Set — Keep It',
+        body: `Top ${top}% of possible sets. Only ${pct(p)} of resketches beat it — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Not worth the materials.`,
+      };
+    }
+    if (p <= 0.2) {
+      return {
+        tone: 'blue' as VerdictTone,
+        style: 'bg-blue-950/50 border-blue-500/40 text-blue-100',
+        title: '🛡️ Strong Set — Recommended to Keep',
+        plainTitle: 'Strong Set — Recommended to Keep',
+        body: `Only ${pct(p)} of resketches beat this score — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Keep it unless you're min-maxing with spare materials.`,
+      };
+    }
+    if (p <= 0.4) {
+      return {
+        tone: 'purple' as VerdictTone,
+        style: 'bg-purple-950/50 border-purple-500/40 text-purple-100',
+        title: '⚖️ Decent Set — Reroll Only with Surplus Materials',
+        plainTitle: 'Decent Set — Reroll Only with Surplus Materials',
+        body: `${pct(p)} chance a resketch beats this, around ${attempts} attempts on average. Only reroll if you have materials to spare.`,
+      };
+    }
+    return {
+      tone: 'amber' as VerdictTone,
+      style:
+        'bg-amber-950/50 border-amber-500/40 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.15)]',
+      title: '⚡ Improvement Likely — But Mind the Cost',
+      plainTitle: 'Improvement Likely — But Mind the Cost',
+      body: `${pct(p)} of resketches score higher than this set. Brushes and Zenny are very hard to come by, so spend them on your main cards first.`,
+    };
+  }, [resketchAnalysis, allSlotsFilled]);
+
+  const hasExportableStats = Boolean(currentCard) && (filledBase.length > 0 || filledSlotCount > 0);
+
+  const buildExportData = (artMode: VisageExportArtMode): VisageCardImageData | null => {
+    if (!currentCard) return null;
+
+    const baseVerdictTone: Record<'fixed' | 'must_keep' | 'high' | 'low' | 'mid', VerdictTone> = {
+      fixed: 'gold',
+      must_keep: 'gold',
+      high: 'emerald',
+      low: 'amber',
+      mid: 'blue',
+    };
+
+    const exportBaseSlots = filledBase.map((b) => ({
+      effect: b.effect,
+      atLevel: b.atLevel,
+      level10: b.level10,
+      bestPossibleLevel10: b.bestPossibleLevel10,
+      tier: b.tier,
+      maxTier: b.maxTier,
+      rarity: baseTierRarity(b.tier, b.maxTier),
+      isFixed: b.maxTier <= 1,
+    }));
+
+    const exportResketchSlots = resketchSlots
+      .slice(0, unlockedResketchCount)
+      .map((slot, idx) => ({ slot, idx }))
+      .filter(({ slot }) => Boolean(slot.effect) && slot.value !== '')
+      .map(({ slot, idx }) => {
+        const vals = getValuesForEffect(slot.effect);
+        const matched = vals.find((v) => Math.abs(v.value - (slot.value as number)) < 1e-4);
+        const valueDisplay = matched ? matched.raw : String(slot.value);
+        const rollQuality = getSlotRollQuality(slot.effect, slot.value);
+        const desc = calc ? calc.describeSlot(cardQuality, slot.effect, slot.value) : null;
+        return {
+          slotNumber: idx + 1,
+          effect: slot.effect,
+          valueDisplay,
+          rollQuality,
+          rank: desc?.rank,
+          ofValues: desc?.ofValues,
+          best: desc?.best !== undefined ? String(desc.best) : undefined,
+          isMax: Boolean(desc?.rank && desc?.ofValues && desc.rank === desc.ofValues),
+          counted: (customWeights[slot.effect] ?? 0) > 0,
+        };
+      });
+
+    return {
+      artMode,
+      cardName: currentCard.name,
+      monsterIcon: currentCard.monster_icon,
+      monsterSketch: currentCard.monster_sketch,
+      quality: cardQuality,
+      level: cardLevel,
+      points: currentCard.points,
+      ink: {
+        name: inkConfig.name,
+        shortName: inkConfig.shortName,
+        icon: inkConfig.iconName.startsWith('/') ? inkConfig.iconName : null,
+        color: solidInkColor(inkConfig.glowColor),
+      },
+      rating: {
+        rank: cardRating.rank,
+        scoreDisplay: cardRating.scoreDisplay,
+        subText: cardRating.subText,
+      },
+      power: powerResult.power,
+      wearerLabel: wearer ? (wearerIsHunter ? 'Fated Adventurer' : wearer.name) : null,
+      presetLabel: isCustomWeights ? 'Custom weights' : activePresetLabel ?? null,
+      unlockedSlots: unlockedResketchCount,
+      baseSlots: exportBaseSlots,
+      resketchSlots: exportResketchSlots,
+      baseVerdict: baseVerdict
+        ? {
+            title: baseVerdict.title,
+            body: baseVerdict.body,
+            tone: baseVerdictTone[baseVerdict.kind],
+            badge: baseVerdict.shortLabel,
+          }
+        : null,
+      resketchVerdict: resketchVerdict
+        ? {
+            title: resketchVerdict.plainTitle,
+            body: resketchVerdict.body,
+            tone: resketchVerdict.tone,
+          }
+        : null,
+      resketchStats: resketchAnalysis
+        ? {
+            scoreText: scoreText(resketchAnalysis.currentScore),
+            percentileText: pct(resketchAnalysis.currentSetIsBetterThan, 1),
+            chanceBetterText: pct(resketchAnalysis.chanceBetterPerResketch, 2),
+            expectedAttemptsText: Number.isFinite(resketchAnalysis.expectedResketches)
+              ? resketchAnalysis.expectedResketches.toFixed(0)
+              : null,
+            allSlotsFilled,
+            filledCount: filledSlotCount,
+          }
+        : null,
+      url: 'mhfg.quest/gallery/check',
+      generatedOn: new Date(),
+    };
+  };
+
   if (isLoadingVisages || isLoadingCalc) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-mh-slate-400 gap-3">
@@ -993,6 +1178,22 @@ export default function VisageCardChecker() {
               <span className="font-black text-white text-sm">{powerResult.power}</span>
             </div>
 
+            {/* Export Image Button (compact) */}
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              disabled={!hasExportableStats}
+              title={
+                hasExportableStats
+                  ? 'Export this card and its stats as a shareable image'
+                  : 'Add base or resketch stats to export an image'
+              }
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-mh-gold-400 bg-mh-gold-500 text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ImageDown size={12} />
+              <span className="text-[11px] hidden sm:inline">Export</span>
+            </button>
+
             {/* Clear Button */}
             <button
               type="button"
@@ -1064,6 +1265,22 @@ export default function VisageCardChecker() {
                 How is this calculated?
               </button>
             </div>
+
+            {/* Export Image Button */}
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              disabled={!hasExportableStats}
+              title={
+                hasExportableStats
+                  ? 'Make an image of this card to show off'
+                  : 'Add base or resketch stats to export an image'
+              }
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-mh-gold-400 bg-mh-gold-500 px-3 py-2 text-xs font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ImageDown size={13} />
+              <span>Export image</span>
+            </button>
 
             {/* Clear Button */}
             <button
@@ -1300,6 +1517,22 @@ export default function VisageCardChecker() {
                     <div className="text-[10px] font-mono text-mh-slate-400">{cardRating.subText}</div>
                   </div>
                 </div>
+
+                {/* Export Card Image Button right under the card preview */}
+                <button
+                  type="button"
+                  onClick={() => setShowExportModal(true)}
+                  disabled={!hasExportableStats}
+                  title={
+                    hasExportableStats
+                      ? 'Make an image of this card to show off'
+                      : 'Add base or resketch stats to export an image'
+                  }
+                  className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-xl border border-mh-gold-400 bg-mh-gold-500 px-3 py-2 text-xs font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ImageDown size={14} />
+                  <span>Export Card Image</span>
+                </button>
 
                 {currentCard.core_effect && (
                   <div className="mt-3 p-2.5 rounded-xl bg-white/5 border border-white/10 w-full text-[11px] text-mh-slate-300">
@@ -1603,7 +1836,9 @@ export default function VisageCardChecker() {
               {/* Base Verdict Banner */}
               {baseVerdict && (
                 <div className={cn('p-3 rounded-xl border flex items-start gap-3 transition-colors', baseVerdict.style)}>
-                  {baseVerdict.kind === 'high' || baseVerdict.kind === 'fixed' ? (
+                  {baseVerdict.kind === 'must_keep' ? (
+                    <Sparkles size={18} className="text-amber-300 shrink-0 mt-0.5" />
+                  ) : baseVerdict.kind === 'high' || baseVerdict.kind === 'fixed' ? (
                     <CheckCircle2 size={18} className="text-emerald-400 shrink-0 mt-0.5" />
                   ) : baseVerdict.kind === 'low' ? (
                     <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
@@ -2311,55 +2546,15 @@ export default function VisageCardChecker() {
                 </div>
 
                 {/* ── Actionable Verdict Banner ── */}
-                {(() => {
-                  const p = resketchAnalysis.chanceBetterPerResketch;
-                  const top = Math.max(0.1, 100 - resketchAnalysis.currentSetIsBetterThan * 100).toFixed(1);
-                  const attempts = resketchAnalysis.expectedResketches.toFixed(0);
-                  const brushes = resketchAnalysis.expectedCost?.items.toLocaleString();
-                  const brushName = resketchAnalysis.costPerResketch.item;
-                  const verdict =
-                    p < 0.01
-                      ? {
-                          style:
-                            'bg-gradient-to-r from-amber-950/60 to-amber-900/40 border-amber-400/60 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.2)]',
-                          title: '🏆 God Roll — Do Not Resketch!',
-                          body: `Top ${top}% of all possible sets. Fewer than 1 in 100 resketches would beat it.`,
-                        }
-                      : p < 0.05
-                        ? {
-                            style:
-                              'bg-gradient-to-r from-emerald-950/60 to-emerald-900/40 border-emerald-500/50 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-                            title: '💎 Excellent Set — Keep It',
-                            body: `Top ${top}% of possible sets. Only ${pct(p)} of resketches beat it — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Not worth the materials.`,
-                          }
-                        : p <= 0.2
-                          ? {
-                              style: 'bg-blue-950/50 border-blue-500/40 text-blue-100',
-                              title: '🛡️ Strong Set — Recommended to Keep',
-                              body: `Only ${pct(p)} of resketches beat this score — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Keep it unless you're min-maxing with spare materials.`,
-                            }
-                          : p <= 0.4
-                            ? {
-                                style: 'bg-purple-950/50 border-purple-500/40 text-purple-100',
-                                title: '⚖️ Decent Set — Reroll Only with Surplus Materials',
-                                body: `${pct(p)} chance a resketch beats this, around ${attempts} attempts on average. Only reroll if you have materials to spare.`,
-                              }
-                            : {
-                                style:
-                                  'bg-amber-950/50 border-amber-500/40 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.15)]',
-                                title: '⚡ Improvement Likely — But Mind the Cost',
-                                body: `${pct(p)} of resketches score higher than this set. Brushes and Zenny are very hard to come by, so spend them on your main cards first.`,
-                              };
-                  return (
-                    <div className={cn('p-4 rounded-xl border flex items-start gap-3 shadow-lg', verdict.style)}>
-                      <TrendingUp size={22} className="shrink-0 mt-0.5 text-amber-400" />
-                      <div className="space-y-1 text-xs">
-                        <span className="font-display font-bold text-sm tracking-wide">{verdict.title}</span>
-                        <p className="opacity-90 leading-relaxed text-[11px]">{verdict.body}</p>
-                      </div>
+                {resketchVerdict && (
+                  <div className={cn('p-4 rounded-xl border flex items-start gap-3 shadow-lg', resketchVerdict.style)}>
+                    <TrendingUp size={22} className="shrink-0 mt-0.5 text-amber-400" />
+                    <div className="space-y-1 text-xs">
+                      <span className="font-display font-bold text-sm tracking-wide">{resketchVerdict.title}</span>
+                      <p className="opacity-90 leading-relaxed text-[11px]">{resketchVerdict.body}</p>
                     </div>
-                  );
-                })()}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -2634,6 +2829,15 @@ export default function VisageCardChecker() {
           <li>New monsters and adventurers don't change these rules; only a game rebalance would.</li>
         </ul>
       </section>
+
+      {/* ── Export Card Image Modal ── */}
+      <ExportVisageCardModal
+        open={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        buildData={buildExportData}
+        hasSketch={Boolean(currentCard?.monster_sketch)}
+        cardName={currentCard?.name || 'Visage Card'}
+      />
     </div>
   );
 }
