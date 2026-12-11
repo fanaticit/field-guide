@@ -3,9 +3,9 @@
 // Shared by the Visage Builder, the Visage Builds browser and
 // (later) the Build Planner so all of them do identical maths.
 // ─────────────────────────────────────────────────────────────
-import type { DBVisage } from '../data/schemas/visage';
+import { getInkConfig, type DBVisage } from '../data/schemas/visage';
 export type { DBVisage };
-import type { SetBonusTier } from '../hooks/useAdminSkills';
+import type { DBSkill, SetBonusTier } from '../hooks/useAdminSkills';
 import type { CardCollectionEntry, VisageSet } from '../hooks/useVisageSets';
 
 export const VISAGE_POINT_CAP = 12;
@@ -35,6 +35,34 @@ export function normalizeInk(ink: string | null | undefined): string | null {
   if (!ink) return null;
   const k = ink.toLowerCase().replace(/^ink_of_/, '');
   return k === 'fire' ? 'flames' : k;
+}
+
+/**
+ * Look up a set bonus skill's sorted thresholds for an ink id using live
+ * `public.skills` rows (where `is_set_bonus = true`).
+ */
+export function resolveInkThresholds(ink: string | null | undefined, setBonusSkills: DBSkill[]): SetBonusTier[] {
+  if (!ink || setBonusSkills.length === 0) return [];
+  const raw = ink.toLowerCase();
+  const norm = raw.replace(/^ink_of_/, '');
+  const canonical = norm === 'fire' ? 'flames' : norm === 'ice' ? 'frost' : norm;
+  const targetName = getInkConfig(canonical).name.toLowerCase();
+
+  const skill = setBonusSkills.find((s) => {
+    const sid = s.id.toLowerCase();
+    const sname = s.name.toLowerCase();
+    return (
+      sid === `ink_of_${canonical}` ||
+      sid === `ink_of_${norm}` ||
+      sid === raw ||
+      sid === norm ||
+      sid === canonical ||
+      sname === targetName
+    );
+  });
+
+  if (!skill?.set_thresholds?.length) return [];
+  return [...skill.set_thresholds].sort((a, b) => a.pieces - b.pieces);
 }
 
 export function slotLabel(slot: VisageBuildSlot): string {

@@ -40,10 +40,10 @@ export default function VisageBuildEffects({ loadout, sets, onAddForInk }: Props
           <span className="text-[10px] font-bold text-mh-slate-500 uppercase tracking-wider">Set Bonuses</span>
           {bonuses.map((b) => {
             const c = getInkConfig(b.ink);
-            const maxPips = Math.max(4, ...b.thresholds.map((t) => t.pieces));
+            const maxPips = b.thresholds.length > 0 ? Math.max(...b.thresholds.map((t) => t.pieces)) : 4;
             const milestones = new Set(b.thresholds.map((t) => t.pieces));
             return (
-              <div key={b.ink} className="flex flex-col gap-2">
+              <div key={b.ink} data-ink-set={b.ink} className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 flex items-center justify-center shrink-0">
                     <InkIconComponent iconName={c.iconName} size={10} />
@@ -66,6 +66,9 @@ export default function VisageBuildEffects({ loadout, sets, onAddForInk }: Props
                       return (
                         <div
                           key={i}
+                          data-ink-pip={pip}
+                          data-filled={filled ? 'true' : 'false'}
+                          data-milestone={isMilestone ? 'true' : 'false'}
                           className={cn(
                             'rounded-sm',
                             isMilestone ? 'w-2.5 h-4' : 'w-2 h-3',
@@ -85,6 +88,8 @@ export default function VisageBuildEffects({ loadout, sets, onAddForInk }: Props
                       return (
                         <div
                           key={t.pieces}
+                          data-threshold-pieces={t.pieces}
+                          data-achieved={achieved ? 'true' : 'false'}
                           className={cn('flex gap-2 items-start text-[11px] leading-snug pl-2', achieved ? 'text-mh-slate-100' : 'text-mh-slate-600')}
                         >
                           <span className={cn('shrink-0 font-black text-[10px] mt-0.5', achieved ? cn(c.text, c.bg, 'px-1 rounded') : 'text-mh-slate-700')}>

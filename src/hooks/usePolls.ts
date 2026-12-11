@@ -15,7 +15,7 @@ function storage(): Storage | null {
 }
 
 /** A random id for this browser, so anonymous visitors can only vote once per poll. */
-function browserVoterKey(): string {
+export function browserVoterKey(): string {
   const s = storage();
   let key = s?.getItem(VOTER_KEY) ?? null;
   if (!key) {

@@ -5,8 +5,10 @@ import { useAuthStore, getLandingPagePath } from '../store/authStore';
 import LoginModal from '../components/auth/LoginModal';
 import FeatureShowcase from '../components/home/FeatureShowcase';
 import SiteUpdatesSection from '../components/home/SiteUpdatesSection';
+import type { SiteRatingSummary } from '../lib/siteRating';
 
-export default function LandingPage() {
+/** rating: the site's real star rating, passed only once it is public (see src/lib/siteRating.ts). */
+export default function LandingPage({ rating = null }: { rating?: (SiteRatingSummary & { value: number }) | null }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -82,6 +84,15 @@ export default function LandingPage() {
             The community companion for <strong className="text-white">Monster Hunter Outlanders</strong>.
             Share gear builds, manage your Visage Cards, and keep a field guide of what to hunt next.
           </p>
+
+          {/* Site rating — the same numbers as the page's aggregateRating structured data */}
+          {rating && (
+            <p className="mt-2 text-xs sm:text-sm text-[#A3A3A3]">
+              <span className="text-[#FFD700]" aria-hidden="true">★</span>{' '}
+              Rated <strong className="text-white">{rating.value.toFixed(1)}</strong> out of 5 by{' '}
+              {rating.count.toLocaleString('en-GB')} hunters
+            </p>
+          )}
         </div>
       </div>
 

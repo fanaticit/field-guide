@@ -295,7 +295,7 @@ export function getInkConfig(ink: string | null | undefined, customName?: string
 export const ELEMENT_TO_INK_MAP: Record<string, string[]> = {
   fire: ['flames', 'fire'],
   ice: ['frost', 'ice'],
-  raw: ['combat', 'raw'],
+  raw: ['might', 'raw'],
   water: ['water'],
   thunder: ['thunder'],
   dragon: ['dragon'],

@@ -1,10 +1,14 @@
 // ─────────────────────────────────────────────────────────────
-// Gallery — Visage Card Checker (/gallery/check)
+// Gallery — Visage Card Checker (/gallery/check) & Ink Set Bonuses
 //
-// Locks in what the checker shows for known cards: Power, the Power for
-// each element, the Live Roll Rating, base tiers and verdict, and the
-// resketch odds, cost and verdict. Cards and expected values are in
-// support/visage-cases.ts (where each number comes from is noted there).
+// Locks in:
+//   • What the checker shows for known cards: Power, Power for each
+//     element, Live Roll Rating, base tiers/verdict, and resketch odds,
+//     cost and verdict (support/visage-cases.ts).
+//   • Ink set bonuses (especially Ink of Might and Kushala Daora's
+//     Tempest) across the Build Planner, Visage Set Builder, and
+//     Armory ink filter so they always use live Supabase thresholds
+//     and dynamic pip counts.
 // ─────────────────────────────────────────────────────────────
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
@@ -143,6 +147,145 @@ test.describe('Gallery', () => {
       await test.step('Results', async () => {
         await expectCard(page, card.expected);
       });
+    });
+  });
+
+  test.describe('Ink set bonuses — Build Planner, Visage Set Builder & Armory', () => {
+    /** Pick a visage card in a Build Planner slot by searching its name. */
+    async function pickPlannerVisage(page: Page, slot: 'core' | 2 | 3 | 4 | 5, name: string): Promise<void> {
+      const slotEl = page.locator(`[data-visage-slot="${slot}"]`);
+      await slotEl.locator('button').first().click();
+      const dropdown = slotEl.locator('[data-dropdown-open="true"]');
+      await dropdown.locator('input[type="text"]').fill(name);
+      await dropdown.locator(`button[title^="${name}"]`).first().click();
+    }
+
+    test('Build Planner: Ink of Might shows real 2pc/4pc bonuses and activates at 4 cards', async ({ page }) => {
+      await page.goto('/armory/planner');
+      await expect(page.locator('[data-visage-slot="core"]')).toBeVisible();
+
+      await pickPlannerVisage(page, 'core', 'Radiant Anjanath');
+
+      const might = page.locator('[data-ink-set="might"]');
+      await expect(might).toBeVisible();
+      await expect(might).toContainText('Ink of Might');
+      await expect(might).not.toContainText('Bonus data not yet available');
+
+      // 4 pips total, 1 filled, milestones on pips 2 & 4
+      await expect(might.locator('[data-ink-pip]')).toHaveCount(4);
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+      await expect(might.locator('[data-ink-pip="2"]')).toHaveAttribute('data-milestone', 'true');
+      await expect(might.locator('[data-ink-pip="4"]')).toHaveAttribute('data-milestone', 'true');
+
+      const t2 = might.locator('[data-threshold-pieces="2"]');
+      const t4 = might.locator('[data-threshold-pieces="4"]');
+      await expect(t2).toContainText(/Physical Damage \+5%/i);
+      await expect(t2).toHaveAttribute('data-achieved', 'false');
+      await expect(t4).toContainText(/After landing a critical hit, physical damage \+12% for 60s/i);
+      await expect(t4).toHaveAttribute('data-achieved', 'false');
+
+      // Auto-fill slots 2–5 with Might cards → activates both 2pc and 4pc
+      await page.getByRole('button', { name: /Auto-fill Might/i }).click();
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
+      await expect(t2).toHaveAttribute('data-achieved', 'true');
+      await expect(t4).toHaveAttribute('data-achieved', 'true');
+    });
+
+    test('Build Planner: Kushala Daora’s Tempest shows 1pc/2pc bonuses with 2 pips', async ({ page }) => {
+      await page.goto('/armory/planner');
+      await expect(page.locator('[data-visage-slot="core"]')).toBeVisible();
+
+      await pickPlannerVisage(page, 'core', 'Kushala Daora');
+
+      const tempest = page.locator('[data-ink-set="kushala_daoras_tempest"]');
+      await expect(tempest).toBeVisible();
+      await expect(tempest).toContainText("Kushala Daora's Tempest");
+      await expect(tempest).not.toContainText('Bonus data not yet available');
+
+      // 1pc/2pc set → 2 pips (not 4), pip 1 filled, milestones on pips 1 & 2
+      await expect(tempest.locator('[data-ink-pip]')).toHaveCount(2);
+      await expect(tempest.locator('[data-ink-pip="1"]')).toHaveAttribute('data-filled', 'true');
+      await expect(tempest.locator('[data-ink-pip="1"]')).toHaveAttribute('data-milestone', 'true');
+      await expect(tempest.locator('[data-ink-pip="2"]')).toHaveAttribute('data-filled', 'false');
+      await expect(tempest.locator('[data-ink-pip="2"]')).toHaveAttribute('data-milestone', 'true');
+
+      const t1 = tempest.locator('[data-threshold-pieces="1"]');
+      const t2 = tempest.locator('[data-threshold-pieces="2"]');
+      await expect(t1).toContainText(/Elemental Damage \+2% \(Season 0 only\)/i);
+      await expect(t1).toHaveAttribute('data-achieved', 'true');
+      await expect(t2).toContainText(/Elemental Damage \+3%, increased to 10% when the monster is suppressed/i);
+      await expect(t2).toHaveAttribute('data-achieved', 'false');
+      await expect(tempest).toContainText('1 more card for 2-piece bonus');
+    });
+
+    test('Build Planner: live Supabase bonuses replace old placeholder/missing inks (Flames & Grace)', async ({ page }) => {
+      await page.goto('/armory/planner');
+      await expect(page.locator('[data-visage-slot="core"]')).toBeVisible();
+
+      // Rathian (Flames) — previously showed fabricated "Fireblight" placeholder text
+      await pickPlannerVisage(page, 'core', 'Rathian');
+      const flames = page.locator('[data-ink-set="flames"]');
+      await expect(flames).toBeVisible();
+      await expect(flames).toContainText(/Fire Damage \+5%/i);
+      await expect(flames).toContainText(/fire damage \+24% for 20s/i);
+      await expect(flames).not.toContainText(/Fireblight/i);
+
+      // Pukei-Pukei (Grace) — previously missing ("Bonus data not yet available.")
+      await pickPlannerVisage(page, 2, 'Pukei-Pukei');
+      const grace = page.locator('[data-ink-set="grace"]');
+      await expect(grace).toBeVisible();
+      await expect(grace).not.toContainText('Bonus data not yet available');
+      await expect(grace).toContainText(/Ultimate charge rate \+5%/i);
+      await expect(grace).toContainText(/squad damage \+6\.5% for 60s/i);
+    });
+
+    test('Visage Set Builder: Tempest renders 2 pips (1pc/2pc) and Might renders 4 pips (2pc/4pc)', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/gallery/set');
+
+      // Switch from "My Cards" (default) to "Any" so unowned cards can be added
+      await page.getByRole('button', { name: /Any/ }).click();
+
+      // Select Tempest set tab and add Kushala Daora
+      const tempestTab = page.getByRole('button', { name: /^Tempest\b/ }).first();
+      await expect(tempestTab).toBeVisible();
+      await tempestTab.click();
+      await expect(page.locator('#page-main')).toContainText('[ 1-Piece Set ]');
+      await expect(page.locator('#page-main')).toContainText(/Elemental Damage \+2% \(Season 0 only\)/i);
+
+      await page.locator('#page-main').getByRole('button', { name: /^Kushala Daora\b/ }).first().click();
+
+      const tempestEffects = page.locator('[data-ink-set="kushala_daoras_tempest"]:visible').first();
+      await expect(tempestEffects).toBeVisible();
+      await expect(tempestEffects.locator('[data-ink-pip]')).toHaveCount(2);
+      await expect(tempestEffects.locator('[data-ink-pip="1"]')).toHaveAttribute('data-filled', 'true');
+      await expect(tempestEffects.locator('[data-ink-pip="2"]')).toHaveAttribute('data-filled', 'false');
+      await expect(tempestEffects.locator('[data-threshold-pieces="1"]')).toHaveAttribute('data-achieved', 'true');
+      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
+
+      // Select Might set tab and add two Might cards
+      const mightTab = page.getByRole('button', { name: /^Might\b/ }).first();
+      await mightTab.click();
+      await expect(page.locator('#page-main')).toContainText(/Physical Damage \+5%/i);
+      await expect(page.locator('#page-main')).toContainText(/physical damage \+12% for 60s/i);
+
+      await page.locator('#page-main').getByRole('button', { name: /^Kulu-Ya-Ku\b/ }).first().click();
+      await page.locator('#page-main').getByRole('button', { name: /^Kestodon\b/ }).first().click();
+
+      const mightEffects = page.locator('[data-ink-set="might"]:visible').first();
+      await expect(mightEffects).toBeVisible();
+      await expect(mightEffects.locator('[data-ink-pip]')).toHaveCount(4);
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+      await expect(mightEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
+      await expect(mightEffects.locator('[data-threshold-pieces="4"]')).toHaveAttribute('data-achieved', 'false');
+    });
+
+    test('Armory: ink filter includes both Ink of Might and Kushala Daora’s Tempest', async ({ page }) => {
+      await page.goto('/armory');
+      const inkFilter = page.locator('select').filter({ has: page.locator('option', { hasText: 'All Inks' }) });
+      await expect(inkFilter).toBeVisible();
+      await expect(inkFilter.locator('option[value="might"]')).toHaveText('Ink of Might');
+      await expect(inkFilter.locator('option[value="kushala_daoras_tempest"]')).toHaveText("Kushala Daora's Tempest");
     });
   });
 });

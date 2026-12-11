@@ -10,7 +10,7 @@ import { getInkConfig } from '../../data/schemas/visage';
 import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
 import { getRoleIconSrc } from '../RoleIcon';
 import { renderBuildImage, solidInkColor, type ExportBuildData, type ExportInk, type ExportInkSet } from '../../lib/exportBuildImage';
-import { INK_SET_BONUSES } from './VisageSelector';
+import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
 
 // Same colours as the Skills panel categories
@@ -50,6 +50,7 @@ export function ExportBuildImageButton() {
   const store = useBuildPlannerStore();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const { data: skillsData = [] } = useAdminSkills({ isActive: true, isSetBonus: false });
+  const { data: setBonusSkills = [] } = useAdminSkills({ isActive: true, isSetBonus: true });
   const { data: allWeaponTypes = [] } = useAdminWeaponTypes({ isActive: true });
   const { byId } = useMemo(() => buildSkillIndex(skillsData), [skillsData]);
 
@@ -94,21 +95,23 @@ export function ExportBuildImageButton() {
     const inkCounts = new Map<string, number>();
     (['core', 2, 3, 4, 5] as const).forEach((slot) => {
       const card = slot === 'core' ? s.coreVisage : s[`visage${slot}` as const];
-      const ink = card ? s.selectedInkTypes[String(slot)] : null;
+      const ink = card ? normalizeInk(s.selectedInkTypes[String(slot)] || card.ink_types?.[0]) : null;
       if (ink) inkCounts.set(ink, (inkCounts.get(ink) ?? 0) + 1);
     });
     const inkSets: ExportInkSet[] = Array.from(inkCounts.entries()).map(([ink, count]) => {
       const cfg = getInkConfig(ink);
       const isCoreInk = cfg.id === coreInkId;
-      const bonuses = INK_SET_BONUSES[ink] ?? INK_SET_BONUSES[cfg.id] ?? [];
+      const bonuses = resolveInkThresholds(ink, setBonusSkills);
+      const maxPips = bonuses.length > 0 ? Math.max(...bonuses.map((b) => b.pieces)) : 4;
       return {
         ink: { name: cfg.name, icon: cfg.iconName.startsWith('/') ? cfg.iconName : null, color: solidInkColor(cfg.glowColor) },
         count,
+        maxPips,
         bonuses: bonuses.map(({ pieces, description }) => {
           const mastery = isCoreInk && hasHuntingMaster && pieces === 4;
           return {
             label: mastery ? '3pc (Mastery I)' : `${pieces}pc`,
-            description,
+            description: description ?? '',
             achieved: count >= (mastery ? 3 : pieces),
           };
         }),

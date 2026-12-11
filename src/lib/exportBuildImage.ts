@@ -26,6 +26,7 @@ export interface ExportSkill {
 export interface ExportInkSet {
   ink: ExportInk;
   count: number;
+  maxPips?: number;
   bonuses: { label: string; description: string; achieved: boolean }[];
 }
 
@@ -567,8 +568,9 @@ export async function renderBuildImage(data: ExportBuildData): Promise<HTMLCanva
     ctx.fillText(set.ink.name, rightX + 44, ry + 26);
 
     // Card count pips
-    for (let i = 0; i < 4; i++) {
-      const px = rightX + rightW - 14 - (4 - i) * 13;
+    const maxPips = Math.max(1, set.maxPips ?? 4);
+    for (let i = 0; i < maxPips; i++) {
+      const px = rightX + rightW - 14 - (maxPips - i) * 13;
       roundRect(ctx, px, ry + 14, 9, 14, 2);
       ctx.fillStyle = i < set.count ? color : 'rgba(255,255,255,0.1)';
       ctx.fill();

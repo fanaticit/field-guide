@@ -7,6 +7,7 @@ import { Outlet, Link, useLocation } from 'react-router';
 import { useUIStore } from './store/uiStore';
 import MainNav from './components/layout/MainNav';
 import GuestCollectionSync from './components/auth/GuestCollectionSync';
+import SiteRating from './components/rating/SiteRating';
 import { cn } from './lib/utils';
 
 // Plain links to every tool page. The side navigation opens sub-menus on
@@ -69,6 +70,7 @@ export default function Layout() {
 
         {/* Footer */}
         <footer className="border-t border-mh-slate-800 px-6 py-5 flex flex-col items-center justify-center gap-3">
+          <SiteRating />
           <p className="rounded-full border border-[var(--border-active)]/20 bg-[var(--bg-superior)] px-4 py-1.5 text-center text-xs font-medium uppercase tracking-wider text-[var(--accent-gold)]/70 sm:text-sm">
             Unofficial Fan Project &ndash; Not affiliated with Capcom or TiMi Studio Group
           </p>

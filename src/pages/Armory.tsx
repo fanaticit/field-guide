@@ -196,7 +196,8 @@ export default function Armory() {
     const canonicalInks = [
       'flames', 'water', 'thunder', 'ice', 'dragon',
       'combat', 'might', 'guidance', 'grace',
-      'poison', 'paralysis', 'sleep', 'blast', 'resonance', 'protection'
+      'poison', 'paralysis', 'sleep', 'blast', 'resonance', 'protection',
+      'kushala_daoras_tempest',
     ];
     return canonicalInks
       .filter((id) => (INK_CONFIG as any)[id])

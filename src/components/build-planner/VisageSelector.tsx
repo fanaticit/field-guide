@@ -10,24 +10,9 @@ import { getInkConfig, DEFAULT_VISAGE_RARITY, VISAGE_SELECT, normalizeVisageRow 
 import VisageIcon from '../visage/VisageIcon';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { useUserVisageCollection } from '../../hooks/useVisageSets';
+import { useAdminSkills } from '../../hooks/useAdminSkills';
+import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
 import { cn } from '../../lib/utils';
-
-
-export const INK_SET_BONUSES: Record<string, { pieces: number; description: string }[]> = {
-  fire:       [ { pieces: 2, description: 'Fire Attack +1. Attacks have a chance to apply Fireblight.' }, { pieces: 4, description: 'Fire Attack +2. Fireblight damage over time increased.' } ],
-  flames:     [ { pieces: 2, description: 'Fire Attack +1. Attacks have a chance to apply Fireblight.' }, { pieces: 4, description: 'Fire Attack +2. Fireblight damage over time increased.' } ],
-  water:      [ { pieces: 2, description: 'Water Attack +1. Attacks have a chance to apply Waterblight.' }, { pieces: 4, description: 'Water Attack +2. Waterblight stamina drain increased.' } ],
-  thunder:    [ { pieces: 2, description: 'Thunder Attack +1. Attacks have a chance to apply Thunderblight.' }, { pieces: 4, description: 'Thunder Attack +2. Thunderblight stun proc rate increased.' } ],
-  ice:        [ { pieces: 2, description: 'Ice Attack +1. Attacks have a chance to apply Iceblight.' }, { pieces: 4, description: 'Ice Attack +2. Iceblight stamina drain increased.' } ],
-  frost:      [ { pieces: 2, description: 'Ice Attack +1. Attacks have a chance to apply Iceblight.' }, { pieces: 4, description: 'Ice Attack +2. Iceblight stamina drain increased.' } ],
-  dragon:     [ { pieces: 2, description: 'Dragon Attack +1. Attacks have a chance to apply Dragonblight.' }, { pieces: 4, description: 'Dragon Attack +2. Dragonblight elemental negation increased.' } ],
-  poison:     [ { pieces: 2, description: 'Poison buildup increased. Poison damage per tick +10%.' }, { pieces: 4, description: 'Poison buildup greatly increased. Poison tick rate doubled.' } ],
-  paralysis:  [ { pieces: 2, description: 'Paralysis buildup increased. Paralysis duration +15%.' }, { pieces: 4, description: 'Paralysis buildup greatly increased. Paralysis window widened.' } ],
-  blast:      [ { pieces: 2, description: 'Blast buildup increased. Blast explosion damage +15%.' }, { pieces: 4, description: 'Blast buildup greatly increased. Blast radius increased.' } ],
-  sleep:      [ { pieces: 2, description: 'Sleep buildup increased. Wake-up hit damage +10%.' }, { pieces: 4, description: 'Sleep buildup greatly increased. Wake-up hit damage +25%.' } ],
-  raw:        [ { pieces: 2, description: 'Raw damage +5%. Affinity +5%.' }, { pieces: 4, description: 'Raw damage +10%. Affinity +15%.' } ],
-  combat:     [ { pieces: 2, description: 'Raw damage +5%. Affinity +5%.' }, { pieces: 4, description: 'Raw damage +10%. Affinity +15%.' } ],
-};
 
 function CoreMonsterBackdrop({
   src,
@@ -88,6 +73,10 @@ export function VisageSelector() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showCardSlots, setShowCardSlots] = useState(true);
   const { isCollected } = useUserVisageCollection();
+  const { data: setBonusSkills = [], isLoading: isLoadingSetBonuses } = useAdminSkills({
+    isSetBonus: true,
+    isActive: true,
+  });
 
   const { data: visages, isLoading: isVisageLoading } = useQuery({
     queryKey: ['visages'],
@@ -272,7 +261,7 @@ export function VisageSelector() {
   equippedCards.forEach(c => { idCounts[c.id] = (idCounts[c.id] || 0) + 1; });
   const hasDuplicates = Object.values(idCounts).some(n => n > 1);
 
-  // Ink set counts — use the selectedInkType for each slot (not all ink_types)
+  // Ink set counts — use the selectedInkType for each slot (normalised so fire/flames merge)
   const inkCounts: Record<string, number> = {};
   const slots: { slot: VisageSlot; card: Visage | null }[] = [
     { slot: 'core', card: coreVisage },
@@ -283,14 +272,15 @@ export function VisageSelector() {
   ];
   slots.forEach(({ slot, card }) => {
     if (!card) return;
-    const ink = selectedInkTypes[String(slot)];
+    const ink = normalizeInk(selectedInkTypes[String(slot)] || card.ink_types?.[0]);
     if (ink) inkCounts[ink] = (inkCounts[ink] || 0) + 1;
   });
   const activeInks = Object.entries(inkCounts).filter(([, count]) => count > 0);
 
-  const coreInkCount = coreInk ? (inkCounts[coreInk] || 0) : 0;
+  const coreInkCount = coreInk ? (inkCounts[normalizeInk(coreInk) || coreInk] || 0) : 0;
   const secondaryInks = activeInks.filter(([ink]) => getInkConfig(ink).id !== coreInk);
-  const hasTwoSetsConflict = coreInkCount === 3 && secondaryInks.some(([, count]) => count >= 2);
+  const coreHas4pc = coreInk ? resolveInkThresholds(coreInk, setBonusSkills).some((t) => t.pieces === 4) : false;
+  const hasTwoSetsConflict = coreHas4pc && coreInkCount === 3 && secondaryInks.some(([, count]) => count >= 2);
 
   // Auto-enrich any slotted cards missing monster_icon or monster_sketch when the visages query loads
   useEffect(() => {
@@ -474,7 +464,7 @@ export function VisageSelector() {
 
                 // Group and filter
                 const filtered = visages?.filter(v => {
-                  if (filterInk && !v.ink_types.includes(filterInk)) return false;
+                  if (filterInk && !v.ink_types.some(it => normalizeInk(it) === normalizeInk(filterInk))) return false;
                   if (terms.length > 0) {
                     const cardName = (v.name || '').toLowerCase();
                     const monsterName = (v.monster_name || '').toLowerCase();
@@ -527,7 +517,8 @@ export function VisageSelector() {
                             title={v.name + (owned ? ' (In collection)' : ' (Not in collection)')}
                             onClick={() => {
                               handleVisageChange(slot, v.id);
-                              if (filterInk && v.ink_types.includes(filterInk)) setSlotInkType(slot, filterInk);
+                              const matched = filterInk ? matchingInk(v, filterInk) : null;
+                              if (matched) setSlotInkType(slot, matched);
                               setOpenSlot(null);
                               setFilterInk(null);
                               setSearchQuery('');
@@ -622,7 +613,8 @@ export function VisageSelector() {
                           title={v.name + (owned ? ' (In collection)' : ' (Not in collection)')}
                           onClick={() => {
                             handleVisageChange(slot, v.id);
-                            if (filterInk && v.ink_types.includes(filterInk)) setSlotInkType(slot, filterInk);
+                            const matched = filterInk ? matchingInk(v, filterInk) : null;
+                            if (matched) setSlotInkType(slot, matched);
                             setOpenSlot(null);
                             setFilterInk(null);
                           }}
@@ -869,7 +861,7 @@ export function VisageSelector() {
       )}
 
       {/* Two-set bonus restriction warning / Proof of Mastery prompt */}
-      {!hasHuntingMaster && (hasTwoSetsConflict || (coreInkCount === 3 && secondaryInks.length > 0)) && (
+      {!hasHuntingMaster && coreHas4pc && (hasTwoSetsConflict || (coreInkCount === 3 && secondaryInks.length > 0)) && (
         <div className="flex flex-col gap-2 p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10">
           <div className="flex items-start gap-2">
             <span className="text-amber-400 text-sm shrink-0 mt-0.5">⚠</span>
@@ -943,12 +935,17 @@ export function VisageSelector() {
           {activeInks.map(([ink, count]) => {
             const isCoreInk = getInkConfig(ink).id === coreInk;
             const c = getInkConfig(ink);
-            const bonuses = INK_SET_BONUSES[ink];
-            const MAX_PIPS = 4;
+            const bonuses = resolveInkThresholds(ink, setBonusSkills);
+            const maxPips = bonuses.length > 0 ? Math.max(...bonuses.map((b) => b.pieces)) : 4;
             const effectiveReq = (bPieces: number) => (isCoreInk && hasHuntingMaster && bPieces === 4) ? 3 : bPieces;
+            const milestoneSet = new Set<number>(bonuses.length > 0 ? [] : [2, 4]);
+            bonuses.forEach((b) => {
+              milestoneSet.add(b.pieces);
+              milestoneSet.add(effectiveReq(b.pieces));
+            });
 
             return (
-              <div key={ink} className="flex flex-col gap-2">
+              <div key={ink} data-ink-set={ink} className="flex flex-col gap-2">
                 {/* Name + progress bar row */}
                 <div className="flex items-center gap-2">
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${c.dotColor} text-white`}>
@@ -989,14 +986,16 @@ export function VisageSelector() {
                   )}
                   {/* Pip progress bar */}
                   <div className="flex gap-1 ml-auto">
-                    {Array.from({ length: MAX_PIPS }).map((_, i) => {
+                    {Array.from({ length: maxPips }).map((_, i) => {
                       const pipNum = i + 1;
                       const filled = pipNum <= count;
-                      // Milestone pips (2 and 4, or 3 if Hunting Master I is active for Core ink)
-                      const isMilestone = pipNum === 2 || pipNum === 4 || (isCoreInk && hasHuntingMaster && pipNum === 3);
+                      const isMilestone = milestoneSet.has(pipNum);
                       return (
                         <div
                           key={i}
+                          data-ink-pip={pipNum}
+                          data-filled={filled ? 'true' : 'false'}
+                          data-milestone={isMilestone ? 'true' : 'false'}
                           className={`rounded-sm transition-all ${isMilestone ? 'w-2.5 h-4' : 'w-2 h-3'} ${
                             filled ? c.dotColor : 'bg-mh-slate-700'
                           } ${filled && isMilestone ? 'ring-1 ring-white/30' : ''}`}
@@ -1007,7 +1006,7 @@ export function VisageSelector() {
                 </div>
 
                 {/* Bonus thresholds */}
-                {bonuses && (
+                {bonuses.length > 0 ? (
                   <div className="flex flex-col gap-1 pl-4 border-l border-mh-slate-700/50 ml-2">
                     {bonuses.map(({ pieces, description }) => {
                       const reqPieces = effectiveReq(pieces);
@@ -1016,6 +1015,8 @@ export function VisageSelector() {
                       return (
                         <div
                           key={pieces}
+                          data-threshold-pieces={pieces}
+                          data-achieved={achieved ? 'true' : 'false'}
                           className={`flex gap-2 items-start text-[11px] leading-snug transition-colors pl-2 ${
                             achieved ? 'text-mh-slate-100' : 'text-mh-slate-600'
                           }`}
@@ -1024,14 +1025,14 @@ export function VisageSelector() {
                             {isMasteryBonus ? '3pc (Mastery I)' : `${pieces}pc`}
                           </span>
                           <span className={achieved ? 'font-semibold' : 'opacity-40'}>
-                            {description}
+                            {description || 'No description available.'}
                           </span>
                           {achieved && <span className="ml-auto shrink-0 text-[9px] font-bold text-green-400">✓</span>}
                         </div>
                       );
                     })}
                     {/* Hint for next milestone if not yet at max */}
-                    {count < MAX_PIPS && (() => {
+                    {count < maxPips && (() => {
                       const next = bonuses.find(b => effectiveReq(b.pieces) > count);
                       return next ? (
                         <p className="text-[10px] text-mh-slate-600 italic mt-0.5 pl-2">
@@ -1040,10 +1041,9 @@ export function VisageSelector() {
                       ) : null;
                     })()}
                   </div>
-                )}
-
-                {/* Fallback if no bonus data yet */}
-                {!bonuses && (
+                ) : isLoadingSetBonuses ? (
+                  <p className="text-[10px] text-mh-slate-500 pl-4 italic ml-2 border-l border-mh-slate-700/50">Loading set bonus…</p>
+                ) : (
                   <p className="text-[10px] text-mh-slate-600 pl-4 italic ml-2 border-l border-mh-slate-700/50">Bonus data not yet available.</p>
                 )}
               </div>

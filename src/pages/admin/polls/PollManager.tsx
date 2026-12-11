@@ -9,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { POLLS, type PollDef } from '../../../data/polls';
 import { useAllPollVotes, type PollVoteRow } from '../../../hooks/usePolls';
 import { cn } from '../../../lib/utils';
+import SiteRatingPanel from './SiteRatingPanel';
 
 interface PollStats {
   poll: PollDef | null;
@@ -57,7 +58,10 @@ export default function PollManager() {
         </div>
         <button
           type="button"
-          onClick={() => qc.invalidateQueries({ queryKey: ['admin-poll-votes'] })}
+          onClick={() => {
+            qc.invalidateQueries({ queryKey: ['admin-poll-votes'] });
+            qc.invalidateQueries({ queryKey: ['admin-site-ratings'] });
+          }}
           className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-mh-slate-200 hover:bg-white/10"
         >
           <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Refresh
@@ -70,6 +74,8 @@ export default function PollManager() {
         </p>
       )}
       {error && <p className="text-sm text-red-300">Couldn’t load votes: {(error as Error).message}</p>}
+
+      <SiteRatingPanel />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {stats.map((s) => {

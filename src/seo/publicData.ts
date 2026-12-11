@@ -11,6 +11,7 @@
 //   content gated behind "Show Spoilers" never ends up in static HTML.
 // ─────────────────────────────────────────────────────────────
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { toSummary, type SiteRatingSummary } from '../lib/siteRating';
 import type { DBMeal, MealCostItem, MealCostType, MealSkillLine, MealUnlockType } from '../data/schemas/meal';
 
 // ── Types ─────────────────────────────────────────────────────
@@ -1160,6 +1161,15 @@ export class PublicDataSource {
       sort_order: num(r.sort_order) ?? 0,
     }));
     return { fetchedAt: new Date().toISOString(), meals };
+  }
+
+  /** Average star rating and count for the whole site (see site_ratings). */
+  async siteRating(): Promise<SiteRatingSummary> {
+    return this.cached('site-rating', async () => {
+      const { data, error } = await this.client.rpc('site_rating_summary');
+      if (error) throw new Error(`[publicData] site_rating_summary: ${error.message}`);
+      return toSummary(Array.isArray(data) ? data[0] : data);
+    });
   }
 
   async allPaths(): Promise<string[]> {
