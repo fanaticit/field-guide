@@ -261,7 +261,8 @@ export function VisageSelector() {
   equippedCards.forEach(c => { idCounts[c.id] = (idCounts[c.id] || 0) + 1; });
   const hasDuplicates = Object.values(idCounts).some(n => n > 1);
 
-  // Ink set counts — use the selectedInkType for each slot (normalised so fire/flames merge)
+  // Ink set counts — use the selectedInkType for each slot (normalised so fire/flames merge).
+  // With Proof of Mastery — Hunting Master I, the Core slot card counts as 2 toward its ink set.
   const inkCounts: Record<string, number> = {};
   const slots: { slot: VisageSlot; card: Visage | null }[] = [
     { slot: 'core', card: coreVisage },
@@ -273,7 +274,10 @@ export function VisageSelector() {
   slots.forEach(({ slot, card }) => {
     if (!card) return;
     const ink = normalizeInk(selectedInkTypes[String(slot)] || card.ink_types?.[0]);
-    if (ink) inkCounts[ink] = (inkCounts[ink] || 0) + 1;
+    if (ink) {
+      const weight = slot === 'core' && hasHuntingMaster ? 2 : 1;
+      inkCounts[ink] = (inkCounts[ink] || 0) + weight;
+    }
   });
   const activeInks = Object.entries(inkCounts).filter(([, count]) => count > 0);
 
@@ -860,71 +864,56 @@ export function VisageSelector() {
         </div>
       )}
 
-      {/* Two-set bonus restriction warning / Proof of Mastery prompt */}
-      {!hasHuntingMaster && coreHas4pc && (hasTwoSetsConflict || (coreInkCount === 3 && secondaryInks.length > 0)) && (
-        <div className="flex flex-col gap-2 p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10">
-          <div className="flex items-start gap-2">
-            <span className="text-amber-400 text-sm shrink-0 mt-0.5">⚠</span>
-            <div className="flex flex-col gap-1 text-[11px] text-amber-200 leading-snug">
-              <span className="font-bold text-amber-300">
-                Two-Set Bonus Restriction
-              </span>
-              <p className="text-amber-300/90">
-                Under standard rules, you cannot activate both the second bonus of your {coreInkConfig?.name || 'Core'} set (requires 4 cards) and another set's bonus (requires 2 cards), because 6 cards exceed the 5-slot loadout limit.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-amber-500/20 bg-black/20 -mx-2.5 -mb-2.5 p-2.5 rounded-b-lg">
-            <div className="flex flex-col">
-              <span className="text-[11px] font-bold text-amber-200">
-                Do you have Proof of Mastery — Hunting Master I?
-              </span>
-              <span className="text-[10px] text-amber-400/80">
-                Unlocks your Core set's second bonus with 3 cards, enabling all 3 set bonuses simultaneously.
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => toggleBuildException('hunting_master_1')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 hover:border-amber-400 transition-all cursor-pointer shrink-0 self-start sm:self-auto"
-            >
-              <span className="w-3.5 h-3.5 rounded border border-amber-400/80 flex items-center justify-center text-[10px] bg-black/40"></span>
-              <span>Enable Hunting Master I</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Proof of Mastery — Hunting Master I Active Banner */}
-      {hasHuntingMaster && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 rounded-lg border border-rarity-5/50 bg-rarity-5/10 shadow-sm animate-in fade-in duration-200">
-          <div className="flex items-start sm:items-center gap-2">
-            <span className="text-rarity-5 text-sm shrink-0">❖</span>
-            <div className="flex flex-col">
+      {/* Proof of Mastery — Hunting Master I toggle (shown once a Core card is equipped) */}
+      {(coreVisage || hasHuntingMaster) && (
+        <label
+          className={cn(
+            'flex items-start sm:items-center justify-between gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer select-none',
+            hasHuntingMaster
+              ? 'border-rarity-5/50 bg-rarity-5/10 shadow-sm'
+              : 'border-mh-slate-700/70 bg-mh-slate-800/40 hover:border-mh-slate-600 hover:bg-mh-slate-800/60',
+          )}
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <input
+              type="checkbox"
+              checked={hasHuntingMaster}
+              onChange={() => toggleBuildException('hunting_master_1')}
+              className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 rounded border-mh-slate-600 accent-amber-400 cursor-pointer"
+            />
+            <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-white">
                   Proof of Mastery — Hunting Master I
                 </span>
-                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-rarity-5 text-black">
-                  Active
-                </span>
+                {hasHuntingMaster && (
+                  <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-rarity-5 text-black">
+                    Active
+                  </span>
+                )}
               </div>
-              <p className="text-[11px] text-mh-slate-200 leading-snug mt-0.5">
-                Core visage set ({coreInkConfig?.name || 'Core'}) second bonus is unlocked with only 3 cards instead of 4. All 3 set bonuses are active!
+              <p className="text-[11px] text-mh-slate-300 leading-snug mt-0.5">
+                {hasHuntingMaster
+                  ? `Core slot card (${coreInkConfig?.name || 'Core'}) counts as 2 cards toward its Ink set bonus.`
+                  : `Core slot card counts as 2 cards toward its Ink set bonus (${coreInkConfig?.name || 'Core'}).`}
               </p>
             </div>
           </div>
+        </label>
+      )}
 
-          <button
-            type="button"
-            onClick={() => toggleBuildException('hunting_master_1')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-black/40 hover:bg-black/60 text-mh-slate-300 hover:text-white border border-mh-slate-700 hover:border-mh-slate-500 transition-all cursor-pointer shrink-0 self-start sm:self-auto"
-            title="Click to toggle Hunting Master I off"
-          >
-            <span className="w-3.5 h-3.5 rounded border border-emerald-400 flex items-center justify-center text-[10px] bg-emerald-500 text-black font-black">✓</span>
-            <span>Hunting Master I Active</span>
-          </button>
+      {/* Two-set bonus restriction warning (only when 3+2 split is active without Hunting Master I) */}
+      {!hasHuntingMaster && coreHas4pc && (hasTwoSetsConflict || (coreInkCount === 3 && secondaryInks.length > 0)) && (
+        <div className="flex items-start gap-2 p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10">
+          <span className="text-amber-400 text-sm shrink-0 mt-0.5">⚠</span>
+          <div className="flex flex-col gap-0.5 text-[11px] text-amber-200 leading-snug">
+            <span className="font-bold text-amber-300">
+              Two-Set Bonus Restriction
+            </span>
+            <p className="text-amber-300/90">
+              Without Hunting Master I, you cannot activate both the 4-piece bonus of {coreInkConfig?.name || 'your Core set'} and a second set's 2-piece bonus in 5 slots. Check <strong>Proof of Mastery — Hunting Master I</strong> above if you have it unlocked.
+            </p>
+          </div>
         </div>
       )}
 
@@ -937,12 +926,7 @@ export function VisageSelector() {
             const c = getInkConfig(ink);
             const bonuses = resolveInkThresholds(ink, setBonusSkills);
             const maxPips = bonuses.length > 0 ? Math.max(...bonuses.map((b) => b.pieces)) : 4;
-            const effectiveReq = (bPieces: number) => (isCoreInk && hasHuntingMaster && bPieces === 4) ? 3 : bPieces;
-            const milestoneSet = new Set<number>(bonuses.length > 0 ? [] : [2, 4]);
-            bonuses.forEach((b) => {
-              milestoneSet.add(b.pieces);
-              milestoneSet.add(effectiveReq(b.pieces));
-            });
+            const milestoneSet = new Set<number>(bonuses.length > 0 ? bonuses.map((b) => b.pieces) : [2, 4]);
 
             return (
               <div key={ink} data-ink-set={ink} className="flex flex-col gap-2">
@@ -952,6 +936,14 @@ export function VisageSelector() {
                     <InkIconComponent iconName={c.iconName} size={10} />
                   </div>
                   <span className={`text-xs font-bold shrink-0 ${c.text}`}>{c.name}</span>
+                  {isCoreInk && hasHuntingMaster && (
+                    <span
+                      title="Proof of Mastery — Hunting Master I: Core card counts as 2"
+                      className="text-[9px] font-bold px-1 py-0.2 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 shrink-0"
+                    >
+                      +1 Core
+                    </span>
+                  )}
                   {/* Plus button to add card for this ink */}
                   {(() => {
                     const firstEmptySlot = [2, 3, 4, 5].find(s => !slots.find(x => x.slot === s)?.card);
@@ -1009,9 +1001,7 @@ export function VisageSelector() {
                 {bonuses.length > 0 ? (
                   <div className="flex flex-col gap-1 pl-4 border-l border-mh-slate-700/50 ml-2">
                     {bonuses.map(({ pieces, description }) => {
-                      const reqPieces = effectiveReq(pieces);
-                      const isMasteryBonus = isCoreInk && hasHuntingMaster && pieces === 4;
-                      const achieved = count >= reqPieces;
+                      const achieved = count >= pieces;
                       return (
                         <div
                           key={pieces}
@@ -1022,7 +1012,7 @@ export function VisageSelector() {
                           }`}
                         >
                           <span className={`shrink-0 font-black text-[10px] mt-0.5 ${achieved ? c.text : 'text-mh-slate-700'} ${achieved ? c.bg + ' px-1 rounded' : ''}`}>
-                            {isMasteryBonus ? '3pc (Mastery I)' : `${pieces}pc`}
+                            {pieces}pc
                           </span>
                           <span className={achieved ? 'font-semibold' : 'opacity-40'}>
                             {description || 'No description available.'}
@@ -1033,10 +1023,10 @@ export function VisageSelector() {
                     })}
                     {/* Hint for next milestone if not yet at max */}
                     {count < maxPips && (() => {
-                      const next = bonuses.find(b => effectiveReq(b.pieces) > count);
+                      const next = bonuses.find(b => b.pieces > count);
                       return next ? (
                         <p className="text-[10px] text-mh-slate-600 italic mt-0.5 pl-2">
-                          {effectiveReq(next.pieces) - count} more card{effectiveReq(next.pieces) - count > 1 ? 's' : ''} for {isCoreInk && hasHuntingMaster && next.pieces === 4 ? '3-piece (Mastery I)' : `${next.pieces}-piece`} bonus
+                          {next.pieces - count} more card{next.pieces - count > 1 ? 's' : ''} for {next.pieces}-piece bonus
                         </p>
                       ) : null;
                     })()}

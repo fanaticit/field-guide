@@ -5,17 +5,31 @@
 import { getInkConfig } from '../../data/schemas/visage';
 import type { VisageSet } from '../../hooks/useVisageSets';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
-import { getActiveSetBonuses, getDuplicateIds, type VisageLoadout } from '../../lib/visageBuild';
+import {
+  getActiveSetBonuses,
+  getDuplicateIds,
+  type VisageLoadout,
+} from '../../lib/visageBuild';
 import { cn } from '../../lib/utils';
 
 interface Props {
   loadout: VisageLoadout;
   sets: VisageSet[];
+  hasHuntingMaster?: boolean;
   onAddForInk?: (ink: string) => void;
+  onAutoFillInk?: (ink: string) => void;
+  mineOnly?: boolean;
 }
 
-export default function VisageBuildEffects({ loadout, sets, onAddForInk }: Props) {
-  const bonuses = getActiveSetBonuses(loadout, sets);
+export default function VisageBuildEffects({
+  loadout,
+  sets,
+  hasHuntingMaster = false,
+  onAddForInk,
+  onAutoFillInk,
+  mineOnly = false,
+}: Props) {
+  const bonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
   const hasDuplicates = getDuplicateIds(loadout).length > 0;
 
   if (bonuses.length === 0 && !hasDuplicates) {
@@ -49,13 +63,36 @@ export default function VisageBuildEffects({ loadout, sets, onAddForInk }: Props
                     <InkIconComponent iconName={c.iconName} size={10} />
                   </div>
                   <span className={cn('text-xs font-bold truncate', c.text)}>{b.name}</span>
+                  {b.isCoreInk && hasHuntingMaster && (
+                    <span
+                      title="Proof of Mastery — Hunting Master I: Core card counts as 2"
+                      className="text-[9px] font-bold px-1 py-0.2 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 shrink-0"
+                    >
+                      +1 Core
+                    </span>
+                  )}
                   {onAddForInk && (
                     <button
+                      type="button"
                       onClick={() => onAddForInk(b.ink)}
                       title={`Add a ${c.shortName} card`}
                       className="w-4 h-4 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-mh-slate-400 hover:text-white text-[11px] leading-none"
                     >
                       +
+                    </button>
+                  )}
+                  {onAutoFillInk && loadout.core.visage && (
+                    <button
+                      type="button"
+                      onClick={() => onAutoFillInk(b.ink)}
+                      title={
+                        mineOnly
+                          ? `Auto-fill slots 2–5 with ${c.shortName} cards from your collection`
+                          : `Auto-fill slots 2–5 with the highest point ${c.shortName} cards`
+                      }
+                      className="h-4 px-1.5 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-[9px] font-bold uppercase tracking-wide text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
+                    >
+                      auto
                     </button>
                   )}
                   <div className="flex gap-1 ml-auto">

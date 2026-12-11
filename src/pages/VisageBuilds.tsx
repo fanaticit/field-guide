@@ -37,6 +37,8 @@ import {
   getBuildability,
   getActiveSetBonuses,
   getDuplicateIds,
+  getRowBuildExceptions,
+  HUNTING_MASTER_EXCEPTION,
   VISAGE_POINT_CAP,
   type VisageBuildRow as TVisageBuildRow,
 } from '../lib/visageBuild';
@@ -145,7 +147,8 @@ export default function VisageBuilds() {
     return rawBuilds.map((row) => {
       const loadout = rowToLoadout(row, visagesById);
       const buildability = getBuildability(loadout, collectionMap);
-      const activeBonuses = getActiveSetBonuses(loadout, sets);
+      const hasHuntingMaster = getRowBuildExceptions(row).includes(HUNTING_MASTER_EXCEPTION);
+      const activeBonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
       const duplicateIds = getDuplicateIds(loadout);
 
       const missingKeys = new Set(buildability.missing.map((m) => `${m.visage.id}:${m.ink}`));
@@ -210,12 +213,17 @@ export default function VisageBuilds() {
       description: row.description ?? '',
       isPublished: row.is_published,
       loadout,
+      buildExceptions: getRowBuildExceptions(row),
     });
     navigate(`/gallery/set?build=${row.id}`);
   };
 
   const handleLoadToPlanner = (row: TVisageBuildRow) => {
-    navigate(loadVisageLoadoutIntoPlanner(rowToLoadout(row, visagesById)));
+    navigate(
+      loadVisageLoadoutIntoPlanner(rowToLoadout(row, visagesById), {
+        buildExceptions: getRowBuildExceptions(row),
+      }),
+    );
   };
 
   const handleDelete = async (row: TVisageBuildRow) => {

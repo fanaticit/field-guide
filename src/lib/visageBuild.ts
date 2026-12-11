@@ -9,6 +9,7 @@ import type { DBSkill, SetBonusTier } from '../hooks/useAdminSkills';
 import type { CardCollectionEntry, VisageSet } from '../hooks/useVisageSets';
 
 export const VISAGE_POINT_CAP = 12;
+export const HUNTING_MASTER_EXCEPTION = 'hunting_master_1' as const;
 
 export type VisageBuildSlot = 'core' | 2 | 3 | 4 | 5;
 export const VISAGE_BUILD_SLOTS: VisageBuildSlot[] = ['core', 2, 3, 4, 5];
@@ -77,13 +78,20 @@ export function getFilledCount(loadout: VisageLoadout): number {
   return VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage).length;
 }
 
-/** Count of equipped cards per (normalised) ink. */
-export function getInkCounts(loadout: VisageLoadout): Record<string, number> {
+/** Count of equipped cards per (normalised) ink. With Hunting Master I, the Core card counts as 2. */
+export function getInkCounts(
+  loadout: VisageLoadout,
+  options?: { hasHuntingMaster?: boolean },
+): Record<string, number> {
+  const hasHuntingMaster = Boolean(options?.hasHuntingMaster);
   const counts: Record<string, number> = {};
   for (const s of VISAGE_BUILD_SLOTS) {
     const { visage, ink } = loadout[s];
     const n = normalizeInk(ink);
-    if (visage && n) counts[n] = (counts[n] || 0) + 1;
+    if (visage && n) {
+      const weight = s === 'core' && hasHuntingMaster ? 2 : 1;
+      counts[n] = (counts[n] || 0) + weight;
+    }
   }
   return counts;
 }
@@ -117,22 +125,33 @@ export interface ActiveSetBonus {
   ink: string;
   name: string;
   count: number;
+  isCoreInk: boolean;
   thresholds: SetBonusTier[];
   achieved: SetBonusTier[];
   next: SetBonusTier | null;
 }
 
 /** Resolve ink counts against DB set thresholds. Sorted by count desc. */
-export function getActiveSetBonuses(loadout: VisageLoadout, sets: VisageSet[]): ActiveSetBonus[] {
-  const counts = getInkCounts(loadout);
+export function getActiveSetBonuses(
+  loadout: VisageLoadout,
+  sets: VisageSet[],
+  options?: { hasHuntingMaster?: boolean },
+): ActiveSetBonus[] {
+  const hasHuntingMaster = Boolean(options?.hasHuntingMaster);
+  const coreInk = loadout.core.visage
+    ? normalizeInk(loadout.core.ink ?? loadout.core.visage.ink_types?.[0])
+    : null;
+  const counts = getInkCounts(loadout, { hasHuntingMaster });
   return Object.entries(counts)
     .map(([ink, count]) => {
       const set = sets.find((s) => s.id === ink);
+      const isCoreInk = Boolean(coreInk && ink === coreInk);
       const thresholds = [...(set?.thresholds ?? [])].sort((a, b) => a.pieces - b.pieces);
       return {
         ink,
         name: set?.name ?? ink,
         count,
+        isCoreInk,
         thresholds,
         achieved: thresholds.filter((t) => count >= t.pieces),
         next: thresholds.find((t) => t.pieces > count) ?? null,
@@ -210,9 +229,14 @@ export interface VisageBuildRow {
   upvotes: number;
   downvotes: number;
   is_published: boolean;
+  build_exceptions?: string[] | null;
   created_at: string;
   updated_at: string;
   author?: { username: string | null } | null;
+}
+
+export function getRowBuildExceptions(row: Pick<VisageBuildRow, 'build_exceptions'>): string[] {
+  return Array.isArray(row.build_exceptions) ? row.build_exceptions : [];
 }
 
 const ID_COL: Record<VisageBuildSlot, keyof VisageBuildRow> = {

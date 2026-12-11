@@ -22,6 +22,7 @@ interface VisageBuilderState {
   description: string;
   isPublished: boolean;
   loadout: VisageLoadout;
+  buildExceptions: string[];
   sourceMode: CardSourceMode;
   /** True when loadout/meta changed since last load/save */
   dirty: boolean;
@@ -32,6 +33,8 @@ interface VisageBuilderState {
   addCard: (visage: DBVisage, ink: string | null) => VisageBuildSlot | null;
   removeCard: (visageId: string, ink: string | null) => void;
   setMeta: (meta: Partial<Pick<VisageBuilderState, 'title' | 'description' | 'isPublished'>>) => void;
+  setBuildExceptions: (exceptions: string[]) => void;
+  toggleBuildException: (exceptionId: string) => void;
   setSourceMode: (m: CardSourceMode) => void;
   load: (b: {
     buildId: string | null;
@@ -40,6 +43,7 @@ interface VisageBuilderState {
     description: string;
     isPublished: boolean;
     loadout: VisageLoadout;
+    buildExceptions?: string[];
   }) => void;
   markSaved: (buildId: string, authorId: string) => void;
   /** Detach from the loaded build so the next save creates a new one */
@@ -54,6 +58,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   description: '',
   isPublished: true,
   loadout: emptyLoadout(),
+  buildExceptions: [],
   sourceMode: 'mine',
   dirty: false,
 
@@ -95,9 +100,17 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   },
 
   setMeta: (meta) => set({ ...meta, dirty: true }),
+  setBuildExceptions: (buildExceptions) => set({ buildExceptions, dirty: true }),
+  toggleBuildException: (exceptionId) =>
+    set((s) => ({
+      dirty: true,
+      buildExceptions: s.buildExceptions.includes(exceptionId)
+        ? s.buildExceptions.filter((id) => id !== exceptionId)
+        : [...s.buildExceptions, exceptionId],
+    })),
   setSourceMode: (sourceMode) => set({ sourceMode }),
 
-  load: (b) => set({ ...b, dirty: false }),
+  load: (b) => set({ ...b, buildExceptions: b.buildExceptions ?? [], dirty: false }),
   markSaved: (buildId, authorId) => set({ buildId, authorId, dirty: false }),
   detach: () => set({ buildId: null, authorId: null, dirty: true }),
   reset: () =>
@@ -108,6 +121,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
       description: '',
       isPublished: true,
       loadout: emptyLoadout(),
+      buildExceptions: [],
       dirty: false,
     }),
 }));

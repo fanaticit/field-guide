@@ -47,6 +47,7 @@ export interface SaveVisageBuildInput {
   description: string;
   isPublished: boolean;
   loadout: VisageLoadout;
+  buildExceptions?: string[];
 }
 
 export function useSaveVisageBuild() {
@@ -61,19 +62,27 @@ export function useSaveVisageBuild() {
         }
       }
 
-      const payload = {
+      const payload: Record<string, unknown> = {
         author_id: input.authorId,
         title: input.title.trim(),
         description: input.description.trim() || null,
         is_published: input.isPublished,
+        build_exceptions: input.buildExceptions ?? [],
         ...loadoutToColumns(input.loadout),
       };
-      const q = input.id
-        ? supabase.from('mho_visage_builds').update(payload).eq('id', input.id)
-        : supabase.from('mho_visage_builds').insert(payload);
-      const { data, error } = await q.select('id').single();
+      const runSave = (body: Record<string, unknown>) =>
+        input.id
+          ? supabase.from('mho_visage_builds').update(body).eq('id', input.id).select('id').single()
+          : supabase.from('mho_visage_builds').insert(body).select('id').single();
+
+      let { data, error } = await runSave(payload);
+      // Graceful fallback if the build_exceptions migration hasn't been applied yet
+      if (error && error.message?.includes('build_exceptions')) {
+        const { build_exceptions: _omit, ...fallback } = payload;
+        ({ data, error } = await runSave(fallback));
+      }
       if (error) throw error;
-      return data.id as string;
+      return data!.id as string;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] }),
   });

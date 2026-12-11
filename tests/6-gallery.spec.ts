@@ -287,5 +287,101 @@ test.describe('Gallery', () => {
       await expect(inkFilter.locator('option[value="might"]')).toHaveText('Ink of Might');
       await expect(inkFilter.locator('option[value="kushala_daoras_tempest"]')).toHaveText("Kushala Daora's Tempest");
     });
+
+    test('Build Planner: Proof of Mastery — Hunting Master I counts Core card as 2 for any ink', async ({ page }) => {
+      await page.goto('/armory/planner');
+      await expect(page.locator('[data-visage-slot="core"]')).toBeVisible();
+
+      const masteryCheckbox = page.getByRole('checkbox', { name: /Proof of Mastery.*Hunting Master I/i });
+      // Hidden before any Core card is equipped
+      await expect(masteryCheckbox).toHaveCount(0);
+
+      // 1) Kushala Daora's Tempest (1pc/2pc): 1 Core card + Hunting Master I → counts as 2 → BOTH 1pc & 2pc active!
+      await pickPlannerVisage(page, 'core', 'Kushala Daora');
+      await expect(masteryCheckbox).toBeVisible();
+      await expect(masteryCheckbox).not.toBeChecked();
+
+      const tempest = page.locator('[data-ink-set="kushala_daoras_tempest"]');
+      await expect(tempest.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+      await expect(tempest.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
+
+      await masteryCheckbox.check();
+      await expect(tempest.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+      await expect(tempest.locator('[data-threshold-pieces="1"]')).toHaveAttribute('data-achieved', 'true');
+      await expect(tempest.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
+
+      // 2) Ink of Might (2pc/4pc): 1 Core card alone counts as 2 → 2pc active immediately!
+      await pickPlannerVisage(page, 'core', 'Radiant Anjanath');
+      const might = page.locator('[data-ink-set="might"]');
+      const might2 = might.locator('[data-threshold-pieces="2"]');
+      const might4 = might.locator('[data-threshold-pieces="4"]');
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+      await expect(might2).toHaveAttribute('data-achieved', 'true');
+      await expect(might4).toHaveAttribute('data-achieved', 'false');
+
+      // 3) Add 2 more Might cards (3 cards, counts as 4) + 2 Flames cards → 4pc Might + 2pc Flames all active!
+      await pickPlannerVisage(page, 2, 'Kestodon');
+      await pickPlannerVisage(page, 3, 'Gastodon');
+      await pickPlannerVisage(page, 4, 'Rathian');
+      await pickPlannerVisage(page, 5, 'Ruger Aidal');
+
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
+      await expect(might2).toHaveAttribute('data-achieved', 'true');
+      await expect(might4).toHaveAttribute('data-achieved', 'true');
+      await expect(page.locator('[data-ink-set="flames"] [data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
+
+      // Uncheck → Might drops from 4 to 3 (4pc no longer achieved)
+      await masteryCheckbox.uncheck();
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(3);
+      await expect(might4).toHaveAttribute('data-achieved', 'false');
+    });
+
+    test('Visage Set Builder: Hunting Master I counts Core as 2 and Auto-fill populates slots 2–5', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/gallery/set');
+      await page.getByRole('button', { name: /Any/ }).click();
+
+      const masteryCheckbox = page.locator('input[type="checkbox"]:visible').first();
+      await expect(page.getByRole('checkbox', { name: /Proof of Mastery.*Hunting Master I/i })).toHaveCount(0);
+
+      // 1) Tempest in Core + Hunting Master I → counts as 2 → BOTH 1pc & 2pc active
+      await page.getByRole('button', { name: /^Tempest\b/ }).first().click();
+      await page.locator('#page-main').getByRole('button', { name: /^Kushala Daora\b/ }).first().click();
+      await expect(masteryCheckbox).toBeVisible();
+      await expect(masteryCheckbox).not.toBeChecked();
+
+      const tempestEffects = page.locator('[data-ink-set="kushala_daoras_tempest"]:visible').first();
+      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
+
+      await masteryCheckbox.check();
+      await expect(tempestEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
+
+      // 2) Clear, put Radiant Anjanath (Might) in Core → counts as 2 with Mastery I → 2pc active immediately
+      await page.getByRole('button', { name: 'Clear', exact: true }).click();
+      await page.getByRole('button', { name: /^Might\b/ }).first().click();
+      await page.locator('#page-main').getByRole('button', { name: /^Radiant Anjanath\b/ }).first().click();
+
+      const mightEffects = page.locator('[data-ink-set="might"]:visible').first();
+      const might2 = mightEffects.locator('[data-threshold-pieces="2"]');
+      const might4 = mightEffects.locator('[data-threshold-pieces="4"]');
+
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+      await expect(might2).toHaveAttribute('data-achieved', 'false');
+
+      await masteryCheckbox.check();
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+      await expect(might2).toHaveAttribute('data-achieved', 'true');
+      await expect(might4).toHaveAttribute('data-achieved', 'false');
+
+      // 3) Uncheck Mastery I and click Auto-fill Might → fills slots 2–5 and activates 4pc
+      await masteryCheckbox.uncheck();
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+
+      await page.locator('button:visible').filter({ hasText: /Auto-fill Might/i }).first().click();
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
+      await expect(might2).toHaveAttribute('data-achieved', 'true');
+      await expect(might4).toHaveAttribute('data-achieved', 'true');
+    });
   });
 });

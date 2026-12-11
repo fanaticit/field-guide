@@ -11,6 +11,7 @@ import type { CardCollectionEntry, VisageSet } from '../../hooks/useVisageSets';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import {
+  HUNTING_MASTER_EXCEPTION,
   VISAGE_POINT_CAP,
   canPlaceCard,
   getBuildability,
@@ -44,7 +45,12 @@ export default function VisageBuilderPanel({
   notice,
   onNotice,
 }: Props) {
-  const { loadout, sourceMode, setSlot, setSlotInk } = useVisageBuilderStore();
+  const { loadout, sourceMode, buildExceptions, setSlot, setSlotInk, toggleBuildException } = useVisageBuilderStore();
+  const hasHuntingMaster = buildExceptions.includes(HUNTING_MASTER_EXCEPTION);
+  const coreInk = loadout.core.visage
+    ? normalizeInk(loadout.core.ink ?? loadout.core.visage.ink_types?.[0])
+    : null;
+  const coreInkCfg = coreInk ? getInkConfig(coreInk) : null;
 
   const [openSlot, setOpenSlot] = useState<VisageBuildSlot | null>(null);
   const [inkPickSlot, setInkPickSlot] = useState<VisageBuildSlot | null>(null);
@@ -96,6 +102,73 @@ export default function VisageBuilderPanel({
     setFilterInk(ink);
     setSearch('');
     setInkPickSlot(null);
+  };
+
+  /**
+   * Fills slots 2–5 with cards of the given ink, keeping the Core card.
+   * Picks the highest point cards that still leave room for every remaining slot
+   * within the 12-point cap, and never uses the same monster twice.
+   */
+  const autoFillInk = (ink: string) => {
+    const coreVisage = loadout.core.visage;
+    if (!coreVisage) return;
+    const targetInk = normalizeInk(ink);
+    if (!targetInk) return;
+    const inkCfg = getInkConfig(targetInk);
+    const monsterKey = (v: DBVisage) => v.monster_id || v.name.toLowerCase();
+
+    const pool = visages
+      .filter((v) => !v.is_spoiler && v.status !== 'not_in_game' && v.id !== coreVisage.id)
+      .map((v) => ({
+        v,
+        cardInk: (v.ink_types.find((it) => normalizeInk(it) === targetInk) ?? null) as string | null,
+      }))
+      .filter((x): x is { v: DBVisage; cardInk: string } => Boolean(x.cardInk))
+      .filter((x) => !mineOnly || ownsCardInk(collectionMap, x.v.id, x.cardInk))
+      .filter((x) => monsterKey(x.v) !== monsterKey(coreVisage))
+      .sort((a, b) => b.v.points - a.v.points || a.v.name.localeCompare(b.v.name));
+
+    let budget = VISAGE_POINT_CAP - (coreVisage.points || 0);
+    const usedMonsters = new Set<string>([monsterKey(coreVisage)]);
+    const picks: { v: DBVisage; cardInk: string }[] = [];
+
+    for (let i = 0; i < 4; i++) {
+      const remainingAfter = 3 - i;
+      const available = pool.filter((x) => !usedMonsters.has(monsterKey(x.v)));
+      if (available.length === 0) break;
+      const minPts = Math.min(...available.map((x) => x.v.points));
+      const reserve = Math.min(remainingAfter, available.length - 1) * minPts;
+      const pick =
+        available.find((x) => x.v.points <= budget - reserve) ??
+        available.find((x) => x.v.points <= budget);
+      if (!pick) break;
+      picks.push(pick);
+      usedMonsters.add(monsterKey(pick.v));
+      budget -= pick.v.points;
+    }
+
+    ([2, 3, 4, 5] as const).forEach((slot, idx) => {
+      const p = picks[idx];
+      setSlot(slot, p ? p.v : null, p ? p.cardInk : null);
+    });
+    setOpenSlot(null);
+    setInkPickSlot(null);
+
+    if (picks.length === 0) {
+      onNotice(
+        mineOnly
+          ? `No ${inkCfg.shortName} cards in your collection to fill with.`
+          : `No ${inkCfg.shortName} cards available to fill with.`,
+      );
+    } else if (picks.length < 4) {
+      onNotice(
+        mineOnly
+          ? `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} from your collection could be added.`
+          : `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} fit within the ${VISAGE_POINT_CAP} point limit.`,
+      );
+    } else {
+      onNotice(null);
+    }
   };
 
   const renderSlot = (slot: VisageBuildSlot) => {
@@ -340,6 +413,35 @@ export default function VisageBuilderPanel({
         </div>
       </div>
 
+      {/* Auto-fill the 4 support slots with the Core card's ink (respects My Cards / Any) */}
+      {loadout.core.visage && coreInk && coreInkCfg && (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => autoFillInk(coreInk)}
+            title={
+              mineOnly
+                ? `Fill slots 2–5 with ${coreInkCfg.shortName} cards from your collection`
+                : `Fill slots 2–5 with the highest point ${coreInkCfg.shortName} cards`
+            }
+            className={cn(
+              'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all cursor-pointer hover:brightness-125',
+              coreInkCfg.bg,
+              coreInkCfg.text,
+              coreInkCfg.border,
+            )}
+          >
+            <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
+            <span className="text-left leading-tight">
+              Auto-fill {coreInkCfg.shortName}
+              <span className="block text-[8px] font-semibold normal-case opacity-80">
+                {mineOnly ? 'from My Cards' : 'from Any'}
+              </span>
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Core Inherent Effect — only for the first card (Core slot) */}
       {loadout.core.visage && (
         <div className="rounded-xl border border-rarity-5/40 bg-gradient-to-r from-rarity-5/15 via-rarity-5/5 to-mh-slate-900/60 p-2.5 shadow-sm space-y-1">
@@ -395,6 +497,40 @@ export default function VisageBuilderPanel({
         </div>
       )}
 
+      {/* Proof of Mastery — Hunting Master I toggle (shown once a Core card is equipped) */}
+      {(loadout.core.visage || hasHuntingMaster) && (
+        <label
+          className={cn(
+            'flex items-start gap-2 p-2 rounded-lg border transition-all cursor-pointer select-none',
+            hasHuntingMaster
+              ? 'border-rarity-5/50 bg-rarity-5/10 shadow-sm'
+              : 'border-mh-slate-700/70 bg-mh-slate-800/40 hover:border-mh-slate-600 hover:bg-mh-slate-800/60',
+          )}
+        >
+          <input
+            type="checkbox"
+            checked={hasHuntingMaster}
+            onChange={() => toggleBuildException(HUNTING_MASTER_EXCEPTION)}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-mh-slate-600 accent-amber-400 cursor-pointer"
+          />
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold text-white">
+                Proof of Mastery — Hunting Master I
+              </span>
+              {hasHuntingMaster && (
+                <span className="text-[9px] font-black uppercase tracking-wider px-1 rounded bg-rarity-5 text-black">
+                  Active
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] text-mh-slate-400 leading-snug">
+              Core slot card counts as 2 cards toward its Ink set bonus ({coreInkCfg?.name || 'Core'}).
+            </span>
+          </div>
+        </label>
+      )}
+
       {/* Effects (always on xl, collapsible below) */}
       <div className="border-t border-white/10 pt-2">
         <button
@@ -405,7 +541,14 @@ export default function VisageBuilderPanel({
           <ChevronDown size={14} className={cn('transition-transform', showEffects && 'rotate-180')} />
         </button>
         <div className={cn('mt-2 xl:mt-0', showEffects ? 'block' : 'hidden xl:block')}>
-          <VisageBuildEffects loadout={loadout} sets={sets} onAddForInk={openPickerForInk} />
+          <VisageBuildEffects
+            loadout={loadout}
+            sets={sets}
+            hasHuntingMaster={hasHuntingMaster}
+            onAddForInk={openPickerForInk}
+            onAutoFillInk={loadout.core.visage ? autoFillInk : undefined}
+            mineOnly={mineOnly}
+          />
         </div>
       </div>
     </div>

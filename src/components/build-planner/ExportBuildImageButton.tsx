@@ -91,30 +91,28 @@ export function ExportBuildImageButton() {
 
     // Ink set counts and bonuses, worked out the same way as the Visage panel
     const hasHuntingMaster = s.buildExceptions.includes('hunting_master_1');
-    const coreInkId = s.coreVisage ? getInkConfig(s.selectedInkTypes['core'] || s.coreVisage.ink_types[0]).id : null;
     const inkCounts = new Map<string, number>();
     (['core', 2, 3, 4, 5] as const).forEach((slot) => {
       const card = slot === 'core' ? s.coreVisage : s[`visage${slot}` as const];
       const ink = card ? normalizeInk(s.selectedInkTypes[String(slot)] || card.ink_types?.[0]) : null;
-      if (ink) inkCounts.set(ink, (inkCounts.get(ink) ?? 0) + 1);
+      if (ink) {
+        const weight = slot === 'core' && hasHuntingMaster ? 2 : 1;
+        inkCounts.set(ink, (inkCounts.get(ink) ?? 0) + weight);
+      }
     });
     const inkSets: ExportInkSet[] = Array.from(inkCounts.entries()).map(([ink, count]) => {
       const cfg = getInkConfig(ink);
-      const isCoreInk = cfg.id === coreInkId;
       const bonuses = resolveInkThresholds(ink, setBonusSkills);
       const maxPips = bonuses.length > 0 ? Math.max(...bonuses.map((b) => b.pieces)) : 4;
       return {
         ink: { name: cfg.name, icon: cfg.iconName.startsWith('/') ? cfg.iconName : null, color: solidInkColor(cfg.glowColor) },
         count,
         maxPips,
-        bonuses: bonuses.map(({ pieces, description }) => {
-          const mastery = isCoreInk && hasHuntingMaster && pieces === 4;
-          return {
-            label: mastery ? '3pc (Mastery I)' : `${pieces}pc`,
-            description: description ?? '',
-            achieved: count >= (mastery ? 3 : pieces),
-          };
-        }),
+        bonuses: bonuses.map(({ pieces, description }) => ({
+          label: `${pieces}pc`,
+          description: description ?? '',
+          achieved: count >= pieces,
+        })),
       };
     });
 

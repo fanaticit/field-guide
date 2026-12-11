@@ -167,6 +167,7 @@ export default function VisageSetBuilder() {
       description: loadedBuild.description ?? '',
       isPublished: loadedBuild.is_published,
       loadout: rowToLoadout(loadedBuild, visagesById),
+      buildExceptions: Array.isArray(loadedBuild.build_exceptions) ? loadedBuild.build_exceptions : [],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedBuild, visagesById]);
@@ -249,6 +250,7 @@ export default function VisageSetBuilder() {
     if (loadout[4].ink) updatedInks['4'] = loadout[4].ink;
     if (loadout[5].ink) updatedInks['5'] = loadout[5].ink;
     planner.setSelectedInkTypes(updatedInks);
+    planner.setBuildExceptions(builder.buildExceptions);
 
     if (!planner.title && builder.title) {
       planner.setTitle(builder.title);
@@ -285,6 +287,7 @@ export default function VisageSetBuilder() {
         description: builder.description.trim(),
         isPublished: builder.isPublished,
         loadout,
+        buildExceptions: builder.buildExceptions,
       });
       builder.markSaved(id, user.id);
       setIsJustSaved(true);
