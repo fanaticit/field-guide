@@ -139,7 +139,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                   <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">Close</button>
                   <button
                     type="button"
-                    onClick={() => navigate(result.projectId ? `/challenges?project=${encodeURIComponent(result.projectId)}` : '/challenges')}
+                    onClick={() => navigate(result.projectId ? `/challenges?project=${encodeURIComponent(result.projectId)}` : '/challenges?all=1')}
                     className="btn-mho-gold !px-3 !py-1.5 !text-sm"
                   >
                     {result.projectId ? 'Open project' : 'Open Challenges'} <ArrowRight size={14} />

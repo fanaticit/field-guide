@@ -149,6 +149,8 @@ export function SendToChallengesButton({
   const memberOf = current ? projects.filter((p) => p.items.some((i) => copyIds.has(i.challenge_id))) : [];
   // Project waiting for "use the same one / craft another"
   const [choosingFor, setChoosingFor] = useState<string | null>(null);
+  // Deep-link target for the "Open Challenges" link after adding
+  const [addedTarget, setAddedTarget] = useState<{ challengeId?: string; projectId?: string } | null>(null);
 
   const close = useCallback(() => {
     setPhase('closed');
@@ -158,6 +160,7 @@ export function SendToChallengesButton({
     setError(null);
     setMessage(null);
     setChoosingFor(null);
+    setAddedTarget(null);
   }, []);
 
   /** Make sure the challenge exists; returns it. */
@@ -175,7 +178,8 @@ export function SendToChallengesButton({
     setPhase('working');
     setError(null);
     try {
-      await ensureChallenge();
+      const c = await ensureChallenge();
+      setAddedTarget({ challengeId: c.id });
       setMessage('Added to Challenges');
       setPhase('added');
     } catch (err) {
@@ -193,6 +197,7 @@ export function SendToChallengesButton({
     try {
       const c = await ensureChallenge();
       await addToProject.mutateAsync({ project, challenges: [c] });
+      setAddedTarget({ projectId: project.id, challengeId: c.id });
       setMessage(`Added to Challenges and “${project.name}”`);
       setPhase('added');
     } catch (err) {
@@ -248,6 +253,7 @@ export function SendToChallengesButton({
       const project = await createProject.mutateAsync({ userId, name, sortOrder: projects.length });
       await addToProject.mutateAsync({ project, challenges: [c] });
       setCreating(false);
+      setAddedTarget({ projectId: project.id, challengeId: c.id });
       setMessage(`Added to Challenges and new project “${project.name}”`);
       setPhase('added');
     } catch (err) {
@@ -397,6 +403,16 @@ export function SendToChallengesButton({
   const seconds = Math.ceil(remaining / 1000);
   const counting = phase === 'countdown' || (phase === 'working' && !tracked);
   const listLocked = phase === 'working' || phase === 'added';
+  const addedHref = (() => {
+    const params = new URLSearchParams();
+    if (addedTarget?.projectId) params.set('project', addedTarget.projectId);
+    if (addedTarget?.challengeId) params.set('challenge', addedTarget.challengeId);
+    const qs = params.toString();
+    return qs ? `/challenges?${qs}` : '/challenges?all=1';
+  })();
+  const manageHref = current?.id
+    ? `/challenges?challenge=${encodeURIComponent(current.id)}`
+    : '/challenges?all=1';
 
   return (
     <>
@@ -444,7 +460,7 @@ export function SendToChallengesButton({
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300"><Check size={14} strokeWidth={3} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-emerald-200">{message}</p>
-                <Link to="/challenges" className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
+                <Link to={addedHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
                   Open Challenges <ArrowRight size={10} />
                 </Link>
               </div>
@@ -492,7 +508,7 @@ export function SendToChallengesButton({
                 <div>
                   <p className="text-xs font-bold text-white">In your Challenges</p>
                   {itemName && <p className="truncate text-[10px] text-sky-400" title={itemName}>{itemName}</p>}
-                  <Link to="/challenges" className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
+                  <Link to={manageHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
                     Open Challenges <ArrowRight size={10} />
                   </Link>
                 </div>

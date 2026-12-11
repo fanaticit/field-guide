@@ -162,7 +162,7 @@ export const INK_CARDS: CheckerCard[] = [
       unlockedSlots: 4,
       rating: { rank: "Superior", score: "85.3 / 100", detail: "Top 0.1%" },
       baseTiers: ["Tier 4/4 (10% chance)", "Tier 4/4 (10% chance)"],
-      baseVerdict: "High-Tier Base (Worth Upgrading & Sketching)",
+      baseVerdict: "Must Keep — Max-Tier Base Roll",
       resketch: { score: "85.3 / 100", percentile: "100.0%", chanceBetter: "0.00%", cost: "8x Unusual Brush", zenny: "32,000 Zenny", verdict: "🏆 God Roll — Do Not Resketch!" },
     },
   },

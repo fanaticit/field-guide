@@ -1583,21 +1583,31 @@ export default function HunterChallenges() {
     if (activeProjectId) setShowCollected(true);
   }, [activeProjectId]);
 
-  // ── Focus project: opened by default when the page loads without ?project ──
+  // ── Focus project: opened by default ONLY when arriving with no explicit target ──
+  // Deep links (?project=, ?challenge=, ?all=1) take precedence over the focus project.
   const setFocusProject = useSetFocusProject();
   const focusProject = projects.find((p) => p.is_focus) ?? null;
+  const focusId = searchParams.get('challenge');
+  const explicitAll = searchParams.has('all');
   const focusAppliedRef = useRef(false);
   useEffect(() => {
     if (focusAppliedRef.current || !projectsLoaded) return;
     focusAppliedRef.current = true; // only on arrival, so "All challenges" stays reachable
-    if (!activeProjectId && focusProject) {
+    const hasExplicitTarget = Boolean(activeProjectId || focusId || explicitAll);
+    if (!hasExplicitTarget && focusProject) {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.set('project', focusProject.id);
         return next;
       }, { replace: true });
+    } else if (explicitAll) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('all');
+        return next;
+      }, { replace: true });
     }
-  }, [projectsLoaded, activeProjectId, focusProject, setSearchParams]);
+  }, [projectsLoaded, activeProjectId, focusId, explicitAll, focusProject, setSearchParams]);
 
   const toggleFocus = (projectId: string) => {
     if (!user) return;
@@ -1671,8 +1681,7 @@ export default function HunterChallenges() {
       .map(({ rank: _rank, ...o }) => o);
   }, [activeProject, allChallenges, weaponsMap]);
 
-  // Deep link from the guides: /challenges?challenge=<id> selects that item's monster (or recruit)
-  const focusId = searchParams.get('challenge');
+  // Deep link from the guides: /challenges?challenge=<id> selects that item's monster (or recruit / item)
   useEffect(() => {
     if (!focusId || isLoading) return;
     const target = challenges.find((c) => c.id === focusId);
@@ -1683,7 +1692,9 @@ export default function HunterChallenges() {
       setSelection(
         isRecruitItem(target)
           ? { kind: 'recruit', value: target.id }
-          : { kind: 'monster', value: monsterName },
+          : isHuntItem(target) && monsterName
+            ? { kind: 'monster', value: monsterName }
+            : { kind: 'ids', value: target.id },
       );
     }
     setSearchParams((prev) => {

@@ -184,7 +184,7 @@ export function parseCheckerText(raw: string): CheckerReading {
     rating: { rank: lr ? titleCase(lr[1].replace(/ roll$/i, '')) : undefined, score: lr?.[2], detail: lr?.[3] },
     baseTiers,
     // Case-sensitive on purpose: the banner title is in normal case, the badge above it is in capitals.
-    baseVerdict: get(/\n(Fixed Elder Base Effects|High-Tier Base \(Worth Upgrading & Sketching\)|Weak Base Roll|Decent Base)\n/),
+    baseVerdict: get(/\n(Fixed Elder Base Effects|Must Keep — Max-Tier Base Roll|High-Tier Base \(Worth Upgrading & Sketching\)|Weak Base Roll|Decent Base)\n/),
     resketch: hasAnalysis
       ? {
           score: get(/Current Set Score\n([^\n]+)/i),

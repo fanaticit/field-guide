@@ -111,6 +111,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [doneHref, setDoneHref] = useState<string>('/challenges?all=1');
 
   // Every in-game card of this ink, with what its Superior copy can roll
   const inkCards = useMemo(() => {
@@ -163,6 +164,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
         })),
       });
       let projectNote = '';
+      let targetProjectId: string | null = null;
       if (projectId && res.challenges.length) {
         const project = projectId === NEW_PROJECT
           ? await createProject.mutateAsync({ userId, name: newProjectName.trim() || `${inkCfg.shortName} ${describeRollEffects(goal.effects, true)}`, sortOrder: projects.length })
@@ -170,9 +172,15 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
         if (project) {
           // The group is one item: its first card stands for it in the project
           await addToProject.mutateAsync({ project, challenges: res.challenges.slice(0, 1) });
+          targetProjectId = project.id;
           projectNote = ` and put in “${project.name}”`;
         }
       }
+      const params = new URLSearchParams();
+      if (targetProjectId) params.set('project', targetProjectId);
+      if (res.challenges[0]?.id) params.set('challenge', res.challenges[0].id);
+      const qs = params.toString();
+      setDoneHref(qs ? `/challenges?${qs}` : '/challenges?all=1');
       const total = res.added + res.updated;
       setDone(total
         ? `Added one challenge covering ${total} card${total === 1 ? '' : 's'}${res.updated ? ` (${res.updated} already being rolled moved into it)` : ''}${projectNote}. Finding the roll on any of them completes it.`
@@ -219,7 +227,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
               <Check size={14} className="mt-0.5 shrink-0" /> {done}
             </p>
             <div className="flex gap-2">
-              <a href="/challenges" className="btn-mho-panel flex-1 !py-2 !text-xs font-bold text-center">Open Challenges</a>
+              <a href={doneHref} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold text-center">Open Challenges</a>
               <button type="button" onClick={onClose} className="btn-mho-gold flex-1 !py-2 !text-xs font-bold">Done</button>
             </div>
           </div>
