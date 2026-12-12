@@ -61,7 +61,7 @@ interface AdventurerCardProps {
   challengeActions?: AdventurerChallengeActions;
   onClick?: () => void;
   onSelectWeapon?: (weaponType: string) => void;
-  /** Favourite gifts shown as small icons for quick reference */
+  /** Best & second-best bond gifts shown as small icons for quick reference */
   favouriteGifts?: FavouriteGift[];
   /** Share of hunters who own this adventurer and how far they've raised it */
   communityStat?: AdventurerCommunityEntry;
@@ -286,7 +286,7 @@ export default function AdventurerCard({
             </span>
           </div>
 
-          {/* Favourite gifts: icons only (hover for name and bond) */}
+          {/* Best & second-best bond gifts: icons only (hover for name and bond) */}
           <FavouriteGiftIcons gifts={favouriteGifts} size="sm" />
 
           {/* Community: how many hunters own this adventurer and their average insight */}

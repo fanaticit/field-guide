@@ -20,12 +20,15 @@ import { useToolState } from '../../hooks/useToolState';
 import { useAdminMonsters } from '../../hooks/useAdminMonsters';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
 import { useUserVisageCollection } from '../../hooks/useVisageSets';
-import { useHunterChallenges } from '../../hooks/useHunterChallenges';
-import { useUserMonsterStudy } from '../../hooks/useUserMonsterStudy';
+import { useHunterChallenges, isVisageRollChallenge, type HunterChallenge } from '../../hooks/useHunterChallenges';
+import { useArmourSetUpgrades } from '../../hooks/useArmourPieces';
+import { useWeaponUpgradeSteps } from '../../hooks/useChallengeProjects';
+import { getChallengeRequiredMaterials, type GearMaterialRequirement } from '../../data/core/gear-materials';
+import { useUserMonsterStudy, type StandardStudyKey } from '../../hooks/useUserMonsterStudy';
 import { buildJourneyPath } from '../../hooks/useInvestigationJourney';
 import { useAuthStore } from '../../store/authStore';
 import type { VisageRarity } from '../../data/schemas/visage';
-import { MonsterInfoContext, VISAGE_RARITY_ORDER, type MonsterInfo, type VisageOwnership } from '../../features/seasonal/monsterInfoContext';
+import { MonsterInfoContext, VISAGE_RARITY_ORDER, type ChallengeCornerIcon, type MonsterInfo, type VisageOwnership } from '../../features/seasonal/monsterInfoContext';
 import {
   DIFFICULTIES,
   MAX_HELD,
@@ -61,6 +64,20 @@ import type { MonsterModalTab } from '../investigation-notes/MonsterModal';
 const MonsterModal = lazy(() => import('../investigation-notes/MonsterModal'));
 
 const INTRO_KEY = 'fg-seasonal-objectives-intro-hidden';
+
+/** Study tasks in the order the monster page lists them (labels match study challenges' notes) */
+const STUDY_TASKS: { key: StandardStudyKey; label: string; icon?: string }[] = [
+  { key: 'unlocked', label: 'Unlocked', icon: '/img/ui/lock.png' },
+  { key: 'first_field_hunt', label: 'Hunt in field for the first time' },
+  { key: 'photo_taken', label: 'Photo Taken', icon: '/img/ui/camera.png' },
+  { key: 'witnessed_behavior', label: 'Witness ecological behavior', icon: '/img/ui/eye.png' },
+  { key: 'hunted_10_plus', label: 'Hunted 10+' },
+  { key: 'miniature_crown', label: 'Miniature Gold Crown', icon: '/img/ui/Crown_Miniature_Gold.png' },
+  { key: 'giant_crown', label: 'Giant Gold Crown', icon: '/img/ui/Crown_Giant_Gold.png' },
+  { key: 'finished', label: 'Finished', icon: '/img/ui/my_challenges_selected.png' },
+];
+/** Shown in place of the Weapon / Armour icon when its next step needs a tail */
+const TAIL_ICON = '/images/gifts/ItemIcon_DragonTail.png';
 const VIEW_KEY = 'fg-seasonal-objectives-view';
 const DIFF_STYLE = [
   '',
@@ -373,10 +390,117 @@ export default function SeasonalObjectives() {
     return out;
   }, [idx, dbVisages, collectionMap]);
 
+  // Which monster a challenge belongs to (directly, through one of its Visage Cards, or by name)
+  const challengeMonster = useMemo(() => {
+    const visageMonster = new Map(dbVisages.map((v) => [v.id, v.monster_id]));
+    const idByName = new Map(allMonsters.map((m) => [m.name.toLowerCase().trim(), m.id]));
+    return (c: HunterChallenge): string | null => {
+      let mid: string | null = c.monster_id;
+      const visageId = c.visage_id ?? c.roll_visage_id ?? null;
+      if (!mid && visageId) mid = visageMonster.get(visageId) ?? null;
+      if (!mid && c.monster_name) mid = idByName.get(c.monster_name.toLowerCase().trim()) ?? null;
+      return mid;
+    };
+  }, [dbVisages, allMonsters]);
+
+  // Materials for each tracked weapon / armour piece's next step (to spot tails)
+  const activeChallenges = useMemo(
+    () => hunterChallenges.filter((c) => c.status !== 'completed' && c.status !== 'abandoned'),
+    [hunterChallenges],
+  );
+  const armourPieceIds = useMemo(
+    () => [...new Set(activeChallenges.map((c) => c.armour_piece_id).filter((x): x is string => Boolean(x)))],
+    [activeChallenges],
+  );
+  const weaponIds = useMemo(
+    () => [...new Set(activeChallenges.map((c) => c.weapon_id).filter((x): x is string => Boolean(x)))],
+    [activeChallenges],
+  );
+  const { data: armourUpgrades = [] } = useArmourSetUpgrades(armourPieceIds);
+  const { data: weaponSteps } = useWeaponUpgradeSteps(weaponIds);
+  const armourUpgradesMap = useMemo(() => {
+    const map = new Map<string, Map<number, GearMaterialRequirement[]>>();
+    for (const u of armourUpgrades) {
+      if (!map.has(u.armour_piece_id)) map.set(u.armour_piece_id, new Map());
+      map.get(u.armour_piece_id)!.set(u.rarity, u.materials || []);
+    }
+    return map;
+  }, [armourUpgrades]);
+  const weaponUpgradesMap = useMemo(() => {
+    const map = new Map<string, Map<number, GearMaterialRequirement[]>>();
+    for (const [id, steps] of weaponSteps ?? []) map.set(id, new Map([...steps].map(([r, st]) => [r, st.materials])));
+    return map;
+  }, [weaponSteps]);
+
+  // Corner icons per monster: Visage, Weapon, Armour (tail icon if the next step needs a tail), then study tasks
+  const challengeIconsByMonster = useMemo(() => {
+    type Gear = { names: string[]; tail: string | null };
+    const per = new Map<string, { visage: string[]; weapon: Gear | null; armour: Gear | null; study: { order: number; icon: ChallengeCornerIcon }[] }>();
+    const entry = (mid: string) => {
+      if (!per.has(mid)) per.set(mid, { visage: [], weapon: null, armour: null, study: [] });
+      return per.get(mid)!;
+    };
+    const addGear = (g: Gear | null, c: HunterChallenge): Gear => {
+      const out = g ?? { names: [], tail: null };
+      if (c.set_name) out.names.push(c.set_name);
+      if (!out.tail) {
+        const mats = getChallengeRequiredMaterials(c, armourUpgradesMap, weaponUpgradesMap);
+        out.tail = mats.find((m) => /\btail/i.test(m.item))?.item ?? null;
+      }
+      return out;
+    };
+    for (const c of activeChallenges) {
+      const mid = challengeMonster(c);
+      if (!mid) continue;
+      const e = entry(mid);
+      if (c.challenge_type === 'visage_set' || isVisageRollChallenge(c)) {
+        e.visage.push(isVisageRollChallenge(c) ? 'reroll' : 'collect');
+      } else if (c.challenge_type === 'weapon' || (c.weapon_id && c.challenge_type !== 'full_build')) {
+        e.weapon = addGear(e.weapon, c);
+      } else if (c.challenge_type === 'armour_piece' || (c.armour_piece_id && c.challenge_type !== 'full_build')) {
+        e.armour = addGear(e.armour, c);
+      } else if (c.challenge_type === 'monster' && c.notes) {
+        const label = c.notes.trim();
+        const study = studyMap[mid];
+        const std = STUDY_TASKS.findIndex((t) => t.label.toLowerCase() === label.toLowerCase());
+        if (std >= 0) {
+          const t = STUDY_TASKS[std];
+          if (study?.[t.key]) continue; // already done on the monster page
+          e.study.push({ order: std, icon: { key: `study-${t.key}`, label: `Study: ${t.label}`, icon: t.icon, tab: 'study' } });
+        } else {
+          const ci = study?.custom_tasks.findIndex((t) => t.label.trim().toLowerCase() === label.toLowerCase()) ?? -1;
+          if (ci >= 0 && study!.custom_tasks[ci].completed) continue;
+          e.study.push({
+            order: STUDY_TASKS.length + (ci >= 0 ? ci : 99),
+            icon: { key: `study-custom-${label}`, label: `Study: ${label}`, icon: '/img/ui/my_challenges.png', tab: 'study' },
+          });
+        }
+      }
+    }
+    const gearIcon = (kind: 'Weapon' | 'Armour', g: Gear, icon: string): ChallengeCornerIcon => {
+      const what = g.names.length ? `${kind} (${[...new Set(g.names)].join(', ')})` : kind;
+      return g.tail
+        ? { key: kind, label: `${what} needs ${g.tail}`, icon: TAIL_ICON, tab: 'challenges' }
+        : { key: kind, label: what, icon, tab: 'challenges', fullSize: kind === 'Armour' };
+    };
+    const out = new Map<string, ChallengeCornerIcon[]>();
+    for (const [mid, e] of per) {
+      const list: ChallengeCornerIcon[] = [];
+      if (e.visage.length) {
+        const kinds = [...new Set(e.visage)];
+        list.push({ key: 'Visage', label: `Visage Card (${kinds.map((k) => (k === 'reroll' ? 'reroll' : 'collect')).join(' + ')})`, icon: '/img/ui/Visage%20Icon.png', tab: 'challenges', fullSize: true });
+      }
+      if (e.weapon) list.push(gearIcon('Weapon', e.weapon, '/img/ui/weapons.png'));
+      if (e.armour) list.push(gearIcon('Armour', e.armour, '/img/ui/Equipment%20Icon.png'));
+      list.push(...e.study.sort((a, b) => a.order - b.order).map((x) => x.icon));
+      if (list.length) out.set(mid, list.slice(0, 3));
+    }
+    return out;
+  }, [activeChallenges, challengeMonster, studyMap, armourUpgradesMap, weaponUpgradesMap]);
+
   // Active challenges per monster (directly, or through one of its Visage Cards)
   const challengesByMonster = useMemo(() => {
     const out = new Map<string, string[]>();
-    const visageMonster = new Map(dbVisages.map((v) => [v.id, v.monster_id]));
     const typeName: Record<string, string> = {
       armour_piece: 'Armour',
       weapon: 'Weapon',
@@ -384,20 +508,16 @@ export default function SeasonalObjectives() {
       visage_roll: 'Visage Roll',
       full_build: 'Build',
     };
-    const idByName = new Map(allMonsters.map((m) => [m.name.toLowerCase().trim(), m.id]));
-    for (const c of hunterChallenges) {
+    for (const c of activeChallenges) {
       // Same rules as the monster window's Challenges tab (study challenges live on its Study tab)
       if (c.challenge_type === 'monster') continue;
-      if (c.status === 'completed' || c.status === 'abandoned') continue;
-      let mid: string | null = c.monster_id;
-      if (!mid && c.visage_id) mid = visageMonster.get(c.visage_id) ?? null;
-      if (!mid && c.monster_name) mid = idByName.get(c.monster_name.toLowerCase().trim()) ?? null;
+      const mid = challengeMonster(c);
       if (!mid) continue;
       const what = c.set_name ? `${typeName[c.challenge_type] ?? 'Challenge'} (${c.set_name})` : typeName[c.challenge_type] ?? 'Challenge';
       out.set(mid, [...(out.get(mid) ?? []), what]);
     }
     return out;
-  }, [hunterChallenges, dbVisages, allMonsters]);
+  }, [activeChallenges, challengeMonster]);
 
   // The monster to study next for the Investigation Journey (same rule as the Monsters page)
   const journeyMonsterId = useMemo(() => {
@@ -435,9 +555,10 @@ export default function SeasonalObjectives() {
       trackVisage: Boolean(options.trackVisage),
       visage: (id) => (options.trackVisage ? visageByMonster.get(id) ?? null : null),
       challenges: (id) => (options.trackChallenges ? challengesByMonster.get(id) ?? [] : []),
+      challengeIcons: (id) => (options.trackChallenges ? challengeIconsByMonster.get(id) ?? [] : []),
       journeyNext: (id) => Boolean(options.trackJourney) && id === journeyMonsterId,
     }),
-    [fullMonsters, visageByMonster, challengesByMonster, journeyMonsterId, options],
+    [fullMonsters, visageByMonster, challengesByMonster, challengeIconsByMonster, journeyMonsterId, options],
   );
 
   const targetsByUid = useMemo(() => {

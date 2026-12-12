@@ -131,27 +131,42 @@ export function useAdventurerGifts(adventurerId: string | null | undefined) {
   });
 }
 
-/** A favourite gift, for the quick-reference icons */
+/** A top bond gift, for the quick-reference icons on cards and the details panel */
 export interface FavouriteGift {
   gift_id: string;
   name: string;
   icon: string | null;
+  preference: AdventurerGiftRow['preference'];
   bond_gained: number;
   multiplier: number;
 }
 
-/** Every adventurer's favourite gifts in one request, keyed by adventurer id (best bond first). */
+/** Keep gifts in the top `maxTiers` distinct positive bond_gained point tiers (preserves input order). */
+export function selectTopBondGifts<T extends { bond_gained: number }>(gifts: T[], maxTiers = 2): T[] {
+  const tiers = Array.from(new Set(gifts.map((g) => g.bond_gained).filter((b) => b > 0)))
+    .sort((a, b) => b - a)
+    .slice(0, maxTiers);
+  if (tiers.length === 0) return [];
+  const allowed = new Set(tiers);
+  return gifts.filter((g) => allowed.has(g.bond_gained));
+}
+
+/** Every adventurer's best and second-best bond gifts in one request, keyed by adventurer id (best bond first). */
 export function useAllFavouriteGifts() {
   return useQuery({
-    queryKey: ['adventurer-favourite-gifts'],
+    queryKey: ['adventurer-top-gifts'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('adventurer_gift_preferences')
-        .select('adventurer_id, gift_id, multiplier, bond_gained, gift:adventurer_gift_items(name, icon, sort_order)')
-        .eq('preference', 'favourite');
+        .select('adventurer_id, gift_id, preference, multiplier, bond_gained, gift:adventurer_gift_items(name, icon, sort_order)')
+        .order('bond_gained', { ascending: false });
       if (error) throw error;
       type Row = {
-        adventurer_id: string; gift_id: string; multiplier: number; bond_gained: number;
+        adventurer_id: string;
+        gift_id: string;
+        preference: AdventurerGiftRow['preference'];
+        multiplier: number;
+        bond_gained: number;
         gift: { name: string; icon: string | null; sort_order: number } | null;
       };
       const byAdventurer = new Map<string, (FavouriteGift & { sort_order: number })[]>();
@@ -159,15 +174,20 @@ export function useAllFavouriteGifts() {
         if (!r.gift) continue;
         const list = byAdventurer.get(r.adventurer_id) ?? [];
         list.push({
-          gift_id: r.gift_id, name: r.gift.name, icon: r.gift.icon,
-          bond_gained: r.bond_gained, multiplier: r.multiplier, sort_order: r.gift.sort_order,
+          gift_id: r.gift_id,
+          name: r.gift.name,
+          icon: r.gift.icon,
+          preference: r.preference,
+          bond_gained: r.bond_gained,
+          multiplier: r.multiplier,
+          sort_order: r.gift.sort_order,
         });
         byAdventurer.set(r.adventurer_id, list);
       }
       const result = new Map<string, FavouriteGift[]>();
       for (const [id, list] of byAdventurer) {
         list.sort((a, b) => b.bond_gained - a.bond_gained || a.sort_order - b.sort_order);
-        result.set(id, list.map(({ sort_order: _s, ...g }) => g));
+        result.set(id, selectTopBondGifts(list, 2).map(({ sort_order: _s, ...g }) => g));
       }
       return result;
     },

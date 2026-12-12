@@ -17,7 +17,7 @@ const PREFERENCE_LABEL: Record<AdventurerGiftRow['preference'], string> = {
   disliked: 'Disliked',
 };
 
-function giftTheme(g: AdventurerGiftRow): 'superior' | 'epic' | 'rare' | 'fine' {
+function giftTheme(g: Pick<AdventurerGiftRow, 'bond_gained' | 'preference'>): 'superior' | 'epic' | 'rare' | 'fine' {
   if (g.bond_gained >= BEST_BOND) return 'superior';
   if (g.preference === 'favourite') return 'epic';
   if (g.preference === 'neutral') return 'rare';
@@ -62,15 +62,15 @@ export function RecommendIcon({ className }: { className?: string }) {
 function SmallGiftIcon({ gift, size }: { gift: FavouriteGift; size: 'sm' | 'md' }) {
   const [failed, setFailed] = useState(false);
   const box = size === 'sm' ? 'h-6 w-6' : 'h-9 w-9';
-  const label = `${gift.name} · +${gift.bond_gained.toLocaleString()} bond`;
-  const best = gift.bond_gained >= BEST_BOND;
+  const label = `${gift.name} · +${gift.bond_gained.toLocaleString()} bond (${PREFERENCE_LABEL[gift.preference]})`;
+  const theme = giftTheme(gift);
   return (
     <span
       title={label}
       className={cn(
         box,
         'relative inline-flex shrink-0 items-center justify-center rounded-md border p-0.5',
-        best ? 'rarity-theme-superior' : 'rarity-theme-epic',
+        `rarity-theme-${theme}`,
         'border-[var(--border-rarity-current)] bg-[var(--bg-rarity-current)]',
       )}
     >
@@ -83,11 +83,11 @@ function SmallGiftIcon({ gift, size }: { gift: FavouriteGift; size: 'sm' | 'md' 
   );
 }
 
-/** A row of favourite-gift icons (best bond first). `size="sm"` for cards, `"md"` for the details panel. */
+/** A row of top bond-gift icons (best & second-best bond tiers, highest first). `size="sm"` for cards, `"md"` for the details panel. */
 export function FavouriteGiftIcons({ gifts, size = 'sm', className }: { gifts: FavouriteGift[]; size?: 'sm' | 'md'; className?: string }) {
   if (!gifts.length) return null;
   return (
-    <div className={cn('flex flex-wrap items-center gap-1', className)} aria-label="Favourite gifts">
+    <div className={cn('flex flex-wrap items-center gap-1', className)} aria-label="Best bond gifts">
       {gifts.map((g) => (
         <SmallGiftIcon key={g.gift_id} gift={g} size={size} />
       ))}

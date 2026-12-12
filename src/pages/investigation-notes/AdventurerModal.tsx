@@ -27,7 +27,7 @@ import {
 import { WEAPON_TYPES } from '../../data/core/weapon-types';
 import type { HunterChallenge } from '../../hooks/useHunterChallenges';
 import { cn } from '../../lib/utils';
-import { useAdventurerGifts, useAdventurerSkills, type FavouriteGift } from '../../hooks/useAdminAdventurers';
+import { selectTopBondGifts, useAdventurerGifts, useAdventurerSkills, type FavouriteGift } from '../../hooks/useAdminAdventurers';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
 import { InsightPill, InsightRow } from './AdventurerInsight';
@@ -86,14 +86,15 @@ export default function AdventurerModal({
   const [backgroundError, setBackgroundError] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const { data: skills = [] } = useAdventurerSkills(open ? adventurer?.id : null);
-  // Same request the Bond Gifts table uses (shared cache), filtered to favourites for the quick reference.
+  // Same request the Bond Gifts table uses (shared cache), keeping the best and second-best point options.
   const { data: gifts = [] } = useAdventurerGifts(open ? adventurer?.id : null);
   // With insight data, large screens get a wide two-column profile: details left, Insights right
   const { data: insightSets = [] } = useAdventurerInsights(open ? adventurer?.id : null);
   const hasInsights = insightSets.some((s) => s.insights.length > 0);
-  const favouriteGifts: FavouriteGift[] = gifts
-    .filter((g) => g.preference === 'favourite')
-    .map(({ gift_id, name, icon, bond_gained, multiplier }) => ({ gift_id, name, icon, bond_gained, multiplier }));
+  const topGifts: FavouriteGift[] = selectTopBondGifts(gifts, 2)
+    .map(({ gift_id, name, icon, preference, bond_gained, multiplier }) => ({
+      gift_id, name, icon, preference, bond_gained, multiplier,
+    }));
   const { data: allWeaponTypes = [] } = useAdminWeaponTypes({ isActive: true });
 
   const availableWeaponTypes = useMemo(() => {
@@ -313,14 +314,14 @@ export default function AdventurerModal({
                 </p>
               )}
 
-              {/* Favourite gifts — highlighted on the character sheet for quick reference */}
-              {favouriteGifts.length > 0 && (
+              {/* Best bond gifts — highlighted on the character sheet for quick reference */}
+              {topGifts.length > 0 && (
                 <div className="mt-2.5">
                   <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-mh-gold-300">
                     <img src="/img/ui/Common_Icon_Recommend1.png" alt="" className="h-4 w-4 object-contain" />
-                    <span>Favourite Gifts</span>
+                    <span>Best Gifts</span>
                   </div>
-                  <FavouriteGiftIcons gifts={favouriteGifts} size="md" />
+                  <FavouriteGiftIcons gifts={topGifts} size="md" />
                 </div>
               )}
 

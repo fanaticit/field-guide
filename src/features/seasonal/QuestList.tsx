@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { AlertTriangle, Check, CheckCheck, Copy } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { ROMAN, speciesLabel, weaponLabel, type AreaSection, type HuntGroup, type MonsterLite, type Resolved } from './objectivesLogic';
-import { ChallengeBadge, JourneyBadge, TargetCard, WeaknessChips } from './monsterInfo';
+import { MonsterBadges, TargetCard, WeaknessChips } from './monsterInfo';
 import { useMonsterInfo } from './monsterInfoContext';
 
 const OBJECTIVE_ICON = '/img/ui/Objective.png';
@@ -55,8 +55,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, onDone }: {
           >
             <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={item.monster.name} className="h-12 w-12 object-contain" draggable={false} />
           </button>
-          <ChallengeBadge monsterId={item.monster.id} className="-right-1 -top-1 h-5 w-5 p-0.5" />
-          <JourneyBadge monsterId={item.monster.id} className="-bottom-1 -left-1 h-5 w-5 p-0.5" />
+          <MonsterBadges monsterId={item.monster.id} />
         </div>
       ) : (
         <img src={OBJECTIVE_ICON} alt="" className="h-12 w-12 shrink-0 object-contain" draggable={false} />

@@ -1,4 +1,6 @@
 // Weakness chips (Free Hunt rows) and Visage Card rarity tags (Field targets).
+import type { CSSProperties } from 'react';
+import { Crosshair } from 'lucide-react';
 import ElementIcon from '../../components/ElementIcon';
 import { Link } from 'react-router';
 import VisageIcon from '../../components/visage/VisageIcon';
@@ -46,32 +48,8 @@ export function WeaknessChips({ monsterId }: { monsterId: string }) {
 
 export const JOURNEY_LINK = '/challenges/monsters?journey=1';
 
-/** Challenges icon: the hunter has an active challenge for this monster — click to open the Challenges tab */
-export function ChallengeBadge({ monsterId, className }: { monsterId: string; className?: string }) {
-  const { challenges, open } = useMonsterInfo();
-  const list = challenges(monsterId);
-  if (list.length === 0) return null;
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        open(monsterId, 'challenges');
-      }}
-      className={cn(
-        'absolute z-20 flex items-center justify-center rounded-full bg-black/75 ring-1 ring-white/30 transition-transform hover:scale-125 hover:ring-mh-gold-400',
-        className,
-      )}
-      title={`In your Challenges: ${list.join(', ')} — click to view`}
-      aria-label={`View Challenges for this monster: ${list.join(', ')}`}
-    >
-      <img src="/img/ui/Challenge%20Icon.png" alt="" className="h-full w-full object-contain" draggable={false} />
-    </button>
-  );
-}
-
 /** Investigation Journey icon: links to the Monsters page with the journey path on */
-export function JourneyBadge({ monsterId, className }: { monsterId: string; className?: string }) {
+export function JourneyBadge({ monsterId, className, style }: { monsterId: string; className?: string; style?: CSSProperties }) {
   const next = useMonsterInfo().journeyNext(monsterId);
   if (!next) return null;
   return (
@@ -80,10 +58,60 @@ export function JourneyBadge({ monsterId, className }: { monsterId: string; clas
       title="Investigation Challenge Monster"
       aria-label="Investigation Challenge Monster: open the Investigation Journey on the Monsters page"
       onClick={(e) => e.stopPropagation()}
-      className={cn('absolute z-20 flex items-center justify-center rounded-full bg-black/75 ring-1 ring-amber-300/70 transition-transform hover:scale-125', className)}
+      style={style}
+      className={cn('absolute z-20 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform hover:scale-125', className)}
     >
       <img src="/img/ui/monster.png" alt="" className="h-full w-full object-contain" draggable={false} />
     </Link>
+  );
+}
+
+/** Challenge icon corners: top-left, bottom-left, bottom-right (pushed a third of the way out so the monster stays visible) */
+const CORNERS = [
+  'left-0 top-0 -translate-x-1/3 -translate-y-1/3',
+  'bottom-0 left-0 -translate-x-1/3 translate-y-1/3',
+  'bottom-0 right-0 translate-x-1/3 translate-y-1/3',
+];
+
+/**
+ * Badges round a monster icon (parent must be `relative`):
+ *   top-right   — Investigation Journey badge, only on the monster to study next
+ *   other three — up to 3 challenge icons (Visage, Weapon, Armour, then study tasks; a tail item replaces gear).
+ *                 No backing circle; Visage and Armour art fills its box so stays at `size`, the rest are 1.6× bigger.
+ */
+export function MonsterBadges({ monsterId, size = 20 }: { monsterId: string; size?: number }) {
+  const { challengeIcons, open } = useMonsterInfo();
+  const icons = challengeIcons(monsterId).slice(0, CORNERS.length);
+  return (
+    <>
+      <JourneyBadge monsterId={monsterId} className="-right-1 -top-1 p-0.5" style={{ width: size, height: size }} />
+      {icons.map((ic, i) => {
+        const px = ic.fullSize ? size : Math.round(size * 1.6);
+        return (
+          <button
+            key={ic.key}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              open(monsterId, ic.tab);
+            }}
+            title={`${ic.label} — click to view`}
+            aria-label={ic.label}
+            style={{ width: px, height: px }}
+            className={cn(
+              'absolute z-20 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform hover:scale-125',
+              CORNERS[i],
+            )}
+          >
+            {ic.icon ? (
+              <img src={ic.icon} alt="" className="h-full w-full object-contain" draggable={false} />
+            ) : (
+              <Crosshair className="h-full w-full text-white" />
+            )}
+          </button>
+        );
+      })}
+    </>
   );
 }
 
@@ -92,7 +120,7 @@ export function JourneyBadge({ monsterId, className }: { monsterId: string; clas
  *   Track Visage Collection on:  its Visage Card in the rarity you own (greyed out if not collected);
  *                                tap → the monster window's Visage tab.
  *   Off:                         just the monster icon; tap → the monster (Challenges tab if tracking them).
- * Badges: Challenges (top right), Investigation Journey (bottom left) — each only when that option is on.
+ * Badges: see MonsterBadges — each only when that option is on.
  */
 export function TargetCard({ monster }: { monster: MonsterLite }) {
   const { open, openMonster, trackVisage, visage, challenges } = useMonsterInfo();
@@ -119,8 +147,7 @@ export function TargetCard({ monster }: { monster: MonsterLite }) {
           <img src={monster.icon ?? undefined} alt={monster.name} className="aspect-square w-full object-contain" draggable={false} />
         )}
       </button>
-      <ChallengeBadge monsterId={monster.id} className="-right-1 -top-1 h-5 w-5 p-0.5" />
-      <JourneyBadge monsterId={monster.id} className="-bottom-1 -left-1 h-5 w-5 p-0.5" />
+      <MonsterBadges monsterId={monster.id} size={18} />
     </div>
   );
 }

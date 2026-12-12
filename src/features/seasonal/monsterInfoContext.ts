@@ -15,6 +15,19 @@ export interface VisageOwnership {
   detail: string;
 }
 
+/** One icon in a monster's challenge corners (top-left, bottom-left, bottom-right) */
+export interface ChallengeCornerIcon {
+  key: string;
+  /** Tooltip, e.g. "Weapon (Flame Blade) needs Rathalos Tail II" */
+  label: string;
+  /** Image path; omitted → crosshair icon (Hunt tasks have no image) */
+  icon?: string;
+  /** Monster window tab to open on click */
+  tab: MonsterModalTab;
+  /** Artwork already fills its box (Visage, Armour): shown at normal size; other icons are drawn twice as big */
+  fullSize?: boolean;
+}
+
 export interface MonsterInfo {
   open: (monsterId: string, tab?: MonsterModalTab) => void;
   /** Tap on a monster icon: Challenges tab if tracking challenges and it has some, otherwise just the monster */
@@ -25,6 +38,8 @@ export interface MonsterInfo {
   visage: (monsterId: string) => VisageOwnership | null;
   /** The hunter's active challenges linked to this monster (gear, visage, study…) */
   challenges: (monsterId: string) => string[];
+  /** Up to 3 icons for the hunter's challenges on this monster: Visage, Weapon, Armour, then study tasks */
+  challengeIcons: (monsterId: string) => ChallengeCornerIcon[];
   /** This is the monster the hunter needs to study next for the Investigation Journey */
   journeyNext: (monsterId: string) => boolean;
 }
@@ -36,6 +51,7 @@ export const MonsterInfoContext = createContext<MonsterInfo>({
   weaknesses: () => [],
   visage: () => null,
   challenges: () => [],
+  challengeIcons: () => [],
   journeyNext: () => false,
 });
 
