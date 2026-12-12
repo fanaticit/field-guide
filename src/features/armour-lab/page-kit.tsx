@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Plumbing shared by the armour v2 / v3 / v4 pages: data, the build
+// Plumbing for the armour page: data, the build
 // totals at my rarity, what a rarity change did, shared links,
 // the piece popup and sign-in for challenge tracking.
 // ─────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ import { computeBuild, decodeBuild, diffBuilds, encodeBuild, type LabBuild, type
 import { useArmourLabStore } from './store';
 import { useArmourLabData } from './useArmourLabData';
 import { plannerArmour, useSendToPlanner, useTrackPiece } from './hooks';
-import { LabStatus, VersionNav, useStickyFriendlyRoot } from './ui';
+import { LabStatus, useStickyFriendlyRoot } from './ui';
 import { PieceActions, PieceInspector } from './inspector';
 
 export interface RarityChange {
@@ -176,10 +176,9 @@ export function LabOverlays({ lab }: { lab: LabPage }) {
   );
 }
 
-export function LabLoading({ lab, path }: { lab: LabPage; path: string }) {
+export function LabLoading({ lab }: { lab: LabPage }) {
   return (
     <div data-rarity-theme={lab.theme} className="section-theme w-full space-y-4 px-4 pb-6 pt-2 lg:px-6">
-      <VersionNav current={path} />
       <LabStatus isLoading={lab.isLoading || !lab.data} error={lab.error} />
     </div>
   );

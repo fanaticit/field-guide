@@ -25,7 +25,7 @@ The report opens in your browser when the run finishes. Press Ctrl+C in the term
 
 | Group | Checks |
 | --- | --- |
-| **Site pages** | Every page in `src/seo/pages.ts` (home, armory, planner, gallery, challenges, privacy…) plus browser-only pages (settings, spoilers, old armour layouts). |
+| **Site pages** | Every page in `src/seo/pages.ts` (home, armory, planner, gallery, challenges, privacy…) plus browser-only pages (settings, spoilers). |
 | **Reference lists / detail pages** | `/monsters/`, `/weapons/`, `/adventurers/`, `/buddies/`, `/visages/`. For each section, the first, middle and last detail page in the sitemap is opened. |
 | **Sitemap** | Every site page is listed, and every URL in `sitemap.xml` (about 480) answers with HTTP 200. These are plain requests without a browser, so the check is fast. |
 | **Legacy redirects** | Each plain redirect in `public/_redirects` lands on the right page. |

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Build summary pieces shared by the armour v2 / v3 / v4 layouts:
+// Build summary pieces for the armour page:
 // wanted-skill progress, skill totals, set bonuses, what the next
 // rarity adds, and the share / planner buttons.
 // ─────────────────────────────────────────────────────────────

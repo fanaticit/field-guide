@@ -1,7 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // Armour Lab store — the hunter's rarity, example build and wanted
-// skills. Saved in the browser and shared by armour v2, v3 and v4, so
-// a build found in one version opens in the others.
+// skills. Saved in the browser so they're still there next visit.
 // ─────────────────────────────────────────────────────────────
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';

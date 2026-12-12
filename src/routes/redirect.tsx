@@ -28,6 +28,9 @@ const LEGACY_REDIRECTS: [RegExp, string][] = [
   [/^\/community-hub\/?$/, '/armory'],
   [/^\/home\/spoilers\/?$/, '/spoilers'],
   [/^\/armour\/?$/, '/armory/armour'],
+  // Retired armour layouts (old page and the v2–v4 previews). Shared-build
+  // links (?p=…&r=…) keep their query string.
+  [/^\/armory\/armour_(old|v2|v3|v4)\/?$/, '/armory/armour'],
   [/^\/investigation_journey\/?$/, '/investigation-journey'],
   // Seasonal has one page for now
   [/^\/seasonal\/?$/, '/seasonal/objectives'],
@@ -44,7 +47,9 @@ function resolveLegacyPath(pathname: string): string {
 }
 
 export async function clientLoader(args: LoaderFunctionArgs) {
-  throw redirect(resolveLegacyPath(loaderPath(args)));
+  // Keep the query string, as Cloudflare's 301s do.
+  const { search } = new URL(args.request.url);
+  throw redirect(resolveLegacyPath(loaderPath(args)) + search);
 }
 
 export function HydrateFallback() {

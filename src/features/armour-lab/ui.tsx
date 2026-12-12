@@ -1,9 +1,8 @@
 // ─────────────────────────────────────────────────────────────
-// Armour Lab — shared UI pieces for the armour v2 / v3 / v4 pages.
+// Armour Lab — shared UI pieces for the armour page.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
-import { CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Lock, Search, Shield, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Eye, EyeOff, Lock, Search, Shield, X } from 'lucide-react';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import { useArmourLabStore } from './store';
 import { cn } from '../../lib/utils';
@@ -468,40 +467,6 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
   );
 }
 
-// ── Version switcher ─────────────────────────────────────────
-
-const VERSIONS = [
-  { to: '/armory/armour', label: 'Armour (new)', hint: 'The new armour page' },
-  { to: '/armory/armour_old', label: 'Old page', hint: 'The previous armour page' },
-  { to: '/armory/armour_v3', label: 'v3 · Armour Table', hint: 'Every set in one table, build on top' },
-  { to: '/armory/armour_v4', label: 'v4 · Equipment Box', hint: 'Pick a slot, compare pieces like in game' },
-];
-
-export function VersionNav({ current }: { current: string }) {
-  return (
-    <nav className="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Armour page versions">
-      <span className="mr-1 flex items-center gap-1 font-bold uppercase tracking-wider text-mh-slate-500">
-        <Sparkles size={12} /> Preview
-      </span>
-      {VERSIONS.map((v) => (
-        <Link
-          key={v.to}
-          to={v.to}
-          title={v.hint}
-          className={cn(
-            'rounded-lg border px-2.5 py-1 font-semibold transition-colors',
-            v.to === current
-              ? 'border-mh-gold-400 bg-mh-gold-500/15 text-mh-gold-300'
-              : 'border-mh-slate-700 text-mh-slate-400 hover:border-mh-slate-500 hover:text-white',
-          )}
-        >
-          {v.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 // ── Page helpers ─────────────────────────────────────────────
 
 /**
@@ -572,12 +537,10 @@ export function LabStatus({ isLoading, error }: { isLoading: boolean; error: unk
 
 // ── Page header: title, rarity (folds into the title bar) ───
 
-export function LabHeader({ title, description, current, minRarity, maxRarity, notice, onRarityChange, showVersions = true }: {
+export function LabHeader({ title, description, current, minRarity, maxRarity, notice, onRarityChange }: {
   title: string;
   description: ReactNode;
   current: string;
-  /** Show the strip of design versions (only on the explored layouts) */
-  showVersions?: boolean;
   minRarity: number;
   maxRarity: number;
   /** Shown under the header, e.g. what a rarity change did to the build */
@@ -600,7 +563,6 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
 
   return (
     <div className="space-y-2">
-      {showVersions && <VersionNav current={current} />}
       <PageTitlePanel
         icon="/img/ui/Equipment%20Icon.png"
         title={title}

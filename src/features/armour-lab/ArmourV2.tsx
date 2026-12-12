@@ -1,6 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Armour page (/armory/armour) — "Explorer". Built as armour v2 and
-// now the main armour page; the previous page is at /armory/armour_old.
+// Armour page (/armory/armour) — "Explorer".
 //   • Rarity lives in the title bar (opens when you tap it).
 //   • Sets are flat rows, highest rarity first, with the monster and its
 //     five pieces in a line — Helm, Chest, Arms, Coil, Greaves — each
@@ -9,7 +8,6 @@
 //   • The example build sits on the right, also as a row of five.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import { Check, CheckCircle2, ChevronDown, Flame, Layers, Plus, Shield, Target, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
@@ -60,7 +58,7 @@ export default function ArmourV2() {
   const [mobileBuildOpen, setMobileBuildOpen] = useState(false);
   useEffect(() => setLimit(PAGE_SIZE), [focusSlot, search, onlyMine, store.targets.length, myRarity]);
 
-  if (!data || !result) return <LabLoading lab={lab} path={PATH} />;
+  if (!data || !result) return <LabLoading lab={lab} />;
 
   const progress = targetProgress(result, store.targets);
   const allMet = store.targets.length > 0 && progress.every((p) => p.met);
@@ -86,21 +84,13 @@ export default function ArmourV2() {
       <LabHeader
         title="Armour"
         current={PATH}
-        showVersions={false}
         minRarity={data.minRarity}
         maxRarity={data.maxRarity}
         onRarityChange={lab.onRarityChange}
         notice={<LabNotices lab={lab} />}
         description={
           <>
-            Add the skills you want, browse sets piece by piece, and build an example set at your rarity. Tap a piece for every skill level and when it unlocks.{' '}
-            <span className="text-mh-slate-300">
-              We&apos;ve moved to a new armour page. Prefer the old one?{' '}
-              <Link to="/armory/armour_old" className="font-semibold text-mh-gold-400 underline hover:text-mh-gold-300">
-                Open the old armour page
-              </Link>
-              .
-            </span>
+            Add the skills you want, browse sets piece by piece, and build an example set at your rarity. Tap a piece for every skill level and when it unlocks.
           </>
         }
       />

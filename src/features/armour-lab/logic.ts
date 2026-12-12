@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Armour Lab — pure logic shared by the armour v2 / v3 / v4 pages.
+// Armour Lab — pure logic for the armour page.
 //
 // Everything here is plain TypeScript with no React or Supabase, so it
 // can be tested on its own. Rarity rules follow the game data:

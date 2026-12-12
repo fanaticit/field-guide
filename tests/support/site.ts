@@ -23,9 +23,6 @@ export const ALL_PAGES = process.env.ALL_PAGES === '1';
 export const BROWSER_ONLY_PAGES = [
   { name: 'Settings', path: '/settings' },
   { name: 'Spoilers', path: '/spoilers' },
-  { name: 'Armour (old layout)', path: '/armory/armour_old' },
-  { name: 'Armour (v3 layout)', path: '/armory/armour_v3' },
-  { name: 'Armour (v4 layout)', path: '/armory/armour_v4' },
 ];
 
 export function normalisePath(p: string): string {
