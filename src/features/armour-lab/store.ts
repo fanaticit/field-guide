@@ -13,8 +13,11 @@ interface ArmourLabState {
   targets: LabTarget[];
   /** Hide armour that starts above my rarity */
   hideAbove: boolean;
+  /** Weapon type picked under "Weapon focus" (null = Any) */
+  weaponFocus: string | null;
 
   setHideAbove: (hide: boolean) => void;
+  setWeaponFocus: (weaponTypeId: string | null) => void;
   setMyRarity: (rarity: number) => void;
   equip: (slot: LabSlot, pieceId: string) => void;
   unequip: (slot: LabSlot) => void;
@@ -36,8 +39,10 @@ export const useArmourLabStore = create<ArmourLabState>()(
       build: {},
       targets: [],
       hideAbove: false,
+      weaponFocus: null,
 
       setHideAbove: (hideAbove) => set({ hideAbove }),
+      setWeaponFocus: (weaponFocus) => set({ weaponFocus }),
       setMyRarity: (rarity) => set({ myRarity: rarity }),
       equip: (slot, pieceId) =>
         set((s) => ({ build: { ...s.build, [slot]: { pieceId, rarity: null } } })),

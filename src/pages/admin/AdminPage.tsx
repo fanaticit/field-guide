@@ -3,7 +3,7 @@
 // Only renders for admins. Shows a sub-navigation and the
 // active admin section.
 // ─────────────────────────────────────────────────────────────
-import { Shield, Bug, Sparkles, Layers, Users, FileText, SquareLibrary, Cat, UserCheck, Sword, SlidersHorizontal, MessageSquare, Vote, CalendarRange } from 'lucide-react';
+import { Shield, Bug, Sparkles, Layers, Users, FileText, SquareLibrary, Cat, UserCheck, Sword, Crosshair, SlidersHorizontal, MessageSquare, Vote, CalendarRange } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { type AdminSubPage } from '../../store/uiStore';
@@ -16,6 +16,7 @@ import SkillManager from './skills/SkillManager';
 import ArmourManager from './armour/ArmourManager';
 import WeaponEquipmentManager from './weapons/WeaponEquipmentManager';
 import OtherManager from './other/OtherManager';
+import WeaponFocusManager from './weapon-focus/WeaponFocusManager';
 import VisageManager from './visages/VisageManager';
 import BuddyManager from './buddies/BuddyManager';
 import AdventurerManager from './adventurers/AdventurerManager';
@@ -35,6 +36,7 @@ const TABS: AdminTab[] = [
   { id: 'monsters', label: 'Monsters', icon: Bug, description: 'Manage the monster roster' },
   { id: 'skills', label: 'Skills & Sets', icon: Sparkles, description: 'Manage skills, set bonuses, and game availability' },
   { id: 'weapons', label: 'Weapons', icon: Sword, description: 'Add & manage in-game craftable weapons' },
+  { id: 'weapon-focus', label: 'Weapon Focus', icon: Crosshair, description: 'Skills each weapon adds on the armour page' },
   { id: 'armour', label: 'Armour', icon: Layers, description: 'Manage monster armour piece skills' },
   { id: 'adventurers', label: 'Adventurers (MHO)', icon: UserCheck, description: 'Manage Outlanders Playable Adventurers' },
   { id: 'visages', label: 'Visages (MHO)', icon: SquareLibrary, description: 'Manage Outlanders Visage cards' },
@@ -115,6 +117,7 @@ export default function AdminPage() {
         {adminSubPage === 'monsters' && <MonsterManager />}
         {adminSubPage === 'skills' && <SkillManager />}
         {adminSubPage === 'weapons' && <WeaponEquipmentManager />}
+        {adminSubPage === 'weapon-focus' && <WeaponFocusManager />}
         {adminSubPage === 'armour' && <ArmourManager />}
         {adminSubPage === 'adventurers' && <AdventurerManager />}
         {adminSubPage === 'visages' && <VisageManager />}

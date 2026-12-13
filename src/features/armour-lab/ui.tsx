@@ -438,13 +438,16 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
   if (targets.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {targets.map((t) => {
+      {targets.map((t, i) => {
         const s = data.skills.get(t.key);
         const tone = tones.get(t.key)!;
         const got = have ? Math.min(have[t.key] ?? 0, t.level) : null;
         const met = got !== null && got >= t.level;
         return (
           <div key={t.key} className={cn('flex items-center gap-1.5 rounded-xl border py-1 pl-2 pr-1 text-xs', tone.chip)}>
+            {targets.length > 1 && (
+              <span className="font-mono text-[10px] font-bold text-mh-gold-400" title={`Priority ${i + 1} for Auto Build`}>{i + 1}</span>
+            )}
             {met ? <CheckCircle2 size={13} className="text-emerald-300" /> : <span className={cn('h-2.5 w-2.5 rounded-full', tone.dot)} />}
             <span className="font-bold text-mh-slate-100">{s?.name ?? t.key}</span>
             {got !== null && (
@@ -537,7 +540,7 @@ export function LabStatus({ isLoading, error }: { isLoading: boolean; error: unk
 
 // ── Page header: title, rarity (folds into the title bar) ───
 
-export function LabHeader({ title, description, current, minRarity, maxRarity, notice, onRarityChange }: {
+export function LabHeader({ title, description, current, minRarity, maxRarity, notice, onRarityChange, controls }: {
   title: string;
   description: ReactNode;
   current: string;
@@ -546,6 +549,8 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
   /** Shown under the header, e.g. what a rarity change did to the build */
   notice?: ReactNode;
   onRarityChange?: (from: number, to: number) => void;
+  /** Extra buttons in the title bar, after the rarity ones (e.g. Weapon focus) */
+  controls?: ReactNode;
 }) {
   const introKey = `${current}-intro-hidden`;
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(introKey) === '1');
@@ -598,6 +603,7 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
           {hideAbove ? <EyeOff size={13} /> : <Eye size={13} />}
           {hideAbove ? `Hiding above R${rarity}` : 'Showing all rarities'}
         </button>
+        {controls}
       </PageTitlePanel>
 
       {open && (

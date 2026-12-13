@@ -11,6 +11,13 @@ import { expect, test } from './support/fixtures';
 import { CLICKED_BUILD, RATHALOS_R10, RATHALOS_R8, RULE_BUILDS, SPREAD_BUILDS } from './support/armour-builds';
 import { expectBuild, openBuild, pickRarity, readBuild, readRarityTable } from './support/armour-page';
 
+/** Add a wanted skill with the skill search (top result). */
+async function addSkill(page: import('@playwright/test').Page, name: string) {
+  const box = page.getByRole('combobox').first();
+  await box.fill(name);
+  await page.getByRole('listbox').getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+}
+
 // The build panel is the sidebar on wide screens.
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -47,6 +54,39 @@ test.describe('Armory', () => {
       await expect.poll(async () => (await readBuild(page)).rarity, { message: 'My rarity' }).toBe(10);
       await expect(page.getByRole('status').filter({ hasText: 'R8 → R10' })).toHaveText(RATHALOS_R10.expected.change!);
       await expectBuild(page, 10, RATHALOS_R10.expected);
+    });
+
+    test('Auto Build reaches skills in priority order, then Undo (Blessing > Insight at R10)', async ({ page }) => {
+      await page.goto('/armory/armour');
+      await pickRarity(page, 10);
+      await addSkill(page, 'Blessing');
+      await addSkill(page, 'Insight');
+      await page.getByRole('button', { name: 'Auto Build' }).click();
+      const results = page.getByText(/^Auto Build:/).locator('xpath=ancestor::div[contains(@class,"rounded-xl")][1]');
+      // Blessing comes first, so it is maxed; Insight gets what is left (checked against a brute-force search)
+      await expect(results).toContainText('Blessing 5/5');
+      await expect(results).toContainText('Insight 3/7');
+      await expect.poll(async () => (await readBuild(page)).pieces, { message: 'Pieces in the build' }).toBe(5);
+
+      await results.getByRole('button', { name: 'Undo' }).click();
+      await expect.poll(async () => (await readBuild(page)).pieces, { message: 'Build after Undo' }).toBe(0);
+    });
+
+    test('Weapon focus adds the weapon skills to Auto Build (Great Sword at R8)', async ({ page }) => {
+      await page.goto('/armory/armour');
+      await pickRarity(page, 8);
+      await page.getByRole('button', { name: /Weapon focus/ }).click();
+      const menu = page.getByRole('listbox', { name: 'Weapon focus' });
+      await expect(menu.getByRole('option', { name: /Great Sword/ })).toContainText('Wrecker');
+      await menu.getByRole('option', { name: /Great Sword/ }).click();
+      await expect(page.getByRole('button', { name: /Weapon focus/ })).toContainText('Great Sword');
+
+      await page.getByRole('button', { name: 'Auto Build' }).click();
+      await expect(page.getByText('Weapon focus added:')).toContainText('Wrecker Lv4');
+
+      // Back to Any so other tests start clean
+      await page.getByRole('button', { name: /Weapon focus/ }).click();
+      await page.getByRole('listbox', { name: 'Weapon focus' }).getByRole('option', { name: /^Any/ }).click();
     });
 
     test('Adding pieces one by one gives the same skills (3 Rathalos + 2 Rathian at R10)', async ({ page }) => {

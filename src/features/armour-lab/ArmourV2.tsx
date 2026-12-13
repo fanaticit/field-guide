@@ -29,6 +29,8 @@ import { BuildActions, BuildSkillsList, LockedWarning, RarityOutlook, SetBonusLi
 import { LabLoading, LabNotices, LabOverlays, useLabPage, type LabPage } from './page-kit';
 import { ExportArmourImage } from './export';
 import { AddSetToChallenges } from './challenges';
+import { AutoBuildButton, AutoBuildResults, useAutoBuild } from './autobuild-ui';
+import { WeaponFocusMenu, useFocusWeapons, useSelectedFocus } from './weapon-focus';
 import {
   BuildRow,
   FLOATING_BAR_CLASS,
@@ -57,6 +59,9 @@ export default function ArmourV2() {
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [mobileBuildOpen, setMobileBuildOpen] = useState(false);
   useEffect(() => setLimit(PAGE_SIZE), [focusSlot, search, onlyMine, store.targets.length, myRarity]);
+  const weapons = useFocusWeapons(data);
+  const weaponFocus = useSelectedFocus(weapons);
+  const auto = useAutoBuild(lab, weaponFocus);
 
   if (!data || !result) return <LabLoading lab={lab} />;
 
@@ -88,6 +93,7 @@ export default function ArmourV2() {
         maxRarity={data.maxRarity}
         onRarityChange={lab.onRarityChange}
         notice={<LabNotices lab={lab} />}
+        controls={<WeaponFocusMenu weapons={weapons} />}
         description={
           <>
             Add the skills you want, browse sets piece by piece, and build an example set at your rarity. Tap a piece for every skill level and when it unlocks.
@@ -103,15 +109,27 @@ export default function ArmourV2() {
               <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-white">
                 <Target size={16} className="text-mh-gold-400" /> Skills you want
               </h2>
-              {store.targets.length > 0 && (
-                <button type="button" onClick={store.clearTargets} className="text-[11px] text-mh-slate-400 hover:text-white">
-                  Clear
-                </button>
-              )}
+              <div className="flex items-center gap-3">
+                {store.targets.length > 0 && (
+                  <button type="button" onClick={store.clearTargets} className="text-[11px] text-mh-slate-400 hover:text-white">
+                    Clear
+                  </button>
+                )}
+                <AutoBuildButton auto={auto} />
+              </div>
             </div>
             <SkillPicker data={data} exclude={wanted} onPick={(key) => store.addTarget(key, Math.max(1, armourCap(data, key)))} />
             <TargetList data={data} targets={store.targets} have={result.skillLevel} onLevel={store.setTargetLevel} onRemove={store.removeTarget} />
-            {store.targets.length === 0 && <p className="text-xs text-mh-slate-500">Sets that give these skills move to the top and the skills are highlighted on every piece.</p>}
+            {store.targets.length === 0 && (
+              <p className="text-xs text-mh-slate-500">
+                Sets that give these skills move to the top and the skills are highlighted on every piece. Add skills in the order that matters most to you, then press <b className="text-mh-slate-300">Auto Build</b>.
+                {weaponFocus && auto.canRun && <> Or press it now to build for your {weaponFocus.name} focus.</>}
+              </p>
+            )}
+            {store.targets.length > 1 && !auto.run && (
+              <p className="text-[11px] text-mh-slate-500">Auto Build fills skills in this order — the first one is reached first.</p>
+            )}
+            <AutoBuildResults auto={auto} data={data} myRarity={myRarity} currentBuild={store.build} onFreeSlot={focus} />
           </section>
 
           {/* Toolbar */}
