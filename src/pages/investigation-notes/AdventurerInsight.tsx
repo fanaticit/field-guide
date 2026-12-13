@@ -1,26 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // Adventurer insight controls: level pill + picker, modal level row and the
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Star } from 'lucide-react';
 import {
   ADVENTURER_INSIGHT_LEVELS,
   ADVENTURER_MAX_INSIGHT,
 } from '../../data/schemas/adventurer';
 import { cn } from '../../lib/utils';
-
-function useDismissable(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open, onClose]);
-  return ref;
-}
 
 const MAX_CLASSES =
   'bg-mh-gold-500 text-slate-950 border-mh-gold-300 shadow-sm shadow-mh-gold-500/30';
@@ -32,7 +20,7 @@ export function InsightPill({ level, className }: { level: number; className?: s
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black leading-none',
+        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black leading-none whitespace-nowrap',
         isMax ? MAX_CLASSES : LEVEL_CLASSES,
         className,
       )}
@@ -49,14 +37,53 @@ interface PickerProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-/** Card control: pill that opens a 1-7 menu (7 = Max), like the visage rarity selector. */
+/** Card / table control: pill that opens a 1-7 menu (7 = Max), portaled so overflow containers never clip it. */
 export function InsightPicker({ level, onChange, onOpenChange }: PickerProps) {
   const [open, setOpen] = useState(false);
-  const ref = useDismissable(open, () => {
+  const [pos, setPos] = useState<{ top: number; left: number; openDown: boolean } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const isMax = level >= ADVENTURER_MAX_INSIGHT;
+
+  const close = useCallback(() => {
     setOpen(false);
     onOpenChange?.(false);
-  });
-  const isMax = level >= ADVENTURER_MAX_INSIGHT;
+  }, [onOpenChange]);
+
+  const updatePos = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const menuWidth = 144; // w-36
+    const menuHeight = 230;
+    const openDown = rect.top < menuHeight + 12;
+    const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth));
+    const top = openDown ? rect.bottom + 6 : rect.top - 6;
+    setPos({ top, left, openDown });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePos();
+  }, [open, updatePos]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      close();
+    };
+    const onScrollOrResize = () => updatePos();
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [open, close, updatePos]);
 
   const handleToggle = () => {
     setOpen((v) => {
@@ -67,13 +94,14 @@ export function InsightPicker({ level, onChange, onOpenChange }: PickerProps) {
   };
 
   return (
-    <div ref={ref} className="relative" onClick={(e) => e.stopPropagation()}>
+    <div className="relative inline-block" onClick={(e) => e.stopPropagation()}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleToggle}
         title="Set insight level"
         className={cn(
-          'flex h-6 items-center gap-1 rounded-full border px-2 text-[10px] font-black leading-none transition-transform hover:scale-105 active:scale-95',
+          'flex h-6 items-center gap-1 rounded-full border px-2 text-[10px] font-black leading-none whitespace-nowrap transition-transform hover:scale-105 active:scale-95',
           isMax ? MAX_CLASSES : LEVEL_CLASSES,
         )}
       >
@@ -82,8 +110,18 @@ export function InsightPicker({ level, onChange, onOpenChange }: PickerProps) {
         <ChevronDown size={10} />
       </button>
 
-      {open && (
-        <div className="absolute bottom-full right-0 z-50 mb-2 w-36 overflow-hidden rounded-xl border border-mh-slate-700 bg-mh-slate-950 p-1 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
+      {open && pos && createPortal(
+        <div
+          ref={menuRef}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            position: 'fixed',
+            top: pos.top,
+            left: pos.left,
+            transform: pos.openDown ? undefined : 'translateY(-100%)',
+          }}
+          className="z-[70] w-36 overflow-hidden rounded-xl border border-mh-slate-700 bg-mh-slate-950 p-1 shadow-2xl animate-in fade-in zoom-in-95 duration-100"
+        >
           <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 border-b border-mh-slate-800">
             Insight Level
           </p>
@@ -93,8 +131,7 @@ export function InsightPicker({ level, onChange, onOpenChange }: PickerProps) {
               type="button"
               onClick={() => {
                 onChange(lvl);
-                setOpen(false);
-                onOpenChange?.(false);
+                close();
               }}
               className={cn(
                 'flex w-full items-center justify-between rounded-lg px-2 py-1 text-xs font-semibold transition-colors mt-0.5',
@@ -107,7 +144,8 @@ export function InsightPicker({ level, onChange, onOpenChange }: PickerProps) {
               {lvl === level && <Check size={12} className="text-mh-gold-400" />}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

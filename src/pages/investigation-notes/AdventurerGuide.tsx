@@ -16,7 +16,6 @@ import {
   Star,
   Video,
   ExternalLink,
-  Swords,
   Users,
 } from 'lucide-react';
 import {
@@ -48,7 +47,7 @@ import {
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
-import AdventurerCard, { WEAPON_ICON_MAP, CommunityStatLine } from './AdventurerCard';
+import AdventurerCard, { CommunityStatLine } from './AdventurerCard';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import AdventurerModal from './AdventurerModal';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
@@ -615,17 +614,15 @@ export default function AdventurerGuide() {
           </div>
         ) : (
           /* Table View */
-          <div className="rounded-2xl border border-mh-slate-750 bg-mh-slate-900/80 shadow-md [&_thead_th:first-child]:rounded-tl-2xl [&_thead_th:last-child]:rounded-tr-2xl">
+          <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-mh-slate-750 bg-mh-slate-900/80 shadow-md [&_thead_th:first-child]:rounded-tl-2xl [&_thead_th:last-child]:rounded-tr-2xl">
             <table className="w-full text-left text-xs text-mh-slate-300">
               <thead className="border-b border-mh-slate-750 bg-mh-slate-950/80 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
                 <tr>
-                  <th className="py-3 pl-4 pr-2">Adventurer</th>
-                  <th className="px-3 py-3">Role</th>
-                  <th className="px-3 py-3">Element</th>
-                  <th className="px-3 py-3">Weapon Discipline</th>
-                  <th className="px-3 py-3 text-center">Recruitment</th>
-                  <th className="px-3 py-3 text-center">Insight</th>
-                  <th className="py-3 pl-3 pr-4 text-right">Actions</th>
+                  <th className="py-3 pl-3 pr-2 sm:pl-4">Adventurer</th>
+                  <th className="px-2 py-3 sm:px-3 whitespace-nowrap">Role</th>
+                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">Recruitment</th>
+                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">Insight</th>
+                  <th className="py-3 pl-2 pr-3 sm:pl-3 sm:pr-4 text-right whitespace-nowrap">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-mh-slate-800">
@@ -633,9 +630,6 @@ export default function AdventurerGuide() {
                   const roleKey = (adv.role === 'Disruptor' ? 'Disrupter' : adv.role) as 'Assault' | 'Disrupter' | 'Support';
                   const roleCfg = ADVENTURER_ROLE_CONFIG[roleKey] || ADVENTURER_ROLE_CONFIG.Assault;
                   const RoleIcon = ROLE_ICONS[roleKey] || ROLE_ICONS.Assault;
-                  const elemCfg = ELEMENT_OPTIONS[adv.element_specialization || 'raw'] || ELEMENT_OPTIONS.raw;
-                  const weaponObj = WEAPON_TYPES.find((w) => w.id === adv.weapon_type);
-                  const weaponIconSrc = adv.weapon_type ? WEAPON_ICON_MAP[adv.weapon_type] : null;
                   const recruited = isRecruited(adv);
 
                   return (
@@ -648,10 +642,9 @@ export default function AdventurerGuide() {
                       )}
                     >
                       {/* Character Info */}
-                      <td className="py-3 pl-4 pr-2">
-                        <div className="flex items-center gap-3">
-                          {/* Character icon: 25% larger (50px), no border */}
-                          <div className="relative h-[50px] w-[50px] shrink-0 flex items-center justify-center">
+                      <td className="py-2.5 pl-3 pr-2 sm:py-3 sm:pl-4 min-w-[180px]">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                          <div className="relative h-10 w-10 sm:h-[50px] sm:w-[50px] shrink-0 flex items-center justify-center">
                             {adv.image ? (
                               <img
                                 src={adv.image}
@@ -659,12 +652,12 @@ export default function AdventurerGuide() {
                                 className="h-full w-full object-contain drop-shadow-md"
                               />
                             ) : (
-                              <User size={26} className="text-mh-slate-500" />
+                              <User size={24} className="text-mh-slate-500" />
                             )}
                           </div>
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-bold text-mh-slate-100">{adv.name}</p>
+                              <p className="font-bold text-mh-slate-100 truncate">{adv.name}</p>
                               <AdventurerRarityBadge rarity={adv.rarity} className="!rounded !px-1.5 !py-0 !text-[9px]" />
                               {adv.is_default && (
                                 <span className="rounded bg-mh-gold-500/20 border border-mh-gold-500/40 px-1.5 py-0.2 text-[9px] font-bold text-mh-gold-300 uppercase">
@@ -676,7 +669,7 @@ export default function AdventurerGuide() {
                                   title="Character Guide Video Available"
                                   className="shrink-0 inline-flex items-center justify-center text-red-500 hover:text-red-400"
                                 >
-                                  <YouTubeIcon size={18} className="text-red-500 fill-red-500" />
+                                  <YouTubeIcon size={16} className="text-red-500 fill-red-500" />
                                 </span>
                               )}
                               {(adv.status === 'not_in_game' || adv.is_spoiler) && (
@@ -689,7 +682,7 @@ export default function AdventurerGuide() {
                               )}
                             </div>
                             {adv.name_ja && (
-                              <p className="text-[10px] text-mh-slate-500">{adv.name_ja}</p>
+                              <p className="text-[10px] text-mh-slate-500 truncate">{adv.name_ja}</p>
                             )}
                             {!adv.is_default && community?.byAdventurer.get(adv.id) && (
                               <CommunityStatLine stat={community.byAdventurer.get(adv.id)!} className="mt-1 w-fit max-w-full" />
@@ -699,47 +692,15 @@ export default function AdventurerGuide() {
                       </td>
 
                       {/* Role */}
-                      <td className="px-3 py-3">
-                        <span className={cn('inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-bold border', roleCfg.bg, roleCfg.text, roleCfg.border)}>
-                          <RoleIcon size={22} />
+                      <td className="px-2 py-2.5 sm:px-3 sm:py-3 whitespace-nowrap">
+                        <span className={cn('inline-flex items-center gap-1 sm:gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-bold border', roleCfg.bg, roleCfg.text, roleCfg.border)}>
+                          <RoleIcon size={18} />
                           <span>{roleCfg.label}</span>
                         </span>
                       </td>
 
-                      {/* Element */}
-                      <td className="px-3 py-3">
-                        <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold border', elemCfg.bg, elemCfg.text, elemCfg.border)}>
-                          <span>{elemCfg.label}</span>
-                        </span>
-                      </td>
-
-                      {/* Weapon Discipline — Icon only */}
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            title={`Weapon: ${weaponObj?.name || adv.weapon_type || 'Weapon'}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-mh-slate-700 bg-mh-slate-900/90 shadow-xs shrink-0"
-                          >
-                            {weaponIconSrc ? (
-                              <img
-                                src={weaponIconSrc}
-                                alt={weaponObj?.name || adv.weapon_type || 'Weapon'}
-                                className="h-5 w-5 object-contain brightness-110"
-                              />
-                            ) : (
-                              <Swords size={13} className="text-mh-gold-400" />
-                            )}
-                          </span>
-                          {adv.is_default && (
-                            <span className="text-[10px] text-mh-gold-400 font-bold">
-                              (Active)
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
                       {/* Recruitment Status */}
-                      <td className="px-3 py-3 text-center" onClick={(e) => e.stopPropagation()}>
+                      <td className="px-2 py-2.5 sm:px-3 sm:py-3 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         {adv.is_default ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-mh-gold-500/15 border border-mh-gold-500/35 px-2.5 py-0.5 text-[10px] font-bold text-mh-gold-300">
                             <Sparkles size={11} />
@@ -772,7 +733,7 @@ export default function AdventurerGuide() {
                       </td>
 
                       {/* Insight */}
-                      <td className="px-3 py-3 text-center" onClick={(e) => e.stopPropagation()}>
+                      <td className="px-2 py-2.5 sm:px-3 sm:py-3 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         {recruited ? (
                           <div className="flex justify-center">
                             <InsightPicker
@@ -785,8 +746,8 @@ export default function AdventurerGuide() {
                         )}
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-3 pl-3 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      {/* Details */}
+                      <td className="py-2.5 pl-2 pr-3 sm:py-3 sm:pl-3 sm:pr-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
                           onClick={() => setInspectedAdventurer(adv)}
