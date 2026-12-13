@@ -1,14 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // QuestPicker — tap a box to add a quest you hold.
-// Laid out like the "Possible Base Effects" grid on /gallery/check:
-// a name on the left, coloured boxes to click on the right.
 //   Free Hunt: one row per monster (radiants next to their base) × Hunt / Capture
-//   Field:     one row per target (species or any Radiant) × where / weapon
+//   Field:     one themed area banner row per region (plus Weapon / Any region)
+//              × monster-type columns (species + Any Radiant)
 // ─────────────────────────────────────────────────────────────
-import { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Crosshair, Plus, Search, Swords } from 'lucide-react';
 import { useMonsterInfo } from './monsterInfoContext';
 import { cn } from '../../lib/utils';
+import { DEFAULT_AREA_BY_NAME, getAreaVisual, type AreaRecord } from '../../data/core/areas';
 import {
   DIFFICULTIES,
   MAX_HELD,
@@ -24,10 +24,22 @@ import {
 
 type Tone = 'hunt' | 'capture' | 'radiant';
 
-const TONE: Record<Tone, { box: string; text: string }> = {
-  hunt: { box: 'bg-emerald-500/10 border-emerald-500/50', text: 'text-emerald-300' },
-  capture: { box: 'bg-sky-500/10 border-sky-500/50', text: 'text-sky-300' },
-  radiant: { box: 'bg-amber-500/10 border-amber-500/60', text: 'text-amber-300' },
+const TONE: Record<Tone, { box: string; backdropBox: string; text: string }> = {
+  hunt: {
+    box: 'bg-emerald-500/12 border-emerald-500/55 hover:bg-emerald-500/20',
+    backdropBox: 'bg-[#081310]/80 border-emerald-400/70 hover:bg-emerald-950/90 hover:border-emerald-300 shadow-md backdrop-blur-[2px]',
+    text: 'text-emerald-200',
+  },
+  capture: {
+    box: 'bg-sky-500/12 border-sky-500/55 hover:bg-sky-500/20',
+    backdropBox: 'bg-[#07111a]/80 border-sky-400/70 hover:bg-sky-950/90 hover:border-sky-300 shadow-md backdrop-blur-[2px]',
+    text: 'text-sky-200',
+  },
+  radiant: {
+    box: 'bg-amber-500/12 border-amber-500/65 hover:bg-amber-500/22',
+    backdropBox: 'bg-[#171106]/82 border-amber-400/75 hover:bg-amber-950/90 hover:border-amber-300 shadow-md backdrop-blur-[2px]',
+    text: 'text-amber-200',
+  },
 };
 
 export type AddRequest =
@@ -40,12 +52,15 @@ export type AddRequest =
  * hover tooltip, and tapping it calls `onBlocked(blocked.full)` so the page can
  * explain why it can't be added (native `disabled` would swallow both).
  */
-function AddBox({ tone, label, sub, held, blocked, title, onClick, onBlocked }: {
+function AddBox({ tone, label, icon, sub, held, blocked, onBackdrop, title, onClick, onBlocked }: {
   tone: Tone;
   label: string;
+  icon?: ReactNode;
   sub?: string;
   held: number;
   blocked?: { short: string; full: string } | null;
+  /** Uses higher-contrast frosted dark glass so labels stay crisp over area artwork */
+  onBackdrop?: boolean;
   title: string;
   onClick: () => void;
   onBlocked?: (reason: string) => void;
@@ -60,15 +75,18 @@ function AddBox({ tone, label, sub, held, blocked, title, onClick, onBlocked }: 
       aria-disabled={disabled || undefined}
       title={blocked ? blocked.full : title}
       className={cn(
-        'group/add relative flex min-h-[38px] w-full flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center transition-all select-none',
-        t.box,
+        'group/add relative flex min-h-[36px] w-full flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center transition-all select-none',
+        onBackdrop ? t.backdropBox : t.box,
         disabled
-          ? 'cursor-help opacity-40 hover:opacity-70'
-          : 'cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:ring-2 hover:ring-[var(--theme-accent)]/60 active:scale-95',
-        held > 0 && 'ring-1 ring-white/40',
+          ? 'cursor-help opacity-45 hover:opacity-75'
+          : 'cursor-pointer hover:scale-[1.03] hover:shadow-lg hover:ring-2 hover:ring-[var(--theme-accent)]/70 active:scale-95',
+        held > 0 && 'ring-1 ring-white/60',
       )}
     >
-      <span className={cn('font-mono text-[11px] font-bold leading-tight', t.text)}>{label}</span>
+      <span className={cn('inline-flex items-center gap-1 font-mono text-[11px] font-bold leading-tight', t.text)}>
+        {icon}
+        {label}
+      </span>
       {subText && <span className={cn('text-[9px] leading-tight', disabled ? 'text-mh-slate-300' : 'text-mh-slate-400')}>{subText}</span>}
       {!disabled && (
         <Plus size={11} className="absolute right-1 top-1 text-[var(--theme-accent)] opacity-0 transition-opacity group-hover/add:opacity-100" />
@@ -76,7 +94,7 @@ function AddBox({ tone, label, sub, held, blocked, title, onClick, onBlocked }: 
       {held > 0 && (
         <span
           className={cn(
-            'absolute -right-1.5 -top-1.5 rounded-full px-1.5 text-[10px] font-bold leading-[16px]',
+            'absolute -right-1.5 -top-1.5 z-10 rounded-full px-1.5 text-[10px] font-bold leading-[16px] shadow',
             held > 1 ? 'bg-emerald-500 text-white' : 'bg-white text-black',
           )}
         >
@@ -142,7 +160,15 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
     const nh = counts.get(`${m.id}|hunt`) ?? 0;
     const nc = counts.get(`${m.id}|capture`) ?? 0;
     return (
-      <div key={key} className={cn('flex min-w-0 items-center gap-1.5 rounded-lg px-1 py-1', m.is_radiant ? 'bg-amber-500/5' : 'bg-white/[0.02]')}>
+      <div
+        key={key}
+        className={cn(
+          'flex min-w-0 items-center gap-1.5 rounded-xl border px-1.5 py-1.5 transition-colors',
+          m.is_radiant
+            ? 'border-amber-500/25 bg-gradient-to-br from-amber-500/10 to-amber-950/15 hover:border-amber-400/45'
+            : 'border-white/[0.07] bg-white/[0.03] hover:border-white/15',
+        )}
+      >
         <button
           type="button"
           onClick={() => openMonster(m.id)}
@@ -203,7 +229,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
           Each monster has its Radiant beside it. Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-1 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
         {shown.flatMap(([base, twin], i) => [cell(base, `b${i}`), cell(twin, `r${i}`)])}
         {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">No monster matches “{q}”.</p>}
       </div>
@@ -213,120 +239,285 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
 
 // ── Field ─────────────────────────────────────────────────────
 
-/** A target's quests in one table cell, stacked; empty slots keep the rows lined up */
-function StackCell({ items, counts, full, onAdd, onBlocked }: {
-  items: { quest: AnonQuest | undefined; label: string; tone: Tone }[];
+interface FieldCol {
+  key: string;
+  primary: string;
+  secondary?: string;
+  radiant: boolean;
+  species: string | null;
+}
+
+const FIELD_COLS: FieldCol[] = [
+  ...SPECIES_ORDER.map((s) => {
+    const full = speciesLabel(s);
+    const parts = full.split(' ');
+    return {
+      key: s,
+      primary: parts[0],
+      secondary: parts.slice(1).join(' ') || undefined,
+      radiant: false,
+      species: s as string | null,
+    };
+  }),
+  { key: 'radiant', primary: 'Any Radiant', secondary: 'Field', radiant: true, species: null },
+];
+
+/** A target's quests in one grid cell, stacked vertically. */
+function StackCell({ items, counts, full, onBackdrop, onAdd, onBlocked }: {
+  items: { quest: AnonQuest | undefined; label: string; icon?: ReactNode; tone: Tone }[];
   counts: Map<string, number>;
   full: boolean;
+  onBackdrop?: boolean;
   onAdd: (r: AddRequest) => void;
   onBlocked?: (reason: string) => void;
 }) {
+  const anyPresent = items.some((it) => Boolean(it.quest));
+  if (!anyPresent) {
+    return (
+      <div className="flex min-h-[76px] items-center justify-center rounded-lg border border-dashed border-white/10 bg-black/15">
+        <span className="text-[11px] font-mono text-white/25" aria-hidden>—</span>
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex h-full flex-col justify-center gap-1.5">
       {items.map((it) =>
         it.quest ? (
           <AddBox
             key={it.label}
             tone={it.tone}
             label={it.label}
+            icon={it.icon}
             held={counts.get(it.quest.id) ?? 0}
             blocked={full ? fullReason : null}
+            onBackdrop={onBackdrop}
             title={`Add: ${it.quest.objective}`}
             onBlocked={onBlocked}
             onClick={() => onAdd({ kind: 'field', questId: it.quest!.id })}
           />
         ) : (
-          <div key={it.label} className="min-h-[38px] rounded-lg border border-dashed border-white/5" />
+          <div key={it.label} className="min-h-[36px] rounded-lg border border-dashed border-white/10 bg-black/15" />
         ),
       )}
     </div>
   );
 }
 
-const FIELD_ROWS: { key: string; label: string; radiant: boolean; species: string | null }[] = [
-  ...SPECIES_ORDER.map((s) => ({ key: s, label: speciesLabel(s), radiant: false, species: s as string | null })),
-  { key: 'radiant', label: 'Any Radiant', radiant: true, species: null },
-];
-
-// Solid background for the pinned Target column, so columns scroll underneath it
-const STICKY_BG = 'bg-[rgb(29,29,34)]';
-
 /**
- * Field quests. Target rows (pinned on the left) × columns that scroll sideways on phones:
- * Weapon (any region: Melee / Ranged), then each region in unlock order (Hunt / Capture).
+ * Field quests transposed:
+ *   Rows    = Weapon (Any region), then each main region in game unlock order,
+ *             backed by its in-game AreaExploration tab banner and RegionIcon.
+ *   Columns = Monster species + Any Radiant.
  */
-function FieldPicker({ idx, held, full, onAdd, onBlocked }: { idx: QuestIndex; held: HeldEntry[]; full: boolean; onAdd: (r: AddRequest) => void; onBlocked?: (reason: string) => void }) {
+function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
+  idx: QuestIndex;
+  held: HeldEntry[];
+  full: boolean;
+  areasByName?: ReadonlyMap<string, AreaRecord>;
+  onAdd: (r: AddRequest) => void;
+  onBlocked?: (reason: string) => void;
+}) {
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const h of held) if (h.kind === 'field') m.set(h.questId, (m.get(h.questId) ?? 0) + 1);
     return m;
   }, [held]);
-  const rowsUsed = FIELD_ROWS.filter((row) => idx.field.some((q) => q.is_radiant === row.radiant && (row.radiant ? !q.species : q.species === row.species)));
-  const find = (row: (typeof FIELD_ROWS)[number], f: (q: AnonQuest) => boolean) =>
-    idx.field.find((q) => q.is_radiant === row.radiant && (row.radiant ? !q.species : q.species === row.species) && f(q));
+
+  // Count how many held field quests belong to each row (for a subtle badge on the row label)
+  const heldByRow = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const h of held) {
+      if (h.kind !== 'field') continue;
+      const q = idx.byId.get(h.questId);
+      if (!q) continue;
+      const key = q.region ?? '__weapon__';
+      m.set(key, (m.get(key) ?? 0) + 1);
+    }
+    return m;
+  }, [held, idx.byId]);
+
+  const colsUsed = FIELD_COLS.filter((col) =>
+    idx.field.some((q) => q.is_radiant === col.radiant && (col.radiant ? !q.species : q.species === col.species)),
+  );
+  const find = (col: FieldCol, f: (q: AnonQuest) => boolean) =>
+    idx.field.find((q) => q.is_radiant === col.radiant && (col.radiant ? !q.species : q.species === col.species) && f(q));
+
+  const gridTemplate = { gridTemplateColumns: `minmax(156px, 184px) repeat(${colsUsed.length}, minmax(88px, 1fr))` };
+  const weaponHeld = heldByRow.get('__weapon__') ?? 0;
 
   return (
-    <div className="space-y-2">
-      <p className="text-[11px] text-mh-slate-400">
-        Find your quest’s target on the left, then where it’s asked for. <span className="text-emerald-300">Green = hunt</span>,{' '}
-        <span className="text-sky-300">blue = capture</span>, <span className="text-amber-300">gold = Radiant</span>. Areas are in the order you unlock them.
-      </p>
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mh-slate-400">
+        <span>Pick the area row, then tap the monster type.</span>
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Hunt
+          </span>
+          <span className="inline-flex items-center gap-1 text-sky-300">
+            <span className="h-2 w-2 rounded-full bg-sky-400" /> Capture
+          </span>
+          <span className="inline-flex items-center gap-1 text-amber-300">
+            <span className="h-2 w-2 rounded-full bg-amber-400" /> Radiant
+          </span>
+        </span>
+      </div>
+
       <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-1">
-        <table className="w-max border-separate border-spacing-1 text-[11px]">
-          <thead>
-            <tr className="text-[10px] text-mh-slate-400">
-              <th className={cn('sticky left-0 z-10 w-[92px] min-w-[92px] px-1 text-left font-semibold', STICKY_BG)}>Target</th>
-              <th className="w-[72px] min-w-[72px] px-1 align-bottom font-semibold">
-                <span className="block text-[12px] font-bold text-white">Weapon</span>
-                <span className="block font-normal text-mh-slate-500">Any region</span>
-              </th>
-              {REGIONS.map((r) => (
-                <th key={r} className="w-[72px] min-w-[72px] px-1 align-bottom font-semibold">
-                  <span className="block text-[11px] font-bold leading-tight text-white">{r}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rowsUsed.map((row) => {
-              const tone: Tone = row.radiant ? 'radiant' : 'hunt';
+        <div className="min-w-[700px] space-y-2">
+          {/* ── Monster type column headers ── */}
+          <div className="grid items-end gap-1.5 px-2.5 pb-0.5" style={gridTemplate}>
+            <div className="sticky left-0 z-10 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+              Area / Condition
+            </div>
+            {colsUsed.map((col) => (
+              <div
+                key={col.key}
+                className={cn(
+                  'rounded-lg px-1.5 py-1 text-center',
+                  col.radiant
+                    ? 'border border-amber-500/35 bg-amber-500/10'
+                    : 'border border-white/[0.06] bg-white/[0.03]',
+                )}
+              >
+                <span className={cn('block text-[11px] font-bold leading-tight', col.radiant ? 'text-amber-200' : 'text-white')}>
+                  {col.primary}
+                </span>
+                {col.secondary && (
+                  <span className={cn('block text-[9px] font-medium uppercase tracking-wider leading-tight', col.radiant ? 'text-amber-300/75' : 'text-mh-slate-400')}>
+                    {col.secondary}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* ── Weapon (Any region) row ── */}
+          <div
+            className="relative isolate grid items-stretch gap-1.5 overflow-clip rounded-xl border border-purple-400/35 bg-gradient-to-r from-purple-950/60 via-[#171324]/90 to-[#11121a]/95 p-2 shadow-md"
+            style={gridTemplate}
+          >
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-purple-400" aria-hidden />
+            <div className="sticky left-0 z-10 flex items-center gap-2.5 rounded-lg pl-2 pr-2 max-md:bg-[#191428]/95 max-md:backdrop-blur-md">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-400/35 bg-purple-950/70 p-1.5 shadow-inner">
+                <img src="/img/ui/weapons.png" alt="" className="h-full w-full object-contain" draggable={false} />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-bold leading-tight text-white">Weapon</p>
+                <p className="text-[10px] font-medium text-purple-200/85">Any region</p>
+                {weaponHeld > 0 && (
+                  <span className="mt-0.5 inline-block rounded-full border border-purple-400/45 bg-purple-500/25 px-1.5 text-[9px] font-bold text-purple-100">
+                    {weaponHeld} held
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {colsUsed.map((col) => {
+              const tone: Tone = col.radiant ? 'radiant' : 'hunt';
               return (
-                <tr key={row.key}>
-                  <td className={cn('sticky left-0 z-10 px-1.5 py-1 align-middle text-[12px] font-bold leading-tight', STICKY_BG, row.radiant ? 'text-amber-200' : 'text-white')}>
-                    {row.label}
-                  </td>
-                  <td className="align-top">
-                    <StackCell
-                      counts={counts}
-                      full={full}
-                      onAdd={onAdd}
-                      onBlocked={onBlocked}
-                      items={[
-                        { label: 'Melee', tone, quest: find(row, (q) => !q.region && q.weapon === 'melee') },
-                        { label: 'Ranged', tone, quest: find(row, (q) => !q.region && q.weapon === 'ranged') },
-                      ]}
-                    />
-                  </td>
-                  {REGIONS.map((r) => (
-                    <td key={r} className="align-top">
+                <div key={col.key} className="min-w-0">
+                  <StackCell
+                    counts={counts}
+                    full={full}
+                    onBackdrop
+                    onAdd={onAdd}
+                    onBlocked={onBlocked}
+                    items={[
+                      { label: 'Melee', icon: <Swords size={11} className="shrink-0 opacity-85" />, tone, quest: find(col, (q) => !q.region && q.weapon === 'melee') },
+                      { label: 'Ranged', icon: <Crosshair size={11} className="shrink-0 opacity-85" />, tone, quest: find(col, (q) => !q.region && q.weapon === 'ranged') },
+                    ]}
+                  />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* ── Main region rows with TabBg artwork & RegionIcon ── */}
+          {REGIONS.map((regionName) => {
+            const area = areasByName?.get(regionName) ?? DEFAULT_AREA_BY_NAME.get(regionName);
+            const visual = getAreaVisual(regionName);
+            const regionHeld = heldByRow.get(regionName) ?? 0;
+
+            return (
+              <div
+                key={regionName}
+                className={cn(
+                  'group/row relative isolate grid items-stretch gap-1.5 overflow-clip rounded-xl border p-2 shadow-lg transition-colors',
+                  visual.border,
+                )}
+                style={gridTemplate}
+              >
+                {/* Full-bleed in-game region tab banner behind the entire row */}
+                {area?.tab_background && (
+                  <img
+                    src={area.tab_background}
+                    alt=""
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-90 transition-transform duration-500 group-hover/row:scale-[1.02]"
+                  />
+                )}
+                {/* Directional biome scrim: darker behind title, lighter behind buttons so colours pop */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0b0e14]/90 via-[#0b0e14]/45 to-[#0b0e14]/55"
+                />
+                <div
+                  aria-hidden
+                  className={cn('pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r opacity-45', visual.tint)}
+                />
+                {/* Left biome accent bar */}
+                <div className={cn('pointer-events-none absolute inset-y-0 left-0 w-1', visual.bar)} aria-hidden />
+
+                {/* Area icon + name (sticky when horizontally scrolling on phones) */}
+                <div className="sticky left-0 z-10 flex items-center gap-2 rounded-lg pl-2 pr-2 max-md:bg-[#0e1218]/90 max-md:backdrop-blur-md">
+                  {area?.icon && (
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-black/50 p-1 shadow-md backdrop-blur-[2px]">
+                      <img
+                        src={area.icon}
+                        alt=""
+                        draggable={false}
+                        className="h-full w-full object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
+                      />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+                      {regionName}
+                    </p>
+                    {regionHeld > 0 && (
+                      <span className={cn('mt-1 inline-block rounded-full border px-1.5 text-[9px] font-bold leading-[15px]', visual.badge)}>
+                        {regionHeld} held
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Monster-type columns */}
+                {colsUsed.map((col) => {
+                  const tone: Tone = col.radiant ? 'radiant' : 'hunt';
+                  return (
+                    <div key={col.key} className="min-w-0">
                       <StackCell
                         counts={counts}
                         full={full}
+                        onBackdrop
                         onAdd={onAdd}
                         onBlocked={onBlocked}
                         items={[
-                          { label: 'Hunt', tone, quest: find(row, (q) => q.region === r && q.action === 'hunt') },
+                          { label: 'Hunt', tone, quest: find(col, (q) => q.region === regionName && q.action === 'hunt') },
                           // Radiant monsters can't be captured
-                          ...(row.radiant ? [] : [{ label: 'Capture', tone: 'capture' as Tone, quest: find(row, (q) => q.region === r && q.action === 'capture') }]),
+                          ...(col.radiant
+                            ? []
+                            : [{ label: 'Capture', tone: 'capture' as Tone, quest: find(col, (q) => q.region === regionName && q.action === 'capture') }]),
                         ]}
                       />
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -334,10 +525,11 @@ function FieldPicker({ idx, held, full, onAdd, onBlocked }: { idx: QuestIndex; h
 
 // ── Panel ─────────────────────────────────────────────────────
 
-export default function QuestPicker({ idx, difficulty, held, onAdd, onBlocked }: {
+export default function QuestPicker({ idx, difficulty, held, areasByName, onAdd, onBlocked }: {
   idx: QuestIndex;
   difficulty: number;
   held: HeldEntry[];
+  areasByName?: ReadonlyMap<string, AreaRecord>;
   onAdd: (r: AddRequest) => void;
   /** Called with a plain-English reason when a faded (unavailable) box is tapped */
   onBlocked?: (reason: string) => void;
@@ -372,7 +564,7 @@ export default function QuestPicker({ idx, difficulty, held, onAdd, onBlocked }:
       {tab === 'free_hunt' ? (
         <FreeHuntPicker idx={idx} difficulty={difficulty} held={held} full={full} onAdd={onAdd} onBlocked={onBlocked} />
       ) : (
-        <FieldPicker idx={idx} held={held} full={full} onAdd={onAdd} onBlocked={onBlocked} />
+        <FieldPicker idx={idx} held={held} full={full} areasByName={areasByName} onAdd={onAdd} onBlocked={onBlocked} />
       )}
     </section>
   );

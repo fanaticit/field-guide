@@ -1,0 +1,221 @@
+{
+ "about": "Open-world regions with their icon and background images (relative to C:\\Unpack\\PNG\\Areas). background = Area Exploration screen background, tab_background = its tab strip.",
+ "regions": [
+  {
+   "region_id": 1001,
+   "name": "Giantwood Locale",
+   "world": "Forest",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_GiantTreePlain.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_01.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_01.png",
+   "loading_screens": [
+    "MHMobile/Content/UI/Dynamic/Loading/loading_Bg_TimberExpanse.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_TimberExpanse1.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_TimberExpanse2.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_TimberExpanse3.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_TimberExpanse4.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_TimberExpanse5.png"
+   ],
+   "research_notes_sketch": "MHMobile/Content/UI/Dynamic/Sketch/Region/Sketch_Region_01.png",
+   "cover": "MHMobile/Content/UI/Dynamic/Cover/Cover_Main_Forest.png",
+   "avatar_frame_item": 3300022,
+   "avatar_frame_name": "Giantwood Locale",
+   "avatar_frame_icon": "MHMobile/Content/UI/Dynamic/AvatarFrameIcon/AvatarFrameIcon_B_015.png",
+   "sub_areas": [
+    {
+     "area_id": "20",
+     "name": "",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Village.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_01.png"
+    },
+    {
+     "area_id": "21",
+     "name": "Outlands",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_BorderField.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_02_2048.png"
+    },
+    {
+     "area_id": "22",
+     "name": "Muddy Swamp",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_MuddyLake.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_01_2048.png"
+    },
+    {
+     "area_id": "23",
+     "name": "Mistwood",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Forest.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_10_2048.png"
+    }
+   ],
+   "main_region": true
+  },
+  {
+   "region_id": 2001,
+   "name": "Searing Plains",
+   "world": "Desert",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_HotPlain.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_02.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_02.png",
+   "loading_screens": [
+    "MHMobile/Content/UI/Dynamic/Loading/loading_Bg_ScorchExpanse.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_ScorchExpanse1.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_ScorchExpanse2.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_ScorchExpanse3.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_ScorchExpanse4.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_ScorchExpanse5.png"
+   ],
+   "research_notes_sketch": "MHMobile/Content/UI/Dynamic/Sketch/Region/Sketch_Region_02.png",
+   "cover": "MHMobile/Content/UI/Dynamic/Cover/Cover_Main_Desert.png",
+   "avatar_frame_item": 3300021,
+   "avatar_frame_name": "Searing Plains",
+   "avatar_frame_icon": "MHMobile/Content/UI/Dynamic/AvatarFrameIcon/AvatarFrameIcon_B_014.png",
+   "sub_areas": [
+    {
+     "area_id": "24",
+     "name": "Desert Oasis",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_ShalanOasis.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_05_2048.png"
+    },
+    {
+     "area_id": "25",
+     "name": "Golden Expanse",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_DaShaMei.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_06_2048.png"
+    }
+   ],
+   "main_region": true
+  },
+  {
+   "region_id": 3001,
+   "name": "Grand Archipelago",
+   "world": "Coral",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_BloomIsles.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_04.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_04.png",
+   "loading_screens": [
+    "MHMobile/Content/UI/Dynamic/Loading/loading_Bg_BloomIsles.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_GorgeousArchipelago01.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_GorgeousArchipelago02.png"
+   ],
+   "research_notes_sketch": "MHMobile/Content/UI/Dynamic/Sketch/Region/Sketch_Region_03.png",
+   "cover": "",
+   "avatar_frame_item": 3300006,
+   "avatar_frame_name": "Grand Archipelago",
+   "avatar_frame_icon": "MHMobile/Content/UI/Dynamic/AvatarFrameIcon/AvatarFrameIcon_B_Lsles.png",
+   "sub_areas": [
+    {
+     "area_id": "26",
+     "name": "Saltthorn Dunes",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_ReefBeach.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_07.png"
+    },
+    {
+     "area_id": "27",
+     "name": "Spore Isle",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Atoll.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_09.png"
+    }
+   ],
+   "main_region": true
+  },
+  {
+   "region_id": 4001,
+   "name": "Rotfall Abyss",
+   "world": "RottenVale",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_DecayedAbyss.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_03.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_03.png",
+   "loading_screens": [
+    "MHMobile/Content/UI/Dynamic/Loading/loading_Bg_BlightAbyss.png",
+    "MHMobile/Content/UI/Dynamic/Loading/Loading_Bg_AbyssalRot.png"
+   ],
+   "research_notes_sketch": "MHMobile/Content/UI/Dynamic/Sketch/Region/Sketch_Region_04.png",
+   "cover": "",
+   "avatar_frame_item": 3300007,
+   "avatar_frame_name": "Rotfall Abyss",
+   "avatar_frame_icon": "MHMobile/Content/UI/Dynamic/AvatarFrameIcon/AvatarFrameIcon_B_Abyss.png",
+   "sub_areas": [
+    {
+     "area_id": "28",
+     "name": "Gloomshade Gorge",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_GloomRavine.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_13.png"
+    },
+    {
+     "area_id": "29",
+     "name": "Luminant Lakelands",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_LuminousLake.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_14.png"
+    }
+   ],
+   "main_region": true
+  },
+  {
+   "region_id": 5001,
+   "name": "Volcano (unused dev region)",
+   "world": "Volcano",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_EmberLake.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_01.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_01.png",
+   "loading_screens": [],
+   "research_notes_sketch": "",
+   "cover": "",
+   "avatar_frame_item": null,
+   "avatar_frame_name": "",
+   "avatar_frame_icon": "",
+   "sub_areas": [
+    {
+     "area_id": "30",
+     "name": "",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_BorderField.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
+    },
+    {
+     "area_id": "31",
+     "name": "",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Canggulin.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
+    },
+    {
+     "area_id": "32",
+     "name": "",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Canggulin.png",
+     "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
+    }
+   ],
+   "main_region": false
+  },
+  {
+   "region_id": 6001,
+   "name": "Kulune Village",
+   "world": "Village_Dimension_Main",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Village.png",
+   "background": "",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_05.png",
+   "loading_screens": [],
+   "research_notes_sketch": "",
+   "cover": "",
+   "avatar_frame_item": null,
+   "avatar_frame_name": "",
+   "avatar_frame_icon": "",
+   "sub_areas": [],
+   "main_region": false
+  },
+  {
+   "region_id": 7001,
+   "name": "Guild Gathering Hub",
+   "world": "GatheringHall_2",
+   "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_GatheringPlace.png",
+   "background": "",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_06.png",
+   "loading_screens": [],
+   "research_notes_sketch": "",
+   "cover": "",
+   "avatar_frame_item": null,
+   "avatar_frame_name": "",
+   "avatar_frame_icon": "",
+   "sub_areas": [],
+   "main_region": false
+  }
+ ]
+}

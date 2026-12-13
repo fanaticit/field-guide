@@ -12,6 +12,7 @@ import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import { cn } from '../../lib/utils';
 import { useAnonymousRequests } from '../../hooks/useAnonymousRequests';
+import { useAreas } from '../../hooks/useAreas';
 import {
   useActiveSeasonalAppearanceRewards,
   type SeasonalAppearanceReward,
@@ -115,6 +116,7 @@ export default function SeasonalObjectives() {
   const [view, setView] = useLocalFlag(VIEW_KEY, 'combine');
 
   const { data, isLoading, error } = useAnonymousRequests(SEASON);
+  const { byName: areasByName } = useAreas();
   const { data: activeAppearanceRewards = [] } = useActiveSeasonalAppearanceRewards();
   const idx = useMemo(() => (data ? buildIndex(data.quests, data.monsters) : null), [data]);
   const { state, setState, signedIn, saving, saveError } = useToolState(OBJECTIVES_TOOL_KEY, normalizeObjectivesState);
@@ -768,13 +770,13 @@ export default function SeasonalObjectives() {
             <p className="text-xs text-mh-slate-400">Tap the quests you hold in “Add quests” below.</p>
           </div>
         ) : view === 'area' ? (
-          <AreaView areas={areas} targetsByUid={targetsByUid} dupCount={dupCount} flash={flash} difficulty={difficulty} onDone={completeQuests} />
+          <AreaView areas={areas} targetsByUid={targetsByUid} dupCount={dupCount} flash={flash} difficulty={difficulty} areasByName={areasByName} onDone={completeQuests} />
         ) : (
-          <CombinedView groups={groups} dupCount={dupCount} flash={flash} difficulty={difficulty} onDone={completeQuests} />
+          <CombinedView groups={groups} dupCount={dupCount} flash={flash} difficulty={difficulty} areasByName={areasByName} onDone={completeQuests} />
         )}
       </section>
 
-      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'info', text })} />}
+      {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} areasByName={areasByName} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'info', text })} />}
 
       {rewardPrompt && (
         <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Did you get a reward?">
