@@ -13,7 +13,9 @@
     "deploy": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide",
     "test": "npm run build && playwright test",
     "test:quick": "TEST_TARGET=dev playwright test",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "test:collections": "TEST_TARGET=dev playwright test --project=collections",
+    "test:user": "node scripts/test-user.mjs"
   },
   "dependencies": {
     "@react-router/node": "^8.5.2",

@@ -17,6 +17,8 @@ npx playwright install chromium
 | `npm run test:quick` | Runs the same tests against the dev server (`npm run dev`), with no build. Reuses the dev server if it's already running. Good while you're working. |
 | `npm run test:report` | Re-opens the last report. |
 | `npm test -- tests/1-site-pages.spec.ts` | Runs just one group. |
+| `npm run test:collections` | Runs only the **Collections** tests (signed in as the test user) against the dev server. |
+| `npm run test:user` | Creates / checks the test user (see *The test user* below). `npm run test:user -- --reset` removes all its collection data. |
 | `ALL_PAGES=1 npm test` | Opens **every** reference page in the browser, not just a sample. This is slower (several minutes). |
 
 The report opens in your browser when the run finishes. Press Ctrl+C in the terminal to close it. Failed tests include a screenshot and a trace you can step through.
@@ -32,6 +34,7 @@ The report opens in your browser when the run finishes. Press Ctrl+C in the term
 | **Unknown URLs** | An unknown address shows "Page not found" (with a real 404 in the build). |
 | **Machine-readable files** | `robots.txt`, `sitemap.xml`, `llms.txt`. |
 | **Armory** (`7-armory.spec.ts`) | Armour page (`/armory/armour`). Opens 16 example builds through the page's share link and checks the build panel: pieces, rarity, defence, every skill and level (including wasted levels), set bonuses, the next skill change and pieces above your rarity. Nine builds together show all 88 skills armour can give. Seven more each test a rule: lowest rarity, 3-piece bonus, skill over its cap, locked pieces, fixed rarity, an unfinished bonus. Two of them also check the skills-at-every-rarity table. Two more tests use the page itself: changing rarity, and adding pieces one by one. Builds and expected results are in `support/armour-builds.ts`. |
+| **Collections › Monster Page** (`collections/monster-page.spec.ts`) | Signed in as the test user on `/challenges/monsters`: unlocks a monster and ticks studies (and checks they load back from the database); sends study tasks to Hunter's Challenges with no project, into a new project and into an existing one, and checks `/challenges` shows them under *All challenges* and under each project; ticking a tracked task completes its challenge; takes a task out of a project, removes every task from Challenges and checks a cancelled send adds nothing; walks the whole Investigation Journey (studies on each monster unlock the next) and checks the end: every journey monster unlocked, none still in progress, saved, and still there after a reload. All its data is removed again. |
 | **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`) — one card per ink (12 cards), adventurer switching, in-game Power readings, and manual entry (`support/visage-cases.ts`) — plus Ink set bonus verification (including Ink of Might and Kushala Daora's Tempest) across the Build Planner, Visage Set Builder, and Armory ink filter. |
 
 For each page opened in the browser, the test **fails** if any of these happen:
@@ -78,14 +81,35 @@ The local site and production use the same Supabase database. So:
 
 2. **Tests that need to create data must use the `testData` fixture.** Every row it creates is recorded in a ledger file (`tests/.test-data/`) as soon as the row exists. The rows are deleted when the test ends, whether it passed, failed or timed out. If a run is killed (Ctrl+C, crash), leftovers are swept at the start and end of the next run. If a row can't be deleted, the test fails and the report says which row is still there.
 
-3. **Data is created as a dedicated test user, not as you.** Make a normal (non-admin) account for testing, then create `.env.test.local` in the project root. This file is git-ignored by the existing `*.local` rule.
+3. **Data is created as a dedicated test user, not as you.** See *The test user (Collections tests)* below.
 
+## The test user (Collections tests)
+
+The **Collections** tests (`tests/collections/`) use the site the way a hunter does: they sign in, add items, studies, challenges and projects, and check the pages. They do it as a dedicated **test user**, never as you, and remove everything again.
+
+**One-time setup**
+
+1. Choose an email you can receive (a `+` alias of your own works, e.g. `you+fieldguide-tests@gmail.com`) and a password used for nothing else.
+2. Put them in `.env.test.local` in the project root (git-ignored by `*.local`):
    ```
-   TEST_USER_EMAIL=fieldguide-tests@example.com
+   TEST_USER_EMAIL=you+fieldguide-tests@gmail.com
    TEST_USER_PASSWORD=...
    ```
+3. Run `npm run test:user`. It signs the account up. If Supabase sends a confirmation email, click the link and run `npm run test:user` again: it should print `role: member` and `✔ Ready`.
 
-   Row-level security then limits tests to that user's own rows. Without these settings, any test that uses `testData` is skipped.
+You can sign in to the site with the same login to look around as the test user. Anything you add by hand is wiped the next time the tests run.
+
+**How the data stays private and gets removed**
+
+- Row-level security limits the test user to its own rows, and it must be a normal **member** (the tests refuse to run as an admin or moderator).
+- Before each test, the test user's rows in the tables that test uses are deleted, so every test starts empty. After the test (passed, failed or timed out) they are deleted again. The tables are listed in `COLLECTION_TABLES` in `support/test-user.ts`.
+- The cleanup is recorded in the ledger (`tests/.test-data/`), so a run that is killed is cleaned up at the start of the next one.
+- Collections tests run one at a time (the `collections` project in `playwright.config.ts`) because they share one account. Page tests still run in parallel beside them.
+- Without `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`, the Collections tests are skipped.
+
+**Adding a Collections page**
+
+Add a file in `tests/collections/` (e.g. `weapon-page.spec.ts`) with `test.describe('Collections')` › `test.describe('Weapon Page')`, add its tables to `COLLECTION_TABLES`, and in `beforeEach` call `ownUserTables(testData, COLLECTION_TABLES.<page>)` and `signInBrowser(page)`. Bigger items other people can see (community builds, Visage sets) should also be named with `testData.label()` so they are easy to spot if cleanup ever fails.
 
 ### Example: a test that writes
 
@@ -124,6 +148,8 @@ tests/
   5-machine-files.spec.ts
   6-gallery.spec.ts           Visage Card Checker
   7-armory.spec.ts            Armour page builds
+  collections/
+    monster-page.spec.ts      Collections › Monster Page (signed in as the test user)
   support/
     armour-builds.ts          armour test builds and their expected results
     armour-page.ts            opens a build on the armour page and reads the build panel
@@ -132,6 +158,8 @@ tests/
     page-check.ts             what "the page loaded" means
     db-guard.ts               blocks database writes from the browser
     test-data.ts              create-and-always-clean-up test rows
+    test-user.ts              the test user: sign in, wipe its rows before/after each test
+    monster-page.ts           drives the Monster page (studies, Send to Challenges, journey)
     fixtures.ts               the `test` every spec imports
     site.ts                   page lists read from the site's own config
     global-setup.ts / global-teardown.ts   sweep leftover test rows

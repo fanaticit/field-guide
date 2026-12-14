@@ -82,7 +82,8 @@ test.describe('Armory', () => {
       await expect(page.getByRole('button', { name: /Weapon focus/ })).toContainText('Great Sword');
 
       await page.getByRole('button', { name: 'Auto Build' }).click();
-      await expect(page.getByText('Weapon focus added:')).toContainText('Wrecker Lv4');
+      // The label is bold; the skills follow it in the same line, so read the whole line
+      await expect(page.locator('p', { hasText: 'Weapon focus added:' })).toContainText('Wrecker Lv4');
 
       // Back to Any so other tests start clean
       await page.getByRole('button', { name: /Weapon focus/ }).click();

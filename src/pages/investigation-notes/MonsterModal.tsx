@@ -1063,6 +1063,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                   return (
                     <div
                       key={task.key}
+                      data-study-task={task.key}
                       className={cn(
                         'group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 rounded-xl border p-2.5 sm:p-3 transition-colors',
                         isChecked

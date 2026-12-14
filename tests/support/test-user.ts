@@ -1,0 +1,101 @@
+// ─────────────────────────────────────────────────────────────
+// test-user.ts — The dedicated test account that "Collections" tests
+// sign in as, so they can add collection items, studies and challenges
+// to the LIVE site and remove them again.
+//
+// Login: TEST_USER_EMAIL / TEST_USER_PASSWORD in .env.test.local
+// (git-ignored). Create the account once with `npm run test:user`.
+//
+// Everything this account owns is test data. Before each test its rows
+// in the tables the test uses are wiped, and after the test (passed,
+// failed or timed out) they are wiped again — see ownUserTables().
+// ─────────────────────────────────────────────────────────────
+import { createClient } from '@supabase/supabase-js';
+import { expect, type Page } from '@playwright/test';
+import { testClient, type TestData } from './test-data';
+
+/**
+ * The test user's own tables, parents first. Cleanup deletes newest-registered
+ * first, so children (project items) go before their parents (projects, challenges).
+ */
+export const COLLECTION_TABLES = {
+  monsters: ['challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study'],
+} as const;
+
+let idPromise: Promise<string> | null = null;
+
+/** The test user's id. Fails if the account is an admin — tests must run as a normal member. */
+export function testUserId(): Promise<string> {
+  idPromise ??= (async () => {
+    const client = await testClient();
+    const { data } = await client.auth.getUser();
+    const id = data.user?.id;
+    if (!id) throw new Error('Test user is not signed in.');
+    const { data: profile } = await client.from('profiles').select('role').eq('id', id).maybeSingle();
+    if (profile?.role && profile.role !== 'member') {
+      throw new Error(
+        `The test user (${process.env.TEST_USER_EMAIL}) has the "${profile.role}" role. ` +
+          'Use a normal member account for tests so row-level security keeps them to their own data.',
+      );
+    }
+    return id;
+  })();
+  return idPromise;
+}
+
+/**
+ * Wipe the test user's rows in these tables now, and register them so they are
+ * wiped again when the test ends, whatever its result.
+ */
+export async function ownUserTables(testData: TestData, tables: readonly string[]): Promise<string> {
+  const id = await testUserId();
+  const client = await testClient();
+  for (const table of [...tables].reverse()) {
+    const { error } = await client.from(table).delete().eq('user_id', id);
+    if (error) throw new Error(`Could not clear the test user's rows in ${table}: ${error.message}`);
+  }
+  for (const table of tables) testData.track(table, id, 'user_id');
+  return id;
+}
+
+/**
+ * Sign the browser in as the test user. Uses a fresh session per test (put in
+ * localStorage where supabase-js keeps it) so tests don't share refresh tokens.
+ * Call before the first page.goto().
+ */
+export async function signInBrowser(page: Page): Promise<void> {
+  const url = process.env.VITE_SUPABASE_URL!;
+  const client = createClient(url, process.env.VITE_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await client.auth.signInWithPassword({
+    email: process.env.TEST_USER_EMAIL!,
+    password: process.env.TEST_USER_PASSWORD!,
+  });
+  if (error || !data.session) throw new Error(`Test user sign-in failed: ${error?.message ?? 'no session'}`);
+  const key = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+  await page.addInitScript(
+    ([k, v]) => {
+      if (!window.localStorage.getItem(k)) window.localStorage.setItem(k, v);
+    },
+    [key, JSON.stringify(data.session)] as const,
+  );
+}
+
+/** Read the test user's rows in a table (optionally filtered). */
+export async function userRows<T = Record<string, unknown>>(
+  table: string,
+  filter: Record<string, string | number | boolean> = {},
+): Promise<T[]> {
+  const client = await testClient();
+  let q = client.from(table).select('*').eq('user_id', await testUserId());
+  for (const [col, val] of Object.entries(filter)) q = q.eq(col, val);
+  const { data, error } = await q;
+  if (error) throw new Error(`Reading ${table} failed: ${error.message}`);
+  return (data ?? []) as T[];
+}
+
+/** Wait until a database read returns the expected value (saves are asynchronous). */
+export async function expectInDatabase<T>(read: () => Promise<T>, expected: T, message: string): Promise<void> {
+  await expect.poll(read, { message, timeout: 15_000 }).toEqual(expected);
+}

@@ -220,6 +220,7 @@ export default function MonsterGridCard({
       tabIndex={0}
       onClick={onSelect}
       data-monster-id={monster.id}
+      data-journey-state={journey?.state ?? undefined}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

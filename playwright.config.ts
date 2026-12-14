@@ -9,8 +9,9 @@
 //   npm run test:report  Re-open the last report.
 //
 // The site still talks to the LIVE Supabase database. Page tests are
-// read-only and any write the browser attempts is blocked — see
-// tests/README.md before adding tests that create data.
+// read-only and any write the browser attempts is blocked. Collections
+// tests (tests/collections/) write as a dedicated test user and remove
+// everything again — see tests/README.md.
 // ─────────────────────────────────────────────────────────────
 import { defineConfig, devices } from '@playwright/test';
 import { loadEnv } from 'vite';
@@ -46,7 +47,17 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: 'collections/**',
       // PW_CHANNEL=chrome uses an installed Google Chrome instead of Playwright's Chromium.
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
+    },
+    {
+      // Collections tests sign in as the one test user and write (then remove) its data,
+      // so they run one at a time. Skipped when TEST_USER_EMAIL / TEST_USER_PASSWORD aren't set.
+      name: 'collections',
+      testMatch: 'collections/**/*.spec.ts',
+      fullyParallel: false,
+      workers: 1,
       use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
     },
   ],
