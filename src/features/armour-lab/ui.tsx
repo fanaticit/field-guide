@@ -289,13 +289,19 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
   const wrapRef = useRef<HTMLDivElement>(null);
   const counts = useSkillPieceCounts(data);
 
+  // Sets whose bonus gives each skill
+  const bonusSets = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const set of data.sets) if (set.setBonus) m.set(set.setBonus.skillKey, (m.get(set.setBonus.skillKey) ?? 0) + 1);
+    return m;
+  }, [data]);
+
   // Only skills armour can give (directly or as a set bonus)
   const available = useMemo(() => {
-    const bonusKeys = new Set(data.pieces.map((p) => p.setBonus?.skillKey).filter(Boolean) as string[]);
     return [...data.skills.values()]
-      .filter((s) => (counts.get(s.key) ?? 0) > 0 || bonusKeys.has(s.key))
+      .filter((s) => (counts.get(s.key) ?? 0) > 0 || bonusSets.has(s.key))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [data, counts]);
+  }, [data, counts, bonusSets]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -381,7 +387,10 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                     <span className="flex-1 truncate font-semibold">{s.name}</span>
                     <span className="hidden text-[10px] text-mh-slate-500 sm:inline">{s.category}</span>
                     <span className="font-mono text-[10px] text-mh-slate-400">max {s.maxLevel}</span>
-                    <span className="w-14 text-right text-[10px] text-mh-slate-500">{counts.get(s.key) ?? 0} pcs</span>
+                    <span className="w-16 text-right text-[10px] text-mh-slate-500">
+                      {(counts.get(s.key) ?? 0) > 0 ? `${counts.get(s.key)} pcs` : 'set bonus'}
+                      {bonusSets.get(s.key) ? <span className="block text-orange-300/90">+{bonusSets.get(s.key)} set{bonusSets.get(s.key)! > 1 ? 's' : ''}</span> : null}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -412,7 +421,7 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                     name={s.name}
                     category={s.category}
                     muted={exclude?.has(s.key)}
-                    title={`${counts.get(s.key) ?? 0} pieces · max level ${s.maxLevel}`}
+                    title={`${counts.get(s.key) ?? 0} pieces${bonusSets.get(s.key) ? ` · set bonus of ${bonusSets.get(s.key)} set(s)` : ''} · max level ${s.maxLevel}`}
                     onClick={exclude?.has(s.key) ? undefined : () => pick(s.key)}
                   />
                 ))}

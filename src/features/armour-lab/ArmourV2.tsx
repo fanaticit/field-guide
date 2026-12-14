@@ -322,6 +322,8 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
       .map((set) => {
         // Any wanted skill on any piece, even one that unlocks above my rarity
         const hits = LAB_SLOTS.reduce((n, { id }) => n + (set.pieces[id] ? wantedOnPiece(set.pieces[id]!, myRarity, tones).length : 0), 0);
+        // The set bonus gives a wanted skill (e.g. Black Diablos: 2 pieces → Sturdy Guard)
+        const bonusHit = Boolean(set.setBonus && tones.has(set.setBonus.skillKey));
         let focusScore = 0;
         if (focusSlot && set.pieces[focusSlot]) {
           focusScore = wantedLevels(skillsAt(set.pieces[focusSlot]!, myRarity), targets);
@@ -333,16 +335,16 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
             focusScore = lost ? -1 : d.skills.reduce((n, s) => n + Math.max(0, s.to - s.from), 0);
           }
         }
-        return { set, hits, focusScore };
+        return { set, hits, bonusHit, focusScore };
       })
       .filter((x) => {
         if (focusSlot && !x.set.pieces[focusSlot]) return false;
         if (!onlyMine) return true;
-        return focusSlot ? x.focusScore > 0 || (allMet && x.focusScore >= 0) : x.hits > 0;
+        return focusSlot ? x.focusScore > 0 || x.bonusHit || (allMet && x.focusScore >= 0) : x.hits > 0 || x.bonusHit;
       })
       .sort(
         (a, b) =>
-          (focusSlot ? b.focusScore - a.focusScore : 0) ||
+          (focusSlot ? b.focusScore - a.focusScore || Number(b.bonusHit) - Number(a.bonusHit) : 0) ||
           b.set.rarity - a.set.rarity || // higher rarity sets first
           a.set.name.localeCompare(b.set.name),
       );
