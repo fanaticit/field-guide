@@ -31,6 +31,22 @@ export interface AdventurerCommunityStats {
   ssrDistribution: { count: number; users: number }[];
   /** Adventurer id → community figures (only adventurers with enough owners). */
   byAdventurer: Map<string, AdventurerCommunityEntry>;
+  /** Average total insight levels across a tracker's SSRs / SRs. */
+  avgSsrInsight: number | null;
+  avgSrInsight: number | null;
+  /**
+   * Where trackers sit, per rarity: how many share each (owned, total insight levels) pair.
+   * Empty until the database function returns them.
+   */
+  points: Record<'superior' | 'epic', CommunityPoint[]>;
+}
+
+/** A group of trackers who own the same number of a rarity with the same total insight levels. */
+export interface CommunityPoint {
+  owned: number;
+  /** Sum of insight levels (1-7 each) across those adventurers. */
+  insight: number;
+  users: number;
 }
 
 interface RawStats {
@@ -44,7 +60,19 @@ interface RawStats {
   ssr_p75: number | null;
   ssr_distribution: { count: number; users: number }[] | null;
   adventurers: { id: string; pct: number; owners: number; avg_insight: number; maxed: number }[] | null;
+  avg_ssr_insight?: number | null;
+  avg_sr_insight?: number | null;
+  points?: { superior?: RawPoint[] | null; epic?: RawPoint[] | null } | null;
 }
+
+interface RawPoint {
+  owned: number;
+  insight: number;
+  users: number;
+}
+
+const toPoints = (raw: RawPoint[] | null | undefined): CommunityPoint[] =>
+  (raw ?? []).map((p) => ({ owned: Number(p.owned) || 0, insight: Number(p.insight) || 0, users: Number(p.users) || 0 }));
 
 const num = (v: unknown): number | null => (v == null || !Number.isFinite(Number(v)) ? null : Number(v));
 
@@ -77,6 +105,9 @@ export function useAdventurerCommunityStats() {
             { pct: Number(a.pct), owners: Number(a.owners), avgInsight: Number(a.avg_insight), maxed: Number(a.maxed) },
           ]),
         ),
+        avgSsrInsight: num(raw.avg_ssr_insight),
+        avgSrInsight: num(raw.avg_sr_insight),
+        points: { superior: toPoints(raw.points?.superior), epic: toPoints(raw.points?.epic) },
       };
     },
     staleTime: 1000 * 60 * 10,

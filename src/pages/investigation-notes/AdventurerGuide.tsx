@@ -48,6 +48,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import AdventurerCard, { CommunityStatLine } from './AdventurerCard';
+import AdventurerCommunityQuadrants from './AdventurerCommunityQuadrants';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import AdventurerModal from './AdventurerModal';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
@@ -77,6 +78,7 @@ export default function AdventurerGuide() {
   const { data: favouriteGiftsByAdventurer } = useAllFavouriteGifts();
   const [inspectedAdventurer, setInspectedAdventurer] = useState<DBAdventurer | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [showCommunityInsights, setShowCommunityInsights] = useState(false);
 
   const { user, profile } = useAuthStore();
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
@@ -207,10 +209,15 @@ export default function AdventurerGuide() {
     const ssrOwned = ssr.filter((a) => isRecruited(a)).length;
     const srOwned = sr.filter((a) => isRecruited(a)).length;
     const hasTracked = recruitable.some((a) => isRecruited(a));
+    // Total insight levels (1-7 each) across the SSRs / SRs you own, for the quadrant charts
+    const insightSum = (list: DBAdventurer[]) =>
+      list.filter((a) => isRecruited(a)).reduce((sum, a) => sum + Math.min(ADVENTURER_MAX_INSIGHT, Math.max(1, getInsightLevel(a))), 0);
+    const ssrInsight = insightSum(ssr);
+    const srInsight = insightSum(sr);
 
     return {
       total, recruitedCount, percent, rarity, maxInsightCount,
-      ssrOwned, ssrTotal: ssr.length, srOwned, srTotal: sr.length, hasTracked,
+      ssrOwned, ssrTotal: ssr.length, srOwned, srTotal: sr.length, hasTracked, ssrInsight, srInsight,
     };
   }, [adventurers, isRecruited, getInsightLevel]);
 
@@ -411,10 +418,35 @@ export default function AdventurerGuide() {
               ) : (
                 <span className="block text-[10px] text-mh-slate-400">Mark recruits to compare</span>
               )}
+              <button
+                type="button"
+                data-testid="adventurer-more-insights"
+                onClick={() => setShowCommunityInsights((v) => !v)}
+                aria-expanded={showCommunityInsights}
+                className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--theme-accent)] underline decoration-dotted underline-offset-2 hover:text-white"
+              >
+                {showCommunityInsights ? 'Hide insights' : 'More insights'}
+              </button>
             </div>
           )}
         </div>
       </PageTitlePanel>
+
+      {/* Where you sit among other hunters: SSR and SR quadrant charts */}
+      {showCommunityInsights && community?.ready && (
+        <AdventurerCommunityQuadrants
+          stats={community}
+          you={
+            metrics.hasTracked
+              ? {
+                  superior: { owned: metrics.ssrOwned, insight: metrics.ssrInsight },
+                  epic: { owned: metrics.srOwned, insight: metrics.srInsight },
+                }
+              : null
+          }
+          onClose={() => setShowCommunityInsights(false)}
+        />
+      )}
 
       <GuestSaveNotice collection="adventurer" count={collectionSet.size} noun="adventurers" />
 
