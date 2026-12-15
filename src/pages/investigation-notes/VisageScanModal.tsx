@@ -13,6 +13,8 @@ import { useAdminSkills } from '../../hooks/useAdminSkills';
 import { parseVisageScan, mergeOcrLines, type ScanResult } from '../../lib/visageScan';
 import { readScreenshot, releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
+import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
+import { getBaseVerdict, BRUSH_NAMES } from '../../lib/visageBaseVerdict';
 import { InkIconComponent } from './VisageCard';
 import { cn } from '../../lib/utils';
 
@@ -175,6 +177,21 @@ export default function VisageScanModal({
       window.removeEventListener('keydown', onKey);
     };
   }, [open, phase, scan, close]);
+
+  // Base effect verdict, once the card and every base effect were read and matched
+  const verdict = useMemo(() => {
+    if (!result?.card || result.base.length === 0 || result.base.some((b) => b.tier === null)) return null;
+    const v = visages.find((x) => x.id === result.card!.id);
+    const poolId = v?.base_effect_pools?.[result.quality.toLowerCase() as 'rare' | 'epic' | 'superior'];
+    if (!poolId) return null;
+    return getBaseVerdict(
+      result.base.map((b) => ({
+        tier: b.tier!,
+        maxTier: Math.max(b.tier!, ...baseEffects.filter((e) => e.pool_id === poolId && e.effect === b.effect).map((e) => e.tier)),
+      })),
+      BRUSH_NAMES[result.quality],
+    );
+  }, [result, visages, baseEffects]);
 
   if (!open) return null;
 
@@ -343,7 +360,14 @@ export default function VisageScanModal({
 
                 {/* Base effects */}
                 <div>
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Base effects</p>
+                  <p className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                    Base effects
+                    {verdict && (
+                      <span className={cn('rounded border px-1.5 py-0.5 text-[9px] normal-case tracking-normal', verdict.badgeStyle)}>
+                        {verdict.shortLabel}
+                      </span>
+                    )}
+                  </p>
                   {result.base.length === 0 ? (
                     <p className="text-[11px] text-mh-slate-500">None found</p>
                   ) : (
@@ -389,6 +413,9 @@ export default function VisageScanModal({
                 )}
               </div>
             </div>
+
+            {/* Is this copy worth keeping? (the same verdict as Check My Card) */}
+            {verdict && <BaseVerdictBanner verdict={verdict} />}
 
             {result.notes.length > 0 && (
               <ul className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-100">
