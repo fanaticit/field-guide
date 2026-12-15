@@ -1,19 +1,30 @@
 // ─────────────────────────────────────────────────────────────
 // AdventurerBigPicture — the "Big Picture" view on the Adventurers page.
 //
-// A full-screen overlay showing every recruitable adventurer as an icon,
-// grouped and ranked by how many hunters own them (community figures from
-// adventurer_community_stats()). Adventurers you haven't recruited are
-// greyed out, so the popular ones you're missing stand out.
+// A full-screen overlay showing every recruitable adventurer by how many
+// hunters own them (community figures from adventurer_community_stats()).
+//  • Chart: a lollipop chart, % owned up the side, grouped Limited (featured /
+//    festival banners) → Rotating → Standard, most owned first in each group.
+//  • Groups: the same adventurers as an icon wall in ownership bands.
+// Adventurers you haven't recruited are greyed out, ones you have get a tick.
 // Close with the X button or Escape; tap an icon to open that adventurer.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Telescope, X } from 'lucide-react';
+import { BarChart3, Check, LayoutGrid, Telescope, X } from 'lucide-react';
 import { ADVENTURER_RARITY_CONFIG, type DBAdventurer } from '../../data/schemas/adventurer';
 import type { AdventurerCommunityStats } from '../../hooks/useAdventurerCommunityStats';
 import { cn } from '../../lib/utils';
 
 type RarityFilter = 'all' | 'superior' | 'epic';
+
+/** Where an adventurer is recruited from, worked out from the banners they're featured on. */
+export type AdventurerSource = 'limited' | 'rotating' | 'standard';
+
+const SOURCES: { id: AdventurerSource; label: string; hint: string }[] = [
+  { id: 'limited', label: 'Limited', hint: 'Featured or festival banners only' },
+  { id: 'rotating', label: 'Rotating', hint: 'Rate-up on rotating banners (Standard Contracts)' },
+  { id: 'standard', label: 'Standard', hint: 'Standard Recruitment pool' },
+];
 
 const TIERS = [
   { id: 'most', min: 75, label: 'Most hunters', sub: '75% or more own these' },
@@ -33,12 +44,15 @@ interface Props {
   adventurers: DBAdventurer[];
   isRecruited: (adv: DBAdventurer) => boolean;
   community: AdventurerCommunityStats | null | undefined;
+  /** Adventurer id → limited / rotating; anyone not listed is standard. */
+  sources: Map<string, AdventurerSource>;
   onInspect: (adv: DBAdventurer) => void;
   onClose: () => void;
 }
 
-export default function AdventurerBigPicture({ adventurers, isRecruited, community, onInspect, onClose }: Props) {
+export default function AdventurerBigPicture({ adventurers, isRecruited, community, sources, onInspect, onClose }: Props) {
   const [rarity, setRarity] = useState<RarityFilter>('all');
+  const [view, setView] = useState<'chart' | 'groups'>('chart');
   const ready = Boolean(community?.ready);
 
   // Escape closes; the page behind doesn't scroll while this is open
@@ -137,6 +151,26 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
               </button>
             ))}
           </div>
+          {/* Chart / Groups */}
+          <div className="flex items-center rounded-xl border border-mh-slate-700 bg-mh-slate-900 p-0.5">
+            {([
+              { id: 'chart', label: 'Chart', Icon: BarChart3 },
+              { id: 'groups', label: 'Groups', Icon: LayoutGrid },
+            ] as const).map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setView(id)}
+                aria-pressed={view === id}
+                className={cn(
+                  'flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-all',
+                  view === id ? 'bg-mh-slate-700 text-white' : 'text-mh-slate-400 hover:text-white',
+                )}
+              >
+                <Icon size={13} /> {label}
+              </button>
+            ))}
+          </div>
           <span className="text-xs text-mh-slate-300">
             You have <span className="font-bold text-white">{ownedCount}</span> of {entries.length}
           </span>
@@ -161,7 +195,9 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
             </div>
           )}
 
-          {groups.map((g) => {
+          {view === 'chart' && <OwnershipChart entries={entries} sources={sources} ready={ready} onInspect={onInspect} />}
+
+          {view === 'groups' && groups.map((g) => {
             const have = g.items.filter((e) => e.owned).length;
             const missing = g.items.length - have;
             return (
@@ -200,6 +236,11 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
               Recruited
             </span>
             <span>Greyed out: not recruited yet</span>
+            {view === 'chart' && (
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-3 w-4 rounded-sm border border-mh-gold-500/30 bg-mh-gold-500/10" /> Limited banner
+              </span>
+            )}
             <span>Tap an adventurer to open it</span>
           </div>
         </div>
@@ -260,5 +301,191 @@ function Tile({ entry, onClick }: { entry: Entry; onClick: () => void }) {
         {adv.name}
       </span>
     </button>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Ownership chart: % of hunters who own each adventurer, as a stem topped by
+// their head icon. Limited first (shaded), then Rotating, then Standard.
+// Scrolls sideways on narrow screens; the % axis stays put.
+// ─────────────────────────────────────────────────────────────
+const PLOT_TOP = 44; // room above 100% for the icon and its label
+const PLOT_BOTTOM = 26; // room below 0% for half an icon
+const NAME_H = 16;
+const Y_TICKS = [0, 20, 40, 60, 80, 100];
+
+function OwnershipChart({
+  entries,
+  sources,
+  ready,
+  onInspect,
+}: {
+  entries: Entry[];
+  sources: Map<string, AdventurerSource>;
+  ready: boolean;
+  onInspect: (adv: DBAdventurer) => void;
+}) {
+  const groups = SOURCES.map((src) => ({
+    ...src,
+    items: entries.filter((e) => (sources.get(e.adv.id) ?? 'standard') === src.id),
+  })).filter((g) => g.items.length > 0);
+
+  // Plot height scales with the screen; everything else is laid out around it
+  const plot = 'clamp(220px, 48vh, 440px)';
+  const colHeight = `calc(${plot} + ${PLOT_TOP + PLOT_BOTTOM + NAME_H}px)`;
+  const yOf = (pct: number) => `${pct}%`;
+
+  return (
+    <figure className="space-y-2" aria-label="Share of hunters who own each adventurer">
+      {!ready && (
+        <p className="text-xs text-mh-slate-400">
+          Ownership figures appear once enough hunters track adventurers. Until then everyone sits at the bottom.
+        </p>
+      )}
+      <div className="flex">
+        {/* % axis (outside the scroll area so it stays visible) */}
+        <div className="relative w-9 shrink-0" style={{ height: colHeight }} aria-hidden>
+          <div className="absolute inset-x-0" style={{ top: PLOT_TOP, height: plot }}>
+            {Y_TICKS.map((t) => (
+              <span
+                key={t}
+                className="absolute right-1.5 translate-y-1/2 font-mono text-[10px] text-mh-slate-500"
+                style={{ bottom: yOf(t) }}
+              >
+                {t}%
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
+          <div className="relative flex w-full min-w-max gap-2">
+            {/* Gridlines */}
+            <div className="pointer-events-none absolute inset-x-0" style={{ top: PLOT_TOP, height: plot }} aria-hidden>
+              {Y_TICKS.map((t) => (
+                <span
+                  key={t}
+                  className={cn('absolute inset-x-0 border-t', t === 0 ? 'border-white/25' : 'border-white/[0.06]')}
+                  style={{ bottom: yOf(t) }}
+                />
+              ))}
+            </div>
+
+            {groups.map((g) => (
+              <div key={g.id} className="relative flex flex-col" style={{ flexGrow: g.items.length, flexBasis: 0 }}>
+                {g.id === 'limited' && (
+                  <div
+                    className="pointer-events-none absolute inset-x-0 rounded-lg border border-mh-gold-500/25 bg-mh-gold-500/[0.07]"
+                    style={{ top: PLOT_TOP - 30, height: `calc(${plot} + 30px)` }}
+                    aria-hidden
+                  />
+                )}
+                <div className="flex">
+                  {g.items.map((e) => (
+                    <Lollipop key={e.adv.id} entry={e} plot={plot} colHeight={colHeight} onClick={() => onInspect(e.adv)} />
+                  ))}
+                </div>
+                <div className="pt-1.5 text-center" title={g.hint}>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-mh-slate-300">{g.label}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+function Lollipop({
+  entry,
+  plot,
+  colHeight,
+  onClick,
+}: {
+  entry: Entry;
+  plot: string;
+  colHeight: string;
+  onClick: () => void;
+}) {
+  const { adv, pct, owned } = entry;
+  const color = adv.rarity ? ADVENTURER_RARITY_CONFIG[adv.rarity].color : 'rgb(71 85 105)';
+  const value = pct ?? 0;
+  const high = value >= 50;
+  const label = pct != null ? `${pct}%` : 'few';
+  const rarityShort = adv.rarity ? ADVENTURER_RARITY_CONFIG[adv.rarity].short : '';
+
+  return (
+    <div className="relative min-w-14 flex-1 sm:min-w-[4.5rem]" style={{ height: colHeight }}>
+      <div className="absolute inset-x-0" style={{ top: PLOT_TOP, height: plot }}>
+        {/* Stem */}
+        <span
+          className={cn('absolute bottom-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full', owned ? 'bg-white/35' : 'bg-white/15')}
+          style={{ height: `${value}%` }}
+          aria-hidden
+        />
+        {/* Head */}
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={`${adv.name}, ${rarityShort}. ${pct != null ? `${pct}% of hunters own this adventurer` : 'Fewer than 5 hunters own this adventurer'}. ${owned ? 'On your roster' : 'Not recruited yet'}.`}
+          className="group absolute left-1/2 z-10 -translate-x-1/2 translate-y-1/2 outline-none hover:z-30 focus-visible:z-30"
+          style={{ bottom: `${value}%` }}
+        >
+          <span
+            className={cn(
+              'absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-black leading-none',
+              owned ? 'text-white' : 'text-mh-slate-400',
+            )}
+          >
+            {label}
+          </span>
+          <span
+            className="block h-10 w-10 overflow-hidden rounded-full border-2 bg-mh-slate-900 transition-transform group-hover:scale-110 group-focus-visible:scale-110 sm:h-12 sm:w-12"
+            style={{ borderColor: owned ? color : `color-mix(in srgb, ${color} 35%, transparent)` }}
+          >
+            {adv.image ? (
+              <img src={adv.image} alt="" loading="lazy" className={cn('h-full w-full object-cover', !owned && 'opacity-35 grayscale')} />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center font-display font-bold text-mh-slate-500">
+                {adv.name.charAt(0)}
+              </span>
+            )}
+          </span>
+          {owned && (
+            <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-mh-gold-500 text-slate-950 ring-2 ring-mh-slate-950">
+              <Check size={10} strokeWidth={3.5} />
+            </span>
+          )}
+          {/* Hover / focus card: below the icon for high values, above for low ones */}
+          <span
+            className={cn(
+              'pointer-events-none absolute left-1/2 z-20 w-max max-w-44 -translate-x-1/2 rounded-lg border border-white/15 bg-mh-slate-950/95 px-2.5 py-1.5 text-left text-[11px] leading-snug opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100',
+              high ? 'top-full mt-2' : 'bottom-full mb-5',
+            )}
+          >
+            <span className="block font-semibold text-white">
+              {adv.name} <span className="font-normal" style={{ color }}>{rarityShort}</span>
+            </span>
+            <span className="block text-mh-slate-300">
+              {pct != null ? `${pct}% of hunters own them` : 'Fewer than 5 hunters own them'}
+            </span>
+            <span className={cn('block', owned ? 'text-mh-gold-300' : 'text-mh-slate-400')}>
+              {owned ? 'On your roster' : 'Not recruited yet'}
+            </span>
+          </span>
+        </button>
+      </div>
+      {/* Name under the baseline */}
+      <span
+        className={cn(
+          'absolute inset-x-0.5 truncate text-center text-[10px] leading-none',
+          owned ? 'text-mh-slate-300' : 'text-mh-slate-500',
+        )}
+        style={{ top: `calc(${PLOT_TOP + PLOT_BOTTOM}px + ${plot})` }}
+      >
+        {adv.name}
+      </span>
+    </div>
   );
 }

@@ -50,7 +50,7 @@ import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import AdventurerCard, { CommunityStatLine } from './AdventurerCard';
 import AdventurerCommunityQuadrants from './AdventurerCommunityQuadrants';
-import AdventurerBigPicture from './AdventurerBigPicture';
+import AdventurerBigPicture, { type AdventurerSource } from './AdventurerBigPicture';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import AdventurerModal from './AdventurerModal';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
@@ -235,6 +235,19 @@ export default function AdventurerGuide() {
 
   // Adventurers featured on a banner that is live right now → when that banner ends
   const { data: banners = [] } = useBanners();
+  // Where each adventurer is recruited from, for the Big Picture chart:
+  // featured / festival banners = limited, rotating banners = rotating, anyone else = standard
+  const adventurerSources = useMemo(() => {
+    const m = new Map<string, AdventurerSource>();
+    for (const b of banners) {
+      const id = b.featured_adventurer_id;
+      if (!id) continue;
+      if (b.category === 'featured' || b.category === 'festival') m.set(id, 'limited');
+      else if (b.category === 'rotating' && !m.has(id)) m.set(id, 'rotating');
+    }
+    return m;
+  }, [banners]);
+
   const liveBannerEnds = useMemo(() => {
     const now = Date.now();
     const ends = new Map<string, number>();
@@ -898,6 +911,7 @@ export default function AdventurerGuide() {
           adventurers={metrics.recruitable}
           isRecruited={isRecruited}
           community={community}
+          sources={adventurerSources}
           onInspect={setInspectedAdventurer}
           onClose={() => setBigPicture(false)}
         />
