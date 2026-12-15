@@ -59,11 +59,17 @@ export default function SpoilerIndicator({ shown, hidden, noun = 'unreleased ite
         {spoilersOn ? <Eye size={13} className="text-amber-300" /> : <EyeOff size={13} className="text-mh-slate-400" />}
         <span>
           {spoilersOn ? (
-            <>
-              <span className="font-bold">Spoilers on</span>
-              {!compact && ' · '}
-              {!compact && `${count} ${noun} shown`}
-            </>
+            compact ? (
+              <span className="font-bold">Showing spoilers</span>
+            ) : (
+              <>
+                <span className="font-bold">Spoilers on</span>
+                {' · '}
+                {`${count} ${noun} shown`}
+              </>
+            )
+          ) : compact ? (
+            'Spoilers hidden'
           ) : (
             `${count} ${noun} hidden`
           )}

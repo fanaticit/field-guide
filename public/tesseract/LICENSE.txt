@@ -1,0 +1,2 @@
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */
+tesseract.js 6.0.1, tesseract.js-core, eng.traineddata (tessdata best_int 4.0.0) — Apache-2.0. Served from our own site so screenshots are read in the browser.

@@ -59,6 +59,7 @@ import type {
   VisageExportArtMode,
 } from '../../lib/exportVisageCardImage';
 import { ExportVisageCardModal } from './ExportVisageCardModal';
+import VisageScanModal, { ScanCardButton, type ScanApply } from './VisageScanModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -372,6 +373,7 @@ export default function VisageCardChecker() {
   const [showBasePoolOverride, setShowBasePoolOverride] = useState<boolean | null>(null);
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
+  const [showScanModal, setShowScanModal] = useState<boolean>(false);
   const adventurerPickerRef = useRef<HTMLDivElement>(null);
 
   // Close adventurer picker on outside click / escape
@@ -903,6 +905,24 @@ export default function VisageCardChecker() {
   }, [calc, cardQuality, unlockedResketchCount]);
 
   // Clear all inputs and cookie
+  /** Fill the checker with a card read from a screenshot */
+  const applyScan = (scan: ScanApply) => {
+    setSelectedMonsterId(scan.card.id);
+    setSelectedInk(normInk(scan.ink || scan.card.ink_types[0] || 'flames'));
+    setCardQuality(scan.quality);
+    if (scan.level) setCardLevel(scan.level);
+    setBaseRolls(
+      Array.from({ length: MAX_BASE_SLOTS }, (_, i) =>
+        scan.base[i] ? { effect: scan.base[i].effect, tier: scan.base[i].tier } : { effect: '', tier: '' as const },
+      ),
+    );
+    setResketchSlots(
+      Array.from({ length: 5 }, (_, i) =>
+        scan.slots[i] ? { effect: scan.slots[i].effect, value: scan.slots[i].value } : { effect: '', value: '' as const },
+      ),
+    );
+  };
+
   const handleClearAll = () => {
     clearCheckerCookie();
     setBaseRolls(EMPTY_BASE_ROLLS());
@@ -1339,6 +1359,9 @@ export default function VisageCardChecker() {
               <span>Card Selection</span>
               <span className="text-[10px] text-mh-slate-400 font-mono">Step 1</span>
             </h2>
+
+            {/* Read the card from a game screenshot instead of picking everything by hand */}
+            <ScanCardButton onClick={() => setShowScanModal(true)} />
 
             {/* Selection order toggle */}
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10">
@@ -2854,6 +2877,13 @@ export default function VisageCardChecker() {
       </section>
 
       {/* ── Export Card Image Modal ── */}
+      <VisageScanModal
+        open={showScanModal}
+        onClose={() => setShowScanModal(false)}
+        visages={dbVisages}
+        onApply={applyScan}
+      />
+
       <ExportVisageCardModal
         open={showExportModal}
         onClose={() => setShowExportModal(false)}

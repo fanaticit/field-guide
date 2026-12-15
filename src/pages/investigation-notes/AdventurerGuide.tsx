@@ -414,12 +414,6 @@ export default function AdventurerGuide() {
             </div>
           )}
         </div>
-        {/* Spoilers: says what's being shown, or offers to show what's hidden */}
-        <SpoilerIndicator
-          shown={spoilersShown}
-          hidden={spoilerTotal}
-          noun={(spoilerCounts?.adventurers ?? 0) > 0 ? 'unreleased adventurers & insights' : 'unreleased insights'}
-        />
       </PageTitlePanel>
 
       <GuestSaveNotice collection="adventurer" count={collectionSet.size} noun="adventurers" />
@@ -428,7 +422,7 @@ export default function AdventurerGuide() {
       <div className="space-y-4">
         {/* Toolbar Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mh-slate-800 pb-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <User size={16} className="text-mh-gold-400" />
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-mh-slate-200">
               Adventurer Roster
@@ -436,6 +430,11 @@ export default function AdventurerGuide() {
             <span className="rounded-full bg-mh-slate-800 border border-mh-slate-700 px-2 py-0.5 text-xs text-mh-slate-400 font-semibold">
               {filteredAdventurers.length} Adventurers
             </span>
+            <SpoilerIndicator
+              shown={spoilersShown}
+              hidden={spoilerTotal}
+              compact
+            />
           </div>
 
           {/* Search, Filters & View Mode Switcher */}
