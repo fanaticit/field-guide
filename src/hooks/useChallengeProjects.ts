@@ -417,10 +417,10 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
   for (const [n, plan] of planned.entries()) {
     // Copies of this item, lowest first. Re-syncing keeps the copy the project already uses.
     const copies = existing.filter(plan.match).sort((a, b) => (a.copy_number ?? 1) - (b.copy_number ?? 1));
-    const wantsNewCopy = Boolean(input.newCopies?.[plan.slot]) && copies.length > 0;
-    const found = wantsNewCopy
-      ? undefined
-      : copies.find((c) => links.some((l) => l.challenge_id === c.id)) ?? copies[0];
+    // A copy this project already uses is always kept (re-syncing never starts yet another copy)
+    const linkedCopy = copies.find((c) => links.some((l) => l.challenge_id === c.id));
+    const wantsNewCopy = Boolean(input.newCopies?.[plan.slot]) && copies.length > 0 && !linkedCopy;
+    const found = wantsNewCopy ? undefined : linkedCopy ?? copies[0];
     let challengeId: string;
     let addedByProject = false;
     if (found) {

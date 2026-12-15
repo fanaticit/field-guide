@@ -19,7 +19,6 @@ import {
   type ProjectSlot,
 } from '../../hooks/useChallengeProjects';
 import LoginModal from '../auth/LoginModal';
-import { CopyChoice } from '../challenges/CopyChoice';
 
 const ARMOUR_SLOTS = ['helm', 'chest', 'gloves', 'waist', 'greaves'] as const;
 const VISAGE_SLOTS: { slot: VisageSlot; key: ProjectSlot }[] = [
@@ -54,10 +53,15 @@ export function AddBuildToChallengesButton() {
   const [visageTarget, setVisageTarget] = useState(1);
   const [result, setResult] = useState<BuildProjectResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Weapon / armour already tracked that should get a new copy (default: use the same one)
-  const [another, setAnother] = useState<Partial<Record<ProjectSlot, boolean>>>({});
 
   const existingProject = store.buildId ? projects.find((p) => p.build_id === store.buildId) : undefined;
+
+  // Where the build goes: its own project (kept in step with the build), a new one,
+  // into another project (added alongside what's there), or just the challenges list
+  type Destination = 'this' | 'new' | 'existing' | 'none';
+  const [dest, setDest] = useState<Destination>('new');
+  const [otherProjectId, setOtherProjectId] = useState('');
+  const otherProjects = projects.filter((p) => p.id !== existingProject?.id);
 
   const armour = ARMOUR_SLOTS.map((s) => [s, store[s]] as const).filter(([, p]) => p);
   const visages = VISAGE_SLOTS.flatMap(({ slot, key }) => {
@@ -75,10 +79,17 @@ export function AddBuildToChallengesButton() {
   /** What the build holds, and whether each item is already in the hunter's challenges */
   const lines = useMemo(() => {
     const tracked = (pred: (c: (typeof challenges)[number]) => boolean) => challenges.some((c) => pred(c) && c.status !== 'abandoned');
-    const out: { label: string; name: string; tracked: boolean; slot?: ProjectSlot }[] = [];
-    if (store.weapon) out.push({ label: 'Weapon', name: store.weapon.name, tracked: tracked((c) => c.weapon_id === store.weapon!.id), slot: 'weapon' });
+    // Weapon / armour already in this build's own project (kept when updating it)
+    const linkedIds = new Set(existingProject?.items.map((i) => i.challenge_id) ?? []);
+    const inProject = (pred: (c: (typeof challenges)[number]) => boolean) => challenges.some((c) => pred(c) && linkedIds.has(c.id));
+    const out: { label: string; name: string; tracked: boolean; slot?: ProjectSlot; inProject?: boolean }[] = [];
+    if (store.weapon) {
+      const isW = (c: (typeof challenges)[number]) => c.weapon_id === store.weapon!.id;
+      out.push({ label: 'Weapon', name: store.weapon.name, tracked: tracked(isW), slot: 'weapon', inProject: inProject(isW) });
+    }
     for (const [slot, p] of armour) {
-      out.push({ label: slot[0].toUpperCase() + slot.slice(1), name: `${p!.set_name ?? p!.monster_name ?? ''} ${p!.set_variant ?? ''} ${slot}`.trim(), tracked: tracked((c) => c.armour_piece_id === p!.id), slot });
+      const isP = (c: (typeof challenges)[number]) => c.armour_piece_id === p!.id;
+      out.push({ label: slot[0].toUpperCase() + slot.slice(1), name: `${p!.set_name ?? p!.monster_name ?? ''} ${p!.set_variant ?? ''} ${slot}`.trim(), tracked: tracked(isP), slot, inProject: inProject(isP) });
     }
     if (store.adventurer && !store.adventurer.is_default) {
       out.push({ label: 'Adventurer', name: store.adventurer.name, tracked: tracked((c) => c.adventurer_id === store.adventurer!.id) });
@@ -92,7 +103,7 @@ export function AddBuildToChallengesButton() {
       });
     }
     return out;
-  }, [store, armour, visages, challenges]);
+  }, [store, armour, visages, challenges, existingProject]);
 
   const openDialog = () => {
     if (!user) {
@@ -103,20 +114,25 @@ export function AddBuildToChallengesButton() {
     setWeaponTarget(Math.min(weaponMax, existingProject?.weapon_target_rarity ?? weaponMax));
     setArmourTarget(Math.min(armourMax, existingProject?.armour_target_rarity ?? armourMax));
     setResult(null);
-    setAnother({});
     setError(null);
+    setDest(existingProject ? 'this' : 'new');
+    setOtherProjectId(otherProjects.find((p) => p.is_focus)?.id ?? otherProjects[0]?.id ?? '');
     setOpen(true);
   };
 
   const submit = async () => {
     if (!user) return;
+    if (dest === 'existing' && !otherProjectId) { setError('Pick a project.'); return; }
     setError(null);
     try {
       const res = await createProject.mutateAsync({
         userId: user.id,
         name: name.trim() || 'My build',
-        buildId: store.buildId,
-        projectId: existingProject?.id ?? null,
+        // Only the build's own project is linked to the build (and kept in step with it)
+        // (a second project made from the same build isn't linked, so "Update" keeps finding the first)
+        buildId: dest === 'this' || (dest === 'new' && !existingProject) ? store.buildId : null,
+        projectId: dest === 'this' ? existingProject?.id ?? null : dest === 'existing' ? otherProjectId : null,
+        mode: dest === 'existing' ? 'append' : dest === 'none' ? 'none' : 'sync',
         weaponId: store.weapon?.id ?? null,
         armour: Object.fromEntries(armour.map(([s, p]) => [s, p!.id])),
         // The default (Fated) adventurer is always available, so it is not a challenge
@@ -126,7 +142,11 @@ export function AddBuildToChallengesButton() {
         weaponTarget,
         armourTarget,
         visageTarget,
-        newCopies: another,
+        // A build always gets its own copy of its weapon and armour (each starts not crafted;
+        // a piece the hunter already has can be set to its level on the Challenges page)
+        newCopies: Object.fromEntries(
+          [store.weapon ? 'weapon' : null, ...armour.map(([slot]) => slot)].filter(Boolean).map((slot) => [slot as ProjectSlot, true]),
+        ),
       });
       setResult(res);
     } catch (err) {
@@ -158,7 +178,7 @@ export function AddBuildToChallengesButton() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-base font-bold uppercase tracking-wide flex items-center gap-2">
                 <span className="text-[#FFD700] text-xs">❖</span>
-                {existingProject ? 'Update Challenge Project' : 'Add Build to Challenges'}
+                {dest === 'this' && !result ? 'Update Challenge Project' : 'Add Build to Challenges'}
               </h2>
               <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white cursor-pointer" title="Close">
                 <X size={18} />
@@ -170,7 +190,13 @@ export function AddBuildToChallengesButton() {
                 <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200">
                   <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" />
                   <div>
-                    <p className="font-bold">“{name.trim() || 'My build'}” is in your challenges.</p>
+                    <p className="font-bold">
+                      {dest === 'none'
+                        ? 'The build is in your challenges.'
+                        : dest === 'existing'
+                          ? `The build is in “${projects.find((p) => p.id === otherProjectId)?.name ?? 'your project'}”.`
+                          : `“${name.trim() || 'My build'}” is in your challenges.`}
+                    </p>
                     <p className="text-xs text-emerald-300/90 mt-1">
                       {result.added} new item{result.added === 1 ? '' : 's'} added
                       {result.alreadyTracked > 0 && `, ${result.alreadyTracked} already in your challenges`}
@@ -182,21 +208,61 @@ export function AddBuildToChallengesButton() {
                   <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">Close</button>
                   <button
                     type="button"
-                    onClick={() => navigate(`/challenges?project=${encodeURIComponent(result.projectId)}`)}
+                    onClick={() => navigate(result.projectId ? `/challenges?project=${encodeURIComponent(result.projectId)}` : '/challenges')}
                     className="btn-mho-gold !text-sm !py-1.5 !px-3"
                   >
-                    Open project <ArrowRight size={14} />
+                    {result.projectId ? 'Open project' : 'Open Challenges'} <ArrowRight size={14} />
                   </button>
                 </div>
               </div>
             ) : (
               <>
                 <p className="text-xs text-mh-slate-400 leading-relaxed">
-                  Everything in this build becomes a challenge, grouped under one project. Items you already have —
+                  Everything in this build becomes a challenge. Items you already have —
                   from earlier challenges or your weapon, adventurer, buddy and visage collections — are added as done.
                 </p>
 
-                <label className="block space-y-1">
+                {/* Where to */}
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Add to</span>
+                  <div className={`grid gap-1.5 ${existingProject ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`} role="radiogroup">
+                    {([
+                      ...(existingProject ? [{ id: 'this' as const, label: 'This Build’s Project', title: `Update “${existingProject.name}” to match the build` }] : []),
+                      { id: 'new' as const, label: 'New Project', title: 'Make a new project for this build' },
+                      { id: 'existing' as const, label: 'A Project', title: 'Add the build to one of your projects; what’s already in it stays', disabled: otherProjects.length === 0 },
+                      { id: 'none' as const, label: 'Just Challenges', title: 'Add the items to your challenges without a project' },
+                    ]).map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={dest === o.id}
+                        disabled={'disabled' in o && o.disabled}
+                        onClick={() => setDest(o.id)}
+                        title={'disabled' in o && o.disabled ? 'You have no other projects yet' : o.title}
+                        className={`rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors disabled:opacity-40 ${
+                          dest === o.id ? 'border-[#FFD700] bg-[#FFD700]/15 text-white' : 'border-white/15 bg-black/30 text-mh-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                  {dest === 'existing' && (
+                    <>
+                      <select
+                        value={otherProjectId}
+                        onChange={(e) => setOtherProjectId(e.target.value)}
+                        className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
+                      >
+                        {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{p.name}</option>)}
+                      </select>
+                      <span className="block text-[10px] text-mh-slate-500">The build's items are added; everything already in the project stays.</span>
+                    </>
+                  )}
+                </div>
+
+                <label className={`block space-y-1 ${dest === 'this' || dest === 'new' ? '' : 'hidden'}`}>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Project name</span>
                   <input
                     type="text"
@@ -255,8 +321,10 @@ export function AddBuildToChallengesButton() {
                     <div key={i} className="flex items-center gap-2 px-3 py-1.5 text-xs">
                       <span className="w-20 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{l.label}</span>
                       <span className="flex-1 min-w-0 truncate text-mh-slate-200">{l.name}</span>
-                      {l.tracked && l.slot ? (
-                        <CopyChoice another={Boolean(another[l.slot])} onChange={(v) => setAnother((a) => ({ ...a, [l.slot!]: v }))} />
+                      {l.slot && l.inProject && dest === 'this' ? (
+                        <span className="text-sky-300 text-[10px]">In this project</span>
+                      ) : l.slot && l.tracked ? (
+                        <span className="text-amber-300 text-[10px]" title="You already track one; the build gets its own copy, tracked separately">New copy</span>
                       ) : (
                         <span className={l.tracked ? 'text-sky-300 text-[10px]' : 'text-emerald-300 text-[10px]'}>
                           {l.tracked ? 'Already tracked' : 'New'}
@@ -277,7 +345,7 @@ export function AddBuildToChallengesButton() {
                     className="btn-mho-gold !text-sm !py-1.5 !px-3 disabled:opacity-50"
                   >
                     {createProject.isPending ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} />}
-                    {existingProject ? 'Update project' : 'Create project'}
+                    {dest === 'this' ? 'Update project' : dest === 'new' ? 'Create project' : dest === 'existing' ? 'Add to project' : 'Add to Challenges'}
                   </button>
                 </div>
               </>

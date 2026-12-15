@@ -694,21 +694,36 @@ export function CloseProjectDialog({
 
 // ── Remove a challenge ───────────────────────────────────────
 
-/** Confirms removing a challenge: it only leaves the challenge list, the item stays in the hunter's account. */
+/** Where a removal applies: one project only, or the whole challenge (every project too). */
+export type RemoveChoice = { kind: 'project'; projectId: string } | { kind: 'everywhere' };
+
+/**
+ * Confirms removing a challenge. When it is in projects, the hunter picks: take it out of one
+ * project only (the challenge stays), or remove the challenge itself (from every project).
+ * Either way the item stays in the hunter's account.
+ */
 export function RemoveChallengeDialog({
   name,
-  projectNames,
+  projects,
+  defaultProjectId,
   busy,
   onCancel,
   onConfirm,
 }: {
   name: string;
-  /** Projects the challenge will also be taken out of */
-  projectNames: string[];
+  /** Projects the challenge is in */
+  projects: { id: string; name: string }[];
+  /** Project being viewed, picked first when the challenge is in it */
+  defaultProjectId?: string | null;
   busy: boolean;
   onCancel: () => void;
-  onConfirm: () => void;
+  onConfirm: (choice: RemoveChoice) => void;
 }) {
+  const startIn = projects.find((p) => p.id === defaultProjectId)?.id ?? null;
+  const [choice, setChoice] = useState<string>(startIn ?? 'everywhere');
+  const picked: RemoveChoice = choice === 'everywhere' ? { kind: 'everywhere' } : { kind: 'project', projectId: choice };
+  const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? 'the project';
+
   return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -719,27 +734,71 @@ export function RemoveChallengeDialog({
           <span className="text-xs text-[#FFD700]">❖</span> Remove challenge?
         </h2>
         <p className="text-sm font-semibold text-white">{name}</p>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs leading-relaxed text-amber-100">
-          This only removes the <strong>challenge</strong> from your list. It does <strong>not</strong> remove the item from your account —
-          anything you've crafted, upgraded, recruited or collected stays in your collections.
-        </div>
-        {projectNames.length > 0 && (
-          <p className="text-xs text-mh-slate-300">
-            It will also be taken out of {projectNames.length === 1 ? 'the project' : 'these projects'}:{' '}
-            <span className="font-semibold text-white">{projectNames.join(', ')}</span>.
-          </p>
+
+        {projects.length > 0 && (
+          <div className="space-y-1.5" role="radiogroup" aria-label="Remove from">
+            <p className="text-xs text-mh-slate-300">
+              It's in {projects.length === 1 ? 'a project' : `${projects.length} projects`}. What should go?
+            </p>
+            {projects.map((p) => (
+              <label
+                key={p.id}
+                className={cn(
+                  'flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-xs transition-colors',
+                  choice === p.id ? 'border-sky-400 bg-sky-500/10' : 'border-white/10 bg-black/30 hover:border-white/25',
+                )}
+              >
+                <input type="radio" name="remove-choice" checked={choice === p.id} onChange={() => setChoice(p.id)} className="mt-0.5 accent-sky-400" />
+                <span>
+                  <span className="font-bold text-white">Only from “{p.name}”</span>
+                  <span className="block text-[10px] text-mh-slate-400">
+                    The challenge stays in your list{projects.length > 1 ? ' and your other projects' : ''}.
+                  </span>
+                </span>
+              </label>
+            ))}
+            <label
+              className={cn(
+                'flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-xs transition-colors',
+                choice === 'everywhere' ? 'border-red-400 bg-red-500/10' : 'border-white/10 bg-black/30 hover:border-white/25',
+              )}
+            >
+              <input type="radio" name="remove-choice" checked={choice === 'everywhere'} onChange={() => setChoice('everywhere')} className="mt-0.5 accent-red-400" />
+              <span>
+                <span className="font-bold text-white">Remove the challenge completely</span>
+                <span className="block text-[10px] text-mh-slate-400">
+                  From your list and {projects.length === 1 ? `“${projects[0].name}”` : `all ${projects.length} projects`}.
+                </span>
+              </span>
+            </label>
+          </div>
         )}
-        <p className="text-[10px] text-mh-slate-500">Your progress on this challenge (current level, notes) will be lost.</p>
+
+        {picked.kind === 'everywhere' && (
+          <>
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs leading-relaxed text-amber-100">
+              This only removes the <strong>challenge</strong>. It does <strong>not</strong> remove the item from your account —
+              anything you've crafted, upgraded, recruited or collected stays in your collections.
+            </div>
+            <p className="text-[10px] text-mh-slate-500">Your progress on this challenge (current level, notes) will be lost.</p>
+          </>
+        )}
+
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="btn-mho-panel !px-3 !py-1.5 !text-sm">Cancel</button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={() => onConfirm(picked)}
             disabled={busy}
-            className="flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/20 px-3 py-1.5 text-sm font-bold text-red-200 hover:bg-red-500/30 disabled:opacity-50"
+            className={cn(
+              'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold disabled:opacity-50',
+              picked.kind === 'everywhere'
+                ? 'border-red-500/40 bg-red-500/20 text-red-200 hover:bg-red-500/30'
+                : 'border-sky-500/40 bg-sky-500/20 text-sky-100 hover:bg-sky-500/30',
+            )}
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
-            Remove challenge
+            {picked.kind === 'everywhere' ? 'Remove challenge' : `Take out of “${projectName(picked.projectId)}”`}
           </button>
         </div>
       </div>

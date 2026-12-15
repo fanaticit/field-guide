@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   Sparkles,
@@ -570,6 +570,29 @@ export default function VisageCardChecker() {
     const oldPool = getPoolId(currentCard, cardQuality);
     if (getPoolId(card, cardQuality) !== oldPool) setBaseRolls(EMPTY_BASE_ROLLS());
   };
+
+  // Links from a Hunter's Challenge (?card=<visage id>&ink=<ink>) open with that card and ink picked
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const cardParam = searchParams.get('card');
+    if (!cardParam || dbVisages.length === 0) return;
+    const card = dbVisages.find((v) => v.id === cardParam);
+    if (card) {
+      // Monster → Ink view, with the challenge's ink picked when we know it (e.g. Ink of Fire)
+      setSelectionMode('monster');
+      handleMonsterChange(card.id);
+      const inks = card.ink_types.map(normInk);
+      const ink = normInk(searchParams.get('ink') || '');
+      if (ink && inks.includes(ink)) setSelectedInk(ink);
+    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('card');
+      next.delete('ink');
+      return next;
+    }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVisages, searchParams]);
 
   // "By Ink" flow: pick ink first, then the monster list narrows to cards with that ink
   const handleInkPick = (ink: string) => {

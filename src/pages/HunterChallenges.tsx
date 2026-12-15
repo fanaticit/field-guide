@@ -4,7 +4,7 @@
 // Mobile:  single-column compact list with monster strip at top.
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo, useEffect, useRef, lazy, Suspense, type ReactNode, type MouseEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   Target,
   Shield,
@@ -24,6 +24,8 @@ import {
   ArrowRight,
   ExternalLink,
   Copy,
+  ArrowLeft,
+  SearchCheck,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
@@ -102,6 +104,7 @@ import {
   ProjectHuntList,
   CloseProjectDialog,
   RemoveChallengeDialog,
+  type RemoveChoice,
   ProjectMenuButton,
   AddToProjectDialog,
   type PickableChallenge,
@@ -392,15 +395,60 @@ interface ChallengeCardProps {
 }
 
 /** The cards of a set roll group, as small icons. */
+/** The "Check My Card" tool with this roll's card and ink already picked. */
+function checkCardUrl(c: HunterChallenge): string | null {
+  const cardId = c.roll_visage_id ?? c.visage_id;
+  if (!cardId) return null;
+  const q = new URLSearchParams({ card: cardId });
+  if (c.ink_type) q.set('ink', c.ink_type);
+  return `/gallery/check?${q.toString()}`;
+}
+
+/** The cards of a set roll; each one opens Check My Card for that card. */
 function RollGroupCards({ members, compact = false }: { members: HunterChallenge[]; compact?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-1" aria-label="Cards in this roll challenge">
-      {members.map((m) => (
-        <span key={m.id} title={m.set_name ?? 'Visage'} className="inline-flex">
-          {visageArt(m, compact ? 'h-5 w-5' : 'h-7 w-7')}
-        </span>
-      ))}
+      {members.map((m) => {
+        const url = checkCardUrl(m);
+        const art = visageArt(m, compact ? 'h-5 w-5' : 'h-7 w-7');
+        return url ? (
+          <Link
+            key={m.id}
+            to={url}
+            title={`Check my ${m.set_name ?? 'Visage'} card`}
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex rounded-md ring-offset-1 ring-offset-black transition-transform hover:scale-110 hover:ring-1 hover:ring-[var(--theme-accent)]"
+          >
+            {art}
+          </Link>
+        ) : (
+          <span key={m.id} title={m.set_name ?? 'Visage'} className="inline-flex">{art}</span>
+        );
+      })}
+      {/* Several cards: point at them, since each one is its own link */}
+      <span className={cn('inline-flex items-center gap-0.5 font-semibold text-[var(--theme-accent)]', compact ? 'text-[9px]' : 'text-[10px]')}>
+        <ArrowLeft size={compact ? 9 : 11} className="shrink-0" /> Tap a card to check it
+      </span>
     </div>
+  );
+}
+
+/** "Check My Card" for a roll on a single card. */
+function CheckCardLink({ c, compact = false }: { c: HunterChallenge; compact?: boolean }) {
+  const url = checkCardUrl(c);
+  if (!url) return null;
+  return (
+    <Link
+      to={url}
+      onClick={(e) => e.stopPropagation()}
+      title="Open Check My Card with this card and ink picked"
+      className={cn(
+        'inline-flex items-center gap-1 rounded-lg border border-[var(--theme-accent)]/60 bg-black/30 font-bold text-[var(--theme-accent)] transition-colors hover:bg-white/10 hover:text-white',
+        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]',
+      )}
+    >
+      <SearchCheck size={compact ? 10 : 12} /> Check My Card
+    </Link>
   );
 }
 
@@ -614,6 +662,7 @@ function ChallengeCard({
             </p>
           )}
           {groupSize > 1 && <div className="mt-1"><RollGroupCards members={groupMembers!} compact /></div>}
+          {isVisageRoll && groupSize <= 1 && !isDone && <div className="mt-1"><CheckCardLink c={c} compact /></div>}
           <LevelStepper challenge={c} onSetLevel={(l) => onSetLevel(c, l)} busy={levelBusy} compact />
         </div>
 
@@ -723,6 +772,7 @@ function ChallengeCard({
           </div>
 
           {groupSize > 1 && <div className="mt-2"><RollGroupCards members={groupMembers!} /></div>}
+          {isVisageRoll && groupSize <= 1 && !isDone && <div className="mt-2"><CheckCardLink c={c} /></div>}
 
           {/* Level: where it is now, step up, or go back */}
           <div className="mt-3">
@@ -1722,8 +1772,22 @@ export default function HunterChallenges() {
     }
 
     // A set roll shows once, whichever of its cards matched
-    return collapseRollGroups(list);
-  }, [challenges, category, showCollected, selection, weaponsMap, monstersMap]);
+    const collapsed = collapseRollGroups(list);
+
+    // Still to do first, finished last; within each, the order they were added
+    // (to this project when viewing one, otherwise to the challenges)
+    const projectOrder = new Map(activeProject?.items.map((i) => [i.challenge_id, i.sort_order]) ?? []);
+    const addedAt = (c: HunterChallenge) => Date.parse(c.created_at ?? '') || 0;
+    const finished = (c: HunterChallenge) => c.status === 'completed' || c.status === 'abandoned';
+    return collapsed
+      .map((c, i) => ({ c, i }))
+      .sort((a, b) =>
+        Number(finished(a.c)) - Number(finished(b.c))
+        || (projectOrder.size ? (projectOrder.get(a.c.id) ?? 1e9) - (projectOrder.get(b.c.id) ?? 1e9) : 0)
+        || addedAt(a.c) - addedAt(b.c)
+        || a.i - b.i)
+      .map(({ c }) => c);
+  }, [challenges, category, showCollected, selection, weaponsMap, monstersMap, activeProject]);
 
   const openChallenges = useMemo(() => challenges.filter(isOpen), [challenges]);
   const completedCount = challenges.filter((c) => c.status === 'completed').length;
@@ -1768,14 +1832,33 @@ export default function HunterChallenges() {
   const handleDelete = (id: string) => setPendingDeleteId(id);
   const pendingDelete = pendingDeleteId ? challengesById.get(pendingDeleteId) ?? null : null;
   const deleteRollGroup = useDeleteRollGroup();
-  const confirmDelete = async () => {
+  const confirmDelete = async (choice: RemoveChoice) => {
     if (!pendingDeleteId) return;
     // A set roll is removed as one, with every card in it
     const groupId = challengesById.get(pendingDeleteId)?.roll_group_id;
-    if (groupId) await deleteRollGroup.mutateAsync(groupId);
-    else await deleteChallenge.mutateAsync(pendingDeleteId);
-    setPendingDeleteId(null);
+    const ids = groupId ? allChallenges.filter((x) => x.roll_group_id === groupId).map((x) => x.id) : [pendingDeleteId];
+    try {
+      if (choice.kind === 'project') {
+        // Only out of that project: the challenge itself stays
+        await removeFromProject.mutateAsync({ projectId: choice.projectId, challengeIds: ids });
+      } else if (groupId) {
+        await deleteRollGroup.mutateAsync(groupId);
+      } else {
+        await deleteChallenge.mutateAsync(pendingDeleteId);
+      }
+      setPendingDeleteId(null);
+    } catch (err) {
+      window.alert(projectErrorMessage(err));
+    }
   };
+  /** Projects holding the challenge waiting to be removed (any card of a set roll counts) */
+  const pendingDeleteProjects = useMemo(() => {
+    if (!pendingDelete) return [];
+    const ids = new Set(pendingDelete.roll_group_id
+      ? allChallenges.filter((x) => x.roll_group_id === pendingDelete.roll_group_id).map((x) => x.id)
+      : [pendingDelete.id]);
+    return projects.filter((p) => p.items.some((i) => ids.has(i.challenge_id))).map((p) => ({ id: p.id, name: p.name }));
+  }, [pendingDelete, allChallenges, projects]);
 
   // ── Guest wall ──────────────────────────────────────────────
 
@@ -2117,8 +2200,9 @@ export default function HunterChallenges() {
       {pendingDelete && (
         <RemoveChallengeDialog
           name={getChallengeDisplayName(pendingDelete, weaponsMap)}
-          projectNames={projects.filter((p) => p.items.some((i) => i.challenge_id === pendingDelete.id)).map((p) => p.name)}
-          busy={deleteChallenge.isPending || deleteRollGroup.isPending}
+          projects={pendingDeleteProjects}
+          defaultProjectId={activeProject?.id ?? null}
+          busy={deleteChallenge.isPending || deleteRollGroup.isPending || removeFromProject.isPending}
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={confirmDelete}
         />
