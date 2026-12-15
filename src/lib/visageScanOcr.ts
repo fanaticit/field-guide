@@ -3,16 +3,22 @@
 // the reader and its English data are served from this site (public/tesseract/) and run
 // on the visitor's device. First use downloads ~9 MB (cached by the browser afterwards).
 //
-// The screenshot is cleaned up first: each pixel's brightest colour channel is inverted,
-// so the game's light text (white, gold, green, blue) becomes dark text on a light
-// background, then the contrast is stretched. Small screenshots are enlarged.
+// The screenshot is cleaned up first, then the contrast is stretched; small screenshots are
+// enlarged. Two clean-ups:
+//   'light' — each pixel's brightest colour channel, inverted: the game's light text of any
+//             colour (white, gold, green, blue) becomes dark text on light. Used first.
+//   'gold'  — the dimmest channel, inverted: gold / yellow backgrounds drop away, so white or
+//             grey text on them (the card popup's title and ink) comes through.
 // ─────────────────────────────────────────────────────────────
 import type { OcrLine } from './visageScan';
 
 const BASE = '/tesseract';
 
+export type ScanPass = 'light' | 'gold';
+
 interface TesseractLine {
   text: string;
+  confidence?: number;
   bbox: { x0: number; y0: number; x1: number; y1: number };
 }
 interface TesseractWorker {
@@ -99,7 +105,7 @@ export async function releaseScanReader() {
 }
 
 /** Light text of any colour → dark text on light, contrast stretched; small images enlarged. */
-async function prepare(file: Blob): Promise<HTMLCanvasElement> {
+async function prepare(file: Blob, pass: ScanPass): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(file);
   const scale = bmp.width < 2000 ? 2400 / bmp.width : bmp.width > 3200 ? 2600 / bmp.width : 1;
   const W = Math.round(bmp.width * scale);
@@ -119,7 +125,7 @@ async function prepare(file: Blob): Promise<HTMLCanvasElement> {
   const grey = new Uint8Array(W * H);
   const hist = new Uint32Array(256);
   for (let p = 0, i = 0; p < grey.length; p += 1, i += 4) {
-    const v = 255 - Math.max(d[i], d[i + 1], d[i + 2]);
+    const v = 255 - (pass === 'gold' ? Math.min(d[i], d[i + 1], d[i + 2]) : Math.max(d[i], d[i + 1], d[i + 2]));
     grey[p] = v;
     hist[v] += 1;
   }
@@ -146,18 +152,22 @@ async function prepare(file: Blob): Promise<HTMLCanvasElement> {
 }
 
 /** Read every line of text on a screenshot, with where it sits. */
-export async function readScreenshot(file: Blob, progress?: ScanProgress): Promise<{ lines: OcrLine[]; width: number }> {
+export async function readScreenshot(
+  file: Blob,
+  progress?: ScanProgress,
+  pass: ScanPass = 'light',
+): Promise<{ lines: OcrLine[]; width: number }> {
   onProgress = progress ?? null;
   try {
     progress?.('loading', 0);
-    const [worker, canvas] = await Promise.all([getWorker(), prepare(file)]);
+    const [worker, canvas] = await Promise.all([getWorker(), prepare(file, pass)]);
     progress?.('reading', 0);
     const { data } = await worker.recognize(canvas, {}, { blocks: true });
     const lines: OcrLine[] = [];
     for (const b of data.blocks ?? []) {
       for (const p of b.paragraphs) {
         for (const l of p.lines) {
-          lines.push({ text: l.text.trim(), x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1 });
+          lines.push({ text: l.text.trim(), x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, conf: l.confidence });
         }
       }
     }

@@ -17,6 +17,7 @@ import {
   Video,
   ExternalLink,
   Users,
+  Telescope,
 } from 'lucide-react';
 import {
   type DBAdventurer,
@@ -49,6 +50,7 @@ import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import AdventurerCard, { CommunityStatLine } from './AdventurerCard';
 import AdventurerCommunityQuadrants from './AdventurerCommunityQuadrants';
+import AdventurerBigPicture from './AdventurerBigPicture';
 import YouTubeIcon from '../../components/YouTubeIcon';
 import AdventurerModal from './AdventurerModal';
 import AdventurerRarityBadge from './AdventurerRarityBadge';
@@ -79,6 +81,8 @@ export default function AdventurerGuide() {
   const [inspectedAdventurer, setInspectedAdventurer] = useState<DBAdventurer | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [showCommunityInsights, setShowCommunityInsights] = useState(false);
+  // Big Picture: full-screen overlay; closing it returns to the grid / table view underneath
+  const [bigPicture, setBigPicture] = useState(false);
 
   const { user, profile } = useAuthStore();
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
@@ -217,7 +221,7 @@ export default function AdventurerGuide() {
 
     return {
       total, recruitedCount, percent, rarity, maxInsightCount,
-      ssrOwned, ssrTotal: ssr.length, srOwned, srTotal: sr.length, hasTracked, ssrInsight, srInsight,
+      ssrOwned, ssrTotal: ssr.length, srOwned, srTotal: sr.length, hasTracked, ssrInsight, srInsight, recruitable,
     };
   }, [adventurers, isRecruited, getInsightLevel]);
 
@@ -610,6 +614,20 @@ export default function AdventurerGuide() {
               >
                 <List size={15} />
               </button>
+              <button
+                type="button"
+                data-testid="adventurer-big-picture-button"
+                onClick={() => setBigPicture(true)}
+                title="Big Picture: every adventurer by how many hunters own them"
+                aria-pressed={bigPicture}
+                className={cn(
+                  'flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors',
+                  bigPicture ? 'bg-mh-gold-500 text-slate-950 font-bold' : 'text-mh-slate-400 hover:text-white',
+                )}
+              >
+                <Telescope size={15} />
+                <span>Big Picture</span>
+              </button>
             </div>
           </div>
         </div>
@@ -871,6 +889,17 @@ export default function AdventurerGuide() {
           onSelectWeapon={handleWeaponSwitch}
           communityStat={inspectedAdventurer.is_default ? undefined : community?.byAdventurer.get(inspectedAdventurer.id)}
           communityTrackers={community?.ready ? community.trackers : undefined}
+        />
+      )}
+
+      {/* ── Big Picture: full-screen overview by community ownership ── */}
+      {bigPicture && (
+        <AdventurerBigPicture
+          adventurers={metrics.recruitable}
+          isRecruited={isRecruited}
+          community={community}
+          onInspect={setInspectedAdventurer}
+          onClose={() => setBigPicture(false)}
         />
       )}
 

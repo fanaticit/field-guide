@@ -3,13 +3,14 @@
 // game; it is read on their device (visageScanOcr) and matched to the real card data
 // (visageScan). They check what was read, then fill the checker with it.
 // ─────────────────────────────────────────────────────────────
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, ImageUp, Loader2, RotateCcw, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { DBVisage } from '../../data/schemas/visage';
 import { getInkConfig, VISAGE_RARITY_CONFIG, type VisageRarity } from '../../data/schemas/visage';
 import { useVisageBaseEffects, useVisageResketchPool } from '../../hooks/useVisageCalculatorData';
-import { parseVisageScan, type ScanResult } from '../../lib/visageScan';
+import { useAdminSkills } from '../../hooks/useAdminSkills';
+import { parseVisageScan, mergeOcrLines, type ScanResult } from '../../lib/visageScan';
 import { readScreenshot, releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
 import { InkIconComponent } from './VisageCard';
@@ -63,9 +64,21 @@ export default function VisageScanModal({
 }) {
   const { data: baseEffects = [] } = useVisageBaseEffects();
   const { data: resketchPool = [] } = useVisageResketchPool();
+  const { data: setSkills = [] } = useAdminSkills({ isSetBonus: true, isActive: true });
+  // Ink → its set bonus texts, so the ink can be told from "[ 2-Piece Set ] …" lines
+  const inkBonuses = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const sk of setSkills) {
+      const m = sk.name.match(/ink of\s+(\w+)/i);
+      const ink = m ? normInk(m[1]) : /tempest/i.test(sk.name) ? 'kushala_daoras_tempest' : null;
+      if (ink) out[ink] = (sk.set_thresholds ?? []).map((t) => t.description ?? '').join(' ');
+    }
+    return out;
+  }, [setSkills]);
   const [phase, setPhase] = useState<Phase>('pick');
   const [stage, setStage] = useState<'loading' | 'reading'>('loading');
   const [progress, setProgress] = useState(0);
+  const [pass, setPass] = useState<1 | 2>(1);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -109,16 +122,28 @@ export default function VisageScanModal({
       setError(null);
       setStage('loading');
       setProgress(0);
+      setPass(1);
       try {
-        const { lines, width } = await readScreenshot(file, (s, p) => {
+        const onProgress = (s: 'loading' | 'reading', p: number) => {
           setStage(s);
           setProgress(p);
-        });
-        const r = parseVisageScan(lines, width, {
+        };
+        const data = {
           visages: visages.map((v) => ({ id: v.id, name: v.name, ink_types: v.ink_types, base_effect_pools: v.base_effect_pools ?? null })),
           baseEffects,
           resketchPool,
-        });
+          inkBonuses,
+        };
+        const first = await readScreenshot(file, onProgress, 'light');
+        let r = parseVisageScan(first.lines, first.width, data);
+        // Anything unsure: read again tuned for text on gold (e.g. the card popup's title) and combine
+        const unsure =
+          !r.card || !r.cardSure || !r.inkSure || r.base.length === 0 || r.base.some((b) => b.tier === null) || r.slots.some((s) => !s.valid);
+        if (unsure) {
+          setPass(2);
+          const second = await readScreenshot(file, onProgress, 'gold');
+          r = parseVisageScan(mergeOcrLines(first.lines, second.lines), first.width, data);
+        }
         setResult(r);
         setPhase('result');
       } catch (err) {
@@ -126,7 +151,7 @@ export default function VisageScanModal({
         setPhase('error');
       }
     },
-    [visages, baseEffects, resketchPool],
+    [visages, baseEffects, resketchPool, inkBonuses],
   );
 
   // Paste a screenshot straight in (Ctrl/Cmd + V)
@@ -253,7 +278,8 @@ export default function VisageScanModal({
                 <li>
                   In the game open <strong className="text-white">Visage</strong>, tap the card, then{' '}
                   <strong className="text-white">Upgrade</strong>: it shows the name, level and every effect clearly. The
-                  card’s details screen (where you equip it) works just as well.
+                  card’s details screen (where you equip it) and the card popup (e.g. after a hunt or from the
+                  shop) work just as well.
                 </li>
                 <li>Take a normal full-screen screenshot: no need to crop it.</li>
                 <li>Choose, drop or paste it above, check what was read, then fill in the checker.</li>
@@ -271,7 +297,7 @@ export default function VisageScanModal({
             {preview && <img src={preview} alt="" className="max-h-40 rounded-lg border border-white/10 opacity-60" />}
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {stage === 'loading' ? 'Loading the reader…' : `Reading the card… ${pct}%`}
+              {pass === 2 ? 'Taking a closer look…' : stage === 'loading' ? 'Loading the reader…' : `Reading the card… ${pct}%`}
             </p>
             <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-mh-gold-400 transition-all" style={{ width: `${stage === 'loading' ? Math.max(5, pct * 0.3) : 30 + pct * 0.7}%` }} />

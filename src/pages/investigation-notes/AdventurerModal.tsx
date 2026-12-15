@@ -127,7 +127,7 @@ export default function AdventurerModal({
   const bondOpacity = hasInsight ? (0.35 + 0.40 * insightProgress) : 0.25;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in duration-150"

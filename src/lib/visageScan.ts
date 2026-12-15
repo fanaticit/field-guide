@@ -21,6 +21,8 @@ export interface OcrLine {
   y0: number;
   x1: number;
   y1: number;
+  /** OCR confidence 0-100, when known */
+  conf?: number;
 }
 
 export interface ScanVisage {
@@ -47,6 +49,8 @@ export interface ScanData {
   visages: ScanVisage[];
   baseEffects: ScanBaseEffect[];
   resketchPool: ScanResketchEntry[];
+  /** Ink id → its set bonus texts, to tell the ink from "[ 2-Piece Set ] …" lines when "Ink of …" isn't read */
+  inkBonuses?: Record<string, string>;
 }
 
 export type ScanQuality = 'Rare' | 'Epic' | 'Superior';
@@ -70,6 +74,8 @@ export interface ScanSlot {
 
 export interface ScanResult {
   card: ScanVisage | null;
+  /** The name came from a clear "Visage: …" title (not pieced together from a fragment) */
+  cardSure: boolean;
   /** What was read as the card name */
   cardText: string | null;
   ink: string | null;
@@ -208,6 +214,8 @@ function valueReadings(raw: string, percent: boolean): number[] {
  * not taken for an effect.
  */
 export function readEffect(text: string): EffectRead | null {
+  // "[ 2-Piece Set ] Affinity +5%." is a set bonus, not an effect on the card
+  if (/piece|set\s*[\]|1l]\s|\[\s*\d/i.test(text)) return null;
   const matches = [...text.matchAll(/\+\s*(\d(?:[\d.,]|\s(?=\d))*)\s*(%?)/g)];
   if (!matches.length) return null;
   const last = matches[matches.length - 1];
@@ -243,6 +251,35 @@ export function readEffect(text: string): EffectRead | null {
   const percent = last[2] === '%';
   const values = valueReadings(last[1], percent);
   return { effect: best.name, values, value: values[0], percent, inactive };
+}
+
+/** Is this line any use to the parser? (a card title, an effect, an ink, a level or a quality) */
+function useful(text: string): boolean {
+  return /visage\s*[:;.]|ink\s*of|superior|epic|\brare\b|[LlI][vV]\s*[.,:]?\s*\d/i.test(text) || readEffect(text) !== null;
+}
+
+/**
+ * Combine two readings of the same screenshot (e.g. one tuned for light text, one for
+ * text on gold). Where lines overlap the more useful one is kept, then the more confident.
+ */
+export function mergeOcrLines(primary: OcrLine[], extra: OcrLine[]): OcrLine[] {
+  const out = [...primary];
+  for (const e of extra) {
+    const i = out.findIndex((p) => {
+      const ox = Math.min(p.x1, e.x1) - Math.max(p.x0, e.x0);
+      const oy = Math.min(p.y1, e.y1) - Math.max(p.y0, e.y0);
+      return ox > 0 && oy > 0.5 * Math.min(p.y1 - p.y0, e.y1 - e.y0);
+    });
+    if (i === -1) {
+      out.push(e);
+      continue;
+    }
+    const p = out[i];
+    const pu = useful(p.text);
+    const eu = useful(e.text);
+    if ((eu && !pu) || (eu === pu && (e.conf ?? 0) > (p.conf ?? 0) + 5)) out[i] = e;
+  }
+  return out;
 }
 
 // ── main ─────────────────────────────────────────────────────
@@ -287,6 +324,38 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
     }
     if (lv !== null && titleLevel === null) titleLevel = lv;
   }
+  // No "Visage:" title read: look for a card name anywhere ("Md Radiant Radobaan &]")
+  if (bestScore < 0.75) {
+    let bestLen = 0;
+    for (const l of clean) {
+      const flat = letters(l.text);
+      if (flat.length < 4) continue;
+      for (const v of data.visages) {
+        const name = letters(v.name);
+        if (name.length < 5 || name.length <= bestLen) continue;
+        let hit = flat.includes(name);
+        if (!hit && name.length >= 8) {
+          // allow one slip in longer names
+          for (let k = 0; k + name.length <= flat.length && !hit; k += 1) hit = levenshtein(flat.slice(k, k + name.length), name) <= 1;
+        }
+        // The whole line should be (mostly) the name, so effect text naming a monster doesn't count
+        if (hit && name.length >= flat.length * 0.6) {
+          bestLen = name.length;
+          card = v;
+          cardText = l.text;
+          bestScore = 0.9;
+          // A garbled "Radiant" in front ("agent Radobaan") means the Radiant card
+          const at = flat.indexOf(name);
+          const before = at > 0 ? flat.slice(0, at) : '';
+          const radiant = data.visages.find((x) => letters(x.name) === `radiant${name}`);
+          if (radiant && before.length >= 3) {
+            const tail = 'radiant'.slice(-Math.min(7, before.length));
+            if (levenshtein(before.slice(-tail.length), tail) <= 2) card = radiant;
+          }
+        }
+      }
+    }
+  }
   if (bestScore < 0.75) {
     if (cardText) notes.push(`Couldn't match the card name “${cardText}”: pick the card yourself.`);
     else notes.push('No card name found: pick the card yourself.');
@@ -314,6 +383,13 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
       levelSource = 'read';
       levelGuessed = true;
     }
+  }
+
+  // Some screens say the quality ("Superior / Visage")
+  let qualityText: ScanQuality | null = null;
+  for (const l of clean) {
+    const w = letters(l.text);
+    for (const q of QUALITIES) if (w === q.toLowerCase() || w === `${q.toLowerCase()}visage`) qualityText = q;
   }
 
   // ── Effect lines, grouped into columns ──
@@ -352,8 +428,9 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
   let best: { col: Positioned[]; q: ScanQuality; lvl: number | null; hits: number; total: number; x: number } | null = null;
   for (const col of columns) {
     const baseLines = col.filter((e) => BASE_EFFECT_NAMES.includes(e.read.effect)).slice(0, 2);
-    let colBest = { q: 'Superior' as ScanQuality, lvl: level, hits: 0 };
-    for (const q of QUALITIES) {
+    let colBest = { q: (qualityText ?? 'Superior') as ScanQuality, lvl: level, hits: 0 };
+    // The quality written on screen is tried first, so it wins a tie
+    for (const q of qualityText ? [qualityText, ...QUALITIES.filter((x) => x !== qualityText)] : QUALITIES) {
       for (const lvl of levelsToTry(level)) {
         const hits = baseLines.filter((b) => tierOf(poolFor(q), b.read, lvl) !== null).length;
         if (hits > colBest.hits) colBest = { q, lvl, hits };
@@ -387,7 +464,7 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
           (lvl) => baseLines.filter((b) => tierOf(poolFor(q), b.read, lvl) !== null).length >= best!.hits,
         ),
       );
-      qualitySure = !others;
+      qualitySure = !others || quality === qualityText;
       if (levelGuessed && best.lvl !== null && best.lvl !== level) {
         // The guessed level doesn't fit the values: go by the values when only one level fits
         const fits = ALL_LEVELS.filter(
@@ -456,6 +533,10 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
   } else {
     notes.push('No effects found: is the card’s effect list on screen?');
   }
+  if (base.length === 0 && qualityText) {
+    quality = qualityText;
+    qualitySure = true;
+  }
 
   // ── Ink ──
   let ink: string | null = null;
@@ -469,7 +550,21 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
         if (id && own.includes(id)) votes.set(id, (votes.get(id) ?? 0) + 1);
       }
     }
-    const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
+    let top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!top && own.length > 1 && data.inkBonuses) {
+      // "Ink of …" not read: tell the ink from its set bonus text, using the words that
+      // only that ink's bonuses have (Grace and Guidance both give "Ultimate charge rate +5%")
+      const words = (t: string) => new Set(t.toLowerCase().match(/[a-z]{4,}/g) ?? []);
+      const seen = words(all);
+      const sets = own.map((i) => ({ ink: i, w: words(data.inkBonuses?.[i] ?? '') }));
+      const scored = sets
+        .map(({ ink: i, w }) => ({
+          ink: i,
+          score: [...w].filter((x) => seen.has(x) && !sets.some((o) => o.ink !== i && o.w.has(x))).length,
+        }))
+        .sort((a, b) => b.score - a.score);
+      if (scored[0] && scored[0].score >= 2 && scored[0].score > (scored[1]?.score ?? 0)) top = [scored[0].ink, 1];
+    }
     if (top) {
       ink = top[0];
       inkSure = true;
@@ -482,5 +577,6 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
     }
   }
 
-  return { card, cardText, ink, inkSure, quality, qualitySure, level, levelSource, base, slots, layout, notes };
+  const cardSure = Boolean(card) && bestScore >= 0.85 && bestScore !== 0.9;
+  return { card, cardSure, cardText, ink, inkSure, quality, qualitySure, level, levelSource, base, slots, layout, notes };
 }
