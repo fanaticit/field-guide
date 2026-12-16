@@ -24,5 +24,5 @@ export function HydrateFallback() {
 }
 
 export default function Route() {
-  return <div className="px-1 sm:px-6 pb-6 pt-2 sm:pt-3 lg:px-8 lg:pb-8 lg:pt-4 min-h-full"><AdventurerGuide /></div>;
+  return <div className="px-0.5 sm:px-3 pb-6 pt-2 sm:pt-3 lg:px-4 lg:pb-8 lg:pt-4 min-h-full"><AdventurerGuide /></div>;
 }

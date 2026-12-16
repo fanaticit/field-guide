@@ -1161,7 +1161,7 @@ export default function VisageCardChecker() {
           'sticky top-2 sm:top-3 z-30 transition-all duration-300 border border-white/10 shadow-2xl backdrop-blur-md',
           isScrolled
             ? 'rounded-xl sm:rounded-2xl px-3 py-1.5 sm:py-2 bg-mh-slate-900/50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3'
-            : 'mho-panel mho-card-rarity rounded-2xl p-3 sm:p-4 grid grid-cols-[auto_minmax(0,1fr)] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:gap-3 bg-mh-slate-900/95',
+            : 'mho-panel mho-card-rarity rounded-2xl p-3 sm:p-4 grid grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:gap-3 bg-mh-slate-900/95',
         )}
       >
         {isScrolled ? (
@@ -1187,12 +1187,9 @@ export default function VisageCardChecker() {
             <div className="h-4 w-px bg-white/10 hidden sm:block" />
             <div className="flex items-center gap-2">
               <span className="text-[#FFD700] text-lg">❖</span>
-              <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-white">
+              <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-white whitespace-nowrap">
                 Check My Card
               </h1>
-              <span className="hidden sm:inline text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold">
-                Calculator
-              </span>
             </div>
           </div>
         )}
@@ -1200,17 +1197,17 @@ export default function VisageCardChecker() {
         {/* Page description, with Hide / Show description like the other pages */}
         {!isScrolled && (
           introHidden ? (
-            <div className="min-w-0 text-right md:text-center col-start-2 row-start-1">
+            <div className="min-w-0 text-right xl:text-center col-start-2 row-start-1">
               <button
                 type="button"
                 onClick={toggleIntro}
-                className="text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
+                className="whitespace-nowrap text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
               >
                 Show description
               </button>
             </div>
           ) : (
-            <div className="min-w-0 flex items-start gap-3 col-span-full row-start-3 md:row-start-2">
+            <div className="min-w-0 flex items-start gap-3 col-span-full row-start-3 xl:row-start-2">
               <p className="flex-1 text-[11px] text-mh-slate-400 leading-snug">
                 Find out how good a Visage card really is. Pick the card, ink, quality and level, or{' '}
                 <span className="text-mh-slate-200 font-semibold">scan a screenshot</span> from the game, then enter its base
@@ -1308,7 +1305,7 @@ export default function VisageCardChecker() {
             </button>
           </div>
         ) : (
-          <div className="col-span-full row-start-2 flex items-stretch justify-end gap-2 sm:gap-3 md:col-span-1 md:col-start-3 md:row-start-1 md:justify-self-end md:items-center">
+          <div className="col-span-full row-start-2 flex items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
             {/* Export image + Clear: stacked; icons side by side on phones */}
             <div className="flex flex-row gap-1 sm:flex-col">
             {/* Export Image Button */}

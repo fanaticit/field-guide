@@ -488,9 +488,13 @@ export default function VisageScanModal({
               </ul>
             )}
 
+            <p className="text-center text-[10px] text-mh-slate-500">
+              One card at a time: scanning again or filling in the checker replaces this card.
+            </p>
+
             <div className="flex gap-2">
               <button type="button" onClick={reset} className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold">
-                <RotateCcw size={13} /> Scan another
+                <RotateCcw size={13} /> Scan a different card
               </button>
               <button
                 type="button"

@@ -145,9 +145,9 @@ export default function WeaponsPageGuide({ data }: { data: WeaponsGuideData | nu
           <Link to="/armory/planner/" className="underline hover:text-mh-gold-400">Build Planner</Link> to test a complete loadout.
         </p>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-mh-slate-300">
-          <li>Filter by weapon type, element, or max rarity to narrow down candidates for your hunt.</li>
+          <li>Toggle between Max Grade and Base stats, then filter by weapon type, element, or grade and sort by Attack, Affinity, or Element.</li>
           <li>Select two weapons to compare Attack, stat gains, Affinity, Element and Sharpness at every rarity level.</li>
-          <li>Open any weapon to see its full upgrade path, required Hunter levels and monster materials.</li>
+          <li>Open any weapon to see its Base vs Max Grade stats, full upgrade path, required Hunter levels and monster materials.</li>
           <li>Send weapons to Hunter’s Challenges to track crafting and upgrade goals alongside your monster hunts.</li>
         </ol>
       </Panel>

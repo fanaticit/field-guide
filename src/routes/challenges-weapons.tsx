@@ -1,9 +1,8 @@
 // Route module for the Weapons Collection & Compare tool (/challenges/weapons).
 // The interactive tool needs the visitor's own data, so it renders in the
-// browser after hydration. At build time the page summary, highest-damage
-// weapons table and dynamic FAQ (from public game data) are pre-rendered so
-// search engines and AI assistants can read them. The guide is also shown
-// under the tool.
+// browser after hydration. At build time (pre-hydration) the page summary,
+// highest-damage weapons table and dynamic FAQ (from public game data) are
+// pre-rendered so search engines and AI assistants can read them.
 import { useLoaderData } from 'react-router';
 import { useHydrated } from '../hooks/useHydrated';
 import WeaponGuide from '../pages/investigation-notes/WeaponGuide';
@@ -71,17 +70,18 @@ export function meta({ loaderData }: { loaderData?: WeaponsGuideData | null }) {
 export default function Route() {
   const data = useLoaderData<typeof clientLoader>();
   const hydrated = useHydrated();
+  if (hydrated) {
+    return (
+      <div className="px-0.5 sm:px-3 lg:px-4 pb-6 pt-2 sm:pt-3 lg:pb-8 lg:pt-4 min-h-full">
+        <WeaponGuide />
+      </div>
+    );
+  }
   return (
     <>
-      {hydrated ? (
-        <div className="px-1 sm:px-6 pb-2 pt-2 sm:pt-3 lg:px-8 lg:pt-4">
-          <WeaponGuide />
-        </div>
-      ) : (
-        <div className="px-1 sm:px-6 pt-2 sm:pt-3 lg:px-8 lg:pt-4">
-          <ToolFallback page={page} />
-        </div>
-      )}
+      <div className="px-0.5 sm:px-3 lg:px-4 pt-2 sm:pt-3 lg:pt-4">
+        <ToolFallback page={page} />
+      </div>
       <WeaponsPageGuide data={data ?? null} />
     </>
   );

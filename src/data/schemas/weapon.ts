@@ -72,6 +72,31 @@ export const WEAPON_SHARPNESS_ICONS: Record<string, string> = {
   White: '/images/weapons/SharpnessIcon/SharpnessIcon_06.png',
 };
 
+/** Weapon type id -> ArmsIcon PNG in /public/images/weapons/ArmsIcon/ */
+export const WEAPON_TYPE_ICONS: Record<string, string> = {
+  great_sword: '/images/weapons/ArmsIcon/ArmsIcon_Sword.png',
+  long_sword: '/images/weapons/ArmsIcon/ArmsIcon_Knife.png',
+  sword_shield: '/images/weapons/ArmsIcon/ArmsIcon_Knife.png',
+  dual_blades: '/images/weapons/ArmsIcon/ArmsIcon_DoubleSword.png',
+  hammer: '/images/weapons/ArmsIcon/ArmsIcon_Hammer.png',
+  hunting_horn: '/images/weapons/ArmsIcon/ArmsIcon_Hammer.png',
+  lance: '/images/weapons/ArmsIcon/ArmsIcon_LongSpear.png',
+  gunlance: '/images/weapons/ArmsIcon/ArmsIcon_LongSpear.png',
+  switch_axe: '/images/weapons/ArmsIcon/ArmsIcon_ShieldAxe.png',
+  charge_blade: '/images/weapons/ArmsIcon/ArmsIcon_ShieldAxe.png',
+  insect_glaive: '/images/weapons/ArmsIcon/ArmsIcon_LongSpear.png',
+  bow: '/images/weapons/ArmsIcon/ArmsIcon_Arch.png',
+  light_bowgun: '/images/weapons/ArmsIcon/ArmsIcon_HeavyCatapult.png',
+  heavy_bowgun: '/images/weapons/ArmsIcon/ArmsIcon_HeavyCatapult.png',
+};
+
+export function getWeaponTypeIcon(weaponTypeId: string | null | undefined): string {
+  if (weaponTypeId && WEAPON_TYPE_ICONS[weaponTypeId]) {
+    return WEAPON_TYPE_ICONS[weaponTypeId];
+  }
+  return '/images/weapons/ArmsIcon/ArmsIcon_Sword.png';
+}
+
 export const WEAPON_ELEMENT_CONFIG: Record<
   WeaponElementType,
   { label: string; color: string; border: string; bg: string; text: string; dot: string; icon: string }
@@ -293,6 +318,57 @@ export interface DBWeaponUpgrade {
   materials: { item_id: number; item: string; count: number }[];
   money: number | null;
   required_level: number | null;
+}
+
+/** Lightweight max-grade stat snapshot per weapon (public.weapon_max_stats view) */
+export interface DBWeaponMaxStats {
+  weapon_id: string;
+  rarity: number;
+  name: string | null;
+  attack: number | null;
+  affinity: number | null;
+  element_type: WeaponElementType;
+  element_damage: number | null;
+  sharpness: string | null;
+}
+
+export type WeaponStatsMode = 'max' | 'base';
+
+export interface ResolvedWeaponStats {
+  rarity: number;
+  name: string;
+  attack: number | null;
+  affinity: number | null;
+  element_type: WeaponElementType;
+  element_damage: number | null;
+  sharpness: string | null;
+}
+
+export function resolveWeaponStats(
+  weapon: DBWeapon,
+  mode: WeaponStatsMode,
+  maxStats?: DBWeaponMaxStats | null,
+): ResolvedWeaponStats {
+  if (mode === 'max' && maxStats) {
+    return {
+      rarity: maxStats.rarity || weapon.max_rarity || weapon.rarity || 1,
+      name: maxStats.name || getWeaponMaxName(weapon),
+      attack: maxStats.attack ?? weapon.attack,
+      affinity: maxStats.affinity ?? weapon.affinity,
+      element_type: maxStats.element_type || weapon.element_type,
+      element_damage: maxStats.element_damage ?? weapon.element_damage,
+      sharpness: maxStats.sharpness ?? weapon.sharpness,
+    };
+  }
+  return {
+    rarity: weapon.rarity || 1,
+    name: weapon.name,
+    attack: weapon.attack,
+    affinity: weapon.affinity,
+    element_type: weapon.element_type,
+    element_damage: weapon.element_damage,
+    sharpness: weapon.sharpness,
+  };
 }
 
 export type WeaponUpsert = Omit<DBWeapon, 'created_at' | 'updated_at'>;

@@ -9,7 +9,7 @@ import { useUserWeaponCollection } from '../../hooks/useUserWeaponCollection';
 import { useAdminSkills, type DBSkill } from '../../hooks/useAdminSkills';
 import { buildSkillIndex } from '../../lib/skillIndex';
 import { cn } from '../../lib/utils';
-import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
+import { getWeaponMaxName, getWeaponTypeIcon, type DBWeapon } from '../../data/schemas/weapon';
 
 type PlannerSlot = 'helm' | 'chest' | 'gloves' | 'waist' | 'greaves';
 // Slot names of the game data
@@ -637,7 +637,10 @@ export function EquipmentSelector() {
       <div className="flex flex-col gap-2.5">
         <SearchableDropdown
           label="Weapon"
-          placeholderIcon={weaponType?.icon || (activeWeaponTypeId ? `/images/weapons/${activeWeaponTypeId}.svg` : '/images/weapons/great_sword.png')}
+          placeholderIcon={
+            (weaponType?.icon && !weaponType.icon.endsWith('.svg') ? weaponType.icon : null) ||
+            getWeaponTypeIcon(activeWeaponTypeId)
+          }
           onPlaceholderClick={handleGoToWeaponDetails}
           placeholderTitle={activeWeaponTypeId ? `View ${weaponType?.name || 'weapon'} details in Weapons Guide` : 'View Weapons Guide'}
           items={weaponItems}

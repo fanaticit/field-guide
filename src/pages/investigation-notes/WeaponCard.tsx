@@ -15,12 +15,16 @@ import {
 } from 'lucide-react';
 import {
   type DBWeapon,
+  type DBWeaponMaxStats,
   type WeaponElementType,
+  type WeaponStatsMode,
   WEAPON_SOURCE_CONFIG,
   WEAPON_ELEMENT_CONFIG,
   WEAPON_SHARPNESS_ICONS,
+  formatAffinity,
   getRarityBadgeStyle,
   getWeaponDisplayName,
+  resolveWeaponStats,
 } from '../../data/schemas/weapon';
 import { WEAPON_TYPES } from '../../data/core/weapon-types';
 import { useAdminMonsters } from '../../hooks/useAdminMonsters';
@@ -46,6 +50,8 @@ const ELEMENT_GLOWS: Record<WeaponElementType, string> = {
 
 interface Props {
   weapon: DBWeapon;
+  statsMode?: WeaponStatsMode;
+  maxStats?: DBWeaponMaxStats | null;
   challenge?: HunterChallenge;
   /** Standard Send to Challenges pop-up (projects, remove) */
   challengeActions: ItemChallengeActions<DBWeapon>;
@@ -61,6 +67,8 @@ interface Props {
 
 export default function WeaponCard({
   weapon,
+  statsMode = 'base',
+  maxStats,
   challenge,
   challengeActions,
   onInspect,
@@ -121,9 +129,10 @@ export default function WeaponCard({
     return `/images/sketch/${rawSketch}`;
   }, [monsterObj, monsters]);
 
+  const resolved = resolveWeaponStats(weapon, statsMode, maxStats);
   const srcCfg = WEAPON_SOURCE_CONFIG[weapon.source_type] || WEAPON_SOURCE_CONFIG.unknown;
-  const elemCfg = WEAPON_ELEMENT_CONFIG[weapon.element_type] || WEAPON_ELEMENT_CONFIG.raw;
-  const glowTheme = ELEMENT_GLOWS[weapon.element_type] || ELEMENT_GLOWS.raw;
+  const elemCfg = WEAPON_ELEMENT_CONFIG[resolved.element_type] || WEAPON_ELEMENT_CONFIG.raw;
+  const glowTheme = ELEMENT_GLOWS[resolved.element_type] || ELEMENT_GLOWS.raw;
 
   const isTracked = Boolean(challenge && challenge.status !== 'abandoned');
   const isCompleted = challenge?.status === 'completed';
@@ -131,6 +140,8 @@ export default function WeaponCard({
   // Crafting state: from props or fallback to challenge progression
   const isUserCrafted = Boolean(craftedRarity || isCraftedProp);
   const activeCraftedRarity = craftedRarity ?? (challenge && challenge.current_rarity > 0 ? challenge.current_rarity : null);
+  const displayName = statsMode === 'max' ? resolved.name : getWeaponDisplayName(weapon, activeCraftedRarity);
+  const affinityLabel = formatAffinity(resolved.affinity);
 
   // Available upgrade rarities for this weapon (from starting rarity to max_rarity)
   const minRarity = weapon.rarity || 1;
@@ -211,11 +222,15 @@ export default function WeaponCard({
               <span
                 className={cn(
                   'rounded px-1.5 py-0.5 text-[10px] font-bold border font-mono shadow-sm',
-                  getRarityBadgeStyle(weapon.rarity || 1).badge,
+                  getRarityBadgeStyle(resolved.rarity).badge,
                 )}
-                title={`Starting Rarity: R${weapon.rarity || 1}`}
+                title={
+                  statsMode === 'max'
+                    ? `Max Grade: R${resolved.rarity} (Crafts at R${weapon.rarity || 1})`
+                    : `Starting Rarity: R${weapon.rarity || 1}`
+                }
               >
-                {getRarityBadgeStyle(weapon.rarity || 1).label}
+                {getRarityBadgeStyle(resolved.rarity).label}
               </span>
             )}
 
@@ -275,7 +290,7 @@ export default function WeaponCard({
               elemCfg.border,
             )}
           >
-            <ElementIcon element={weapon.element_type} size={13} />
+            <ElementIcon element={resolved.element_type} size={13} />
             <span>{elemCfg.label}</span>
           </span>
 
@@ -315,10 +330,10 @@ export default function WeaponCard({
           {/* Wrapped Weapon Title */}
           <div>
             <h3 className="font-display text-sm sm:text-base font-bold text-mh-slate-100 group-hover:text-mh-gold-300 transition-colors break-words leading-tight">
-              {getWeaponDisplayName(weapon, activeCraftedRarity)}
+              {displayName}
             </h3>
 
-            {getWeaponDisplayName(weapon, activeCraftedRarity) !== weapon.name && (
+            {displayName !== weapon.name && (
               <p className="text-[10px] text-mh-slate-400 font-medium break-words mt-0.5">
                 Base: {weapon.name}
               </p>
@@ -361,26 +376,49 @@ export default function WeaponCard({
             </div>
           )}
 
-          {/* Core stats at starting rarity */}
+          {/* Core stats (at Max Grade or Base rarity) */}
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            {weapon.attack !== null && (
+            {statsMode === 'max' && (
+              <span
+                className={cn(
+                  'rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                  getRarityBadgeStyle(resolved.rarity).badge,
+                )}
+                title={`Stats shown at Max Grade R${resolved.rarity}`}
+              >
+                Max R{resolved.rarity}
+              </span>
+            )}
+            {resolved.attack !== null && (
               <span className="rounded bg-mh-slate-900 border border-mh-slate-750 px-1.5 py-0.5 font-mono text-mh-slate-200">
-                ATK <span className="font-bold text-mh-gold-400">{weapon.attack}</span>
+                ATK <span className="font-bold text-mh-gold-400">{resolved.attack}</span>
               </span>
             )}
-            {weapon.affinity !== null && weapon.affinity !== 0 && (
+            {affinityLabel !== null && (
               <span className="rounded bg-mh-slate-900 border border-mh-slate-750 px-1.5 py-0.5 font-mono text-mh-slate-300">
-                AFF <span className="font-bold text-mh-slate-100">{weapon.affinity > 0 ? `+${weapon.affinity / 100}%` : `${weapon.affinity / 100}%`}</span>
+                AFF{' '}
+                <span
+                  className={cn(
+                    'font-bold',
+                    (resolved.affinity ?? 0) > 0
+                      ? 'text-emerald-400'
+                      : (resolved.affinity ?? 0) < 0
+                      ? 'text-rose-400'
+                      : 'text-mh-slate-400',
+                  )}
+                >
+                  {affinityLabel}
+                </span>
               </span>
             )}
-            {weapon.element_type !== 'raw' && (
+            {resolved.element_type !== 'raw' && (
               <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono', elemCfg.bg, elemCfg.text, elemCfg.border)}>
-                <ElementIcon element={weapon.element_type} size={12} />
-                {elemCfg.label}{weapon.element_damage ? ` ${weapon.element_damage}` : ''}
+                <ElementIcon element={resolved.element_type} size={12} />
+                {elemCfg.label}{resolved.element_damage ? ` ${resolved.element_damage}` : ''}
               </span>
             )}
-            {weapon.sharpness && WEAPON_SHARPNESS_ICONS[weapon.sharpness] && (
-              <img src={WEAPON_SHARPNESS_ICONS[weapon.sharpness]} alt={weapon.sharpness} title={`${weapon.sharpness} sharpness`} className="h-3 w-auto" />
+            {resolved.sharpness && WEAPON_SHARPNESS_ICONS[resolved.sharpness] && (
+              <img src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]} alt={resolved.sharpness} title={`${resolved.sharpness} sharpness`} className="h-3 w-auto" />
             )}
           </div>
 

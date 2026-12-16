@@ -3,14 +3,16 @@
 // ─────────────────────────────────────────────────────────────
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import type {
-  DBWeapon,
-  DBWeaponUpgrade,
-  DBWeaponType,
-  WeaponUpsert,
-  WeaponCategory,
-  WeaponSourceType,
-  WeaponElementType,
+import {
+  getWeaponTypeIcon,
+  type DBWeapon,
+  type DBWeaponUpgrade,
+  type DBWeaponMaxStats,
+  type DBWeaponType,
+  type WeaponUpsert,
+  type WeaponCategory,
+  type WeaponSourceType,
+  type WeaponElementType,
 } from '../data/schemas/weapon';
 import { WEAPON_TYPES } from '../data/core/weapon-types';
 import { MHO_CONFIRMED_WEAPON_IDS } from '../data/games/mho/weapons';
@@ -30,7 +32,7 @@ export const DEFAULT_DB_WEAPON_TYPES: DBWeaponType[] = WEAPON_TYPES.map((w, idx)
     description: w.description,
     special_skill: w.specialSkill,
     styles: w.styles,
-    icon: `/images/weapons/${w.id}.svg`,
+    icon: getWeaponTypeIcon(w.id),
     games: isMHO ? ['mho'] : ['mho'],
     is_active: true,
     sort_order: idx + 1,
@@ -103,7 +105,10 @@ export function useAdminWeaponTypes(filters: WeaponTypeFilters = {}) {
         styles: Array.isArray(row.styles) ? row.styles : [],
         games: Array.isArray(row.games) ? row.games : [],
         is_active: Boolean(row.is_active),
-        icon: (row.icon as string) || `/images/weapons/${row.id}.svg`,
+        icon:
+          typeof row.icon === 'string' && row.icon && !row.icon.endsWith('.svg')
+            ? row.icon
+            : getWeaponTypeIcon(String(row.id)),
       })) as DBWeaponType[];
     },
     staleTime: 1000 * 30,
@@ -287,6 +292,63 @@ export function useWeaponUpgrades(weaponId: string | null) {
         .order('rarity', { ascending: true });
       if (error) throw error;
       return (data ?? []) as DBWeaponUpgrade[];
+    },
+    staleTime: 1000 * 60 * 10,
+    refetchOnWindowFocus: false,
+  });
+}
+
+const MAX_STATS_SELECT = 'weapon_id,rarity,name,attack,affinity,element_type,element_damage,sharpness';
+
+/**
+ * Lightweight max-grade stats for every weapon (1 row per weapon).
+ * Reads from the public.weapon_max_stats view in a single query; falls back to
+ * slim paginated weapon_upgrades rows if the view has not been migrated yet.
+ */
+export function useWeaponMaxStats() {
+  return useQuery({
+    queryKey: [WEAPONS_KEY, 'max-stats'],
+    queryFn: async (): Promise<Map<string, DBWeaponMaxStats>> => {
+      const map = new Map<string, DBWeaponMaxStats>();
+
+      const { data, error } = await supabase
+        .from('weapon_max_stats')
+        .select(MAX_STATS_SELECT)
+        .limit(1000);
+
+      if (!error && data) {
+        for (const row of data as DBWeaponMaxStats[]) {
+          map.set(row.weapon_id, {
+            ...row,
+            rarity: Number(row.rarity),
+          });
+        }
+        return map;
+      }
+
+      // Fallback before migration is applied: slim paginated fetch of weapon_upgrades
+      console.warn('weapon_max_stats view unavailable, falling back to weapon_upgrades:', error?.message);
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data: rows, error: pageErr } = await supabase
+          .from('weapon_upgrades')
+          .select(MAX_STATS_SELECT)
+          .range(from, from + pageSize - 1);
+        if (pageErr) {
+          console.warn('Failed to fetch weapon_upgrades fallback:', pageErr);
+          break;
+        }
+        const batch = (rows ?? []) as DBWeaponMaxStats[];
+        for (const row of batch) {
+          const r = Number(row.rarity);
+          const prev = map.get(row.weapon_id);
+          if (!prev || r > prev.rarity) {
+            map.set(row.weapon_id, { ...row, rarity: r });
+          }
+        }
+        if (batch.length < pageSize) break;
+      }
+      return map;
     },
     staleTime: 1000 * 60 * 10,
     refetchOnWindowFocus: false,

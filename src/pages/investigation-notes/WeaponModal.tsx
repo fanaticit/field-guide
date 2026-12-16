@@ -18,9 +18,11 @@ import {
 import {
   type DBWeapon,
   type WeaponElementType,
+  type WeaponStatsMode,
   WEAPON_SOURCE_CONFIG,
   WEAPON_ELEMENT_CONFIG,
   WEAPON_SHARPNESS_ICONS,
+  formatAffinity,
   getRarityBadgeStyle,
   getWeaponDisplayName,
 } from '../../data/schemas/weapon';
@@ -58,6 +60,7 @@ interface Props {
   weapon: DBWeapon | null;
   open: boolean;
   onClose: () => void;
+  defaultStatsMode?: WeaponStatsMode;
   challenge?: HunterChallenge;
   onOpenLogin: () => void;
   isCrafted?: boolean;
@@ -70,6 +73,7 @@ export default function WeaponModal({
   weapon,
   open,
   onClose,
+  defaultStatsMode = 'max',
   challenge,
   onOpenLogin,
   isCrafted: isCraftedProp,
@@ -89,12 +93,14 @@ export default function WeaponModal({
   // Picked rarities; null = the weapon's own starting / max rarity
   const [craftPick, setSelectedCraftRarity] = useState<number | null>(null);
   const [maxPick, setSelectedMaxRarity] = useState<number | null>(null);
+  const [statsView, setStatsView] = useState<WeaponStatsMode>(defaultStatsMode);
   const selectedCraftRarity = craftPick ?? weapon?.rarity ?? 1;
   const selectedMaxRarity = maxPick ?? weapon?.max_rarity ?? 14;
   useEffect(() => {
     setSelectedCraftRarity(null);
     setSelectedMaxRarity(null);
-  }, [weapon?.id]);
+    setStatsView(defaultStatsMode);
+  }, [weapon?.id, defaultStatsMode]);
 
   // Lock background scrolling while modal is open
   useEffect(() => {
@@ -122,7 +128,34 @@ export default function WeaponModal({
   const weaponTypeObj = WEAPON_TYPES.find((w) => w.id === weapon.weapon_type_id);
   const monsterObj = weapon.monster_id ? monsters.find((m) => m.id === weapon.monster_id) : null;
   const srcCfg = WEAPON_SOURCE_CONFIG[weapon.source_type] || WEAPON_SOURCE_CONFIG.unknown;
+  const maxUpgrade = upgrades.length > 0 ? upgrades[upgrades.length - 1] : null;
+  const hasMaxUpgrade = Boolean(maxUpgrade && maxUpgrade.rarity > (weapon.rarity || 1));
+  const showingMaxStats = statsView === 'max' && hasMaxUpgrade && maxUpgrade !== null;
+  const activeStats = showingMaxStats && maxUpgrade
+    ? {
+        rarity: maxUpgrade.rarity,
+        attack: maxUpgrade.attack ?? weapon.attack,
+        affinity: maxUpgrade.affinity ?? weapon.affinity,
+        element_type: maxUpgrade.element_type || weapon.element_type,
+        element_damage: maxUpgrade.element_damage ?? weapon.element_damage,
+        sharpness: maxUpgrade.sharpness ?? weapon.sharpness,
+      }
+    : {
+        rarity: weapon.rarity || 1,
+        attack: weapon.attack,
+        affinity: weapon.affinity,
+        element_type: weapon.element_type,
+        element_damage: weapon.element_damage,
+        sharpness: weapon.sharpness,
+      };
   const elemCfg = WEAPON_ELEMENT_CONFIG[weapon.element_type] || WEAPON_ELEMENT_CONFIG.raw;
+  const activeElemCfg = WEAPON_ELEMENT_CONFIG[activeStats.element_type] || WEAPON_ELEMENT_CONFIG.raw;
+  const pathElemType =
+    (maxUpgrade && maxUpgrade.element_type && maxUpgrade.element_type !== 'raw'
+      ? maxUpgrade.element_type
+      : weapon.element_type) || 'raw';
+  const pathElemCfg = WEAPON_ELEMENT_CONFIG[pathElemType] || WEAPON_ELEMENT_CONFIG.raw;
+  const hasAnySharpness = upgrades.some((u) => Boolean(u.sharpness && WEAPON_SHARPNESS_ICONS[u.sharpness]));
   const glowTheme = ELEMENT_GLOWS[weapon.element_type] || ELEMENT_GLOWS.raw;
 
   const isTracked = Boolean(challenge && challenge.status !== 'abandoned');
@@ -721,38 +754,76 @@ export default function WeaponModal({
               )}
             </div>
 
-            {/* Starting stats */}
+            {/* Weapon Stats (Base vs Max Grade) */}
             <div className="rounded-2xl border border-mh-slate-750 bg-mh-slate-950/60 p-5 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">
-                Stats at R{weapon.rarity}
-              </h4>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">
+                  Stats at R{activeStats.rarity}
+                  {showingMaxStats ? ' (Max Grade)' : ''}
+                </h4>
+                {hasMaxUpgrade && maxUpgrade && (
+                  <div className="flex items-center rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setStatsView('base')}
+                      className={cn(
+                        'rounded-md px-2 py-0.5 font-semibold transition-colors',
+                        !showingMaxStats
+                          ? 'bg-mh-gold-500 text-slate-950 font-bold'
+                          : 'text-mh-slate-400 hover:text-white',
+                      )}
+                    >
+                      Base (R{weapon.rarity})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatsView('max')}
+                      className={cn(
+                        'rounded-md px-2 py-0.5 font-semibold transition-colors',
+                        showingMaxStats
+                          ? 'bg-mh-gold-500 text-slate-950 font-bold'
+                          : 'text-mh-slate-400 hover:text-white',
+                      )}
+                    >
+                      Max (R{maxUpgrade.rarity})
+                    </button>
+                  </div>
+                )}
+              </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
                   <div className="text-[10px] uppercase text-mh-slate-500">Attack</div>
-                  <div className="font-mono text-sm font-bold text-mh-slate-100">{weapon.attack ?? '—'}</div>
+                  <div className="font-mono text-sm font-bold text-mh-slate-100">{activeStats.attack ?? '—'}</div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
                   <div className="text-[10px] uppercase text-mh-slate-500">Affinity</div>
-                  <div className="font-mono text-sm font-bold text-mh-slate-100">
-                    {weapon.affinity !== null && weapon.affinity !== undefined
-                      ? weapon.affinity === 0
-                        ? '0%'
-                        : `${weapon.affinity > 0 ? '+' : ''}${weapon.affinity / 100}%`
-                      : '—'}
+                  <div
+                    className={cn(
+                      'font-mono text-sm font-bold',
+                      (activeStats.affinity ?? 0) > 0
+                        ? 'text-emerald-400'
+                        : (activeStats.affinity ?? 0) < 0
+                        ? 'text-rose-400'
+                        : 'text-mh-slate-100',
+                    )}
+                  >
+                    {formatAffinity(activeStats.affinity) ?? '—'}
                   </div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
                   <div className="text-[10px] uppercase text-mh-slate-500 flex items-center gap-1">
-                    <ElementIcon element={weapon.element_type} size={11} />
-                    <span>{elemCfg.label}</span>
+                    <ElementIcon element={activeStats.element_type} size={11} />
+                    <span>{activeElemCfg.label}</span>
                   </div>
-                  <div className="font-mono text-sm font-bold text-mh-slate-100">{weapon.element_damage ?? '—'}</div>
+                  <div className={cn('font-mono text-sm font-bold', activeStats.element_type !== 'raw' ? activeElemCfg.text : 'text-mh-slate-100')}>
+                    {activeStats.element_damage ?? '—'}
+                  </div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
                   <div className="text-[10px] uppercase text-mh-slate-500">Sharpness</div>
                   <div className="flex h-5 items-center">
-                    {weapon.sharpness && WEAPON_SHARPNESS_ICONS[weapon.sharpness] ? (
-                      <img src={WEAPON_SHARPNESS_ICONS[weapon.sharpness]} alt={weapon.sharpness} className="h-3.5 w-auto" />
+                    {activeStats.sharpness && WEAPON_SHARPNESS_ICONS[activeStats.sharpness] ? (
+                      <img src={WEAPON_SHARPNESS_ICONS[activeStats.sharpness]} alt={activeStats.sharpness} className="h-3.5 w-auto" />
                     ) : (
                       <span className="font-mono text-sm font-bold text-mh-slate-100">—</span>
                     )}
@@ -805,7 +876,9 @@ export default function WeaponModal({
                         <th className="py-1 pr-2">Rarity</th>
                         <th className="py-1 pr-2">Name</th>
                         <th className="py-1 pr-2">Attack</th>
-                        <th className="py-1 pr-2">{elemCfg.label}</th>
+                        <th className="py-1 pr-2">Affinity</th>
+                        <th className="py-1 pr-2">{pathElemCfg.label}</th>
+                        {hasAnySharpness && <th className="py-1 pr-2">Sharp</th>}
                         <th className="py-1 pr-2">Lv</th>
                         <th className="py-1">Materials</th>
                       </tr>
@@ -814,6 +887,8 @@ export default function WeaponModal({
                       {upgrades.map((u) => {
                         const rs = getRarityBadgeStyle(u.rarity);
                         const stepName = u.name ?? getWeaponDisplayName(weapon, u.rarity);
+                        const stepAff = formatAffinity(u.affinity);
+                        const stepElemCfg = WEAPON_ELEMENT_CONFIG[u.element_type] || WEAPON_ELEMENT_CONFIG.raw;
                         return (
                           <tr key={u.rarity} className={cn(isCrafted && u.rarity === currentRarity && 'bg-yellow-500/10')}>
                             <td className="py-1.5 pr-2">
@@ -833,11 +908,41 @@ export default function WeaponModal({
                                 <span>{stepName}</span>
                               </div>
                             </td>
-                            <td className="py-1.5 pr-2 text-mh-slate-100">
+                            <td className="py-1.5 pr-2 font-mono text-mh-slate-100 whitespace-nowrap">
                               {u.attack ?? '—'}
                               {u.gains?.Attack ? <span className="ml-1 text-[10px] text-emerald-400">+{u.gains.Attack}</span> : null}
                             </td>
-                            <td className="py-1.5 pr-2 text-mh-slate-300">{u.element_damage ?? '—'}</td>
+                            <td
+                              className={cn(
+                                'py-1.5 pr-2 font-mono whitespace-nowrap',
+                                (u.affinity ?? 0) > 0
+                                  ? 'text-emerald-400 font-semibold'
+                                  : (u.affinity ?? 0) < 0
+                                  ? 'text-rose-400 font-semibold'
+                                  : 'text-mh-slate-500',
+                              )}
+                            >
+                              {stepAff ?? '—'}
+                            </td>
+                            <td className="py-1.5 pr-2 font-mono whitespace-nowrap">
+                              {u.element_type !== 'raw' && u.element_damage ? (
+                                <span className={cn('inline-flex items-center gap-1', stepElemCfg.text)}>
+                                  <ElementIcon element={u.element_type} size={11} />
+                                  <span>{u.element_damage}</span>
+                                </span>
+                              ) : (
+                                <span className="text-mh-slate-500">—</span>
+                              )}
+                            </td>
+                            {hasAnySharpness && (
+                              <td className="py-1.5 pr-2 whitespace-nowrap">
+                                {u.sharpness && WEAPON_SHARPNESS_ICONS[u.sharpness] ? (
+                                  <img src={WEAPON_SHARPNESS_ICONS[u.sharpness]} alt={u.sharpness} title={`${u.sharpness} sharpness`} className="h-3 w-auto" />
+                                ) : (
+                                  <span className="text-mh-slate-600">—</span>
+                                )}
+                              </td>
+                            )}
                             <td className="py-1.5 pr-2 text-mh-slate-300">{u.required_level ?? '—'}</td>
                             <td className="py-1.5 text-mh-slate-300">
                               {u.materials.length ? u.materials.map((m) => `${m.item} ×${m.count}`).join(', ') : '—'}

@@ -168,9 +168,9 @@ export const PAGES = {
     title: 'Weapons Collection Tracker – Monster Hunter Outlanders',
     heading: 'Weapons Collection',
     description:
-      'Compare Monster Hunter Outlanders weapons side by side across every rarity level: attack, element, affinity, sharpness, upgrade materials and highest-damage picks.',
+      'Compare Monster Hunter Outlanders weapons at Base or Max Grade stats across every rarity level: attack, affinity, element, sharpness, upgrade materials and highest-damage picks.',
     intro: [
-      'Filter every weapon by type, element or max rarity, compare any two weapons side by side to see their exact damage at each rarity level, inspect forge and upgrade materials, and send crafting goals to your Hunter’s Challenges.',
+      'View every weapon at its Max Grade or Base stats in one sortable list — compare Attack, Affinity, Element and Sharpness at a glance, filter by weapon type, element or max grade, compare any two weapons side by side across every rarity tier, and send crafting goals to your Hunter’s Challenges.',
     ],
     related: [REFERENCE_LINKS.weapons, REFERENCE_LINKS.monsters],
     section: 'Challenges',

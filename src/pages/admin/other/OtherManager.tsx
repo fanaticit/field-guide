@@ -18,7 +18,7 @@ import {
   Crosshair,
   Sword,
 } from 'lucide-react';
-import { type DBWeaponType, type WeaponCategory } from '../../../data/schemas/weapon';
+import { getWeaponTypeIcon, type DBWeaponType, type WeaponCategory } from '../../../data/schemas/weapon';
 import {
   useAdminWeaponTypes,
   useToggleWeaponTypeGame,
@@ -390,7 +390,11 @@ export default function OtherManager() {
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mh-slate-800 border border-mh-slate-700 p-1.5 shadow-sm">
                           <img
-                            src={weaponType.icon || `/images/weapons/${weaponType.id}.svg`}
+                            src={
+                              weaponType.icon && !weaponType.icon.endsWith('.svg')
+                                ? weaponType.icon
+                                : getWeaponTypeIcon(weaponType.id)
+                            }
                             alt={weaponType.name}
                             className="h-full w-full object-contain filter brightness-95"
                             onError={(e) => {
@@ -522,7 +526,11 @@ export default function OtherManager() {
                   <div className="flex items-center gap-3.5 mb-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-mh-slate-900 border border-mh-slate-700 p-2 shadow-inner">
                       <img
-                        src={weaponType.icon || `/images/weapons/${weaponType.id}.svg`}
+                        src={
+                              weaponType.icon && !weaponType.icon.endsWith('.svg')
+                                ? weaponType.icon
+                                : getWeaponTypeIcon(weaponType.id)
+                            }
                         alt={weaponType.name}
                         className="h-full w-full object-contain filter brightness-95"
                         onError={(e) => {
