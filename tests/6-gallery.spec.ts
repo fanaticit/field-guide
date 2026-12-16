@@ -14,6 +14,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
 import { ADVENTURER_SWITCH, IN_GAME_POWER, INK_CARDS, RATHIAN_SUPERIOR } from './support/visage-cases';
 import { expectCard, loadCard, openChecker, readChecker } from './support/visage-checker';
+import { SCAN_CASES } from './support/visage-scan-cases';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SCAN_FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'visage-scan');
 
 // Zenny is shown with a thousands separator (80,000).
 test.use({ locale: 'en-US' });
@@ -106,14 +111,17 @@ test.describe('Gallery', () => {
       await openChecker(page); // no saved card: starts on the default card
 
       await test.step('Card: monster, ink, rarity, level', async () => {
+        // Monster drop-down (Show details): large then small monsters, A–Z, by name
         await page
           .locator('select')
-          .filter({ has: page.locator('option', { hasText: `${card.monster} (Large)` }) })
+          .filter({ has: page.locator(`option:text-is("${card.monster}")`) })
           .first()
-          .selectOption({ label: `${card.monster} (Large)` });
-        const button = (label: string) => page.locator('button').filter({ hasText: new RegExp(`^${label}$`) }).first();
-        await button(card.inkName).click();
-        await button(card.quality).click();
+          .selectOption({ label: card.monster });
+        // Ink buttons beside the monster are icons named "Ink of …"
+        await page.getByRole('button', { name: `Ink of ${card.inkName}`, exact: true }).click();
+        // Quality is the card-frame icon in the Card Selection heading
+        await page.getByRole('button', { name: /^Card quality:/ }).click();
+        await page.getByRole('option', { name: card.quality, exact: true }).click();
         const level = page.getByRole('slider').first();
         await level.focus();
         await level.press('Home');
@@ -148,6 +156,52 @@ test.describe('Gallery', () => {
         await expectCard(page, card.expected);
       });
     });
+  });
+
+  test.describe('Visage Card Checker — scan a card from a screenshot', () => {
+    // Each scan reads a real game screenshot in the browser (public/tesseract), then fills the checker.
+    for (const c of SCAN_CASES) {
+      test(`${c.screen}: ${c.file} → ${c.card} ${c.quality} Lv ${c.level}`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await openChecker(page);
+
+        const dialog = page.getByRole('dialog', { name: 'Scan a card' });
+        await test.step('Read the screenshot', async () => {
+          await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
+          await dialog.locator('input[type="file"]').setInputFiles(path.join(SCAN_FIXTURES, c.file));
+        });
+
+        const result = dialog.locator('[data-scan-result]');
+        await test.step('What was read', async () => {
+          await expect(result).toBeVisible({ timeout: 60_000 });
+          await expect.soft(result, 'Card').toHaveAttribute('data-scan-card', c.card);
+          await expect.soft(result, 'Ink').toHaveAttribute('data-scan-ink', c.ink);
+          await expect.soft(result, 'Quality').toHaveAttribute('data-scan-quality', c.quality);
+          await expect.soft(result, 'Level').toHaveAttribute('data-scan-level', String(c.level));
+          const base = await result.locator('[data-scan-base]').evaluateAll((els) => els.map((e) => e.getAttribute('data-scan-base')));
+          expect.soft(base, 'Base effects and tiers').toEqual(c.base);
+          const slots = await result.locator('[data-scan-slot]').evaluateAll((els) => els.map((e) => e.getAttribute('data-scan-slot')));
+          expect.soft(slots, 'Resketch slots').toEqual(c.slots);
+          if (c.screen === 'loadout') {
+            await expect.soft(result, 'Loadout note').toContainText('only shows the base effects');
+          }
+          // Name and base effects read: the keep-or-wait verdict is shown
+          await expect.soft(result, 'Base effect verdict').toContainText(/Must Keep|High-Tier|Decent|Weak Base Roll|Mixed/);
+        });
+
+        await test.step('Fill in the checker', async () => {
+          await dialog.getByRole('button', { name: 'Fill in the checker' }).click();
+          await expect(dialog).toBeHidden();
+          await expect(page.locator('#page-main')).toContainText(`Lv. ${c.level} / 10`);
+          const got = await readChecker(page);
+          expect.soft(got.monster, 'Monster on the card').toBe(c.card);
+          expect.soft(got.ink, 'Ink on the card').toBe(c.inkName);
+          expect
+            .soft(got.baseTiers.map((t) => t.match(/^Tier (\d)/)?.[1]), 'Base tiers in the checker')
+            .toEqual(c.base.map((b) => b.split('|')[1]));
+        });
+      });
+    }
   });
 
   test.describe('Ink set bonuses — Build Planner, Visage Set Builder & Armory', () => {

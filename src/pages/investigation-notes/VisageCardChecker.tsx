@@ -58,7 +58,8 @@ import type {
   VisageExportArtMode,
 } from '../../lib/exportVisageCardImage';
 import { ExportVisageCardModal } from './ExportVisageCardModal';
-import VisageScanModal, { ScanCardButton, type ScanApply } from './VisageScanModal';
+import VisageScanModal, { ScanCardButton, type ScanApply, type ScanResketchOdds } from './VisageScanModal';
+import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './VisageCheckerPickers';
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 
@@ -375,6 +376,46 @@ export default function VisageCardChecker() {
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showScanModal, setShowScanModal] = useState<boolean>(false);
+  // Page description in the header, hidden / shown like the other pages (remembered on this device)
+  const [introHidden, setIntroHidden] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('visage-check-intro-hidden');
+      if (saved !== null) return saved === '1';
+      // No choice yet: phones start with it hidden to keep the header short
+      return window.innerWidth < 768;
+    } catch {
+      return false;
+    }
+  });
+  const toggleIntro = () => {
+    setIntroHidden((prev) => {
+      try {
+        localStorage.setItem('visage-check-intro-hidden', prev ? '0' : '1');
+      } catch {
+        /* storage blocked: still toggles for this visit */
+      }
+      return !prev;
+    });
+  };
+
+  // Card Selection "Show details": labels and names; hidden = icons only (remembered on this device)
+  const [showDetails, setShowDetails] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('visage-check-details') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const toggleDetails = () => {
+    setShowDetails((prev) => {
+      try {
+        localStorage.setItem('visage-check-details', prev ? '0' : '1');
+      } catch {
+        /* storage blocked: still toggles for this visit */
+      }
+      return !prev;
+    });
+  };
   const adventurerPickerRef = useRef<HTMLDivElement>(null);
 
   // Close adventurer picker on outside click / escape
@@ -849,6 +890,44 @@ export default function VisageCardChecker() {
   }, [calc, cardQuality, unlockedResketchCount]);
 
   // Clear all inputs and cookie
+  /**
+   * Resketch odds for a scanned card (its own quality and level, with the current stat
+   * weights), shown on the scan summary before the checker is filled.
+   */
+  const analyseScan = (scan: ScanApply): ScanResketchOdds | null => {
+    if (!calc || !scan.level || scan.slots.length === 0) return null;
+    const lvl = scan.level;
+    const unlocked = lvl < 2 ? 0 : lvl < 4 ? 1 : lvl < 6 ? 2 : lvl < 8 ? 3 : lvl < 10 ? 4 : 5;
+    if (unlocked === 0) return null;
+    const max: Record<string, number> = {};
+    resketchDataset[scan.quality]?.pool.forEach((p) =>
+      p.values.forEach((v) => {
+        const n = parseFloat(v);
+        if (!(max[p.effect] >= n)) max[p.effect] = n;
+      }),
+    );
+    const top = Math.max(0, ...Object.values(customWeights));
+    if (top <= 0) return null;
+    const weights: Record<string, number> = {};
+    for (const [eff, share] of Object.entries(customWeights)) {
+      if (share > 0 && max[eff] > 0) weights[eff] = (100 * share) / (top * max[eff] * unlocked);
+    }
+    if (Object.keys(weights).length === 0) return null;
+    const r = calc.analyseCard({
+      quality: scan.quality,
+      level: lvl,
+      unlockedSlots: unlocked,
+      slots: scan.slots.slice(0, unlocked),
+      weights,
+    });
+    return {
+      chanceBetter: r.chanceBetterPerResketch,
+      attempts: r.expectedResketches,
+      brush: BRUSH_CONFIG[scan.quality].name,
+      weightsLabel: activePresetLabel ?? 'your stat weights',
+    };
+  };
+
   /** Fill the checker with a card read from a screenshot */
   const applyScan = (scan: ScanApply) => {
     setSelectedMonsterId(scan.card.id);
@@ -1082,7 +1161,7 @@ export default function VisageCardChecker() {
           'sticky top-2 sm:top-3 z-30 transition-all duration-300 border border-white/10 shadow-2xl backdrop-blur-md',
           isScrolled
             ? 'rounded-xl sm:rounded-2xl px-3 py-1.5 sm:py-2 bg-mh-slate-900/50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3'
-            : 'mho-panel mho-card-rarity rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 bg-mh-slate-900/95',
+            : 'mho-panel mho-card-rarity rounded-2xl p-3 sm:p-4 grid grid-cols-[auto_minmax(0,1fr)] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:gap-3 bg-mh-slate-900/95',
         )}
       >
         {isScrolled ? (
@@ -1095,13 +1174,15 @@ export default function VisageCardChecker() {
             <ArrowLeft size={16} />
           </Link>
         ) : (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 col-start-1 row-start-1">
             <Link
               to="/gallery"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
+              title="Back to Gallery"
+              aria-label="Back to Gallery"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
-              Back to Gallery
+              <span className="hidden 2xl:inline">Back to Gallery</span>
             </Link>
             <div className="h-4 w-px bg-white/10 hidden sm:block" />
             <div className="flex items-center gap-2">
@@ -1109,11 +1190,45 @@ export default function VisageCardChecker() {
               <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-white">
                 Check My Card
               </h1>
-              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold">
+              <span className="hidden sm:inline text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold">
                 Calculator
               </span>
             </div>
           </div>
+        )}
+
+        {/* Page description, with Hide / Show description like the other pages */}
+        {!isScrolled && (
+          introHidden ? (
+            <div className="min-w-0 text-right md:text-center col-start-2 row-start-1">
+              <button
+                type="button"
+                onClick={toggleIntro}
+                className="text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
+              >
+                Show description
+              </button>
+            </div>
+          ) : (
+            <div className="min-w-0 flex items-start gap-3 col-span-full row-start-3 md:row-start-2">
+              <p className="flex-1 text-[11px] text-mh-slate-400 leading-snug">
+                Find out how good a Visage card really is. Pick the card, ink, quality and level, or{' '}
+                <span className="text-mh-slate-200 font-semibold">scan a screenshot</span> from the game, then enter its base
+                effects and resketch slots. You get each base effect’s tier with a{' '}
+                <span className="text-mh-slate-200 font-semibold">keep-or-wait verdict</span> (two matching base effects rank
+                highest), the chance a resketch beats your slots and roughly how many brushes that takes, and the{' '}
+                <span className="text-mh-slate-200 font-semibold">card power</span> for the adventurer who wears it. Export an
+                image to share, and if the card fills one of your roll challenges you’ll be asked to close it.
+              </p>
+              <button
+                type="button"
+                onClick={toggleIntro}
+                className="shrink-0 text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
+              >
+                Hide
+              </button>
+            </div>
+          )
         )}
 
         {/* Roll challenge check: where the poll sat once scrolled (a slim row underneath on phones) */}
@@ -1193,18 +1308,52 @@ export default function VisageCardChecker() {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3 ml-auto sm:ml-0 flex-wrap">
+          <div className="col-span-full row-start-2 flex items-stretch justify-end gap-2 sm:gap-3 md:col-span-1 md:col-start-3 md:row-start-1 md:justify-self-end md:items-center">
+            {/* Export image + Clear: stacked; icons side by side on phones */}
+            <div className="flex flex-row gap-1 sm:flex-col">
+            {/* Export Image Button */}
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              disabled={!hasExportableStats}
+              title={
+                hasExportableStats
+                  ? 'Make an image of this card to show off'
+                  : 'Add base or resketch stats to export an image'
+              }
+              aria-label="Export image"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2.5 py-1 text-[11px] font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ImageDown size={14} className="sm:h-3 sm:w-3" />
+              <span className="hidden sm:inline">Export image</span>
+            </button>
+
+            {/* Clear Button */}
+            <button
+              type="button"
+              onClick={handleClearAll}
+              title="Clear all inputs and reset to default"
+              aria-label="Clear"
+              className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors"
+            >
+              <RotateCcw size={14} className="sm:h-3 sm:w-3" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+            </div>
+
+            {/* Card Roll Rating */}
             <div
               className={cn(
-                'flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl border transition-all duration-300',
+                'flex min-w-0 flex-1 sm:flex-none items-center gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
                 cardRating.theme.bg,
                 cardRating.theme.border,
                 cardRating.theme.glow,
               )}
             >
               <div className="flex flex-col">
-                <span className="text-[9px] uppercase font-bold text-mh-slate-400 tracking-wider">
-                  Card Roll Rating
+                <span className="text-[9px] uppercase font-bold text-mh-slate-400 tracking-wider whitespace-nowrap">
+                  <span className="sm:hidden">Roll Rating</span>
+                  <span className="hidden sm:inline">Card Roll Rating</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <span className={cn('text-xs sm:text-sm font-display font-black tracking-wide uppercase', cardRating.theme.text)}>
@@ -1227,10 +1376,11 @@ export default function VisageCardChecker() {
             {/* Card Power */}
             <div
               className={cn(
-                'flex items-center gap-3 px-3.5 py-1.5 rounded-xl border transition-all duration-300',
+                'flex shrink-0 items-center gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
                 galleryThemeStyle.badgeBorder,
                 galleryThemeStyle.badgeBg,
               )}
+              title={`Card Power: ${powerResult.power} (${wearerLabel})`}
             >
               <div className="flex flex-col">
                 <span className={cn('text-[9px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
@@ -1238,7 +1388,7 @@ export default function VisageCardChecker() {
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm sm:text-base font-mono font-black text-white">{powerResult.power}</span>
-                  <span className="text-[10px] text-mh-slate-400 truncate max-w-[180px]" title={wearerLabel}>
+                  <span className="hidden sm:inline text-[10px] text-mh-slate-400 truncate max-w-[180px]" title={wearerLabel}>
                     {wearerLabel}
                   </span>
                 </div>
@@ -1246,39 +1396,15 @@ export default function VisageCardChecker() {
               <button
                 type="button"
                 onClick={scrollToPowerHelp}
+                title="How is this calculated?"
+                aria-label="How is this calculated?"
                 className="flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
               >
-                <HelpCircle size={13} />
-                How is this calculated?
+                <HelpCircle size={introHidden ? 16 : 13} />
+                {!introHidden && <span className="hidden sm:inline">How is this calculated?</span>}
               </button>
             </div>
 
-            {/* Export Image Button */}
-            <button
-              type="button"
-              onClick={() => setShowExportModal(true)}
-              disabled={!hasExportableStats}
-              title={
-                hasExportableStats
-                  ? 'Make an image of this card to show off'
-                  : 'Add base or resketch stats to export an image'
-              }
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-mh-gold-400 bg-mh-gold-500 px-3 py-2 text-xs font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ImageDown size={13} />
-              <span>Export image</span>
-            </button>
-
-            {/* Clear Button */}
-            <button
-              type="button"
-              onClick={handleClearAll}
-              title="Clear all inputs and reset to default"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-xs font-semibold text-red-300 hover:text-red-200 transition-colors"
-            >
-              <RotateCcw size={13} />
-              <span>Clear</span>
-            </button>
           </div>
         )}
 
@@ -1289,7 +1415,7 @@ export default function VisageCardChecker() {
             ink={selectedInk}
             quality={cardQuality}
             baseEffects={baseRolls.slice(0, MAX_BASE_SLOTS).map((r) => r?.effect ?? '')}
-            className="basis-full"
+            className="col-span-full"
           />
         )}
       </div>
@@ -1299,42 +1425,43 @@ export default function VisageCardChecker() {
         {/* ── Left Column: Card Selection & Artwork Preview ── */}
         <div className="lg:col-span-4 space-y-4">
           <div className="mho-panel rounded-2xl p-4 sm:p-5 border border-white/10 space-y-4 shadow-xl">
-            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-mh-gold-400 border-b border-white/10 pb-2 flex items-center justify-between">
+            <h2 className="font-display text-xs font-bold uppercase tracking-wider text-mh-gold-400 border-b border-white/10 pb-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               <span>Card Selection</span>
-              <span className="text-[10px] text-mh-slate-400 font-mono">Step 1</span>
+              <button
+                type="button"
+                onClick={toggleDetails}
+                className="justify-self-center font-sans text-[10px] font-semibold normal-case tracking-normal text-sky-400 underline-offset-2 hover:text-sky-300 hover:underline"
+              >
+                {showDetails ? 'Hide details' : 'Show details'}
+              </button>
+              {/* Card quality: Superior unless changed (rarely needed) */}
+              <span className="justify-self-end">
+                <QualityIconPicker value={cardQuality} onChange={handleQualityChange} />
+              </span>
             </h2>
 
             {/* Read the card from a game screenshot instead of picking everything by hand */}
             <ScanCardButton onClick={() => setShowScanModal(true)} />
 
-            {/* Selection order toggle */}
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10">
-              {(
-                [
-                  { id: 'monster', label: 'Monster → Ink' },
-                  { id: 'ink', label: 'Ink → Monster' },
-                ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSelectionMode(m.id)}
-                  className={cn(
-                    'py-1.5 rounded-lg text-xs font-bold transition-all',
-                    selectionMode === m.id
-                      ? 'bg-mh-gold-500/20 text-mh-gold-300 border border-mh-gold-500/40'
-                      : 'text-mh-slate-400 hover:text-white border border-transparent',
-                  )}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
+            {/* Selection order: Monster → Ink or Ink → Monster */}
+            <SelectionModeToggle value={selectionMode} onChange={setSelectionMode} showText={showDetails} />
 
             {(() => {
-              const inkPicker = (inks: string[], label: string) => (
+              // Large monsters first, then small, each A–Z
+              const byName = (a: DBVisage, b: DBVisage) => a.name.localeCompare(b.name);
+              const largeMonsters = monsterOptions.filter((v) => v.monster_type === 'large').sort(byName);
+              const smallMonsters = monsterOptions.filter((v) => v.monster_type !== 'large').sort(byName);
+              const sortedMonsters = [...largeMonsters, ...smallMonsters];
+              const monsterOption = (v: DBVisage) => (
+                <option key={v.id} value={v.id}>
+                  {v.name.replace(/^Visage:\s*/, '')}
+                </option>
+              );
+
+              /** `iconOnly`: no ink names (when it sits next to the monster drop-down) */
+              const inkPicker = (inks: string[], label: string, iconOnly = false) => (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-mh-slate-300">{label}</label>
+                  {showDetails && <label className="text-xs font-semibold text-mh-slate-300">{label}</label>}
                   <div className="flex flex-wrap gap-2">
                     {inks.map((inkKey) => {
                       const cfg = getInkConfig(inkKey);
@@ -1344,15 +1471,18 @@ export default function VisageCardChecker() {
                           key={inkKey}
                           type="button"
                           onClick={() => handleInkPick(inkKey)}
+                          title={cfg.name}
+                          aria-label={cfg.name}
                           className={cn(
-                            'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all',
+                            'flex items-center gap-1.5 rounded-xl text-xs font-bold border transition-all',
+                            showDetails && !iconOnly ? 'px-3 py-1.5' : 'p-1.5',
                             isSelected
                               ? cn(cfg.bg, cfg.border, cfg.text, 'shadow-[0_0_12px_rgba(255,215,0,0.2)]')
                               : 'bg-white/5 border-white/10 text-mh-slate-400 hover:text-white',
                           )}
                         >
-                          <InkIconComponent iconName={cfg.iconName} size={12} />
-                          <span>{cfg.shortName}</span>
+                          <InkIconComponent iconName={cfg.iconName} size={18} />
+                          {showDetails && !iconOnly && <span>{cfg.shortName}</span>}
                         </button>
                       );
                     })}
@@ -1362,26 +1492,38 @@ export default function VisageCardChecker() {
 
               const monsterPicker = (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-mh-slate-300 flex items-center justify-between">
-                    <span>Select Monster</span>
-                    <span className="text-[10px] text-mh-slate-500">
-                      {monsterOptions.length} {selectionMode === 'ink' ? `with ${inkConfig.shortName}` : 'Available'}
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={selectedMonsterId}
-                      onChange={(e) => handleMonsterChange(e.target.value)}
-                      className="w-full bg-mh-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white appearance-none pr-8 focus:outline-none focus:border-mh-gold-400 cursor-pointer"
-                    >
-                      {monsterOptions.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name.replace(/^Visage:\s*/, '')} ({v.monster_type === 'large' ? 'Large' : 'Small'})
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={14} className="absolute right-3 top-3 text-mh-slate-400 pointer-events-none" />
-                  </div>
+                  {showDetails && (
+                    <label className="text-xs font-semibold text-mh-slate-300 flex items-center justify-between">
+                      <span>Select Monster</span>
+                      <span className="text-[10px] text-mh-slate-500">
+                        {monsterOptions.length} {selectionMode === 'ink' ? `with ${inkConfig.shortName}` : 'Available'}
+                      </span>
+                    </label>
+                  )}
+                  {showDetails ? (
+                    // Show details: the drop-down of monster names
+                    <div className="relative">
+                      <select
+                        value={selectedMonsterId}
+                        onChange={(e) => handleMonsterChange(e.target.value)}
+                        className="w-full bg-mh-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white appearance-none pr-8 focus:outline-none focus:border-mh-gold-400 cursor-pointer"
+                      >
+                        {largeMonsters.length > 0 && <optgroup label="Large monsters">{largeMonsters.map(monsterOption)}</optgroup>}
+                        {smallMonsters.length > 0 && <optgroup label="Small monsters">{smallMonsters.map(monsterOption)}</optgroup>}
+                      </select>
+                      <ChevronDown size={14} className="absolute right-3 top-3 text-mh-slate-400 pointer-events-none" />
+                    </div>
+                  ) : (
+                    // Hidden details: monster icons (one row of them for Ink → Monster when they fit)
+                    <MonsterIconPicker
+                      options={sortedMonsters}
+                      selectedId={selectedMonsterId}
+                      onSelect={handleMonsterChange}
+                      rarity={cardQuality.toLowerCase() as VisageRarity}
+                      showName={false}
+                      preferRow={selectionMode === 'ink'}
+                    />
+                  )}
                 </div>
               );
 
@@ -1392,41 +1534,13 @@ export default function VisageCardChecker() {
                   {monsterPicker}
                 </>
               ) : (
-                <>
-                  {monsterPicker}
-                  {cardInks.length > 0 && inkPicker(cardInks, 'Ink Variation')}
-                </>
+                // Monster → Ink: the card's inks sit beside the monster picker, saving a row
+                <div className="flex items-end gap-2">
+                  <div className="min-w-0 flex-1">{monsterPicker}</div>
+                  {cardInks.length > 0 && <div className="shrink-0">{inkPicker(cardInks, 'Ink', true)}</div>}
+                </div>
               );
             })()}
-
-            {/* Card Quality Selector */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-mh-slate-300">Card Rarity Quality</label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['Superior', 'Epic', 'Rare'] as QualityOption[]).map((q) => {
-                  const isSelected = cardQuality === q;
-                  const colorClass =
-                    q === 'Superior'
-                      ? 'border-amber-500/70 text-amber-300 bg-amber-500/20'
-                      : q === 'Epic'
-                        ? 'border-purple-500/70 text-purple-300 bg-purple-500/20'
-                        : 'border-sky-500/70 text-sky-300 bg-sky-500/20';
-                  return (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => handleQualityChange(q)}
-                      className={cn(
-                        'py-1.5 rounded-xl text-xs font-bold border transition-all text-center',
-                        isSelected ? colorClass : 'bg-white/5 border-white/10 text-mh-slate-400 hover:text-white',
-                      )}
-                    >
-                      {q}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Card Level Slider */}
             <div className="space-y-1.5 pt-1">
@@ -2810,6 +2924,7 @@ export default function VisageCardChecker() {
         onClose={() => setShowScanModal(false)}
         visages={dbVisages}
         onApply={applyScan}
+        analyse={analyseScan}
       />
 
       <ExportVisageCardModal

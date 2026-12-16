@@ -35,7 +35,7 @@ The report opens in your browser when the run finishes. Press Ctrl+C in the term
 | **Machine-readable files** | `robots.txt`, `sitemap.xml`, `llms.txt`. |
 | **Armory** (`7-armory.spec.ts`) | Armour page (`/armory/armour`). Opens 16 example builds through the page's share link and checks the build panel: pieces, rarity, defence, every skill and level (including wasted levels), set bonuses, the next skill change and pieces above your rarity. Nine builds together show all 88 skills armour can give. Seven more each test a rule: lowest rarity, 3-piece bonus, skill over its cap, locked pieces, fixed rarity, an unfinished bonus. Two of them also check the skills-at-every-rarity table. Two more tests use the page itself: changing rarity, and adding pieces one by one. Builds and expected results are in `support/armour-builds.ts`. |
 | **Collections › Monster Page** (`collections/monster-page.spec.ts`) | Signed in as the test user on `/challenges/monsters`: unlocks a monster and ticks studies (and checks they load back from the database); sends study tasks to Hunter's Challenges with no project, into a new project and into an existing one, and checks `/challenges` shows them under *All challenges* and under each project; ticking a tracked task completes its challenge; takes a task out of a project, removes every task from Challenges and checks a cancelled send adds nothing; walks the whole Investigation Journey (studies on each monster unlock the next) and checks the end: every journey monster unlocked, none still in progress, saved, and still there after a reload. All its data is removed again. |
-| **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`) — one card per ink (12 cards), adventurer switching, in-game Power readings, and manual entry (`support/visage-cases.ts`) — plus Ink set bonus verification (including Ink of Might and Kushala Daora's Tempest) across the Build Planner, Visage Set Builder, and Armory ink filter. |
+| **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`) — one card per ink (12 cards), adventurer switching, in-game Power readings, and manual entry (`support/visage-cases.ts`), **Scan a card** from 12 real game screenshots — details, Upgrade, card popup and loadout screens (`support/visage-scan-cases.ts`, images in `fixtures/visage-scan/`) — plus Ink set bonus verification (including Ink of Might and Kushala Daora's Tempest) across the Build Planner, Visage Set Builder, and Armory ink filter. |
 
 For each page opened in the browser, the test **fails** if any of these happen:
 
@@ -60,6 +60,8 @@ The Visage Card Checker tests compare the page with fixed numbers. A failure mea
 - **If the roll tables change** (`visage_resketch_pool`, `visage_base_effects`), the odds and ratings will move. Update the expected values.
 
 Cards are loaded through the page's saved-state cookie (format v3). If the cookie format changes, update `checkerState()` in `support/visage-checker.ts`.
+
+**Scan a card tests** read real game screenshots in the browser (Tesseract in `public/tesseract/`, matching in `src/lib/visageScan.ts`). A failure lists what was read, e.g. `Base effects and tiers: expected ["Affinity|3", …]`. If you change the scan rules, run all of them: a fix for one screen can break another. To add a screen, put the screenshot in `fixtures/visage-scan/` and its expected reading in `support/visage-scan-cases.ts`.
 
 ## When an Armory test fails
 

@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Users,
   Telescope,
+  ChartScatter,
 } from 'lucide-react';
 import {
   type DBAdventurer,
@@ -398,14 +399,14 @@ export default function AdventurerGuide() {
                     : `You have ${owned} of ${total} ${cfg.short} adventurers.`
                 }
               >
-                <span className="block text-[9px] font-bold uppercase" style={{ color: cfg.color }}>{cfg.short}</span>
+                <div className="flex items-baseline justify-center gap-1.5 text-[9px] font-bold uppercase">
+                  <span style={{ color: cfg.color }}>{cfg.short}</span>
+                  {avg != null && <span className="normal-case font-semibold text-mh-slate-400">avg {pctOf(avg, total)}%</span>}
+                </div>
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="font-display text-xs font-bold" style={{ color: cfg.color }}>{pctOf(owned, total)}%</span>
                   <span className="text-[9px] text-mh-slate-500 font-bold">{owned}/{total}</span>
                 </div>
-                {avg != null && (
-                  <span className="block text-[9px] text-mh-slate-400">avg {pctOf(avg, total)}%</span>
-                )}
               </div>
             );
           })}
@@ -417,7 +418,7 @@ export default function AdventurerGuide() {
               className="px-2.5 py-0.5 text-center"
               title={
                 standing
-                  ? `${COLLECTOR_TIER_CONFIG[standing.tier].hint} Compared by SSRs owned against ${community.trackers} hunters who track adventurers.`
+                  ? `${COLLECTOR_TIER_CONFIG[standing.tier].hint} You have more SSRs than ${standing.beatsPct}% of the ${community.trackers} hunters who track adventurers.`
                   : `Mark the adventurers you've recruited to compare your roster with ${community.trackers} other hunters.`
               }
             >
@@ -425,25 +426,34 @@ export default function AdventurerGuide() {
                 <Users size={10} />
                 <span>vs {community.trackers} hunters</span>
               </div>
-              {standing ? (
-                <>
-                  <span className={cn('block font-display text-xs font-bold', COLLECTOR_TIER_CONFIG[standing.tier].className)}>
-                    {COLLECTOR_TIER_CONFIG[standing.tier].label}
-                  </span>
-                  <span className="block text-[9px] text-mh-slate-400">More SSRs than {standing.beatsPct}%</span>
-                </>
-              ) : (
-                <span className="block text-[10px] text-mh-slate-400">Mark recruits to compare</span>
-              )}
-              <button
-                type="button"
-                data-testid="adventurer-more-insights"
-                onClick={() => setShowCommunityInsights((v) => !v)}
-                aria-expanded={showCommunityInsights}
-                className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--theme-accent)] underline decoration-dotted underline-offset-2 hover:text-white"
-              >
-                {showCommunityInsights ? 'Hide insights' : 'More insights'}
-              </button>
+              <div className="flex items-center justify-center gap-1.5">
+                {standing ? (
+                  <>
+                    <span className={cn('font-display text-xs font-bold', COLLECTOR_TIER_CONFIG[standing.tier].className)}>
+                      {COLLECTOR_TIER_CONFIG[standing.tier].label}
+                    </span>
+                    <span className="text-[9px] text-mh-slate-400">beats {standing.beatsPct}%</span>
+                  </>
+                ) : (
+                  <span className="text-[10px] text-mh-slate-400">Mark recruits to compare</span>
+                )}
+                <button
+                  type="button"
+                  data-testid="adventurer-more-insights"
+                  onClick={() => setShowCommunityInsights((v) => !v)}
+                  aria-expanded={showCommunityInsights}
+                  aria-label={showCommunityInsights ? 'Hide more insights' : 'More insights: where you sit among other hunters'}
+                  title={showCommunityInsights ? 'Hide more insights' : 'More insights: where you sit among other hunters'}
+                  className={cn(
+                    'flex h-5 w-5 items-center justify-center rounded-md border transition-colors',
+                    showCommunityInsights
+                      ? 'border-mh-gold-400 bg-mh-gold-500 text-slate-950'
+                      : 'border-white/15 bg-white/5 text-[var(--theme-accent)] hover:border-white/30 hover:text-white',
+                  )}
+                >
+                  <ChartScatter size={12} />
+                </button>
+              </div>
             </div>
           )}
         </div>

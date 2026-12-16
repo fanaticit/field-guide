@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, Check, ImageUp, Loader2, RotateCcw, ScanLine, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, Check, Dices, ImageUp, Loader2, RotateCcw, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { DBVisage } from '../../data/schemas/visage';
 import { getInkConfig, VISAGE_RARITY_CONFIG, type VisageRarity } from '../../data/schemas/visage';
 import { useVisageBaseEffects, useVisageResketchPool } from '../../hooks/useVisageCalculatorData';
@@ -27,6 +27,17 @@ export interface ScanApply {
   level: number | null;
   base: Array<{ effect: string; tier: number | '' }>;
   slots: Array<{ effect: string; value: number }>;
+}
+
+/** How a resketch compares with the scanned slots (worked out by the checker) */
+export interface ScanResketchOdds {
+  /** Chance one resketch beats the current slots (0-1) */
+  chanceBetter: number;
+  /** Resketches needed on average to beat it */
+  attempts: number;
+  brush: string;
+  /** Which stat weights it was judged with, e.g. "Physical Attack" */
+  weightsLabel: string;
 }
 
 type Phase = 'pick' | 'reading' | 'result' | 'error';
@@ -58,11 +69,14 @@ export default function VisageScanModal({
   onClose,
   visages,
   onApply,
+  analyse,
 }: {
   open: boolean;
   onClose: () => void;
   visages: DBVisage[];
   onApply: (scan: ScanApply) => void;
+  /** Resketch odds for the scanned card, when its slots were read */
+  analyse?: (scan: ScanApply) => ScanResketchOdds | null;
 }) {
   const { data: baseEffects = [] } = useVisageBaseEffects();
   const { data: resketchPool = [] } = useVisageResketchPool();
@@ -186,12 +200,39 @@ export default function VisageScanModal({
     if (!poolId) return null;
     return getBaseVerdict(
       result.base.map((b) => ({
+        effect: b.effect,
         tier: b.tier!,
         maxTier: Math.max(b.tier!, ...baseEffects.filter((e) => e.pool_id === poolId && e.effect === b.effect).map((e) => e.tier)),
       })),
       BRUSH_NAMES[result.quality],
     );
   }, [result, visages, baseEffects]);
+
+  // What "Fill in the checker" would set (also used for the resketch odds)
+  const scanApply = useMemo<ScanApply | null>(() => {
+    if (!result?.card) return null;
+    const v = visages.find((x) => x.id === result.card!.id);
+    if (!v) return null;
+    const ink = result.ink ? v.ink_types.find((i) => normInk(i) === result.ink) ?? result.ink : null;
+    return {
+      card: v,
+      ink,
+      quality: result.quality,
+      level: result.level,
+      base: result.base.map((b) => ({ effect: b.effect, tier: b.tier ?? '' })),
+      slots: result.slots.map((s) => ({ effect: s.effect, value: s.value })),
+    };
+  }, [result, visages]);
+
+  // Chance of a better resketch, once slots were read (and all of them check out)
+  const odds = useMemo(() => {
+    if (!scanApply || !analyse || !result || result.slots.length === 0 || result.slots.some((s) => !s.valid)) return null;
+    try {
+      return analyse(scanApply);
+    } catch {
+      return null;
+    }
+  }, [scanApply, analyse, result]);
 
   if (!open) return null;
 
@@ -201,15 +242,8 @@ export default function VisageScanModal({
   const rarity = (result?.quality.toLowerCase() ?? 'superior') as VisageRarity;
 
   const apply = () => {
-    if (!result || !card) return;
-    onApply({
-      card,
-      ink: cardInk,
-      quality: result.quality,
-      level: result.level,
-      base: result.base.map((b) => ({ effect: b.effect, tier: b.tier ?? '' })),
-      slots: result.slots.map((s) => ({ effect: s.effect, value: s.value })),
-    });
+    if (!scanApply) return;
+    onApply(scanApply);
     reset();
     onClose();
   };
@@ -323,7 +357,14 @@ export default function VisageScanModal({
         )}
 
         {phase === 'result' && result && (
-          <div className="space-y-3">
+          <div
+            className="space-y-3"
+            data-scan-result=""
+            data-scan-card={card?.name ?? ''}
+            data-scan-ink={cardInk ?? ''}
+            data-scan-quality={result.quality}
+            data-scan-level={result.level ?? ''}
+          >
             <div className="flex flex-col sm:flex-row gap-3">
               {preview && <img src={preview} alt="Your screenshot" className="sm:w-56 w-full rounded-lg border border-white/10 object-contain self-start" />}
 
@@ -373,7 +414,7 @@ export default function VisageScanModal({
                   ) : (
                     <ul className="space-y-0.5">
                       {result.base.map((b, i) => (
-                        <li key={i} className="flex items-center gap-2 text-xs">
+                        <li key={i} className="flex items-center gap-2 text-xs" data-scan-base={`${b.effect}|${b.tier ?? '?'}`}>
                           {b.tier ? <Check size={12} className="shrink-0 text-emerald-400" /> : <AlertTriangle size={12} className="shrink-0 text-amber-400" />}
                           <span className="text-mh-slate-200">{b.effect}</span>
                           <span className="font-mono text-mh-slate-400">+{b.value}%</span>
@@ -397,7 +438,7 @@ export default function VisageScanModal({
                     ) : (
                       <ul className="space-y-0.5">
                         {result.slots.map((s, i) => (
-                          <li key={i} className="flex items-center gap-2 text-xs">
+                          <li key={i} className="flex items-center gap-2 text-xs" data-scan-slot={`${s.effect}|${s.value}${s.valid ? '' : '?'}`}>
                             {s.valid ? <Check size={12} className="shrink-0 text-emerald-400" /> : <AlertTriangle size={12} className="shrink-0 text-amber-400" />}
                             <span className="text-mh-slate-200">{s.effect}</span>
                             <span className="font-mono text-mh-slate-400">
@@ -413,6 +454,26 @@ export default function VisageScanModal({
                 )}
               </div>
             </div>
+
+            {/* Resketch slots read: how likely a resketch beats them, and what the checker adds */}
+            {result.slots.length > 0 && (
+              <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] text-sky-100">
+                <Dices size={15} className="mt-0.5 shrink-0 text-sky-300" />
+                <div className="space-y-0.5">
+                  {odds && (
+                    <p className="font-semibold">
+                      {odds.chanceBetter <= 0
+                        ? `No resketch beats these slots for a ${odds.weightsLabel} build: they're as good as it gets.`
+                        : `About ${odds.chanceBetter >= 0.1 ? Math.round(odds.chanceBetter * 100) : (odds.chanceBetter * 100).toFixed(1)}% of resketches would beat these slots for a ${odds.weightsLabel} build (around ${Math.ceil(odds.attempts).toLocaleString()} ${odds.brush} attempt${Math.ceil(odds.attempts) === 1 ? '' : 's'} on average).`}
+                    </p>
+                  )}
+                  <p className="opacity-90">
+                    <strong>Fill in the checker</strong> to see more options, such as other stat weights and each slot’s roll, and pick which
+                    adventurer this card is for to find out its power level.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Is this copy worth keeping? (the same verdict as Check My Card) */}
             {verdict && <BaseVerdictBanner verdict={verdict} />}
