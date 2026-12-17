@@ -6,6 +6,8 @@
 // ─────────────────────────────────────────────────────────────
 import { CalendarClock, Package, Shirt, Swords, Sparkles, Crosshair, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import SpoilerRosterLinks from './SpoilerRosterLinks';
 
 const IMG = '/images/spoilers/nergigante/';
 const ARMOUR_SLOTS: { slot: string; name: string }[] = [
@@ -42,6 +44,8 @@ function Block({ icon, title, children }: { icon: ReactNode; title: string; chil
 export default function GeneralSpoilers({ onImageClick }: { onImageClick: (img: { src: string; alt: string }) => void }) {
   return (
     <div className="space-y-6">
+      <SpoilerRosterLinks />
+
       <div className="mho-panel relative overflow-hidden p-5 sm:p-6 border-white/15 shadow-xl">
         <div className="flex flex-wrap items-center gap-4">
           <img src={`${IMG}armouricon-nergigante-head-m-2.webp`} alt="" width={64} height={64} className="h-16 w-16 rounded-xl bg-black/40 object-contain p-1" />
@@ -61,7 +65,24 @@ export default function GeneralSpoilers({ onImageClick }: { onImageClick: (img: 
         <Block icon={<CalendarClock size={18} />} title="Coming Next">
           <ul className="space-y-2 text-xs sm:text-sm text-mh-slate-300">
             <li><strong className="text-white">27 Nov – 17 Dec 2026:</strong> Nergigante elder dragon rotation.</li>
-            <li><strong className="text-white">25 Dec 2026 (Season 2 “Molten Sun &amp; Spark of Blue”):</strong> a new Nergigante Charge Blade adventurer. The banner is prepared in the files but not scheduled yet – see the Recruitment &amp; Events tab.</li>
+            <li>
+              <strong className="text-white">24 Dec 2026 – 22 Jan 2027 (Season 1 “Molten Sun &amp; Spark of Blue”):</strong>{' '}
+              <Link to="/challenges/adventurers?adventurer=110001" className="font-bold text-mh-gold-300 hover:underline">
+                Yumia
+              </Link>{' '}
+              (Nergigante Charge Blade) Featured Recruitment and{' '}
+              <Link to="/challenges/adventurers?adventurer=107002" className="font-bold text-blue-300 hover:underline">
+                Arkaya
+              </Link>
+              ’s Rotating Recruitment – see the Recruitment &amp; Events tab.
+            </li>
+            <li>
+              <strong className="text-white">22 Jan – 18 Feb 2027:</strong>{' '}
+              <Link to="/challenges/adventurers?adventurer=107004" className="font-bold text-mh-gold-300 hover:underline">
+                Vitrana
+              </Link>{' '}
+              (Kushala Daora Lance) Featured Recruitment, with <strong className="text-white">Ryan</strong> (Teostra Heavy Bowgun) teased for the end of the season.
+            </li>
           </ul>
           <p className="text-[11px] text-mh-slate-500">Dates come from the season and banner data and can change.</p>
         </Block>

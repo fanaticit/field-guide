@@ -44,6 +44,28 @@ export interface DBBanner {
 
 export type BannerState = 'live' | 'upcoming' | 'ended' | 'permanent' | 'unscheduled';
 
+/** Banners stay on the Spoilers page for 1 week after their start date, then drop off. */
+export const SPOILER_BANNER_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function showBannerOnSpoilers(b: Pick<DBBanner, 'start_at'>, now: number): boolean {
+  if (!b.start_at) return true;
+  const start = Date.parse(b.start_at);
+  return Number.isNaN(start) || now - start <= SPOILER_BANNER_GRACE_MS;
+}
+
+/** Human-friendly label for an unreleased buddy whose English name is still "TBA". */
+export function buddySpoilerLabel(
+  b: { name: string; tier: string; default_of_adventurer_id?: string | null; status_reason?: string | null },
+  advNameById: Map<string, string>,
+): string {
+  if (b.name && b.name.toUpperCase() !== 'TBA') return b.name;
+  const owner =
+    (b.default_of_adventurer_id && advNameById.get(b.default_of_adventurer_id)) ||
+    b.status_reason?.match(/–\s*([A-Za-z]+)'s buddy/i)?.[1];
+  const kind = b.default_of_adventurer_id ? 'Default Buddy' : 'Signature Buddy';
+  return owner ? `${owner}’s ${kind}` : `Unnamed Buddy (${b.tier})`;
+}
+
 export function bannerState(b: Pick<DBBanner, 'start_at' | 'end_at' | 'is_permanent'>, now: number): BannerState {
   if (b.is_permanent) return 'permanent';
   if (!b.start_at) return 'unscheduled';

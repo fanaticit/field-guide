@@ -116,6 +116,7 @@ export default function BuddyGuide() {
     return map;
   }, [allSkills]);
 
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   // Open buddy detail modal if specified in URL (?buddy=... or ?id=...)
   useEffect(() => {
     const buddyParam = searchParams.get('buddy') || searchParams.get('id');
@@ -568,10 +569,11 @@ export default function BuddyGuide() {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <div className="relative h-[60px] w-[60px] shrink-0 flex items-center justify-center">
-                          {buddy.image ? (
+                          {buddy.image && !failedImages[buddy.id] ? (
                             <img
                               src={buddy.image}
                               alt={buddy.name}
+                              onError={() => setFailedImages((prev) => ({ ...prev, [buddy.id]: true }))}
                               className="h-full w-full object-contain drop-shadow-md"
                             />
                           ) : (

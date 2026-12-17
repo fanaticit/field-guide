@@ -1,19 +1,20 @@
 // ─────────────────────────────────────────────────────────────
 // BannerSchedule — the recruitment schedule on the Spoilers page,
-// read from the banners table. Grouped by status worked out from the
-// current time: Live now, Coming soon, Not scheduled (datamined),
-// Always available and Past.
+// read from the banners table. Banners past 1 week from their start
+// date are hidden (they're already live in-game). Remaining banners
+// are grouped by status: Live now, Coming soon, Not scheduled, etc.
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import { Calendar, ChevronDown, Loader2 } from 'lucide-react';
 import { useBanners } from '../../hooks/useBanners';
 import { useNow } from '../../hooks/useNow';
 import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
-import { bannerState, formatBannerDate, sortBanners, type BannerImage, type BannerState, type DBBanner } from '../../lib/banners';
+import { usePublicBuddies } from '../../hooks/useAdminBuddies';
+import { bannerState, buddySpoilerLabel, formatBannerDate, showBannerOnSpoilers, sortBanners, type BannerImage, type BannerState, type DBBanner } from '../../lib/banners';
 import BannerCard from './BannerCard';
 
 const GROUPS: { state: BannerState; title: string; blurb: string }[] = [
-  { state: 'live', title: 'Live Now', blurb: 'Recruitments you can pull on right now.' },
+  { state: 'live', title: 'Live Now', blurb: 'Recently launched recruitments (hidden 1 week after start).' },
   { state: 'upcoming', title: 'Coming Soon', blurb: 'Scheduled in the game files with start and end times.' },
   { state: 'unscheduled', title: 'Prepared – Not Scheduled', blurb: 'Datamined banners with no dates yet. Details may change before release.' },
   { state: 'permanent', title: 'Always Available', blurb: 'Permanent recruitments.' },
@@ -22,14 +23,18 @@ const GROUPS: { state: BannerState; title: string; blurb: string }[] = [
 export default function BannerSchedule({ onImageClick }: { onImageClick: (img: BannerImage) => void }) {
   const { data: banners = [], isLoading, error } = useBanners();
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
+  const { data: buddies = [] } = usePublicBuddies({ showSpoilers: true });
   const now = useNow(Date.now());
   const [showPast, setShowPast] = useState(false);
 
   const roles = useMemo(() => new Map(adventurers.map((a) => [a.id, a.role === 'Disruptor' ? 'Disrupter' : a.role])), [adventurers]);
+  const advNameById = useMemo(() => new Map(adventurers.map((a) => [a.id, a.name])), [adventurers]);
+  const buddyIds = useMemo(() => new Set(buddies.map((b) => b.id)), [buddies]);
 
   const grouped = useMemo(() => {
     const map = new Map<BannerState, DBBanner[]>();
     for (const b of banners) {
+      if (!showBannerOnSpoilers(b, now)) continue;
       const s = bannerState(b, now);
       map.set(s, [...(map.get(s) ?? []), b]);
     }
@@ -38,11 +43,29 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
   }, [banners, now]);
 
   const linkFor = (b: DBBanner) =>
-    b.featured_adventurer_id
+    b.featured_adventurer_id && roles.has(b.featured_adventurer_id)
       ? { to: `/challenges/adventurers?adventurer=${b.featured_adventurer_id}`, label: `View ${b.featured_name} in Adventurer Guide` }
-      : b.featured_buddy_id
+      : b.featured_buddy_id && buddyIds.has(b.featured_buddy_id)
         ? { to: `/challenges/buddies?buddy=${b.featured_buddy_id}`, label: `View ${b.featured_name} in Buddies` }
         : null;
+
+  const relatedBuddiesFor = (b: DBBanner) => {
+    if (!b.featured_adventurer_id && !b.featured_name) return [];
+    const ownerPattern = b.featured_name ? `${b.featured_name.toLowerCase()}'s buddy` : null;
+    const matches = buddies.filter((buddy) => {
+      if (buddy.is_debug) return false;
+      if (b.featured_adventurer_id && buddy.default_of_adventurer_id === b.featured_adventurer_id) return true;
+      if (ownerPattern && buddy.status_reason?.toLowerCase().includes(ownerPattern)) return true;
+      return false;
+    });
+    return matches.map((buddy) => {
+      const labelName = buddySpoilerLabel(buddy, advNameById);
+      return {
+        to: `/challenges/buddies?buddy=${buddy.id}`,
+        label: buddy.name.toUpperCase() === 'TBA' ? `${labelName} (${buddy.tier})` : `Buddy: ${labelName}`,
+      };
+    });
+  };
 
   if (isLoading) {
     return (
@@ -89,6 +112,7 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
                   now={now}
                   compact={state === 'permanent'}
                   featuredLink={linkFor(b)}
+                  relatedLinks={relatedBuddiesFor(b)}
                   featuredRole={b.featured_adventurer_id ? roles.get(b.featured_adventurer_id) : null}
                   onImageClick={onImageClick}
                 />

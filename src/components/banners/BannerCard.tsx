@@ -4,7 +4,7 @@
 // the caller decides which clock to use.
 // ─────────────────────────────────────────────────────────────
 import { Link } from 'react-router';
-import { ArrowRight, Calendar, Clock, Maximize2, UserCheck } from 'lucide-react';
+import { ArrowRight, Calendar, Cat, Clock, Maximize2, UserCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
   CATEGORY_INFO,
@@ -56,21 +56,25 @@ interface BannerCardProps {
   now: number;
   /** Link to the featured adventurer or buddy */
   featuredLink?: { to: string; label: string } | null;
+  /** Additional links (e.g. associated buddies for a featured adventurer) */
+  relatedLinks?: { to: string; label: string }[];
   featuredRole?: string | null;
   /** Smaller layout for ended / permanent banners */
   compact?: boolean;
   onImageClick?: (img: BannerImage) => void;
 }
 
-export default function BannerCard({ banner, state, now, featuredLink, featuredRole, compact, onImageClick }: BannerCardProps) {
+export default function BannerCard({ banner, state, now, featuredLink, relatedLinks = [], featuredRole, compact, onImageClick }: BannerCardProps) {
   const info = CATEGORY_INFO[banner.category] ?? CATEGORY_INFO.other;
   const accent = ACCENT[info.accent];
   const countdown = countdownText(banner, state, now);
   const isBuddy = banner.category === 'buddy';
   const hero = banner.hero_image ?? banner.icon;
+  const isPortraitHero = isBuddy || !banner.hero_image || banner.hero_image.includes('/roleportrait-') || banner.hero_image.includes('/petportrait-');
   const heroAlt = `${banner.name}${banner.featured_name ? ` – ${banner.featured_name}` : ''} banner art`;
   const monster = readable(banner.featured_monster);
   const weapon = readable(banner.featured_weapon);
+  const showMonsterSub = Boolean(weapon && monster && !banner.featured_name?.includes(monster));
   const isFeaturedRules = banner.category === 'featured' || banner.category === 'festival';
 
   return (
@@ -127,7 +131,7 @@ export default function BannerCard({ banner, state, now, featuredLink, featuredR
                 loading="lazy"
                 className={cn(
                   'h-full w-full transition-transform duration-300 group-hover:scale-105',
-                  isBuddy || !banner.hero_image ? 'object-contain p-3' : 'object-cover object-[50%_30%]',
+                  isPortraitHero ? 'object-contain p-3' : 'object-cover object-[50%_30%]',
                 )}
               />
               {onImageClick && (
@@ -173,6 +177,9 @@ export default function BannerCard({ banner, state, now, featuredLink, featuredR
                   {weapon ?? monster}
                   {featuredRole ? ` (${featuredRole})` : ''}
                 </span>
+                {showMonsterSub && (
+                  <span className="block text-[11px] text-mh-slate-400 mt-0.5">{monster}</span>
+                )}
               </div>
             )}
             {info.currency && (
@@ -206,16 +213,29 @@ export default function BannerCard({ banner, state, now, featuredLink, featuredR
             </div>
           )}
 
-          {featuredLink && (
-            <div className="pt-1">
-              <Link
-                to={featuredLink.to}
-                className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all shadow-sm group', accent.chip)}
-              >
-                <UserCheck size={14} className="group-hover:scale-110 transition-transform" />
-                <span>{featuredLink.label}</span>
-                <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
+          {(featuredLink || relatedLinks.length > 0) && (
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              {featuredLink && (
+                <Link
+                  to={featuredLink.to}
+                  className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all shadow-sm group', accent.chip)}
+                >
+                  <UserCheck size={14} className="group-hover:scale-110 transition-transform" />
+                  <span>{featuredLink.label}</span>
+                  <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              )}
+              {relatedLinks.map((rl) => (
+                <Link
+                  key={rl.to}
+                  to={rl.to}
+                  className={cn('inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all shadow-sm group', ACCENT.green.chip)}
+                >
+                  <Cat size={14} className="group-hover:scale-110 transition-transform" />
+                  <span>{rl.label}</span>
+                  <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              ))}
             </div>
           )}
         </div>
