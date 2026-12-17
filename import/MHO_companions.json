@@ -32,19 +32,19 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Claw Frenzy",
-    "description": "Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
+    "description": "The Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_ClawDance.png"
    }
   ],
@@ -54,7 +54,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat01.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat01.png",
   "item_id": 320001,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -84,12 +84,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -101,7 +101,7 @@
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -113,7 +113,7 @@
   "other_skills": [
    {
     "name": "Trillan's Soothing Song",
-    "description": "The Trillan provides health recovery 2 to surrounding adventurers each second for 10s.",
+    "description": "The Trillan provides 2 health recovery to surrounding adventurers each second for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Soothe.png"
    },
    {
@@ -140,7 +140,7 @@
   "rarity": "R",
   "description": "These Rutacoes lived on this island long before the arrival of adventurers. They've witnessed vast history and possess unique Disruptor hunting abilities.",
   "core_passive": {
-   "name": "Akumu's Aid",
+   "name": "Aku's Aid",
    "description": "All Adventurers in the squad deal 0.6% / 0.8% / 1% more damage.",
    "ascension_phases": 3,
    "buff_id": 103033
@@ -170,12 +170,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    },
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    }
   ],
@@ -229,19 +229,19 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Whirlwind Claw",
-    "description": "Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
+    "description": "The Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WhirlwindHammer.png"
    }
   ],
@@ -291,19 +291,19 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Whirlwind Claw",
-    "description": "Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
+    "description": "The Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WhirlwindHammer.png"
    }
   ],
@@ -358,19 +358,19 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
   "other_skills": [
    {
     "name": "Rutaco's Rocket Plan",
-    "description": "Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
+    "description": "The Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_Project.png"
    }
   ],
@@ -413,19 +413,19 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
@@ -442,7 +442,7 @@
   "other_skills": [
    {
     "name": "Trillan's Inspiring Song",
-    "description": "Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
+    "description": "The Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Chirp.png"
    },
    {
@@ -502,12 +502,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    }
   ],
@@ -569,12 +569,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
@@ -636,14 +636,14 @@
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Claw Frenzy",
-    "description": "Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
+    "description": "The Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_ClawDance.png"
    }
   ],
@@ -693,19 +693,19 @@
   "passive_skills": [
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    },
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne Prospecting",
-    "description": "Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
+    "description": "The Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Exploration.png"
    }
   ],
@@ -748,24 +748,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -777,7 +777,7 @@
   "other_skills": [
    {
     "name": "Trillan's Baptismal Hymn",
-    "description": "Trillan continuously clears the current ailment for adventurers within range and reduces damage taken by adventurers by 8% for 10s.",
+    "description": "The Trillan continuously clears the current ailment for adventurers within range and reduces damage taken by adventurers by 8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_BaptismalMusic.png"
    },
    {
@@ -837,19 +837,19 @@
   "passive_skills": [
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    },
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    }
   ],
   "other_skills": [
    {
     "name": "Rutaco's Rocket Plan",
-    "description": "Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
+    "description": "The Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_Project.png"
    }
   ],
@@ -899,7 +899,7 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
@@ -911,7 +911,7 @@
   "other_skills": [
    {
     "name": "Felyne Prospecting",
-    "description": "Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
+    "description": "The Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Exploration.png"
    }
   ],
@@ -966,19 +966,19 @@
   "passive_skills": [
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    },
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    }
   ],
   "other_skills": [
    {
     "name": "Rutaco's Rocket Plan",
-    "description": "Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
+    "description": "The Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_Project.png"
    }
   ],
@@ -994,6 +994,118 @@
   "how_to_obtain": "Comes with Luxheart (default buddy); Beginner's Recruitment pool; Standard Recruitment pool",
   "debug": "",
   "game_status": "In game"
+ },
+ {
+  "id": 320118,
+  "name": "TBA",
+  "species": "Felyne (cat)",
+  "type": "Assault",
+  "rarity": "R",
+  "description": "Overwhelmingly graceful with its every paw and claw.",
+  "core_passive": {
+   "name": "'s Aid",
+   "description": "",
+   "ascension_phases": 1,
+   "buff_id": 104028
+  },
+  "skills": [
+   {
+    "name": "Felyne's Swift Swipe",
+    "description": "The Felyne rapidly slashes at the monster with its weapon, dealing damage equal to 1% attack. Cooldown: 4s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Giant Boomerang",
+    "description": "The Felyne hurls a giant boomerang at the monster, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Leaping Strike",
+    "description": "The Felyne leaps at the monster and strikes, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   }
+  ],
+  "passive_skills": [
+   {
+    "name": "Felyne Wheel Rush",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
+   },
+   {
+    "name": "Felyne's Transformation",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
+   }
+  ],
+  "other_skills": [],
+  "head_icon": "MHMobile/Content/UI/Dynamic/PetHeadIcon/PCat/PetHeadIcon_PCat23.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat23.png",
+  "bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat23.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat23.png",
+  "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat23.png",
+  "default_buddy_of": [
+   "Yumia"
+  ],
+  "item_id": 320118,
+  "how_to_obtain": "Comes with Yumia (default buddy)",
+  "debug": "",
+  "game_status": "Spoiler – Yumia's buddy, featured banner from 2026-12-24 20:00 UTC"
+ },
+ {
+  "id": 320119,
+  "name": "TBA",
+  "species": "Felyne (cat)",
+  "type": "Assault",
+  "rarity": "R",
+  "description": "Overwhelmingly graceful with its every paw and claw.",
+  "core_passive": {
+   "name": "'s Aid",
+   "description": "",
+   "ascension_phases": 1,
+   "buff_id": 104028
+  },
+  "skills": [
+   {
+    "name": "Felyne's Swift Swipe",
+    "description": "The Felyne rapidly slashes at the monster with its weapon, dealing damage equal to 1% attack. Cooldown: 4s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Giant Boomerang",
+    "description": "The Felyne hurls a giant boomerang at the monster, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Leaping Strike",
+    "description": "The Felyne leaps at the monster and strikes, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   }
+  ],
+  "passive_skills": [
+   {
+    "name": "Felyne Rush Frenzy",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
+   },
+   {
+    "name": "Felyne Wheel Rush",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
+   }
+  ],
+  "other_skills": [],
+  "head_icon": "MHMobile/Content/UI/Dynamic/PetHeadIcon/PCat/PetHeadIcon_PCat24.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat24.png",
+  "bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat24.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat24.png",
+  "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat24.png",
+  "default_buddy_of": [
+   "Vitrana"
+  ],
+  "item_id": 320119,
+  "how_to_obtain": "Comes with Vitrana (default buddy)",
+  "debug": "",
+  "game_status": "Spoiler – Vitrana's buddy, featured banner from 2027-01-22 03:00 UTC"
  },
  {
   "id": 320126,
@@ -1021,24 +1133,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -1050,7 +1162,7 @@
   "other_skills": [
    {
     "name": "Trillan's Soothing Song",
-    "description": "The Trillan provides health recovery 2 to surrounding adventurers each second for 10s.",
+    "description": "The Trillan provides 2 health recovery to surrounding adventurers each second for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Soothe.png"
    },
    {
@@ -1098,12 +1210,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -1115,7 +1227,7 @@
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -1127,7 +1239,7 @@
   "other_skills": [
    {
     "name": "Trillan's Inspiring Song",
-    "description": "Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
+    "description": "The Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Chirp.png"
    },
    {
@@ -1175,24 +1287,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -1204,7 +1316,7 @@
   "other_skills": [
    {
     "name": "Trillan's Soothing Song",
-    "description": "The Trillan provides health recovery 2 to surrounding adventurers each second for 10s.",
+    "description": "The Trillan provides 2 health recovery to surrounding adventurers each second for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Soothe.png"
    },
    {
@@ -1264,19 +1376,19 @@
   "passive_skills": [
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    },
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    }
   ],
   "other_skills": [
    {
     "name": "Rutaco's Rocket Plan",
-    "description": "Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
+    "description": "The Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_Project.png"
    }
   ],
@@ -1286,7 +1398,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky13.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky13.png",
   "item_id": 320027,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1323,19 +1435,19 @@
   "passive_skills": [
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    },
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Claw Frenzy",
-    "description": "Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
+    "description": "The Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_ClawDance.png"
    }
   ],
@@ -1345,7 +1457,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat07.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat07.png",
   "item_id": 320023,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1387,12 +1499,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
@@ -1409,7 +1521,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky06.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky06.png",
   "item_id": 320028,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1439,12 +1551,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -1456,7 +1568,7 @@
    },
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
@@ -1468,7 +1580,7 @@
   "other_skills": [
    {
     "name": "Trillan's Inspiring Song",
-    "description": "Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
+    "description": "The Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Chirp.png"
    },
    {
@@ -1483,7 +1595,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl06.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl06.png",
   "item_id": 320033,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1520,12 +1632,12 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
@@ -1584,14 +1696,14 @@
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Thunderclaw",
-    "description": "Pipa focuses and charges, quickly delivering three rising strikes into the air before slamming down with a powerful chop, dealing damage equal to 77.1% attack in total.",
+    "description": "Pipa focuses and charges, quickly delivering three rising strikes into the air before slamming down with a powerful chop, dealing damage equal to 77.2% attack in total.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBowA03_ThunderclapCollapse.png"
    }
   ],
@@ -1601,7 +1713,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat05.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat05.png",
   "item_id": 320038,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1643,12 +1755,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
@@ -1665,7 +1777,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky04.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky04.png",
   "item_id": 320039,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1707,12 +1819,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
@@ -1729,7 +1841,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky03.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky03.png",
   "item_id": 320040,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1766,12 +1878,12 @@
   "passive_skills": [
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    },
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    }
   ],
@@ -1788,7 +1900,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat04.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat04.png",
   "item_id": 320041,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1818,24 +1930,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -1862,7 +1974,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl03.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl03.png",
   "item_id": 320042,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -1904,12 +2016,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    },
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    }
   ],
@@ -1963,12 +2075,12 @@
   "passive_skills": [
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    },
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    }
   ],
@@ -1976,7 +2088,7 @@
    {
     "name": "Chariot Charge",
     "description": "Ro curls into a spherical war machine and unleashes a rolling charge at the monster, dealing 6 hits of blunt damage through high-speed spinning. Each hit deals damage equal to 12.9% attack, with the final hit dealing damage equal to 12.9% attack.",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBowA03_ThunderclapCollapse.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Ham/SkillIcon_MHamA01_SCAoYi.png"
    }
   ],
   "head_icon": "MHMobile/Content/UI/Dynamic/PetHeadIcon/PCat/PetHeadIcon_PCat06.png",
@@ -1985,9 +2097,127 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat06.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat06.png",
   "item_id": 320044,
-  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced",
+  "how_to_obtain": "Standard Recruitment pool; Rumbling Furnace Exchange; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
+ },
+ {
+  "id": 320045,
+  "name": "TBA",
+  "species": "Felyne (cat)",
+  "type": "Assault",
+  "rarity": "SSR",
+  "description": "Overwhelmingly graceful with its every paw and claw.",
+  "core_passive": {
+   "name": "'s Aid",
+   "description": "",
+   "ascension_phases": 1,
+   "buff_id": 102082
+  },
+  "skills": [
+   {
+    "name": "Felyne's Swift Swipe",
+    "description": "The Felyne rapidly slashes at the monster with its weapon, dealing damage equal to 1% attack. Cooldown: 4s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Giant Boomerang",
+    "description": "The Felyne hurls a giant boomerang at the monster, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Leaping Strike",
+    "description": "The Felyne leaps at the monster and strikes, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   }
+  ],
+  "passive_skills": [
+   {
+    "name": "Felyne Wheel Rush",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
+   },
+   {
+    "name": "Felyne's Transformation",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
+   }
+  ],
+  "other_skills": [
+   {
+    "name": "TBA",
+    "description": "TBA",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_BuddyArt.png"
+   }
+  ],
+  "head_icon": "MHMobile/Content/UI/Dynamic/PetHeadIcon/PCat/PetHeadIcon_PCat26.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat26.png",
+  "bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat26.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat26.png",
+  "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat26.png",
+  "item_id": 320045,
+  "how_to_obtain": "Rutaco's Rumbling Furnace; Rumbling Furnace Exchange",
+  "debug": "",
+  "game_status": "Spoiler – Yumia's buddy, featured banner from 2026-12-24 20:00 UTC"
+ },
+ {
+  "id": 320046,
+  "name": "TBA",
+  "species": "Felyne (cat)",
+  "type": "Assault",
+  "rarity": "SSR",
+  "description": "Overwhelmingly graceful with its every paw and claw.",
+  "core_passive": {
+   "name": "'s Aid",
+   "description": "",
+   "ascension_phases": 1,
+   "buff_id": 102083
+  },
+  "skills": [
+   {
+    "name": "Felyne's Swift Swipe",
+    "description": "The Felyne rapidly slashes at the monster with its weapon, dealing damage equal to 1% attack. Cooldown: 4s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Giant Boomerang",
+    "description": "The Felyne hurls a giant boomerang at the monster, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   },
+   {
+    "name": "Felyne's Leaping Strike",
+    "description": "The Felyne leaps at the monster and strikes, dealing damage equal to 1.4% attack. Cooldown: 8s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Attack.png"
+   }
+  ],
+  "passive_skills": [
+   {
+    "name": "Felyne Rush Frenzy",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
+   },
+   {
+    "name": "Felyne Wheel Rush",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
+   }
+  ],
+  "other_skills": [
+   {
+    "name": "TBA",
+    "description": "TBA",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_WhirlwindAssault.png"
+   }
+  ],
+  "head_icon": "MHMobile/Content/UI/Dynamic/PetHeadIcon/PCat/PetHeadIcon_PCat13.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat13.png",
+  "bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat13.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat13.png",
+  "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat13.png",
+  "item_id": 320046,
+  "how_to_obtain": "Rutaco's Rumbling Furnace; Rumbling Furnace Exchange",
+  "debug": "",
+  "game_status": "Spoiler – Vitrana's buddy, featured banner from 2027-01-22 03:00 UTC"
  },
  {
   "id": 320053,
@@ -2015,24 +2245,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -2044,7 +2274,7 @@
   "other_skills": [
    {
     "name": "Trillan's Soothing Song",
-    "description": "The Trillan provides health recovery 2 to surrounding adventurers each second for 10s.",
+    "description": "The Trillan provides 2 health recovery to surrounding adventurers each second for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Soothe.png"
    },
    {
@@ -2059,7 +2289,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl15.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl15.png",
   "item_id": 320053,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2089,12 +2319,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -2106,7 +2336,7 @@
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -2118,8 +2348,8 @@
   "other_skills": [
    {
     "name": "Crimson Fang Resonance",
-    "description": "Pheasant soars into the sky and chants, granting all adventurers Paralytic Edge for 10s. While Paralytic Edge is active, hitting a monster builds up 1.2% extra paralysis value; once the paralysis value is filled, the monster is inflicted with paralysis.",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLanA02_EpicSolo.png"
+    "description": "Pheasant soars into the sky and chants, granting all adventurers Paralytic Edge for 10s. While Paralytic Edge is active, hitting a monster builds up paralysis equal to 1.2% of the target's current paralysis cap; once the paralysis is filled up, the monster is paralyzed.",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_MyriadWhirlMelody.png"
    },
    {
     "name": "Trillan's Dart (Transformation)",
@@ -2163,12 +2393,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -2180,7 +2410,7 @@
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -2244,19 +2474,19 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
     "name": "Felyne's Transformation",
-    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 60s.",
+    "description": "The Felyne enters Radiant Rage, increasing its own attack by 40% for 10s. Cooldown: 100s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Magical.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne's Claw Frenzy",
-    "description": "Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
+    "description": "The Felyne enters a Flurry, continuously tracking and clawing at the monster, dealing damage equal to 8.6% attack, with the final hit dealing damage equal to 17.1% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_ClawDance.png"
    }
   ],
@@ -2266,7 +2496,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat08.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat08.png",
   "item_id": 320080,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2308,12 +2538,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Turret",
-    "description": "Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 19.8% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
+    "description": "The Rutaco builds a large turret that lasts for 10s, which adventurers can operate to fire up to 3 balloon shells, each dealing damage equal to 9.9% attack, with the final shell dealing damage equal to 39.6% attack. On hit, it causes the monster to stagger, and the monster will enter an enraged state after the stagger ends. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_LaunchPad.png"
    },
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    }
   ],
@@ -2330,7 +2560,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky07.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky07.png",
   "item_id": 320081,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2360,24 +2590,24 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
   "passive_skills": [
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -2389,7 +2619,7 @@
   "other_skills": [
    {
     "name": "Trillan's Soothing Song",
-    "description": "The Trillan provides health recovery 2 to surrounding adventurers each second for 10s.",
+    "description": "The Trillan provides 2 health recovery to surrounding adventurers each second for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Soothe.png"
    },
    {
@@ -2404,7 +2634,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl07.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl07.png",
   "item_id": 320082,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2441,7 +2671,7 @@
   "passive_skills": [
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    },
    {
@@ -2453,7 +2683,7 @@
   "other_skills": [
    {
     "name": "Felyne's Whirlwind Claw",
-    "description": "Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
+    "description": "The Felyne curves toward the monster while attacking, dealing multiple hits of damage.\nDeals damage equal to 1.8% attack per hit for 4s, with the final hit dealing damage equal to 3.5% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WhirlwindHammer.png"
    }
   ],
@@ -2463,7 +2693,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat10.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat10.png",
   "item_id": 320087,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2500,19 +2730,19 @@
   "passive_skills": [
    {
     "name": "Felyne Rush Frenzy",
-    "description": "Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
+    "description": "The Felyne unleashes a Thrust attack followed by a Spinning Flurry against the monster, dealing multiple hits of damage. Each hit deals damage equal to 5.4% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_JumpAndDancing.png"
    },
    {
     "name": "Felyne Wheel Rush",
-    "description": "Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
+    "description": "The Felyne leaps airborne and unleashes a Spinning Bludgeon, dealing damage equal to 16.2% attack. Cooldown: 45s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_WheelThrust.png"
    }
   ],
   "other_skills": [
    {
     "name": "Felyne Prospecting",
-    "description": "Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
+    "description": "The Felyne burrows underground, digging up debris to throw in a multi-hit attack. Each hit deals damage equal to 9.6% attack, with the final hit dealing damage equal to 19.3% attack.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PCat/SkillIcon_PCat_Exploration.png"
    }
   ],
@@ -2522,7 +2752,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PCat/PetProfileIcon_PCat09.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PCat/PetSideIcon_PCat09.png",
   "item_id": 320088,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2564,12 +2794,12 @@
   "passive_skills": [
    {
     "name": "Rutaco's Recoil Wall",
-    "description": "Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
+    "description": "The Rutaco builds a large barricade that obstructs monster movement. When a monster attacks the barricade, it shatters and suppresses the monster. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BlastbackWall.png"
    },
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    }
   ],
@@ -2586,7 +2816,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky09.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky09.png",
   "item_id": 320089,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2628,19 +2858,19 @@
   "passive_skills": [
    {
     "name": "Rutaco's Binding Net",
-    "description": "Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
+    "description": "The Rutaco builds a net launcher that can be operated by the adventurer. When the fired net hits the monster, it puts the monster into a bind state for 4s. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_BindNet.png"
    },
    {
     "name": "Rutaco's Poison Mine",
-    "description": "Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
+    "description": "The Rutaco sets up a poison gas mine that explodes when a monster passes by, causing the monster to build up poison value. Once fully built up, the monster is inflicted with the poisoned status. Cooldown: 180s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_PoisonGasMine.png"
    }
   ],
   "other_skills": [
    {
     "name": "Rutaco's Rocket Plan",
-    "description": "Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
+    "description": "The Rutaco mounts a rocket and flies toward the monster, circling before exploding to inflict dazed status on the monster.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/PMky/SkillIcon_PMky_Project.png"
    }
   ],
@@ -2650,7 +2880,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/PMky/PetProfileIcon_PMky08.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/PMky/PetSideIcon_PMky08.png",
   "item_id": 320090,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2680,12 +2910,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -2697,7 +2927,7 @@
    },
    {
     "name": "Trillan's Healing Bug",
-    "description": "Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
+    "description": "The Trillan grabs a Vigorwasp and flies to the player, then provides recovery of 30 health to surrounding players. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Healbug.png"
    },
    {
@@ -2709,7 +2939,7 @@
   "other_skills": [
    {
     "name": "Trillan's Baptismal Hymn",
-    "description": "Trillan continuously clears the current ailment for adventurers within range and reduces damage taken by adventurers by 8% for 10s.",
+    "description": "The Trillan continuously clears the current ailment for adventurers within range and reduces damage taken by adventurers by 8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_BaptismalMusic.png"
    },
    {
@@ -2724,7 +2954,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl09.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl09.png",
   "item_id": 320091,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },
@@ -2754,12 +2984,12 @@
    },
    {
     "name": "Trillan's Tempest Assault",
-    "description": "Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
+    "description": "The Trillan flies to the monster and pecks it, dealing a total of 0.5% attack damage. Cooldown: 6s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    },
    {
     "name": "Trillan's Gale Strike",
-    "description": "Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
+    "description": "The Trillan flaps its wings to create wind blades that strike the monster, dealing 0.2% attack damage. Cooldown: 3s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Attack.png"
    }
   ],
@@ -2771,7 +3001,7 @@
    },
    {
     "name": "Trillan's Encouraging Dust",
-    "description": "Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
+    "description": "The Trillan flies to the adventurer and scatters Demon Powder around them, increasing surrounding adventurers' attack by 3% for 20s. Cooldown: 90s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_MightPowder.png"
    },
    {
@@ -2783,7 +3013,7 @@
   "other_skills": [
    {
     "name": "Trillan's Inspiring Song",
-    "description": "Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
+    "description": "The Trillan increases surrounding adventurers' elemental damage by 8% and affinity by 2.8% for 10s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/POwl/SkillIcon_POwl_Chirp.png"
    },
    {
@@ -2798,7 +3028,7 @@
   "profile_icon": "MHMobile/Content/UI/Dynamic/PetProfileIcon/POwl/PetProfileIcon_POwl08.png",
   "side_icon": "MHMobile/Content/UI/Dynamic/PetSideIcon/POwl/PetSideIcon_POwl08.png",
   "item_id": 320092,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced",
+  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool; Advanced Exchange",
   "debug": "",
   "game_status": "In game"
  },

@@ -2965,9 +2965,9 @@
   },
   {
    "id": 107004,
-   "name": "Adventurer 107004",
-   "game_status": "Not released – no adventurer data yet",
-   "debug": "yes",
+   "name": "Vitrana",
+   "game_status": "Spoiler – featured banner from 2027-01-22 03:00 UTC",
+   "debug": "",
    "tiers": {
     "favourite": {
      "multiplier_percent": 150.0,
@@ -3181,9 +3181,9 @@
   },
   {
    "id": 110001,
-   "name": "(Test) Nergigante Charge Blade",
-   "game_status": "Debug – test adventurer",
-   "debug": "yes",
+   "name": "Yumia",
+   "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC",
+   "debug": "",
    "tiers": {
     "favourite": {
      "multiplier_percent": 150.0,
@@ -3195,9 +3195,7 @@
       4,
       6
      ],
-     "reaction_lines": [
-      "I don't need anything else—just \"<Orange>{1}</> x{0}\" and you."
-     ]
+     "reaction_lines": []
     },
     "neutral": {
      "multiplier_percent": 100.0,
@@ -3649,8 +3647,8 @@
   {
    "id": 113002,
    "name": "Ryan",
-   "game_status": "Not released – no adventurer data yet",
-   "debug": "yes",
+   "game_status": "Spoiler – Season 1 debut 2027-02-18 19:59 UTC",
+   "debug": "",
    "tiers": {
     "favourite": {
      "multiplier_percent": 150.0,
