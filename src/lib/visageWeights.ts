@@ -1,0 +1,115 @@
+// ─────────────────────────────────────────────────────────────
+// visageWeights — the stat weights a card's resketch slots are scored with:
+// playstyle presets, the element preset used when an adventurer is picked, and
+// the conversion of % shares into per-point weights (a perfect card = 100).
+// Shared by Check my Card and the Compare page.
+// ─────────────────────────────────────────────────────────────
+import { toPowerElement, type ElementName } from './visagePower';
+import type { ResketchPoolEntry } from './visageCalc';
+
+/** Weights used when an adventurer is picked: their element's Attack 85%, Damage / Defense / Physical 5% each. */
+export const elementPresetId = (el: ElementName) => `element:${el}`;
+export const elementFromPresetId = (id: string): ElementName | null =>
+  id.startsWith('element:') ? toPowerElement(id.slice('element:'.length)) : null;
+export const elementWeights = (el: ElementName): Record<string, number> => ({
+  [`${el} Attack`]: 85,
+  Damage: 5,
+  Defense: 5,
+  'Physical Attack': 5,
+});
+
+
+export interface WeightPreset {
+  id: string;
+  label: string;
+  weights: Record<string, number>;
+}
+
+/**
+ * Presets split 100% across the stats that matter for that playstyle.
+ * Each slot is scored against the best possible roll of its stat, so the shares are
+ * directly comparable between stats with different units (Attack vs Damage %).
+ */
+export const WEIGHT_PRESETS: WeightPreset[] = [
+  {
+    id: 'physical',
+    label: 'Physical Attack',
+    weights: {
+      'Physical Attack': 40,
+      Damage: 40,
+      'Elemental Critical Damage': 20,
+    },
+  },
+  {
+    id: 'elemental',
+    label: 'Elemental Attack',
+    weights: {
+      'Water Attack': 12,
+      'Fire Attack': 12,
+      'Ice Attack': 12,
+      'Thunder Attack': 12,
+      'Dragon Attack': 12,
+      Damage: 25,
+      'Elemental Critical Damage': 15,
+    },
+  },
+  {
+    id: 'all_attack',
+    label: 'All Offensive',
+    weights: {
+      'Physical Attack': 10,
+      'Water Attack': 10,
+      'Fire Attack': 10,
+      'Ice Attack': 10,
+      'Thunder Attack': 10,
+      'Dragon Attack': 10,
+      Damage: 25,
+      'Elemental Critical Damage': 15,
+    },
+  },
+  {
+    id: 'balanced',
+    label: 'Balanced (incl. Defense)',
+    weights: {
+      'Physical Attack': 35,
+      Damage: 30,
+      'Elemental Critical Damage': 20,
+      Defense: 15,
+    },
+  },
+];
+
+/** Unlocked resketch slots at a card level (Lv 2 = 1, 4 = 2, 6 = 3, 8 = 4, 10 = 5). */
+export const unlockedSlotsAt = (level: number) =>
+  level < 2 ? 0 : level < 4 ? 1 : level < 6 ? 2 : level < 8 ? 3 : level < 10 ? 4 : 5;
+
+/** Best possible value of each stat in a quality's resketch pool (a 100% roll). */
+export function statMaxFor(pool: ResketchPoolEntry[] | undefined): Record<string, number> {
+  const m: Record<string, number> = {};
+  pool?.forEach((p) =>
+    p.values.forEach((v) => {
+      const n = parseFloat(v);
+      if (!(m[p.effect] >= n)) m[p.effect] = n;
+    }),
+  );
+  return m;
+}
+
+/**
+ * Convert % shares into per-point multipliers so the card score runs 0–100:
+ * slot points = (value / best value) × (share / largest share) × (100 / unlocked slots).
+ */
+export function shareToScoreWeights(
+  shares: Record<string, number>,
+  statMax: Record<string, number>,
+  unlocked: number,
+): Record<string, number> {
+  const n = Math.max(1, unlocked);
+  const top = Math.max(0, ...Object.values(shares));
+  const w: Record<string, number> = {};
+  if (top <= 0) return w;
+  for (const [eff, share] of Object.entries(shares)) {
+    if (share > 0 && statMax[eff] > 0) w[eff] = (100 * share) / (top * statMax[eff] * n);
+  }
+  return w;
+}

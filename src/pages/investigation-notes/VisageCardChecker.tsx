@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   Sparkles,
@@ -22,6 +22,7 @@ import {
   Check,
   ImageDown,
   Dices,
+  Layers,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES, type RarityTheme } from '../../config/themes';
@@ -64,6 +65,10 @@ import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './Vis
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import VisageResketchSimulator from './VisageResketchSimulator';
+import { WEIGHT_PRESETS, elementPresetId, elementFromPresetId, elementWeights } from '../../lib/visageWeights';
+import CompareBar from '../../components/visage/CompareBar';
+import { useCompareStore } from '../../store/visageCompareStore';
+import type { CardStats } from '../../lib/visageCompare';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -93,78 +98,7 @@ const RARITY_ORDER: Record<RollRarity, number> = { Rare: 0, Epic: 1, Superior: 2
 /** Some visages store the flames ink as 'fire'. */
 const normInk = (raw: string) => (raw === 'fire' ? 'flames' : raw);
 
-/** Weights used when an adventurer is picked: their element's Attack 85%, Damage / Defense / Physical 5% each. */
-const elementPresetId = (el: ElementName) => `element:${el}`;
-const elementFromPresetId = (id: string): ElementName | null =>
-  id.startsWith('element:') ? toPowerElement(id.slice('element:'.length)) : null;
-const elementWeights = (el: ElementName): Record<string, number> => ({
-  [`${el} Attack`]: 85,
-  Damage: 5,
-  Defense: 5,
-  'Physical Attack': 5,
-});
-
 const ADVENTURER_RARITY_SORT: Record<string, number> = { superior: 0, epic: 1, rare: 2 };
-
-interface WeightPreset {
-  id: string;
-  label: string;
-  weights: Record<string, number>;
-}
-
-/**
- * Presets split 100% across the stats that matter for that playstyle.
- * Each slot is scored against the best possible roll of its stat, so the shares are
- * directly comparable between stats with different units (Attack vs Damage %).
- */
-const WEIGHT_PRESETS: WeightPreset[] = [
-  {
-    id: 'physical',
-    label: 'Physical Attack',
-    weights: {
-      'Physical Attack': 40,
-      Damage: 40,
-      'Elemental Critical Damage': 20,
-    },
-  },
-  {
-    id: 'elemental',
-    label: 'Elemental Attack',
-    weights: {
-      'Water Attack': 12,
-      'Fire Attack': 12,
-      'Ice Attack': 12,
-      'Thunder Attack': 12,
-      'Dragon Attack': 12,
-      Damage: 25,
-      'Elemental Critical Damage': 15,
-    },
-  },
-  {
-    id: 'all_attack',
-    label: 'All Offensive',
-    weights: {
-      'Physical Attack': 10,
-      'Water Attack': 10,
-      'Fire Attack': 10,
-      'Ice Attack': 10,
-      'Thunder Attack': 10,
-      'Dragon Attack': 10,
-      Damage: 25,
-      'Elemental Critical Damage': 15,
-    },
-  },
-  {
-    id: 'balanced',
-    label: 'Balanced (incl. Defense)',
-    weights: {
-      'Physical Attack': 35,
-      Damage: 30,
-      'Elemental Critical Damage': 20,
-      Defense: 15,
-    },
-  },
-];
 
 const totalShare = (w: Record<string, number>) => Object.values(w).reduce((a, b) => a + (b > 0 ? b : 0), 0);
 
@@ -962,6 +896,58 @@ export default function VisageCardChecker() {
     setSimResetSignal((n) => n + 1);
   };
 
+  // A card opened from the Compare page or My Cards (router state: { loadCard })
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const st = (location.state as { loadCard?: CardStats } | null)?.loadCard;
+    if (!st || dbVisages.length === 0) return;
+    const card = dbVisages.find((v) => v.id === st.visageId);
+    if (card) {
+      setSelectionMode('monster');
+      applyScan({
+        card,
+        ink: st.ink,
+        quality: st.quality,
+        level: st.level,
+        base: st.base.map((b) => ({ effect: b.effect, tier: b.tier ?? '' })),
+        slots: st.slots,
+      });
+    }
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVisages, location.state]);
+
+  // "Add to compare": this card as entered, into the compare list
+  const addToCompare = useCompareStore((st) => st.add);
+  const [compareNote, setCompareNote] = useState<string | null>(null);
+  const compareNoteTimer = useRef<number | null>(null);
+  const checkerHasStats =
+    cardQuality === 'Superior' &&
+    (baseRolls.slice(0, MAX_BASE_SLOTS).some((r) => r?.effect && r.tier !== '') ||
+    resketchSlots.slice(0, unlockedResketchCount).some((sl) => sl.effect && sl.value !== ''));
+  const handleAddToCompare = () => {
+    if (!currentCard || !checkerHasStats) return;
+    const stats: CardStats = {
+      visageId: currentCard.id,
+      ink: currentCard.ink_types.find((i) => normInk(i) === selectedInk) ?? selectedInk,
+      quality: cardQuality,
+      level: cardLevel,
+      base: baseRolls
+        .slice(0, MAX_BASE_SLOTS)
+        .filter((r) => r?.effect)
+        .map((r) => ({ effect: r.effect, tier: r.tier === '' ? null : r.tier })),
+      slots: resketchSlots
+        .slice(0, unlockedResketchCount)
+        .filter((sl) => sl.effect && sl.value !== '')
+        .map((sl) => ({ effect: sl.effect, value: sl.value as number })),
+    };
+    const res = addToCompare([{ source: 'checker', stats }]);
+    setCompareNote(res.added.length ? 'Added to your compare list' : res.duplicates ? 'Already in your compare list' : 'Your compare list is full');
+    if (compareNoteTimer.current !== null) window.clearTimeout(compareNoteTimer.current);
+    compareNoteTimer.current = window.setTimeout(() => setCompareNote(null), 2500);
+  };
+
   const handleSimApplyLevelAndSlots = (
     nextLevel: number,
     nextSlots: SlotRollInput[],
@@ -1462,6 +1448,9 @@ export default function VisageCardChecker() {
         )}
       </div>
 
+      {/* The compare list, when it has cards */}
+      <CompareBar visages={dbVisages} />
+
       {/* ── Main Layout Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ── Left Column: Card Selection & Artwork Preview ── */}
@@ -1483,7 +1472,35 @@ export default function VisageCardChecker() {
             </h2>
 
             {/* Read the card from a game screenshot instead of picking everything by hand */}
-            <ScanCardButton onClick={() => setShowScanModal(true)} />
+            <div className="space-y-1">
+              <div className="flex gap-2">
+                <ScanCardButton onClick={() => setShowScanModal(true)} className="flex-1" />
+                <button
+                  type="button"
+                  onClick={handleAddToCompare}
+                  disabled={!checkerHasStats}
+                  title={
+                    cardQuality !== 'Superior'
+                      ? 'Only Superior cards are compared and saved'
+                      : checkerHasStats
+                        ? 'Add this card, as entered, to your compare list'
+                        : 'Enter base effects or resketch slots first'
+                  }
+                  className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-mh-slate-200 hover:bg-white/10 hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Layers size={14} />
+                  <span>Compare</span>
+                </button>
+              </div>
+              {compareNote && (
+                <p className="text-right text-[10px] font-semibold text-emerald-300" role="status">
+                  {compareNote} ·{' '}
+                  <Link to="/gallery/compare" className="underline">
+                    Open
+                  </Link>
+                </p>
+              )}
+            </div>
 
             {/* Selection order: Monster → Ink or Ink → Monster */}
             <SelectionModeToggle value={selectionMode} onChange={setSelectionMode} showText={showDetails} />
@@ -3004,6 +3021,7 @@ export default function VisageCardChecker() {
         visages={dbVisages}
         onApply={applyScan}
         analyse={analyseScan}
+        onOpenCompare={() => navigate('/gallery/compare')}
       />
 
       <ExportVisageCardModal

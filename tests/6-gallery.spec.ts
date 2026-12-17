@@ -205,7 +205,7 @@ test.describe('Gallery', () => {
   });
 
   test.describe('Visage Card Checker — scan & compare several cards', () => {
-    test('two Gastodon copies and a Girros: one list, Best copy only among the same card, kept on this device', async ({ page }) => {
+    test('two Gastodon copies and a Girros: compare bar, Same card group with one Best copy, kept on this device', async ({ page }) => {
       test.setTimeout(150_000);
       await openChecker(page);
       const dialog = page.getByRole('dialog');
@@ -218,35 +218,62 @@ test.describe('Gallery', () => {
       });
 
       const rows = dialog.locator('[data-scan-row]');
-      await test.step('Compare list', async () => {
+      await test.step('Cards read', async () => {
         await expect(rows).toHaveCount(3, { timeout: 120_000 });
         await expect(dialog.locator('[data-scan-row="Gastodon"]')).toHaveCount(2);
         await expect(dialog.locator('[data-scan-row="Girros"]')).toHaveCount(1);
-        // Best copy is only marked among copies of the same card
-        await expect(dialog.locator('[data-best-copy="true"]')).toHaveCount(1);
-        await expect(dialog.locator('[data-best-copy="true"]')).toHaveAttribute('data-scan-row', 'Gastodon');
-        await expect(dialog.locator('[data-scan-row="Girros"]')).not.toHaveAttribute('data-best-copy', 'true');
       });
 
       await test.step('Tap a card for its details', async () => {
         await dialog.locator('[data-scan-row="Girros"] button').first().click();
         await expect(dialog.locator('[data-scan-result]')).toHaveAttribute('data-scan-card', 'Girros');
-        await dialog.getByRole('button', { name: /All scanned cards/ }).click();
+        await dialog.getByRole('button', { name: /Cards read \(3\)/ }).click();
         await expect(rows).toHaveCount(3);
+      });
+
+      await test.step('Check my Card shows the compare bar', async () => {
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        const bar = page.locator('[data-compare-bar]');
+        await expect(bar).toContainText('Compare (3)');
+        await bar.getByRole('link', { name: /Compare \(3\)/ }).click();
+        await expect(page).toHaveURL(/\/gallery\/compare$/);
+      });
+
+      const table = page.locator('[data-compare-table="Gastodon"]');
+      await test.step('Same card: the two Gastodons side by side, one Best copy; Girros has nothing to compare with', async () => {
+        await expect(page.getByRole('tab', { name: /Same card/ })).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('[data-compare-group="Gastodon"]')).toBeVisible({ timeout: 30_000 });
+        await expect(table.locator('[data-compare-card]')).toHaveCount(2);
+        await expect(table.locator('[data-best-copy="true"]')).toHaveCount(1);
+        await expect(page.locator('[data-compare-loose-card="Girros"]')).toHaveCount(1);
       });
 
       await test.step('Still there after a reload (this device only)', async () => {
         await page.reload();
-        await expect(page.locator('#page-main')).toContainText('Power (rounded down)', { timeout: 30_000 });
-        await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
-        await expect(rows).toHaveCount(3);
+        await expect(table.locator('[data-compare-card]')).toHaveCount(2, { timeout: 30_000 });
       });
 
-      await test.step('Clear all', async () => {
-        await dialog.getByRole('button', { name: 'Clear all' }).click();
-        await expect(rows).toHaveCount(0);
-        await expect(dialog.getByText('Choose screenshots')).toBeVisible();
+      await test.step('Guests are asked to sign in to save', async () => {
+        await table.getByRole('checkbox').first().check();
+        await expect(page.locator('[data-compare-actions]')).toContainText('1 selected');
+        await expect(page.getByRole('button', { name: 'Sign in to save' })).toBeVisible();
       });
+
+      await test.step('Clear the compare list', async () => {
+        await page.getByRole('button', { name: 'Clear all' }).click();
+        await page.getByRole('button', { name: 'Clear list', exact: true }).click();
+        await expect(page.locator('[data-compare-empty]')).toBeVisible();
+      });
+    });
+
+    test('Compare and My Cards pages: empty compare list, My Cards asks guests to sign in', async ({ page }) => {
+      await page.goto('/gallery/compare');
+      await expect(page.locator('[data-compare-empty]')).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[data-compare-empty]')).toContainText('Your compare list is empty');
+
+      await page.goto('/gallery/my-cards');
+      await expect(page.locator('[data-my-cards-signed-out]')).toBeVisible({ timeout: 30_000 });
     });
   });
 
