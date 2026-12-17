@@ -165,7 +165,7 @@ test.describe('Gallery', () => {
         test.setTimeout(90_000);
         await openChecker(page);
 
-        const dialog = page.getByRole('dialog', { name: 'Scan a card' });
+        const dialog = page.getByRole('dialog');
         await test.step('Read the screenshot', async () => {
           await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
           await dialog.locator('input[type="file"]').setInputFiles(path.join(SCAN_FIXTURES, c.file));
@@ -202,6 +202,52 @@ test.describe('Gallery', () => {
         });
       });
     }
+  });
+
+  test.describe('Visage Card Checker — scan & compare several cards', () => {
+    test('two Gastodon copies and a Girros: one list, Best copy only among the same card, kept on this device', async ({ page }) => {
+      test.setTimeout(150_000);
+      await openChecker(page);
+      const dialog = page.getByRole('dialog');
+
+      await test.step('Scan three screenshots at once', async () => {
+        await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
+        await dialog
+          .locator('input[type="file"]')
+          .setInputFiles(['details-gastodon.jpg', 'upgrade-gastodon.jpg', 'popup-girros.jpg'].map((f) => path.join(SCAN_FIXTURES, f)));
+      });
+
+      const rows = dialog.locator('[data-scan-row]');
+      await test.step('Compare list', async () => {
+        await expect(rows).toHaveCount(3, { timeout: 120_000 });
+        await expect(dialog.locator('[data-scan-row="Gastodon"]')).toHaveCount(2);
+        await expect(dialog.locator('[data-scan-row="Girros"]')).toHaveCount(1);
+        // Best copy is only marked among copies of the same card
+        await expect(dialog.locator('[data-best-copy="true"]')).toHaveCount(1);
+        await expect(dialog.locator('[data-best-copy="true"]')).toHaveAttribute('data-scan-row', 'Gastodon');
+        await expect(dialog.locator('[data-scan-row="Girros"]')).not.toHaveAttribute('data-best-copy', 'true');
+      });
+
+      await test.step('Tap a card for its details', async () => {
+        await dialog.locator('[data-scan-row="Girros"] button').first().click();
+        await expect(dialog.locator('[data-scan-result]')).toHaveAttribute('data-scan-card', 'Girros');
+        await dialog.getByRole('button', { name: /All scanned cards/ }).click();
+        await expect(rows).toHaveCount(3);
+      });
+
+      await test.step('Still there after a reload (this device only)', async () => {
+        await page.reload();
+        await expect(page.locator('#page-main')).toContainText('Power (rounded down)', { timeout: 30_000 });
+        await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
+        await expect(rows).toHaveCount(3);
+      });
+
+      await test.step('Clear all', async () => {
+        await dialog.getByRole('button', { name: 'Clear all' }).click();
+        await expect(rows).toHaveCount(0);
+        await expect(dialog.getByText('Choose screenshots')).toBeVisible();
+      });
+    });
   });
 
   test.describe('Ink set bonuses — Build Planner, Visage Set Builder & Armory', () => {

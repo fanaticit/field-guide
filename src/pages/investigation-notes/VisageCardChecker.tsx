@@ -21,6 +21,7 @@ import {
   UserX,
   Check,
   ImageDown,
+  Dices,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES, type RarityTheme } from '../../config/themes';
@@ -62,6 +63,7 @@ import VisageScanModal, { ScanCardButton, type ScanApply, type ScanResketchOdds 
 import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './VisageCheckerPickers';
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
+import VisageResketchSimulator from './VisageResketchSimulator';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -376,6 +378,18 @@ export default function VisageCardChecker() {
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showScanModal, setShowScanModal] = useState<boolean>(false);
+  const [simResetSignal, setSimResetSignal] = useState<number>(0);
+  const [flashedSlots, setFlashedSlots] = useState<number[]>([]);
+  const [isSimHighlighted, setIsSimHighlighted] = useState<boolean>(false);
+  const flashTimerRef = useRef<number | null>(null);
+  const simHighlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (simHighlightTimerRef.current !== null) window.clearTimeout(simHighlightTimerRef.current);
+    };
+  }, []);
   // Page description in the header, hidden / shown like the other pages (remembered on this device)
   const [introHidden, setIntroHidden] = useState<boolean>(() => {
     try {
@@ -654,6 +668,7 @@ export default function VisageCardChecker() {
   const handleQualityChange = (q: QualityOption) => {
     if (q === cardQuality) return;
     setCardQuality(q);
+    setSimResetSignal((n) => n + 1);
 
     const newResketch = resketchDataset[q];
     setResketchSlots((prev) =>
@@ -944,6 +959,24 @@ export default function VisageCardChecker() {
         scan.slots[i] ? { effect: scan.slots[i].effect, value: scan.slots[i].value } : { effect: '', value: '' as const },
       ),
     );
+    setSimResetSignal((n) => n + 1);
+  };
+
+  const handleSimApplyLevelAndSlots = (
+    nextLevel: number,
+    nextSlots: SlotRollInput[],
+    flashIndices?: number[],
+  ) => {
+    setCardLevel(nextLevel);
+    setResketchSlots(nextSlots);
+    if (flashIndices && flashIndices.length > 0) {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      setFlashedSlots(flashIndices);
+      flashTimerRef.current = window.setTimeout(() => {
+        setFlashedSlots([]);
+        flashTimerRef.current = null;
+      }, 650);
+    }
   };
 
   const handleClearAll = () => {
@@ -959,6 +992,8 @@ export default function VisageCardChecker() {
     }
     setWearerId('');
     setHunterElement('None');
+    setFlashedSlots([]);
+    setSimResetSignal((n) => n + 1);
   };
 
   // ── Card Power (resketch effects only; base effects never add power) ──
@@ -978,6 +1013,16 @@ export default function VisageCardChecker() {
 
   const scrollToPowerHelp = () => {
     document.getElementById('power-explained')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const scrollToSimulator = () => {
+    document.getElementById('visage-resketch-simulator')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (simHighlightTimerRef.current !== null) window.clearTimeout(simHighlightTimerRef.current);
+    setIsSimHighlighted(true);
+    simHighlightTimerRef.current = window.setTimeout(() => {
+      setIsSimHighlighted(false);
+      simHighlightTimerRef.current = null;
+    }, 1200);
   };
 
   const inkConfig = getInkConfig(selectedInk);
@@ -1944,7 +1989,7 @@ export default function VisageCardChecker() {
              ══════════════════════════════════════════════════════ */}
           <div className="mho-panel rounded-2xl p-4 sm:p-5 border border-white/10 space-y-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-2 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[#FFD700] text-sm">❖</span>
                 <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
                   Resketch Slots & Reroll Evaluation
@@ -1952,6 +1997,15 @@ export default function VisageCardChecker() {
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-mh-slate-300">
                   {unlockedResketchCount} / 5 Unlocked (Lv. {cardLevel})
                 </span>
+                <button
+                  type="button"
+                  onClick={scrollToSimulator}
+                  title="Jump to the Upgrade & Resketch Simulator"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 hover:text-white text-[11px] font-bold transition-all active:scale-95 cursor-pointer"
+                >
+                  <Dices size={13} className="text-amber-300 shrink-0" />
+                  <span>Try Simulation</span>
+                </button>
               </div>
 
               {/* Resketch Cost Preview Pill */}
@@ -2372,14 +2426,17 @@ export default function VisageCardChecker() {
                   const slotRollPct =
                     slotFilled && statMax[slotData.effect] ? ((slotData.value as number) / statMax[slotData.effect]) * 100 : null;
 
+                  const isFlashed = flashedSlots.includes(slotIdx);
+
                   return (
                     <div
                       key={slotIdx}
                       className={cn(
-                        'p-2.5 rounded-xl border flex flex-col justify-between gap-2 transition-all duration-200',
+                        'p-2.5 rounded-xl border flex flex-col justify-between gap-2 transition-all duration-300',
                         isUnlocked
                           ? cn(slotTheme.bg, slotTheme.border, slotTheme.glow)
                           : 'bg-black/20 border-white/5 opacity-40',
+                        isFlashed && 'ring-2 ring-amber-400 scale-[1.03] shadow-[0_0_20px_rgba(251,191,36,0.45)]',
                       )}
                     >
                       <div className="flex items-center justify-between text-[11px] font-bold">
@@ -2479,14 +2536,39 @@ export default function VisageCardChecker() {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setResketchSlots(EMPTY_SLOTS())}
-                  className="flex items-center gap-1 text-[11px] text-mh-slate-400 hover:text-white transition-colors"
+                  onClick={() => {
+                    setResketchSlots(EMPTY_SLOTS());
+                    setFlashedSlots([]);
+                    setSimResetSignal((n) => n + 1);
+                  }}
+                  className="flex items-center gap-1 text-[11px] text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <RotateCcw size={12} />
                   Reset Slots
                 </button>
               </div>
             </div>
+
+            {/* ── Interactive Upgrade, Sketch & Resketch Simulator ── */}
+            <VisageResketchSimulator
+              calc={calc}
+              cardId={selectedMonsterId}
+              cardQuality={cardQuality}
+              cardLevel={cardLevel}
+              unlockedResketchCount={unlockedResketchCount}
+              resketchSlots={resketchSlots}
+              scoreWeights={scoreWeights}
+              customWeights={customWeights}
+              wearerElement={wearerElement}
+              currentPower={powerResult.power}
+              currentScore={resketchAnalysis ? resketchAnalysis.currentScore : null}
+              chanceBetterPerResketch={resketchAnalysis ? resketchAnalysis.chanceBetterPerResketch : null}
+              canScore={totalShare(customWeights) > 0}
+              resetSignal={simResetSignal}
+              isHighlighted={isSimHighlighted}
+              onApplyLevelAndSlots={handleSimApplyLevelAndSlots}
+              onClearCard={handleClearAll}
+            />
 
             {/* ── What the score counts ── */}
             {resketchAnalysis &&

@@ -22,6 +22,7 @@ VITE_SITE_URL=https://<your live domain>   # used for canonical links, sitemap a
 | `npm run build` | Typecheck, then build and pre-render the site into `dist/client` |
 | `npm run preview` | Serve `dist/client` exactly as Cloudflare Pages will (redirects, 404s, trailing slashes) on http://localhost:8788 |
 | `npm run deploy` | Build and upload `dist/client` to Cloudflare Pages |
+| `npm run preview:local` | Build and run local with restart hitting r |
 
 ## How pages are rendered
 
