@@ -32,6 +32,10 @@ import {
   Eye,
   EyeOff,
   ListChecks,
+  ScrollText,
+  ScanSearch,
+  Footprints,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { useAuthStore, selectIsAdmin, selectCanModerate, type EquipmentGender } from '../store/authStore';
 import EquipmentGenderPicker from '../components/auth/EquipmentGenderPicker';
@@ -56,16 +60,20 @@ interface LandingPageOption {
 
 const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
   { id: 'field-guide', title: 'Home', desc: 'Overview of the Field Guide', icon: BookOpen },
+  { id: 'updates', title: 'Game Updates', desc: 'Patch notes and game update summaries', icon: ScrollText },
   { id: 'armory', title: 'Community Builds', desc: 'Browse and upvote builds shared by the community', icon: LayoutGrid },
-  { id: 'build-planner', title: 'Build Planner', desc: 'Plan weapons, armour, visage cards and skills', icon: Sword },
   { id: 'armour', title: 'Armour', desc: 'Every armour set with its skills and set bonuses', icon: Shield },
+  { id: 'build-planner', title: 'Build Planner', desc: 'Plan weapons, armour, visage cards and skills', icon: Sword },
   { id: 'gallery', title: 'Visage Sets', desc: 'Community Visage sets you can build with your cards', icon: Sparkles },
+  { id: 'visage-check', title: 'Check my Card', desc: 'Rate Visage Card base tiers, resketch rolls and upgrade odds', icon: ScanSearch },
   { id: 'visage-set', title: 'Build Set', desc: 'Create and configure 5-card Visage sets', icon: Layers },
   { id: 'visage-collection', title: 'Visage Collection', desc: 'Manage the Visage Cards you own', icon: BookMarked },
   { id: 'challenges', title: 'My Challenges', desc: 'Your hunting targets and personal goals', icon: Target },
   { id: 'adventurers', title: 'Adventurers', desc: 'Browse and track your adventurers', icon: UserCheck },
   { id: 'buddies', title: 'Buddies', desc: 'Track which buddies you have collected', icon: Cat },
+  { id: 'monsters', title: 'Monsters', desc: 'Monster weaknesses, hitzones and study progress', icon: Footprints },
   { id: 'weapons', title: 'Weapons', desc: 'Weapons collection and crafting progress', icon: Sword },
+  { id: 'meals', title: 'Meals', desc: 'Track unlocked canteen meals and buff upgrade ladders', icon: UtensilsCrossed },
   { id: 'objectives', title: 'Objectives', desc: 'Seasonal Anonymous Requests: plan hunts and track daily rewards', icon: ListChecks },
   {
     id: 'admin',
