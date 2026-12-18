@@ -1,16 +1,19 @@
 // ─────────────────────────────────────────────────────────────
-// ShareVisageSetModal — Confirm title/description and publish a
-// separate Community copy of a personal Visage Set.
+// ShareVisageSetModal — Confirm title, notes, target adventurer &
+// element, then publish a separate Community copy of a personal Visage Set.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { Globe, Loader2, X, Info, Sparkles } from 'lucide-react';
 import type { VisageBuildRow, VisageLoadout } from '../../lib/visageBuild';
 import VisageLoadoutStrip from './VisageLoadoutStrip';
+import VisageTargetPicker from './VisageTargetPicker';
 
 interface Props {
   open: boolean;
   initialTitle: string;
   initialDescription: string;
+  initialTargetAdventurerId?: string | null;
+  initialTargetElement?: string | null;
   loadout: VisageLoadout;
   /** Existing identical community set, if one is already shared (shown as a gentle heads-up) */
   existingCommunityMatch?: VisageBuildRow | null;
@@ -18,13 +21,20 @@ interface Props {
   sharing: boolean;
   error: string | null;
   onClose: () => void;
-  onConfirm: (v: { title: string; description: string }) => void;
+  onConfirm: (v: {
+    title: string;
+    description: string;
+    targetAdventurerId: string | null;
+    targetElement: string | null;
+  }) => void;
 }
 
 export default function ShareVisageSetModal({
   open,
   initialTitle,
   initialDescription,
+  initialTargetAdventurerId = null,
+  initialTargetElement = null,
   loadout,
   existingCommunityMatch = null,
   alreadySharedCount = 0,
@@ -35,13 +45,17 @@ export default function ShareVisageSetModal({
 }: Props) {
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
+  const [targetAdventurerId, setTargetAdventurerId] = useState<string | null>(initialTargetAdventurerId);
+  const [targetElement, setTargetElement] = useState<string | null>(initialTargetElement);
 
   useEffect(() => {
     if (open) {
       setTitle(initialTitle);
       setDescription(initialDescription);
+      setTargetAdventurerId(initialTargetAdventurerId);
+      setTargetElement(initialTargetElement);
     }
-  }, [open, initialTitle, initialDescription]);
+  }, [open, initialTitle, initialDescription, initialTargetAdventurerId, initialTargetElement]);
 
   if (!open) return null;
 
@@ -54,7 +68,7 @@ export default function ShareVisageSetModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-visage-set-title"
-        className="w-full max-w-lg rounded-2xl border border-mh-gold-500/40 bg-[#141824] p-5 shadow-2xl space-y-4"
+        className="w-full max-w-lg rounded-2xl border border-mh-gold-500/40 bg-[#141824] p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -119,7 +133,7 @@ export default function ShareVisageSetModal({
           <VisageLoadoutStrip loadout={loadout} />
         </div>
 
-        {/* Title & Description */}
+        {/* Title, Target Adventurer/Element & Description */}
         <div className="space-y-3">
           <label className="block space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
@@ -134,6 +148,21 @@ export default function ShareVisageSetModal({
               className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-900 px-3 py-2 text-sm text-mh-slate-100 outline-none focus:border-mh-gold-500/60"
             />
           </label>
+
+          <div className="space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400 block">
+              Target Adventurer &amp; Element (Optional)
+            </span>
+            <VisageTargetPicker
+              adventurerId={targetAdventurerId}
+              element={targetElement}
+              onChangeAdventurer={(id, suggestedEl) => {
+                setTargetAdventurerId(id);
+                if (suggestedEl !== undefined) setTargetElement(suggestedEl);
+              }}
+              onChangeElement={setTargetElement}
+            />
+          </div>
 
           <label className="block space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
@@ -165,7 +194,7 @@ export default function ShareVisageSetModal({
           <button
             type="button"
             disabled={!title.trim() || sharing}
-            onClick={() => onConfirm({ title, description })}
+            onClick={() => onConfirm({ title, description, targetAdventurerId, targetElement })}
             className="flex items-center gap-1.5 rounded-xl bg-mh-gold-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-mh-gold-400 disabled:opacity-40 transition-all cursor-pointer shadow-md"
           >
             {sharing ? <Loader2 size={14} className="animate-spin" /> : <Globe size={14} />}

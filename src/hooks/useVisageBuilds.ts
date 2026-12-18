@@ -50,6 +50,8 @@ export interface SaveVisageBuildInput {
   loadout: VisageLoadout;
   buildExceptions?: string[];
   sourceBuildId?: string | null;
+  targetAdventurerId?: string | null;
+  targetElement?: string | null;
 }
 
 /** Insert or update a visage build row, gracefully omitting optional columns if migrations aren't applied yet. */
@@ -63,7 +65,7 @@ async function persistVisageBuildRow(id: string | null | undefined, payload: Rec
   let { data, error } = await runSave(currentBody);
 
   // Graceful fallback for optional newer columns if a migration hasn't run yet
-  for (const col of ['source_build_id', 'build_exceptions'] as const) {
+  for (const col of ['target_adventurer_id', 'target_element', 'source_build_id', 'build_exceptions'] as const) {
     if (error && error.message?.includes(col)) {
       const next = { ...currentBody };
       delete next[col];
@@ -93,6 +95,8 @@ export function useSaveVisageBuild() {
         description: input.description.trim() || null,
         is_published: input.isPublished,
         build_exceptions: input.buildExceptions ?? [],
+        target_adventurer_id: input.targetAdventurerId ?? null,
+        target_element: input.targetElement ?? null,
         ...loadoutToColumns(input.loadout),
       };
       if (input.sourceBuildId !== undefined) {
@@ -114,6 +118,8 @@ export interface ShareVisageBuildInput {
   description: string;
   loadout: VisageLoadout;
   buildExceptions?: string[];
+  targetAdventurerId?: string | null;
+  targetElement?: string | null;
 }
 
 /**
@@ -136,6 +142,8 @@ export function useShareVisageBuildToCommunity() {
         description: input.description.trim() || null,
         is_published: true,
         source_build_id: input.sourceBuildId ?? null,
+        target_adventurer_id: input.targetAdventurerId ?? null,
+        target_element: input.targetElement ?? null,
         build_exceptions: input.buildExceptions ?? [],
         ...loadoutToColumns(input.loadout),
       };
@@ -167,6 +175,8 @@ export function useCopyVisageBuildToPersonal() {
         description: sourceRow.description?.trim() || null,
         is_published: false,
         source_build_id: sourceRow.id,
+        target_adventurer_id: sourceRow.target_adventurer_id ?? null,
+        target_element: sourceRow.target_element ?? null,
         core_visage_id: sourceRow.core_visage_id,
         visage_2_id: sourceRow.visage_2_id,
         visage_3_id: sourceRow.visage_3_id,

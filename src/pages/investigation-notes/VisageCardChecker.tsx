@@ -22,7 +22,6 @@ import {
   Check,
   ImageDown,
   Dices,
-  Layers,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES, type RarityTheme } from '../../config/themes';
@@ -60,7 +59,7 @@ import type {
   VisageExportArtMode,
 } from '../../lib/exportVisageCardImage';
 import { ExportVisageCardModal } from './ExportVisageCardModal';
-import VisageScanModal, { ScanCardButton, type ScanApply, type ScanResketchOdds } from './VisageScanModal';
+import VisageScanModal, { type ScanApply, type ScanResketchOdds } from './VisageScanModal';
 import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './VisageCheckerPickers';
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
@@ -1186,6 +1185,76 @@ export default function VisageCardChecker() {
     );
   }
 
+  /** Scan, Video and Compare: icon buttons in the title bar (`compact` once scrolled) */
+  const headerTools = (compact: boolean) => {
+    const tools = [
+      {
+        key: 'scan',
+        icon: '/img/ui/AggPageIcon_Side_TakePhotos.png',
+        label: 'Scan',
+        aria: 'Scan a card from a screenshot',
+        title: 'Scan a card from a game screenshot',
+        onClick: () => setShowScanModal(true),
+        disabled: false,
+      },
+      {
+        key: 'video',
+        icon: '/img/ui/BtnIcon_Player02.png',
+        label: 'Video',
+        aria: 'Update from a video',
+        title: 'Read every card of an ink from a screen recording',
+        onClick: () => setShowVideoImport(true),
+        disabled: false,
+      },
+      {
+        key: 'compare',
+        icon: '/img/ui/AggPageIcon_Amulet_Select.png',
+        label: 'Compare',
+        aria: 'Add this card to compare',
+        title:
+          cardQuality !== 'Superior'
+            ? 'Only Superior cards are compared and saved'
+            : checkerHasStats
+              ? 'Add this card, as entered, to your compare list'
+              : 'Enter base effects or resketch slots first',
+        onClick: handleAddToCompare,
+        disabled: !checkerHasStats,
+      },
+    ];
+    return (
+      <div className={cn('relative flex shrink-0 gap-1', compact ? 'items-center' : 'items-stretch')} data-checker-tools="">
+        {tools.map((b) => (
+          <button
+            key={b.key}
+            type="button"
+            onClick={b.onClick}
+            disabled={b.disabled}
+            title={b.title}
+            aria-label={b.aria}
+            className={cn(
+              'flex flex-col items-center justify-center rounded-lg border border-white/15 bg-white/5 text-mh-slate-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40',
+              compact ? 'h-7 w-8' : 'w-9 gap-0.5 py-1 sm:w-12',
+            )}
+          >
+            <img src={b.icon} alt="" draggable={false} className={cn('object-contain', compact ? 'h-5 w-5' : 'h-6 w-6')} />
+            {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
+          </button>
+        ))}
+        {compareNote && (
+          <p
+            role="status"
+            className="absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-lg border border-emerald-500/40 bg-mh-slate-900/95 px-2 py-1 text-[10px] font-semibold text-emerald-300 shadow-lg"
+          >
+            {compareNote} ·{' '}
+            <Link to="/gallery/compare" className="underline">
+              Open
+            </Link>
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div data-rarity-theme={galleryTheme} className="section-theme space-y-6 max-w-7xl mx-auto pb-12 text-white">
       {/* ── Top Header Bar (Sticky floating on scroll) ── */}
@@ -1310,6 +1379,8 @@ export default function VisageCardChecker() {
               <span className="font-black text-white text-sm">{powerResult.power}</span>
             </div>
 
+            {headerTools(true)}
+
             {/* Export Image Button (compact) */}
             <button
               type="button"
@@ -1338,7 +1409,9 @@ export default function VisageCardChecker() {
             </button>
           </div>
         ) : (
-          <div className="col-span-full row-start-2 flex items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
+          <div className="col-span-full row-start-2 flex flex-wrap sm:flex-nowrap items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
+            {headerTools(false)}
+
             {/* Export image + Clear: stacked; icons side by side on phones */}
             <div className="flex flex-row gap-1 sm:flex-col">
             {/* Export Image Button */}
@@ -1374,7 +1447,7 @@ export default function VisageCardChecker() {
             {/* Card Roll Rating */}
             <div
               className={cn(
-                'flex min-w-0 flex-1 sm:flex-none items-center gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
+                'flex min-w-[9rem] sm:min-w-0 flex-1 sm:flex-none items-center gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
                 cardRating.theme.bg,
                 cardRating.theme.border,
                 cardRating.theme.glow,
@@ -1473,36 +1546,6 @@ export default function VisageCardChecker() {
               </span>
             </h2>
 
-            {/* Read the card from a game screenshot instead of picking everything by hand */}
-            <div className="space-y-1">
-              <div className="flex gap-2">
-                <ScanCardButton onClick={() => setShowScanModal(true)} className="flex-1" />
-                <button
-                  type="button"
-                  onClick={handleAddToCompare}
-                  disabled={!checkerHasStats}
-                  title={
-                    cardQuality !== 'Superior'
-                      ? 'Only Superior cards are compared and saved'
-                      : checkerHasStats
-                        ? 'Add this card, as entered, to your compare list'
-                        : 'Enter base effects or resketch slots first'
-                  }
-                  className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-mh-slate-200 hover:bg-white/10 hover:text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Layers size={14} />
-                  <span>Compare</span>
-                </button>
-              </div>
-              {compareNote && (
-                <p className="text-right text-[10px] font-semibold text-emerald-300" role="status">
-                  {compareNote} ·{' '}
-                  <Link to="/gallery/compare" className="underline">
-                    Open
-                  </Link>
-                </p>
-              )}
-            </div>
 
             {/* Selection order: Monster → Ink or Ink → Monster */}
             <SelectionModeToggle value={selectionMode} onChange={setSelectionMode} showText={showDetails} />

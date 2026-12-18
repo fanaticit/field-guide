@@ -3,7 +3,8 @@
 // Defaults to the signed-in user's personal Visage Sets, with instant
 // controls to include Community Sets or view Community Sets only.
 // Supports sharing a separate copy to Community, copying any Community
-// set into My Sets, irreversible delete warnings, and Build Planner pick flow.
+// set into My Sets, irreversible delete warnings, Target Adventurer &
+// Element tagging, and the Build Planner pick flow.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -32,10 +33,13 @@ import {
 } from 'lucide-react';
 import PageTitlePanel from '../components/layout/PageTitlePanel';
 import LoginModal from '../components/auth/LoginModal';
+import ElementIcon, { ELEMENT_LABELS } from '../components/ElementIcon';
 import { useUIStore } from '../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../config/themes';
 import { useAuthStore } from '../store/authStore';
 import { useBuildPlannerStore } from '../store/buildPlannerStore';
+import { usePublicAdventurers } from '../hooks/useAdminAdventurers';
+import { resolveAdventurerMedia, type DBAdventurer } from '../data/schemas/adventurer';
 import { useVisageSetsData } from '../hooks/useVisageSets';
 import {
   useVisageBuildsList,
@@ -54,7 +58,8 @@ import {
   getRowBuildExceptions,
   findDuplicateBuild,
   HUNTING_MASTER_EXCEPTION,
-  VISAGE_POINT_CAP,
+  VISAGE_TARGET_ELEMENTS,
+  normalizeTargetElement,
   type VisageBuildRow as TVisageBuildRow,
 } from '../lib/visageBuild';
 import { getInkConfig, INK_OPTIONS } from '../data/schemas/visage';
@@ -102,7 +107,8 @@ export default function VisageBuilds() {
     localStorage.setItem(INTRO_HIDDEN_KEY, next ? '1' : '0');
   };
 
-  const { user } = useAuthStore();
+  const { user, profile } = useAuthStore();
+  const gender = profile?.equipment_gender ?? 'male';
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromPlanner = searchParams.get('from') === 'planner';
@@ -110,6 +116,7 @@ export default function VisageBuilds() {
 
   const { data: rawBuilds = [], isLoading: isLoadingBuilds, error: buildsError } = useVisageBuildsList();
   const { sets, dbVisages, collectionMap, isLoading: isLoadingVisages } = useVisageSetsData();
+  const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
   const deleteBuild = useDeleteVisageBuild();
   const shareToCommunity = useShareVisageBuildToCommunity();
   const copyToPersonal = useCopyVisageBuildToPersonal();
@@ -128,6 +135,7 @@ export default function VisageBuilds() {
   const [sortMode, setSortMode] = useState<'top' | 'new'>('top');
   const [searchQuery, setSearchQuery] = useState('');
   const [inkFilter, setInkFilter] = useState<string>('all');
+  const [elementFilter, setElementFilter] = useState<string>('all');
   const [buildableOnly, setBuildableOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnlyState] = useState(() => getCookie('visage_builds_favorites_only') === '1');
 
@@ -165,6 +173,13 @@ export default function VisageBuilds() {
   };
 
   const visagesById = useMemo(() => new Map(dbVisages.map((v) => [v.id, v])), [dbVisages]);
+  const adventurersById = useMemo(() => {
+    const map = new Map<string, DBAdventurer>();
+    for (const a of adventurers) {
+      map.set(a.id, resolveAdventurerMedia(a, gender) ?? a);
+    }
+    return map;
+  }, [adventurers, gender]);
 
   // Separate counts for My Personal Sets vs Community Sets
   const { myPersonalBuilds, communityBuilds, sharedCopyCountBySourceId } = useMemo(() => {
@@ -211,7 +226,7 @@ export default function VisageBuilds() {
     if (!voteDisabledReason(row)) void toggleVote(row.id);
   };
 
-  // Process rows with converted loadout, buildability, and set bonuses
+  // Process rows with converted loadout, buildability, set bonuses, and target adventurer/element
   const processedBuilds = useMemo(() => {
     return rawBuilds.map((row) => {
       const loadout = rowToLoadout(row, visagesById);
@@ -220,6 +235,8 @@ export default function VisageBuilds() {
       const activeBonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
       const duplicateIds = getDuplicateIds(loadout);
       const missingKeys = new Set(buildability.missing.map((m) => `${m.visage.id}:${m.ink}`));
+      const targetAdventurer = row.target_adventurer_id ? adventurersById.get(row.target_adventurer_id) ?? null : null;
+      const targetElement = normalizeTargetElement(row.target_element);
 
       return {
         row,
@@ -228,53 +245,77 @@ export default function VisageBuilds() {
         activeBonuses,
         duplicateIds,
         missingKeys,
+        targetAdventurer,
+        targetElement,
       };
     });
-  }, [rawBuilds, visagesById, collectionMap, sets]);
+  }, [rawBuilds, visagesById, collectionMap, sets, adventurersById]);
 
-  // Filtered builds by scope, search, ink, buildable, favorites
+  // Filtered builds by scope, search, ink, element, buildable, favorites
   const filtered = useMemo(() => {
-    const matches = processedBuilds.filter(({ row, loadout, buildability, activeBonuses }) => {
-      // Scope filter: My Sets (personal only) | My Sets + Community | Community Only
-      const isMyPersonal = Boolean(user && row.author_id === user.id && !row.is_published);
-      const isCommunity = row.is_published;
-      if (scope === 'mine' && !isMyPersonal) return false;
-      if (scope === 'community' && !isCommunity) return false;
-      if (scope === 'all' && !isMyPersonal && !isCommunity) return false;
+    const matches = processedBuilds.filter(
+      ({ row, loadout, buildability, activeBonuses, targetAdventurer, targetElement }) => {
+        // Scope filter: My Sets (personal only) | My Sets + Community | Community Only
+        const isMyPersonal = Boolean(user && row.author_id === user.id && !row.is_published);
+        const isCommunity = row.is_published;
+        if (scope === 'mine' && !isMyPersonal) return false;
+        if (scope === 'community' && !isCommunity) return false;
+        if (scope === 'all' && !isMyPersonal && !isCommunity) return false;
 
-      // Favorites only
-      if (favoritesOnly && !favoritesSet.has(row.id)) return false;
+        // Favorites only
+        if (favoritesOnly && !favoritesSet.has(row.id)) return false;
 
-      // Buildable only
-      if (buildableOnly && !buildability.buildable) return false;
+        // Buildable only
+        if (buildableOnly && !buildability.buildable) return false;
 
-      // Ink filter
-      if (inkFilter !== 'all') {
-        const matchesInk =
-          activeBonuses.some((b) => b.ink === inkFilter) ||
-          Object.values(loadout).some((s) => s.ink === inkFilter);
-        if (!matchesInk) return false;
-      }
+        // Ink filter
+        if (inkFilter !== 'all') {
+          const matchesInk =
+            activeBonuses.some((b) => b.ink === inkFilter) ||
+            Object.values(loadout).some((s) => s.ink === inkFilter);
+          if (!matchesInk) return false;
+        }
 
-      // Search query (title, description, author, card names)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesTitle = row.title.toLowerCase().includes(q);
-        const matchesDesc = row.description?.toLowerCase().includes(q) ?? false;
-        const matchesAuthor = row.author?.username?.toLowerCase().includes(q) ?? false;
-        const matchesCards = Object.values(loadout).some(
-          (s) => s.visage && s.visage.name.toLowerCase().includes(q),
-        );
-        if (!matchesTitle && !matchesDesc && !matchesAuthor && !matchesCards) return false;
-      }
+        // Target Element filter
+        if (elementFilter !== 'all' && targetElement !== elementFilter) return false;
 
-      return true;
-    });
+        // Search query (title, notes, author, cards, target adventurer, target element)
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const matchesTitle = row.title.toLowerCase().includes(q);
+          const matchesDesc = row.description?.toLowerCase().includes(q) ?? false;
+          const matchesAuthor = row.author?.username?.toLowerCase().includes(q) ?? false;
+          const matchesAdv = targetAdventurer?.name.toLowerCase().includes(q) ?? false;
+          const matchesEl = targetElement
+            ? (ELEMENT_LABELS[targetElement] ?? targetElement).toLowerCase().includes(q)
+            : false;
+          const matchesCards = Object.values(loadout).some(
+            (s) => s.visage && s.visage.name.toLowerCase().includes(q),
+          );
+          if (!matchesTitle && !matchesDesc && !matchesAuthor && !matchesAdv && !matchesEl && !matchesCards) {
+            return false;
+          }
+        }
+
+        return true;
+      },
+    );
 
     if (scope === 'mine' || sortMode === 'new') return matches;
     // Top rated first; ties stay newest-first
     return [...matches].sort((a, b) => b.row.upvotes - a.row.upvotes);
-  }, [processedBuilds, scope, user, favoritesOnly, favoritesSet, buildableOnly, inkFilter, searchQuery, sortMode]);
+  }, [
+    processedBuilds,
+    scope,
+    user,
+    favoritesOnly,
+    favoritesSet,
+    buildableOnly,
+    inkFilter,
+    elementFilter,
+    searchQuery,
+    sortMode,
+  ]);
 
   const handleOpenInBuilder = (row: TVisageBuildRow) => {
     const loadout = rowToLoadout(row, visagesById);
@@ -284,6 +325,8 @@ export default function VisageBuilds() {
       title: row.title,
       description: row.description ?? '',
       isPublished: row.is_published,
+      targetAdventurerId: row.target_adventurer_id ?? null,
+      targetElement: row.target_element ?? null,
       loadout,
       buildExceptions: getRowBuildExceptions(row),
     });
@@ -333,7 +376,17 @@ export default function VisageBuilds() {
     }
   };
 
-  const handleConfirmShare = async ({ title, description }: { title: string; description: string }) => {
+  const handleConfirmShare = async ({
+    title,
+    description,
+    targetAdventurerId,
+    targetElement,
+  }: {
+    title: string;
+    description: string;
+    targetAdventurerId: string | null;
+    targetElement: string | null;
+  }) => {
     if (!user || !shareTarget) return;
     setShareError(null);
     try {
@@ -343,6 +396,8 @@ export default function VisageBuilds() {
         sourceBuildId: shareTarget.id,
         title,
         description,
+        targetAdventurerId,
+        targetElement,
         loadout,
         buildExceptions: getRowBuildExceptions(shareTarget),
       });
@@ -383,11 +438,14 @@ export default function VisageBuilds() {
   const clearFilters = () => {
     setSearchQuery('');
     setInkFilter('all');
+    setElementFilter('all');
     setBuildableOnly(false);
     setFavoritesOnly(false);
   };
 
-  const hasActiveFilters = Boolean(searchQuery.trim() || inkFilter !== 'all' || buildableOnly || favoritesOnly);
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || inkFilter !== 'all' || elementFilter !== 'all' || buildableOnly || favoritesOnly,
+  );
   const shareTargetLoadout = useMemo(
     () => (shareTarget ? rowToLoadout(shareTarget, visagesById) : null),
     [shareTarget, visagesById],
@@ -412,10 +470,9 @@ export default function VisageBuilds() {
               Save and organize your own <span className="text-mh-slate-200 font-semibold">personal Visage Sets</span>{' '}
               as you experiment and refine them, or browse{' '}
               <span className="text-mh-slate-200 font-semibold">Community Sets</span> and copy any build into your own
-              collection to customize. Whenever you have a set you want to share, publish a separate copy to the
-              community so your personal set stays independent for ongoing edits. Send any set straight to the{' '}
-              <span className="text-mh-slate-200 font-semibold">Build Planner</span> to pair it with your armour and
-              weapon.
+              collection to customize. Tag sets with a target Adventurer &amp; Element, publish a separate copy to the
+              community whenever you want, and send any set straight to the{' '}
+              <span className="text-mh-slate-200 font-semibold">Build Planner</span>.
             </>
           }
         >
@@ -533,7 +590,7 @@ export default function VisageBuilds() {
                     : 'border border-transparent text-[var(--text-secondary)] hover:text-white hover:bg-white/5',
                 )}
               >
-                <Lock size={12} className={scope === 'mine' ? 'text-sky-300' : undefined} />
+                <img src="/img/ui/RoleAmulet_Ring_NotEnabled.png" alt="" className="w-4 h-4 object-contain shrink-0" />
                 <span>My Sets</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-mh-slate-300">
                   {myPersonalBuilds.length}
@@ -571,7 +628,7 @@ export default function VisageBuilds() {
                     : 'border border-transparent text-[var(--text-secondary)] hover:text-white hover:bg-white/5',
                 )}
               >
-                <Globe size={12} className={scope === 'community' ? 'text-amber-300' : undefined} />
+                <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-4 h-4 object-contain shrink-0" />
                 <span>Community Only</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-mh-slate-300">
                   {communityBuilds.length}
@@ -599,8 +656,8 @@ export default function VisageBuilds() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   scope === 'mine'
-                    ? 'Search your sets by title or card…'
-                    : 'Search by set title, card, or author…'
+                    ? 'Search your sets by title, card, adventurer, or element…'
+                    : 'Search by title, card, adventurer, element, or author…'
                 }
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/30 py-2 pl-9 pr-3 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70"
               />
@@ -625,12 +682,28 @@ export default function VisageBuilds() {
               <select
                 value={inkFilter}
                 onChange={(e) => setInkFilter(e.target.value)}
+                aria-label="Filter by Ink Set"
                 className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
               >
                 <option value="all">All Ink Sets</option>
                 {INK_OPTIONS.map((ink) => (
                   <option key={ink} value={ink}>
                     {getInkConfig(ink).name}
+                  </option>
+                ))}
+              </select>
+
+              {/* Target Element Dropdown */}
+              <select
+                value={elementFilter}
+                onChange={(e) => setElementFilter(e.target.value)}
+                aria-label="Filter by Target Element"
+                className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
+              >
+                <option value="all">All Elements</option>
+                {VISAGE_TARGET_ELEMENTS.map((el) => (
+                  <option key={el} value={el}>
+                    {ELEMENT_LABELS[el]}
                   </option>
                 ))}
               </select>
@@ -839,7 +912,7 @@ export default function VisageBuilds() {
                       ? "You haven't favorited any matching visage sets yet. Click the star icon on any set to add it."
                       : buildableOnly
                         ? "You don't currently have the cards to assemble any matching sets. Try unchecking 'Buildable Only'."
-                        : 'No visage sets match your current search or ink filters.'}
+                        : 'No visage sets match your current search or filters.'}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4">
                   {hasActiveFilters && (
@@ -867,28 +940,20 @@ export default function VisageBuilds() {
             )}
           </div>
         ) : viewMode === 'list' ? (
-          /* ── List View ── */
-          <div className="flex flex-col space-y-2.5">
-            {filtered.map(({ row, loadout, buildability, activeBonuses, duplicateIds, missingKeys }) => (
+          /* ── List View (Ultra-clean: Ring Icon, Title, Adv/Elem icons, 5 Visages, Single/Split Ink Icon, Responsive Action Buttons) ── */
+          <div className="flex flex-col space-y-2">
+            {filtered.map(({ row, loadout, activeBonuses, missingKeys, targetAdventurer, targetElement }) => (
               <VisageBuildRow
                 key={row.id}
                 row={row}
                 loadout={loadout}
-                buildability={buildability}
                 activeBonuses={activeBonuses}
-                duplicateIds={duplicateIds}
                 missingKeys={missingKeys}
-                isFavorite={favoritesSet.has(row.id)}
+                targetAdventurer={targetAdventurer}
+                targetElement={targetElement}
                 isAuthor={user?.id === row.author_id}
-                isSignedIn={Boolean(user)}
                 fromPlanner={fromPlanner}
-                sharedCommunityCount={sharedCopyCountBySourceId.get(row.id) ?? 0}
                 isCopying={copyingId === row.id}
-                onToggleFavorite={() => toggleFavorite(row.id)}
-                rank={rankById.get(row.id) ?? null}
-                hasVoted={votedSet.has(row.id)}
-                voteDisabledReason={voteDisabledReason(row)}
-                onToggleVote={() => handleToggleVote(row)}
                 onOpenInBuilder={() => handleOpenInBuilder(row)}
                 onLoadToPlanner={() => handleLoadToPlanner(row)}
                 onShareToCommunity={
@@ -910,285 +975,311 @@ export default function VisageBuilds() {
         ) : (
           /* ── Panel / Grid View ── */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map(({ row, loadout, buildability, activeBonuses, duplicateIds, missingKeys }) => {
-              const isAuthor = user?.id === row.author_id;
-              const isCommunity = row.is_published;
-              const isFav = favoritesSet.has(row.id);
-              const sharedCount = sharedCopyCountBySourceId.get(row.id) ?? 0;
-              const dateStr = new Date(row.created_at).toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-              });
+            {filtered.map(
+              ({ row, loadout, buildability, activeBonuses, duplicateIds, missingKeys, targetAdventurer, targetElement }) => {
+                const isAuthor = user?.id === row.author_id;
+                const isCommunity = row.is_published;
+                const isFav = favoritesSet.has(row.id);
+                const sharedCount = sharedCopyCountBySourceId.get(row.id) ?? 0;
+                const dateStr = new Date(row.created_at).toLocaleDateString(undefined, {
+                  month: 'short',
+                  day: 'numeric',
+                });
 
-              return (
-                <div
-                  key={row.id}
-                  onClick={() => handleOpenInBuilder(row)}
-                  className="mho-panel mho-panel-interactive flex flex-col justify-between p-4 space-y-3.5 group cursor-pointer"
-                >
-                  {/* Card Header: Title & Meta */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFavorite(row.id);
-                          }}
-                          title={isFav ? 'Remove from favorites' : 'Add to favorites'}
-                          className={cn(
-                            'p-1 -ml-1 rounded-md transition-colors shrink-0',
-                            isFav
-                              ? 'text-[#FFD700] hover:text-white'
-                              : 'text-[var(--text-secondary)] hover:text-[#FFD700] hover:bg-white/10',
-                          )}
-                        >
-                          <Star size={16} className={cn(isFav && 'fill-[#FFD700]')} />
-                        </button>
+                return (
+                  <div
+                    key={row.id}
+                    onClick={() => handleOpenInBuilder(row)}
+                    className="mho-panel mho-panel-interactive flex flex-col justify-between p-4 space-y-3 group cursor-pointer"
+                  >
+                    {/* Card Header: Title ONLY on the top row (no points pill in corner) */}
+                    <div className="space-y-1.5">
+                      <h3
+                        onClick={() => handleOpenInBuilder(row)}
+                        className="font-display text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors leading-snug line-clamp-1"
+                        title={row.title}
+                      >
+                        {row.title}
+                      </h3>
 
-                        {isCommunity && rankById.has(row.id) && <RankBadge rank={rankById.get(row.id)!} />}
-                        <h3
-                          onClick={() => handleOpenInBuilder(row)}
-                          className="font-display text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors leading-snug line-clamp-1"
-                        >
-                          {row.title}
-                        </h3>
-                      </div>
-
-                      {/* Upvotes (community) & points */}
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isCommunity && (
-                          <UpvoteButton
-                            count={row.upvotes}
-                            voted={votedSet.has(row.id)}
-                            disabledReason={voteDisabledReason(row)}
-                            onClick={() => handleToggleVote(row)}
-                          />
-                        )}
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/30 text-mh-slate-300 border border-[var(--border-subtle)]">
-                          {row.total_points} / {VISAGE_POINT_CAP} pts
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Author, date & Personal / Community badge */}
-                    <div className="flex items-center flex-wrap gap-1.5 text-[11px] text-mh-slate-500">
-                      {isCommunity ? (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
-                          <Globe size={9} />
-                          Community
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35">
-                          <Lock size={9} />
-                          Personal
-                        </span>
-                      )}
-
-                      {!isCommunity && sharedCount > 0 && (
-                        <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-                          title="A separate copy of this set has been shared to the Community Collection"
-                        >
-                          <Globe size={9} />
-                          Shared copy
-                        </span>
-                      )}
-
-                      <span className="flex items-center gap-1 truncate ml-0.5">
-                        <User size={11} />
-                        <span className="truncate text-mh-slate-400">
-                          {row.author?.username || (isAuthor ? 'You' : 'Hunter')}
-                        </span>
-                      </span>
-                      <span>&bull;</span>
-                      <span className="flex items-center gap-1 shrink-0">
-                        <Calendar size={11} />
-                        <span>{dateStr}</span>
-                      </span>
-                    </div>
-
-                    {row.description && (
-                      <p className="text-xs text-mh-slate-400 line-clamp-2 leading-relaxed pt-0.5">
-                        {row.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* ── 5-Slot Card Artwork Strip ── */}
-                  <div className="py-1">
-                    <VisageLoadoutStrip loadout={loadout} missingKeys={missingKeys} />
-                  </div>
-
-                  {/* ── Active Ink Set Bonuses & Core Effect ── */}
-                  <div className="space-y-2 pt-1 border-t border-white/10">
-                    {/* Active Set Bonuses Badges */}
-                    {activeBonuses.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5 items-center">
-                        {activeBonuses.map((b) => {
-                          const cfg = getInkConfig(b.ink);
-                          const activeTier = b.achieved[b.achieved.length - 1];
-                          return (
-                            <span
-                              key={b.ink}
-                              className={cn(
-                                'flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border',
-                                cfg.bg,
-                                cfg.border,
-                                cfg.text,
-                              )}
-                              title={`${b.name} (${b.count} cards)${activeTier ? ` - ${activeTier.pieces}pc effect active` : ''}`}
-                            >
-                              <InkIconComponent iconName={cfg.iconName} size={10} />
-                              <span>{cfg.shortName}</span>
-                              <span className="opacity-70 font-mono">({b.count})</span>
-                              {activeTier && (
-                                <span className="ml-0.5 bg-black/40 px-1 rounded text-[9px] text-white">
-                                  {activeTier.pieces}pc
-                                </span>
-                              )}
+                      {/* Meta Row: Scope badge, Author, Date, Favorite Star, Rank & Upvote */}
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-mh-slate-500">
+                        <div className="flex items-center flex-wrap gap-1.5 min-w-0">
+                          {isCommunity ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+                              <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-3 h-3 object-contain" />
+                              Community
                             </span>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <span className="text-[10px] text-mh-slate-500 italic">No set bonus active</span>
-                    )}
-
-                    {/* Core effect summary */}
-                    {loadout.core.visage && (
-                      <p className="text-[11px] text-mh-slate-400 italic leading-relaxed whitespace-pre-line break-words">
-                        <span className="text-rarity-5 font-semibold not-italic">Core: </span>
-                        {loadout.core.visage.core_effect || loadout.core.visage.name}
-                      </p>
-                    )}
-
-                    {/* Duplicate Warning */}
-                    {duplicateIds.length > 0 && (
-                      <p className="text-[10px] text-amber-400 flex items-center gap-1">
-                        <span>⚠ Duplicate cards equip — effects do not stack</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* ── Buildability Status & Action Bar ── */}
-                  <div className="pt-2 border-t border-white/10 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      {/* Buildability Badge */}
-                      <div>
-                        {user ? (
-                          buildability.buildable ? (
-                            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
-                              <CheckCircle2 size={13} />
-                              <span>Ready to Build</span>
-                            </div>
                           ) : (
-                            <div
-                              className="flex items-center gap-1 text-[11px] font-semibold text-amber-400"
-                              title={`Missing: ${buildability.missing.map((m) => `${m.visage.name} (${getInkConfig(m.ink).shortName})`).join(', ')}`}
-                            >
-                              <AlertCircle size={12} className="shrink-0" />
-                              <span>
-                                Missing {buildability.missing.length} card{buildability.missing.length > 1 ? 's' : ''}
-                              </span>
-                            </div>
-                          )
-                        ) : (
-                          <span className="text-[10px] text-mh-slate-500 whitespace-nowrap">Sign in to check cards</span>
-                        )}
-                      </div>
-
-                      {isAuthor && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDeleteError(null);
-                            setDeleteTarget(row);
-                          }}
-                          title={isCommunity ? 'Delete community set' : 'Delete personal set'}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-black/30 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Action Buttons Row */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleLoadToPlanner(row);
-                        }}
-                        title="Send this set to the Build Planner"
-                        className={cn(
-                          'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition-all shadow-sm cursor-pointer',
-                          fromPlanner
-                            ? 'bg-mh-gold-500 border border-mh-gold-400 text-slate-950 hover:bg-mh-gold-400'
-                            : 'bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 hover:border-amber-400 hover:text-amber-200',
-                        )}
-                      >
-                        <Layers size={12} className={fromPlanner ? 'text-slate-950' : 'text-amber-400'} />
-                        <span>{fromPlanner ? 'Use in Planner' : 'Planner'}</span>
-                      </button>
-
-                      {/* Personal Set -> Share copy to Community */}
-                      {!isCommunity && isAuthor && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShareError(null);
-                            setShareTarget(row);
-                          }}
-                          title="Share a separate copy of this set to the Community Collection"
-                          className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-500/15 border border-sky-400/40 px-2.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-all cursor-pointer"
-                        >
-                          <Share2 size={12} />
-                          <span>Share</span>
-                        </button>
-                      )}
-
-                      {/* Community Set -> Copy to My Sets */}
-                      {isCommunity && (
-                        <button
-                          type="button"
-                          disabled={copyingId === row.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleCopyToPersonal(row);
-                          }}
-                          title="Copy this community set into your personal Visage Sets"
-                          className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500/15 border border-emerald-400/40 px-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
-                        >
-                          {copyingId === row.id ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <CopyPlus size={12} />
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35">
+                              <img src="/img/ui/RoleAmulet_Ring_NotEnabled.png" alt="" className="w-3 h-3 object-contain" />
+                              Personal
+                            </span>
                           )}
-                          <span>Copy to My Sets</span>
-                        </button>
+
+                          {!isCommunity && sharedCount > 0 && (
+                            <span
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                              title="A separate copy of this set has been shared to the Community Collection"
+                            >
+                              <Globe size={9} />
+                              Shared copy
+                            </span>
+                          )}
+
+                          <span className="flex items-center gap-1 truncate">
+                            <User size={11} />
+                            <span className="truncate text-mh-slate-400">
+                              {row.author?.username || (isAuthor ? 'You' : 'Hunter')}
+                            </span>
+                          </span>
+                          <span>&bull;</span>
+                          <span className="flex items-center gap-1 shrink-0">
+                            <Calendar size={11} />
+                            <span>{dateStr}</span>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isCommunity && rankById.has(row.id) && <RankBadge rank={rankById.get(row.id)!} />}
+                          {isCommunity && (
+                            <UpvoteButton
+                              count={row.upvotes}
+                              voted={votedSet.has(row.id)}
+                              disabledReason={voteDisabledReason(row)}
+                              onClick={() => handleToggleVote(row)}
+                            />
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleFavorite(row.id);
+                            }}
+                            title={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                            className={cn(
+                              'p-1 rounded-md transition-colors shrink-0 cursor-pointer',
+                              isFav
+                                ? 'text-[#FFD700] hover:text-white'
+                                : 'text-[var(--text-secondary)] hover:text-[#FFD700] hover:bg-white/10',
+                            )}
+                          >
+                            <Star size={14} className={cn(isFav && 'fill-[#FFD700]')} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Target Adventurer & Element (if set) */}
+                      {(targetAdventurer || targetElement) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {targetAdventurer && (
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-mh-slate-200">
+                              <div className="w-5 h-5 rounded overflow-hidden bg-mh-slate-900 border border-amber-500/40 flex items-center justify-center shrink-0">
+                                {targetAdventurer.image ? (
+                                  <img
+                                    src={targetAdventurer.image}
+                                    alt={targetAdventurer.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <User size={11} className="text-amber-300" />
+                                )}
+                              </div>
+                              <span className="truncate max-w-[140px]">{targetAdventurer.name}</span>
+                            </div>
+                          )}
+                          {targetElement && (
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-mh-slate-200">
+                              <ElementIcon element={targetElement} size={15} />
+                              <span>{ELEMENT_LABELS[targetElement] ?? targetElement}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* ── 5-Slot Card Artwork Strip ── */}
+                    <div className="py-1">
+                      <VisageLoadoutStrip loadout={loadout} missingKeys={missingKeys} />
+                    </div>
+
+                    {/* ── Active Ink Set Bonuses, Core Effect & Notes Underneath ── */}
+                    <div className="space-y-2 pt-1 border-t border-white/10">
+                      {/* Active Set Bonuses Badges */}
+                      {activeBonuses.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5 items-center">
+                          {activeBonuses.map((b) => {
+                            const cfg = getInkConfig(b.ink);
+                            const activeTier = b.achieved[b.achieved.length - 1];
+                            return (
+                              <span
+                                key={b.ink}
+                                className={cn(
+                                  'flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border',
+                                  cfg.bg,
+                                  cfg.border,
+                                  cfg.text,
+                                )}
+                                title={`${b.name} (${b.count} cards)${activeTier ? ` - ${activeTier.pieces}pc effect active` : ''}`}
+                              >
+                                <InkIconComponent iconName={cfg.iconName} size={10} />
+                                <span>{cfg.shortName}</span>
+                                <span className="opacity-70 font-mono">({b.count})</span>
+                                {activeTier && (
+                                  <span className="ml-0.5 bg-black/40 px-1 rounded text-[9px] text-white">
+                                    {activeTier.pieces}pc
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-mh-slate-500 italic">No set bonus active</span>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenInBuilder(row);
-                        }}
-                        className="btn-mho-panel ml-auto !h-7 !gap-1.5 !px-2.5 !py-0 !text-xs whitespace-nowrap cursor-pointer"
-                      >
-                        <span>{!isCommunity && isAuthor ? 'Edit' : 'View'}</span>
-                        <ExternalLink size={12} className="text-[#FFD700]" />
-                      </button>
+                      {/* Core effect summary */}
+                      {loadout.core.visage && (
+                        <p className="text-[11px] text-mh-slate-400 italic leading-relaxed whitespace-pre-line break-words">
+                          <span className="text-rarity-5 font-semibold not-italic">Core: </span>
+                          {loadout.core.visage.core_effect || loadout.core.visage.name}
+                        </p>
+                      )}
+
+                      {/* Set Notes — placed underneath the Core effect */}
+                      {row.description && (
+                        <p className="text-[11px] text-mh-slate-300 leading-relaxed whitespace-pre-line break-words pt-1 border-t border-white/5">
+                          <span className="text-mh-slate-400 font-semibold">Notes: </span>
+                          {row.description}
+                        </p>
+                      )}
+
+                      {/* Duplicate Warning */}
+                      {duplicateIds.length > 0 && (
+                        <p className="text-[10px] text-amber-400 flex items-center gap-1">
+                          <span>⚠ Duplicate cards equip — effects do not stack</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* ── Buildability Status & Action Bar ── */}
+                    <div className="pt-2 border-t border-white/10 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        {/* Buildability Badge */}
+                        <div>
+                          {user ? (
+                            buildability.buildable ? (
+                              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                                <CheckCircle2 size={13} />
+                                <span>Ready to Build</span>
+                              </div>
+                            ) : (
+                              <div
+                                className="flex items-center gap-1 text-[11px] font-semibold text-amber-400"
+                                title={`Missing: ${buildability.missing.map((m) => `${m.visage.name} (${getInkConfig(m.ink).shortName})`).join(', ')}`}
+                              >
+                                <AlertCircle size={12} className="shrink-0" />
+                                <span>
+                                  Missing {buildability.missing.length} card{buildability.missing.length > 1 ? 's' : ''}
+                                </span>
+                              </div>
+                            )
+                          ) : (
+                            <span className="text-[10px] text-mh-slate-500 whitespace-nowrap">Sign in to check cards</span>
+                          )}
+                        </div>
+
+                        {isAuthor && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeleteError(null);
+                              setDeleteTarget(row);
+                            }}
+                            title={isCommunity ? 'Delete community set' : 'Delete personal set'}
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-black/30 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Action Buttons Row */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleLoadToPlanner(row);
+                          }}
+                          title="Send this set to the Build Planner"
+                          className={cn(
+                            'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition-all shadow-sm cursor-pointer',
+                            fromPlanner
+                              ? 'bg-mh-gold-500 border border-mh-gold-400 text-slate-950 hover:bg-mh-gold-400'
+                              : 'bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 hover:border-amber-400 hover:text-amber-200',
+                          )}
+                        >
+                          <Layers size={12} className={fromPlanner ? 'text-slate-950' : 'text-amber-400'} />
+                          <span>{fromPlanner ? 'Use in Planner' : 'Planner'}</span>
+                        </button>
+
+                        {/* Personal Set -> Share copy to Community */}
+                        {!isCommunity && isAuthor && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShareError(null);
+                              setShareTarget(row);
+                            }}
+                            title="Share a separate copy of this set to the Community Collection"
+                            className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-500/15 border border-sky-400/40 px-2.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-all cursor-pointer"
+                          >
+                            <Share2 size={12} />
+                            <span>Share</span>
+                          </button>
+                        )}
+
+                        {/* Community Set -> Copy to My Sets */}
+                        {isCommunity && (
+                          <button
+                            type="button"
+                            disabled={copyingId === row.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleCopyToPersonal(row);
+                            }}
+                            title="Copy this community set into your personal Visage Sets"
+                            className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500/15 border border-emerald-400/40 px-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
+                          >
+                            {copyingId === row.id ? (
+                              <Loader2 size={12} className="animate-spin" />
+                            ) : (
+                              <CopyPlus size={12} />
+                            )}
+                            <span>Copy to My Sets</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenInBuilder(row);
+                          }}
+                          className="btn-mho-panel ml-auto !h-7 !gap-1.5 !px-2.5 !py-0 !text-xs whitespace-nowrap cursor-pointer"
+                        >
+                          <span>{!isCommunity && isAuthor ? 'Edit' : 'View'}</span>
+                          <ExternalLink size={12} className="text-[#FFD700]" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
         )}
       </div>
@@ -1201,6 +1292,8 @@ export default function VisageBuilds() {
           open={Boolean(shareTarget)}
           initialTitle={shareTarget.title}
           initialDescription={shareTarget.description ?? ''}
+          initialTargetAdventurerId={shareTarget.target_adventurer_id ?? null}
+          initialTargetElement={shareTarget.target_element ?? null}
           loadout={shareTargetLoadout}
           existingCommunityMatch={shareCommunityMatch}
           alreadySharedCount={sharedCopyCountBySourceId.get(shareTarget.id) ?? 0}

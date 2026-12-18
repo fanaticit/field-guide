@@ -33,6 +33,7 @@ import VisageBuilderPanel from '../../components/visage-builder/VisageBuilderPan
 import DuplicateBuildModal from '../../components/visage-builder/DuplicateBuildModal';
 import MissingCardsChallengeModal from '../../components/visage-builder/MissingCardsChallengeModal';
 import ShareVisageSetModal from '../../components/visage-builder/ShareVisageSetModal';
+import VisageTargetPicker from '../../components/visage-builder/VisageTargetPicker';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import {
@@ -189,6 +190,8 @@ export default function VisageSetBuilder() {
       title: loadedBuild.title,
       description: loadedBuild.description ?? '',
       isPublished: loadedBuild.is_published,
+      targetAdventurerId: loadedBuild.target_adventurer_id ?? null,
+      targetElement: loadedBuild.target_element ?? null,
       loadout: rowToLoadout(loadedBuild, visagesById),
       buildExceptions: Array.isArray(loadedBuild.build_exceptions) ? loadedBuild.build_exceptions : [],
     });
@@ -318,6 +321,8 @@ export default function VisageSetBuilder() {
         title: saveTitle,
         description: builder.description.trim(),
         isPublished: false,
+        targetAdventurerId: builder.targetAdventurerId,
+        targetElement: builder.targetElement,
         loadout,
         buildExceptions: builder.buildExceptions,
         ...(sourceCommunityId ? { sourceBuildId: sourceCommunityId } : {}),
@@ -328,6 +333,8 @@ export default function VisageSetBuilder() {
         title: saveTitle,
         description: builder.description.trim(),
         isPublished: false,
+        targetAdventurerId: builder.targetAdventurerId,
+        targetElement: builder.targetElement,
         loadout,
         buildExceptions: builder.buildExceptions,
       });
@@ -411,7 +418,17 @@ export default function VisageSetBuilder() {
     setShareModalOpen(true);
   };
 
-  const handleConfirmShareToCommunity = async ({ title, description }: { title: string; description: string }) => {
+  const handleConfirmShareToCommunity = async ({
+    title,
+    description,
+    targetAdventurerId,
+    targetElement,
+  }: {
+    title: string;
+    description: string;
+    targetAdventurerId: string | null;
+    targetElement: string | null;
+  }) => {
     if (!user) return;
     setShareError(null);
     try {
@@ -424,6 +441,8 @@ export default function VisageSetBuilder() {
           title: builder.title.trim() || title.trim(),
           description: builder.description.trim(),
           isPublished: false,
+          targetAdventurerId: builder.targetAdventurerId,
+          targetElement: builder.targetElement,
           loadout,
           buildExceptions: builder.buildExceptions,
         });
@@ -438,6 +457,8 @@ export default function VisageSetBuilder() {
         sourceBuildId: personalId,
         title,
         description,
+        targetAdventurerId,
+        targetElement,
         loadout,
         buildExceptions: builder.buildExceptions,
       });
@@ -807,15 +828,29 @@ export default function VisageSetBuilder() {
             </span>
           </div>
 
-          {/* Compact Notes field */}
-          <div className="w-full landscape:w-[280px] md:w-[320px] lg:w-[380px] shrink-0">
-            <input
-              type="text"
-              placeholder="Notes or strategy description (optional)..."
-              className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-3 py-1.5 placeholder-[var(--text-secondary)] transition-colors"
-              value={builder.description}
-              onChange={(e) => builder.setMeta({ description: e.target.value })}
+          {/* Target Adventurer & Element + Compact Notes field */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+            <VisageTargetPicker
+              compact
+              adventurerId={builder.targetAdventurerId}
+              element={builder.targetElement}
+              onChangeAdventurer={(id, suggestedEl) => {
+                builder.setMeta({
+                  targetAdventurerId: id,
+                  ...(suggestedEl !== undefined ? { targetElement: suggestedEl } : {}),
+                });
+              }}
+              onChangeElement={(el) => builder.setMeta({ targetElement: el })}
             />
+            <div className="w-full sm:w-[220px] lg:w-[280px] shrink-0">
+              <input
+                type="text"
+                placeholder="Notes or strategy description (optional)..."
+                className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-3 py-1.5 placeholder-[var(--text-secondary)] transition-colors"
+                value={builder.description}
+                onChange={(e) => builder.setMeta({ description: e.target.value })}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -1164,6 +1199,8 @@ export default function VisageSetBuilder() {
         open={shareModalOpen}
         initialTitle={builder.title}
         initialDescription={builder.description}
+        initialTargetAdventurerId={builder.targetAdventurerId}
+        initialTargetElement={builder.targetElement}
         loadout={loadout}
         existingCommunityMatch={existingCommunityMatch}
         alreadySharedCount={sharedCopiesCount}

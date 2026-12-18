@@ -11,6 +11,17 @@ import type { CardCollectionEntry, VisageSet } from '../hooks/useVisageSets';
 export const VISAGE_POINT_CAP = 12;
 export const HUNTING_MASTER_EXCEPTION = 'hunting_master_1' as const;
 
+export const VISAGE_TARGET_ELEMENTS = ['fire', 'water', 'thunder', 'ice', 'dragon', 'raw'] as const;
+export type VisageTargetElement = (typeof VISAGE_TARGET_ELEMENTS)[number];
+
+export function normalizeTargetElement(raw: string | null | undefined): VisageTargetElement | null {
+  if (!raw) return null;
+  const k = raw.toLowerCase().trim();
+  if (k === 'fire' || k === 'water' || k === 'thunder' || k === 'ice' || k === 'dragon' || k === 'raw') return k;
+  if (k === 'non-elemental' || k === 'non-element' || k === 'physical') return 'raw';
+  return null;
+}
+
 export type VisageBuildSlot = 'core' | 2 | 3 | 4 | 5;
 export const VISAGE_BUILD_SLOTS: VisageBuildSlot[] = ['core', 2, 3, 4, 5];
 
@@ -230,6 +241,8 @@ export interface VisageBuildRow {
   downvotes: number;
   is_published: boolean;
   source_build_id?: string | null;
+  target_adventurer_id?: string | null;
+  target_element?: string | null;
   build_exceptions?: string[] | null;
   created_at: string;
   updated_at: string;
