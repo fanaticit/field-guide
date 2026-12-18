@@ -9,13 +9,13 @@
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Dices, ImageUp, Loader2, Plus, ScanLine, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Dices, Film, ImageUp, Loader2, Plus, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { DBVisage } from '../../data/schemas/visage';
 import { getInkConfig, VISAGE_RARITY_CONFIG, type VisageRarity } from '../../data/schemas/visage';
-import { useVisageBaseEffects, useVisageResketchPool } from '../../hooks/useVisageCalculatorData';
-import { useAdminSkills } from '../../hooks/useAdminSkills';
-import { parseVisageScan, mergeOcrLines, type ScanResult } from '../../lib/visageScan';
-import { readScreenshot, releaseScanReader } from '../../lib/visageScanOcr';
+import { useVisageBaseEffects } from '../../hooks/useVisageCalculatorData';
+import { useScanReader } from '../../hooks/useScanReader';
+import type { ScanResult } from '../../lib/visageScan';
+import { releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict } from '../../lib/visageBaseVerdict';
@@ -90,6 +90,7 @@ export default function VisageScanModal({
   onApply,
   analyse,
   onOpenCompare,
+  onOpenVideo,
 }: {
   open: boolean;
   onClose: () => void;
@@ -100,20 +101,11 @@ export default function VisageScanModal({
   analyse?: (scan: ScanApply) => ScanResketchOdds | null;
   /** "Compare" buttons: go to the Compare page (or just close when already on it) */
   onOpenCompare?: () => void;
+  /** "Update from a video": open the video import */
+  onOpenVideo?: () => void;
 }) {
   const { data: baseEffects = [] } = useVisageBaseEffects();
-  const { data: resketchPool = [] } = useVisageResketchPool();
-  const { data: setSkills = [] } = useAdminSkills({ isSetBonus: true, isActive: true });
-  // Ink → its set bonus texts, so the ink can be told from "[ 2-Piece Set ] …" lines
-  const inkBonuses = useMemo(() => {
-    const out: Record<string, string> = {};
-    for (const sk of setSkills) {
-      const m = sk.name.match(/ink of\s+(\w+)/i);
-      const ink = m ? normInk(m[1]) : /tempest/i.test(sk.name) ? 'kushala_daoras_tempest' : null;
-      if (ink) out[ink] = (sk.set_thresholds ?? []).map((t) => t.description ?? '').join(' ');
-    }
-    return out;
-  }, [setSkills]);
+  const readImage = useScanReader(visages);
 
   const entries = useCompareStore((s) => s.entries);
   const addToCompare = useCompareStore((s) => s.add);
@@ -151,31 +143,18 @@ export default function VisageScanModal({
 
   /** Read one screenshot */
   const readOne = useCallback(
-    async (file: File | Blob): Promise<ScanResult> => {
-      const onProgress = (st: 'loading' | 'reading', p: number) => {
-        setStage(st);
-        setProgress(p);
-      };
-      const data = {
-        visages: visages.map((v) => ({ id: v.id, name: v.name, ink_types: v.ink_types, base_effect_pools: v.base_effect_pools ?? null })),
-        baseEffects,
-        resketchPool,
-        inkBonuses,
-      };
-      setPass(1);
-      const first = await readScreenshot(file, onProgress, 'light');
-      let r = parseVisageScan(first.lines, first.width, data);
-      // Anything unsure: read again tuned for text on gold (e.g. the card popup's title) and combine
-      const unsure =
-        !r.card || !r.cardSure || !r.inkSure || r.base.length === 0 || r.base.some((b) => b.tier === null) || r.slots.some((sl) => !sl.valid);
-      if (unsure) {
-        setPass(2);
-        const second = await readScreenshot(file, onProgress, 'gold');
-        r = parseVisageScan(mergeOcrLines(first.lines, second.lines), first.width, data);
-      }
-      return r;
-    },
-    [visages, baseEffects, resketchPool, inkBonuses],
+    async (file: File | Blob): Promise<ScanResult> =>
+      (
+        await readImage(
+          file,
+          (st, p) => {
+            setStage(st);
+            setProgress(p);
+          },
+          setPass,
+        )
+      ).result,
+    [readImage],
   );
 
   /** Read several screenshots, one after another, and add them to the compare list */
@@ -444,6 +423,23 @@ export default function VisageScanModal({
               <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
                 <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
               </p>
+            )}
+
+            {onOpenVideo && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenVideo();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-left text-[11px] text-sky-100 hover:bg-sky-500/20"
+              >
+                <Film size={15} className="shrink-0 text-sky-300" />
+                <span className="flex-1">
+                  <strong>Got a screen recording?</strong> Read every card of an ink from one video.
+                </span>
+                <ArrowRight size={13} className="shrink-0" />
+              </button>
             )}
 
             {compareCount > 0 && onOpenCompare && (

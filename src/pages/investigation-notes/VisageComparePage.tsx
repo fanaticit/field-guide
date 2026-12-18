@@ -22,6 +22,7 @@ import CompareLens from '../../components/visage/CompareLens';
 import { useCompareLens } from '../../hooks/useCompareLens';
 import LoginModal from '../../components/auth/LoginModal';
 import VisageScanModal from './VisageScanModal';
+import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { useMyVisageCards, useSaveVisageCards, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
@@ -83,6 +84,7 @@ export default function VisageComparePage() {
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
 
   // Rate every card for the chosen adventurer and stats
@@ -632,7 +634,14 @@ export default function VisageComparePage() {
         </>
       )}
 
-      <VisageScanModal open={scanOpen} onClose={() => setScanOpen(false)} visages={visages} onOpenCompare={() => setScanOpen(false)} />
+      <VisageScanModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        visages={visages}
+        onOpenCompare={() => setScanOpen(false)}
+        onOpenVideo={() => setVideoOpen(true)}
+      />
+      <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </div>
   );

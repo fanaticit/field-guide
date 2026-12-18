@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, Layers, Loader2, LogIn, ScanLine, Search, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, Film, Layers, Loader2, LogIn, ScanLine, Search, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
 import { useVisageCalculatorEngine } from '../../hooks/useVisageCalculatorData';
 import { useUIStore } from '../../store/uiStore';
@@ -17,6 +17,7 @@ import { getInkConfig, VISAGE_RARITY_CONFIG, type DBVisage, type VisageRarity } 
 import VisageIcon from '../../components/visage/VisageIcon';
 import LoginModal from '../../components/auth/LoginModal';
 import VisageScanModal from './VisageScanModal';
+import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore } from '../../store/visageCompareStore';
 import {
@@ -59,6 +60,7 @@ export default function MyVisageCardsPage() {
   const [confirmClearInk, setConfirmClearInk] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
 
   // Verdict and roll colours for each card (stats only; no adventurer needed here)
@@ -148,6 +150,14 @@ export default function MyVisageCardsPage() {
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setVideoOpen(true)}
+              title="Read every card of an ink from a screen recording"
+              className="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-200 hover:bg-sky-500/20"
+            >
+              <Film size={13} /> <span className="hidden sm:inline">Update from a video</span><span className="sm:hidden">Video</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setScanOpen(true)}
               className="flex items-center gap-1.5 rounded-lg border border-mh-gold-500/50 bg-mh-gold-500/10 px-2.5 py-1.5 text-[11px] font-bold text-mh-gold-300 hover:bg-mh-gold-500/20"
             >
@@ -198,11 +208,16 @@ export default function MyVisageCardsPage() {
         <div className="mho-panel rounded-2xl border border-white/10 p-6 text-center space-y-3" data-my-cards-empty="">
           <p className="font-display text-sm font-bold">No saved cards yet</p>
           <p className="mx-auto max-w-md text-xs text-mh-slate-400">
-            Scan screenshots of your cards, then tick them on the Compare page and choose <strong>Save to My Cards</strong>.
+            Screen-record your cards one ink at a time and read them all from the video, or scan screenshots and save them from the Compare page.
           </p>
-          <button type="button" onClick={() => setScanOpen(true)} className="btn-mho-gold mx-auto flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-            <ScanLine size={13} /> Scan screenshots
-          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => setVideoOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+              <Film size={13} /> Update from a video
+            </button>
+            <button type="button" onClick={() => setScanOpen(true)} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+              <ScanLine size={13} /> Scan screenshots
+            </button>
+          </div>
         </div>
       ) : (
         <>
@@ -365,7 +380,14 @@ export default function MyVisageCardsPage() {
         </>
       )}
 
-      <VisageScanModal open={scanOpen} onClose={() => setScanOpen(false)} visages={visages} onOpenCompare={() => navigate('/gallery/compare')} />
+      <VisageScanModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        visages={visages}
+        onOpenCompare={() => navigate('/gallery/compare')}
+        onOpenVideo={() => setVideoOpen(true)}
+      />
+      <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </div>
   );

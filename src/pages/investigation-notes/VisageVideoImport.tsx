@@ -1,0 +1,630 @@
+// ─────────────────────────────────────────────────────────────
+// VisageVideoImport — "Update from a video": the player screen-records the game's
+// Visage screen while tapping through one ink's cards; every card is found and read on
+// this device (visageVideo + useScanReader), then reviewed before anything is saved.
+//
+// Signed in: update that ink in My Cards (replace the unlocked cards, replace all, or
+// only add new ones). Saved cards with exactly the same rolls are kept with their notes
+// and set, and take the game's lock. Guests: the cards go to the compare list.
+// ─────────────────────────────────────────────────────────────
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router';
+import { AlertTriangle, ArrowRight, Check, Film, Layers, Loader2, LogIn, ShieldCheck, Upload, X } from 'lucide-react';
+import { getInkConfig, type DBVisage } from '../../data/schemas/visage';
+import VisageIcon from '../../components/visage/VisageIcon';
+import LoginModal from '../../components/auth/LoginModal';
+import { InkIconComponent } from './VisageCard';
+import { useScanReader } from '../../hooks/useScanReader';
+import { releaseScanReader } from '../../lib/visageScanOcr';
+import { useAuthStore } from '../../store/authStore';
+import { useCompareStore } from '../../store/visageCompareStore';
+import { useMyVisageCards, useApplyInkUpdate, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { COMPARE_QUALITY, normInk, sameStats, scanToStats, shortEffect, type CardStats } from '../../lib/visageCompare';
+import type { ScanResult } from '../../lib/visageScan';
+import {
+  MAX_VIDEO_SECONDS,
+  VideoFormatError,
+  detailsThumb,
+  detectLocked,
+  drawFrame,
+  findCardTimes,
+  flipRotation,
+  openVideo,
+  planInkUpdate,
+  seekTo,
+  type InkUpdateMode,
+} from '../../lib/visageVideo';
+import { cn } from '../../lib/utils';
+
+type Phase = 'intro' | 'finding' | 'reading' | 'review' | 'done';
+
+/** Why a card is left out by default */
+type Skip = 'not-superior' | 'other-ink' | 'seen' | 'repeat' | null;
+
+interface VideoCard {
+  id: string;
+  /** Seconds into the video */
+  t: number;
+  thumb: string;
+  scan: ScanResult;
+  stats: CardStats | null;
+  needsCheck: boolean;
+  /** The game's padlock (null: not seen) */
+  locked: boolean | null;
+  /** Same rolls as the card just before it, but locked differently: another copy */
+  copyOfPrevious: boolean;
+  /** Same rolls and lock as the card just before it: probably the same card twice */
+  sameAsPrevious: boolean;
+  /** Same rolls as an earlier card (not the one just before): probably seen twice */
+  seenEarlier: boolean;
+}
+
+const MODE_TEXT: Record<InkUpdateMode, { label: string; help: string }> = {
+  replace_unlocked: { label: 'Replace unlocked cards', help: 'Locked cards in My Cards always stay.' },
+  replace_all: { label: 'Replace all cards', help: 'Locked cards that aren’t in the video are removed too.' },
+  add_only: { label: 'Only add new cards', help: 'Nothing is removed from My Cards.' },
+};
+
+const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
+
+export default function VisageVideoImport({ open, onClose, visages }: { open: boolean; onClose: () => void; visages: DBVisage[] }) {
+  const user = useAuthStore((s) => s.user);
+  const readImage = useScanReader(visages);
+  const { data: myCards = [] } = useMyVisageCards();
+  const applyUpdate = useApplyInkUpdate();
+  const addToCompare = useCompareStore((s) => s.add);
+
+  const [phase, setPhase] = useState<Phase>('intro');
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [reading, setReading] = useState<{ done: number; total: number; thumb: string | null }>({ done: 0, total: 0, thumb: null });
+  const [cards, setCards] = useState<VideoCard[]>([]);
+  const [emptyFrames, setEmptyFrames] = useState(0);
+  const [videoInfo, setVideoInfo] = useState<{ name: string; seconds: number; cut: boolean } | null>(null);
+  const [ink, setInk] = useState<string>('');
+  const [include, setInclude] = useState<Record<string, boolean>>({});
+  const [lockOverride, setLockOverride] = useState<Record<string, boolean>>({});
+  const [mode, setMode] = useState<InkUpdateMode>('replace_unlocked');
+  const [result, setResult] = useState<string | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const busy = phase === 'finding' || phase === 'reading';
+
+  const reset = () => {
+    setPhase('intro');
+    setError(null);
+    setCards([]);
+    setInclude({});
+    setLockOverride({});
+    setResult(null);
+    setVideoInfo(null);
+    setEmptyFrames(0);
+  };
+
+  const close = () => {
+    abortRef.current?.abort();
+    void releaseScanReader();
+    if (phase === 'done') reset();
+    onClose();
+  };
+
+  // Escape closes (not while reading: use Stop)
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, busy, phase]);
+
+  /** Find every card in the video and read it */
+  const readVideo = async (file: File) => {
+    if (!file.type.startsWith('video/') && !/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name)) {
+      setError('That isn’t a video. Choose a screen recording (MP4 or MOV).');
+      return;
+    }
+    reset();
+    const abort = new AbortController();
+    abortRef.current = abort;
+    let v: Awaited<ReturnType<typeof openVideo>> | null = null;
+    try {
+      v = await openVideo(file);
+      setVideoInfo({ name: file.name, seconds: Math.round(v.duration), cut: v.duration > MAX_VIDEO_SECONDS });
+      const canvas = document.createElement('canvas');
+      // A turned recording: check which way round from a frame in the middle
+      if (v.rotate !== 0) {
+        setPhase('finding');
+        const probe = async () => {
+          await seekTo(v!, v!.duration / 2);
+          drawFrame(v!, canvas, Math.min(v!.width, 2600));
+          return Boolean((await readImage(canvas)).result.card);
+        };
+        if (!(await probe())) {
+          flipRotation(v);
+          if (!(await probe())) flipRotation(v);
+        }
+      }
+      setPhase('finding');
+      setProgress(0);
+      const times = await findCardTimes(v, setProgress, abort.signal);
+      if (times.length === 0) throw new Error('No cards found. Stay on each card for about a second while recording.');
+
+      setPhase('reading');
+      const found: VideoCard[] = [];
+      let empty = 0;
+      for (let i = 0; i < times.length; i += 1) {
+        if (abort.signal.aborted) throw new DOMException('Stopped', 'AbortError');
+        await seekTo(v, times[i]);
+        drawFrame(v, canvas, Math.min(v.width, 2600));
+        const thumb = detailsThumb(canvas);
+        setReading({ done: i, total: times.length, thumb });
+        const read = await readImage(canvas);
+        if (!read.result.card) {
+          empty += 1; // e.g. the phone's Control Centre when stopping the recording
+          continue;
+        }
+        const { stats, needsCheck } = scanToStats(read.result, visages);
+        found.push({
+          id: newId(),
+          t: times[i],
+          thumb: detailsThumb(canvas),
+          scan: read.result,
+          stats,
+          needsCheck,
+          locked: detectLocked(canvas, read.lines, read.width),
+          copyOfPrevious: false,
+          sameAsPrevious: false,
+          seenEarlier: false,
+        });
+        setCards([...found]);
+      }
+      // Same rolls twice. Right after each other: a second copy when the padlocks differ,
+      // otherwise probably the same card twice (e.g. a notification covered it). Later on:
+      // probably seen again. Each can be ticked if it really is another copy.
+      found.forEach((c, i) => {
+        if (!c.stats) return;
+        const prev = found[i - 1];
+        if (prev?.stats && sameStats(prev.stats, c.stats)) {
+          if (prev.locked !== null && c.locked !== null && prev.locked !== c.locked) c.copyOfPrevious = true;
+          else c.sameAsPrevious = true;
+        } else if (found.slice(0, i).some((p) => p.stats && sameStats(p.stats, c.stats!))) c.seenEarlier = true;
+      });
+      // The ink most cards have
+      const votes = new Map<string, number>();
+      for (const c of found) if (c.stats && c.stats.quality === COMPARE_QUALITY) votes.set(normInk(c.stats.ink), (votes.get(normInk(c.stats.ink)) ?? 0) + 1);
+      setInk([...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '');
+      setCards(found);
+      setEmptyFrames(empty);
+      setPhase('review');
+      if (found.length === 0) setError('No cards could be read. Record the Visage screen with a card’s details on the right.');
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setPhase('intro');
+        setError(null);
+      } else {
+        setPhase('intro');
+        setError(
+          err instanceof VideoFormatError
+            ? `${err.message} If it’s an iPhone recording, open this page on that iPhone (Safari plays it), or set Settings → Camera → Formats → Most Compatible and record again.`
+            : err instanceof Error
+              ? err.message
+              : 'Couldn’t read that video.',
+        );
+      }
+    } finally {
+      v?.close();
+      abortRef.current = null;
+    }
+  };
+
+  const skipReason = (c: VideoCard): Skip => {
+    if (!c.stats || c.stats.quality !== COMPARE_QUALITY) return 'not-superior';
+    if (ink && normInk(c.stats.ink) !== ink) return 'other-ink';
+    if (c.sameAsPrevious) return 'repeat';
+    if (c.seenEarlier) return 'seen';
+    return null;
+  };
+  const isIncluded = (c: VideoCard) => (skipReason(c) === 'not-superior' ? false : include[c.id] ?? skipReason(c) === null);
+  const lockOf = (c: VideoCard) => lockOverride[c.id] ?? c.locked ?? false;
+
+  const chosen = cards.filter(isIncluded);
+  const inks = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of cards) if (c.stats && c.stats.quality === COMPARE_QUALITY) set.add(normInk(c.stats.ink));
+    return [...set];
+  }, [cards]);
+
+  const existing = useMemo(() => myCards.map((r) => ({ id: r.id, stats: rowToStats(r), locked: r.is_locked })), [myCards]);
+  const plan = useMemo(
+    () => (ink ? planInkUpdate(existing, chosen.map((c) => ({ stats: c.stats!, locked: lockOf(c) })), ink, mode) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [existing, chosen.map((c) => `${c.id}:${lockOf(c)}`).join(','), ink, mode],
+  );
+  const finalCount = plan ? myCards.length - plan.remove.length + plan.add.length : myCards.length;
+  const inkCfg = ink ? getInkConfig(ink) : null;
+
+  const save = async () => {
+    if (!plan) return;
+    setError(null);
+    if (finalCount > MY_CARDS_LIMIT) {
+      setError(`That would make ${finalCount} cards in My Cards (${MY_CARDS_LIMIT} max). Untick some cards or remove others first.`);
+      return;
+    }
+    try {
+      const { added } = await applyUpdate.mutateAsync(plan);
+      const parts = [`${added} added`];
+      if (plan.kept.length) parts.push(`${plan.kept.length} already saved and kept`);
+      if (plan.remove.length) parts.push(`${plan.remove.length} removed`);
+      if (plan.untouched.length) parts.push(`${plan.untouched.length} not in the video left as they were`);
+      setResult(`${inkCfg?.name ?? 'Ink'} updated: ${parts.join(', ')}.`);
+      setPhase('done');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Couldn’t update My Cards.');
+    }
+  };
+
+  const sendToCompare = () => {
+    const res = addToCompare(chosen.map((c) => ({ source: 'scan' as const, stats: c.stats, needsCheck: c.needsCheck, scan: c.scan })));
+    const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
+    if (res.duplicates) parts.push(`${res.duplicates} already there`);
+    if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
+    setResult(`${parts.join(' · ')}.`);
+    setPhase('done');
+  };
+
+  if (!open) return null;
+
+  const pct = Math.round(progress * 100);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4">
+      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={busy ? undefined : close} />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Update from a video"
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (phase === 'intro') setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f && phase === 'intro') void readVideo(f);
+        }}
+        className="mho-panel-deep relative w-full max-w-3xl max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-4 text-white shadow-2xl"
+      >
+        <div className="flex items-start gap-3">
+          <Film size={22} className="mt-0.5 shrink-0 text-mh-gold-400" />
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-base font-bold">Update from a video</h2>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300/90">
+              <ShieldCheck size={12} /> Read on your device: the video is never uploaded.
+            </p>
+          </div>
+          <button type="button" onClick={close} disabled={busy} className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40" title="Close">
+            <X size={18} />
+          </button>
+        </div>
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept="video/*,.mov,.mp4,.m4v,.webm"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void readVideo(f);
+          }}
+        />
+
+        {phase === 'intro' && (
+          <>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className={cn(
+                'flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors',
+                dragging ? 'border-mh-gold-400 bg-mh-gold-500/10' : 'border-white/20 bg-black/30 hover:border-mh-gold-500/60 hover:bg-black/40',
+              )}
+            >
+              <Upload size={26} className="text-mh-gold-400" />
+              <span className="text-sm font-bold">Choose a screen recording</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">MP4 or MOV, up to {MAX_VIDEO_SECONDS / 60} minutes. You can also drop it here.</span>
+            </button>
+
+            {error && (
+              <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200" data-video-error="">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+              </p>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-[1fr_1.1fr]">
+              <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">How to record</p>
+                <ol className="list-decimal space-y-1.5 pl-4 text-[11px] text-mh-slate-300">
+                  <li>
+                    In the game open <strong className="text-white">Visage</strong> and use <strong className="text-white">Set Filter</strong> to show one ink,
+                    e.g. Ink of Frost.
+                  </li>
+                  <li>
+                    Start a screen recording:
+                    <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-mh-slate-400">
+                      <li>
+                        <strong className="text-mh-slate-200">iPhone / iPad:</strong> Control Centre → Screen Recording.
+                      </li>
+                      <li>
+                        <strong className="text-mh-slate-200">Android:</strong> Quick Settings → Screen recorder (on Samsung also in Game Booster).
+                      </li>
+                    </ul>
+                  </li>
+                  <li>
+                    Tap each card in turn and <strong className="text-white">stay on it for about a second</strong>, until its details on the right stop
+                    changing. Scroll down for the rest.
+                  </li>
+                  <li>Stop the recording and choose it above.</li>
+                </ol>
+                <p className="text-[10px] text-mh-slate-500">
+                  Turn on Do Not Disturb so notifications don’t cover the cards. Record the screen itself: filming it with another phone won’t read well.
+                  If an iPhone video won’t open here, open this page on that iPhone, or set Settings → Camera → Formats → Most Compatible and record
+                  again.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">The screen to record</p>
+                <img
+                  src="/images/scan/scan-example-details.webp"
+                  alt="Example: the Visage screen with a card's details on the right"
+                  loading="lazy"
+                  className="w-full rounded-lg border border-white/10"
+                />
+                <p className="text-[10px] text-mh-slate-500">
+                  Your cards on the left, the chosen card’s name, level and effects on the right. Locked cards (gold padlock) are saved as locked.
+                </p>
+              </div>
+            </div>
+          </>
+        )}
+
+        {(phase === 'finding' || phase === 'reading') && (
+          <div className="flex flex-col items-center gap-3 py-5" data-video-progress="">
+            {phase === 'reading' && reading.thumb && <img src={reading.thumb} alt="" className="max-h-44 rounded-lg border border-white/10" />}
+            <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
+              <Loader2 size={16} className="animate-spin text-mh-gold-400" />
+              {phase === 'finding' ? `Finding the cards… ${pct}%` : `Reading card ${reading.done + 1} of ${reading.total}`}
+            </p>
+            <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-mh-gold-400 transition-all"
+                style={{ width: `${phase === 'finding' ? pct * 0.3 : 30 + (70 * reading.done) / Math.max(1, reading.total)}%` }}
+              />
+            </div>
+            {videoInfo && (
+              <p className="text-[10px] text-mh-slate-500">
+                {videoInfo.name} · {videoInfo.seconds}s{videoInfo.cut ? ` (only the first ${MAX_VIDEO_SECONDS / 60} minutes are read)` : ''}
+                {cards.length > 0 && ` · ${cards.length} card${cards.length === 1 ? '' : 's'} so far`}
+              </p>
+            )}
+            <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
+              Stop
+            </button>
+          </div>
+        )}
+
+        {phase === 'review' && (
+          <div className="space-y-3" data-video-review="">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <p className="text-mh-slate-300">
+                <strong className="text-white">{cards.length}</strong> card{cards.length === 1 ? '' : 's'} found
+                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked
+                {emptyFrames > 0 && <span className="text-mh-slate-500"> · {emptyFrames} pause{emptyFrames === 1 ? '' : 's'} without a card skipped</span>}
+              </p>
+              {inks.length > 0 && (
+                <div className="ml-auto flex items-center gap-1.5" data-video-ink={ink}>
+                  <span className="text-[10px] uppercase tracking-wider text-mh-slate-400">Ink</span>
+                  {inks.map((k) => {
+                    const cfg = getInkConfig(k);
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => {
+                          setInk(k);
+                          setInclude({});
+                        }}
+                        aria-pressed={ink === k}
+                        title={cfg.name}
+                        className={cn(
+                          'flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold',
+                          ink === k ? cn(cfg.bg, cfg.border, cfg.text) : 'border-white/10 bg-white/5 text-mh-slate-400 hover:text-white',
+                        )}
+                      >
+                        <InkIconComponent iconName={cfg.iconName} size={13} />
+                        {cfg.shortName}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {error && (
+              <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+              </p>
+            )}
+
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-video-cards="">
+              {cards.map((c) => {
+                const v = c.stats ? visages.find((x) => x.id === c.stats!.visageId) ?? null : null;
+                const skip = skipReason(c);
+                const on = isIncluded(c);
+                const locked = lockOf(c);
+                return (
+                  <li
+                    key={c.id}
+                    data-video-card={v?.name ?? ''}
+                    data-included={on ? 'true' : 'false'}
+                    data-locked={locked ? 'true' : 'false'}
+                    className={cn('flex gap-2 rounded-xl border p-2', on ? 'border-amber-400/40 bg-amber-500/[0.06]' : 'border-white/10 bg-black/30 opacity-70')}
+                  >
+                    <img src={c.thumb} alt={`What the video showed for ${v?.name ?? 'this card'}`} className="h-28 w-auto shrink-0 rounded-md border border-white/10 object-contain" />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start gap-1.5">
+                        {v && <VisageIcon visage={v} rarity="superior" className="h-8 w-8 shrink-0" />}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold">{v?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card'}</p>
+                          <p className="text-[10px] text-mh-slate-400">
+                            {c.scan.quality !== COMPARE_QUALITY ? c.scan.quality : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0} slot
+                            {(c.stats?.slots.length ?? 0) === 1 ? '' : 's'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setLockOverride((o) => ({ ...o, [c.id]: !locked }))}
+                          title={c.locked === null ? 'Couldn’t see the padlock: tap to set it' : locked ? 'Locked in the game' : 'Not locked'}
+                          aria-label={locked ? 'Locked: tap to unlock' : 'Not locked: tap to lock'}
+                          aria-pressed={locked}
+                          className={cn('shrink-0 rounded-md border p-0.5', locked ? 'border-amber-400/60 bg-amber-500/20' : 'border-white/10 opacity-50 hover:opacity-100')}
+                        >
+                          <img src="/img/ui/lock.png" alt="" className="h-4 w-4 object-contain" />
+                        </button>
+                      </div>
+                      <ul className="space-y-px text-[10px] text-mh-slate-300">
+                        {c.scan.base.map((b, i) => (
+                          <li key={i} className="flex justify-between gap-1">
+                            <span className="truncate">{shortEffect(b.effect)}</span>
+                            <span className="shrink-0 font-mono">
+                              +{b.value}% <span className={b.tier ? 'text-mh-slate-400' : 'text-amber-300'}>T{b.tier ?? '?'}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-wrap gap-1 text-[9px] font-bold">
+                        {c.needsCheck && <span className="rounded border border-amber-500/40 px-1 text-amber-300" title="Compare with the picture">Check</span>}
+                        {skip === 'not-superior' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">Only Superior cards are saved</span>}
+                        {skip === 'other-ink' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">Another ink</span>}
+                        {skip === 'repeat' && (
+                          <span className="rounded border border-white/15 px-1 text-mh-slate-400" title="Same rolls and padlock as the card before it. Tick it if it's another copy.">
+                            Same as the card before
+                          </span>
+                        )}
+                        {skip === 'seen' && <span className="rounded border border-white/15 px-1 text-mh-slate-400" title="Same rolls as a card earlier in the video. Tick it if it's another copy.">Seen earlier</span>}
+                        {c.copyOfPrevious && <span className="rounded border border-sky-500/40 px-1 text-sky-300" title="Same rolls as the card before it">2nd copy</span>}
+                      </div>
+                      {skip !== 'not-superior' && (
+                        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-mh-slate-200">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() => setInclude((m) => ({ ...m, [c.id]: !on }))}
+                            className="accent-amber-400"
+                            aria-label={`Include ${v?.name ?? 'card'}`}
+                          />
+                          Include
+                        </label>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Save */}
+            {user ? (
+              <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2" data-video-save="">
+                <p className="flex items-center gap-1.5 text-xs font-bold">
+                  Update {inkCfg && <InkIconComponent iconName={inkCfg.iconName} size={13} />}
+                  {inkCfg?.name ?? 'this ink'} in My Cards
+                </p>
+                <div className="grid gap-1.5 sm:grid-cols-3">
+                  {(Object.keys(MODE_TEXT) as InkUpdateMode[]).map((m) => (
+                    <label
+                      key={m}
+                      className={cn(
+                        'flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-[11px]',
+                        mode === m ? 'border-amber-400/70 bg-amber-500/10' : 'border-white/10 bg-white/5 hover:border-white/25',
+                      )}
+                    >
+                      <input type="radio" name="video-mode" checked={mode === m} onChange={() => setMode(m)} className="mt-0.5 accent-amber-400" />
+                      <span>
+                        <span className="block font-bold text-white">{MODE_TEXT[m].label}</span>
+                        <span className="text-mh-slate-400">{MODE_TEXT[m].help}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {plan && (
+                  <p className="text-[11px] text-mh-slate-300" data-video-plan="">
+                    Adds <strong className="text-white">{plan.add.length}</strong> · keeps <strong className="text-white">{plan.kept.length}</strong> already
+                    saved (notes and set stay) · removes <strong className={plan.remove.length ? 'text-red-300' : 'text-white'}>{plan.remove.length}</strong>
+                    {plan.untouched.length > 0 && (
+                      <>
+                        {' '}· leaves <strong className="text-white">{plan.untouched.length}</strong> not in the video
+                      </>
+                    )}
+                    <span className="text-mh-slate-500"> · My Cards: {finalCount} / {MY_CARDS_LIMIT}</span>
+                  </p>
+                )}
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button type="button" onClick={sendToCompare} disabled={chosen.length === 0} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40">
+                    <Layers size={13} /> Add to compare list instead
+                  </button>
+                  <button
+                    type="button"
+                    onClick={save}
+                    disabled={!plan || applyUpdate.isPending || (plan.add.length + plan.remove.length + plan.lock.length + plan.unlock.length === 0)}
+                    className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40"
+                  >
+                    {applyUpdate.isPending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Update My Cards
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-3 text-[11px] text-mh-slate-300" data-video-save="">
+                <span className="flex-1">Sign in to keep these in My Cards, or compare them on this device.</span>
+                <button type="button" onClick={() => setLoginOpen(true)} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+                  <LogIn size={13} /> Sign in
+                </button>
+                <button type="button" onClick={sendToCompare} disabled={chosen.length === 0} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40">
+                  <Layers size={13} /> Add {chosen.length} to compare list
+                </button>
+              </div>
+            )}
+
+            <button type="button" onClick={reset} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
+              Choose another video
+            </button>
+          </div>
+        )}
+
+        {phase === 'done' && (
+          <div className="space-y-3 py-2 text-center" data-video-done="">
+            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-200">
+              <Check size={16} /> {result}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link to="/gallery/my-cards" onClick={close} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+                My Cards
+              </Link>
+              <Link to="/gallery/compare" onClick={close} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+                Compare <ArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+    </div>,
+    document.body,
+  );
+}

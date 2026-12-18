@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCAN_FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'visage-scan');
+const VIDEO_FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'visage-video');
 
 // Zenny is shown with a thousands separator (80,000).
 test.use({ locale: 'en-US' });
@@ -274,6 +275,43 @@ test.describe('Gallery', () => {
 
       await page.goto('/gallery/my-cards');
       await expect(page.locator('[data-my-cards-signed-out]')).toBeVisible({ timeout: 30_000 });
+    });
+  });
+
+  test.describe('Visage cards — update from a screen recording', () => {
+    // tests/fixtures/visage-video/frost-sample.webm: an iPhone screen recording of 11 Ink of Frost
+    // cards (made smaller and turned into WebM, which Playwright's Chromium can play).
+    test('finds and reads every card in the video, with the in-game lock, then adds them to the compare list', async ({ page }) => {
+      test.setTimeout(300_000);
+      await page.goto('/gallery/my-cards');
+      await page.getByRole('button', { name: 'Update from a video' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Update from a video' });
+      await dialog.locator('input[type="file"]').setInputFiles(path.join(VIDEO_FIXTURES, 'frost-sample.webm'));
+
+      const review = dialog.locator('[data-video-review]');
+      await test.step('Every card found and read', async () => {
+        await expect(review).toBeVisible({ timeout: 240_000 });
+        await expect(review.locator('[data-video-card]')).toHaveCount(11);
+        await expect(review.locator('[data-video-ink]')).toHaveAttribute('data-video-ink', 'frost');
+        await expect(review.locator('[data-video-card][data-included="true"]')).toHaveCount(11);
+        for (const [name, n] of [['Nergigante', 1], ['Radiant Legiana', 2], ['Gajau', 3], ['Radiant Radobaan', 2], ['Kelbi', 2], ['Raphinos', 1]] as const) {
+          await expect.soft(review.locator(`[data-video-card="${name}"]`), name).toHaveCount(n);
+        }
+      });
+
+      await test.step('The gold padlock is read as locked', async () => {
+        await expect(review.locator('[data-video-card][data-locked="true"]')).toHaveCount(5);
+        await expect(review.locator('[data-video-card="Kelbi"][data-locked="true"]')).toHaveCount(1);
+        await expect(review.locator('[data-video-card="Nergigante"]')).toHaveAttribute('data-locked', 'true');
+      });
+
+      await test.step('Guests add them to the compare list', async () => {
+        await dialog.getByRole('button', { name: 'Add 11 to compare list' }).click();
+        await expect(dialog.locator('[data-video-done]')).toContainText('11 cards added to the compare list');
+        await dialog.getByRole('link', { name: /Compare/ }).click();
+        await expect(page).toHaveURL(/\/gallery\/compare$/);
+        await expect(page.locator('[data-compare-group="Gajau"]')).toContainText('×3', { timeout: 30_000 });
+      });
     });
   });
 

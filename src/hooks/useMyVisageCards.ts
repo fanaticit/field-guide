@@ -154,3 +154,41 @@ export function useDeleteVisageCards() {
     },
   });
 }
+
+/**
+ * Apply a video's update to one ink in one go (database function update_user_visage_cards):
+ * remove, re-lock and add cards; nothing changes if any part fails.
+ */
+export function useApplyInkUpdate() {
+  const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const forgetSaved = useCompareStore((s) => s.forgetSaved);
+  return useMutation({
+    mutationFn: async (plan: { remove: string[]; lock: string[]; unlock: string[]; add: Array<{ stats: CardStats; locked: boolean }> }) => {
+      if (!user) throw new Error('Sign in to save cards.');
+      const { data, error } = await supabase.rpc('update_user_visage_cards', {
+        p_remove: plan.remove,
+        p_lock: plan.lock,
+        p_unlock: plan.unlock,
+        p_insert: plan.add.map(({ stats, locked }) => ({
+          visage_id: stats.visageId,
+          ink_type: stats.ink,
+          level: stats.level,
+          base: stats.base.slice(0, 2),
+          slots: stats.slots.slice(0, 5),
+          is_locked: locked,
+        })),
+      });
+      if (error) {
+        if (/visage_card_limit/.test(error.message)) throw new Error(`That would go over ${MY_CARDS_LIMIT} cards in My Cards. Remove some first.`);
+        if (isMissingTable(error) || /update_user_visage_cards/.test(error.message)) throw new Error('My Cards isn’t set up on the server yet.');
+        throw error;
+      }
+      return { added: Number(data ?? 0), removed: plan.remove };
+    },
+    onSuccess: ({ removed }) => {
+      forgetSaved(removed);
+      return qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
+    },
+  });
+}

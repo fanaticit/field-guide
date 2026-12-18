@@ -65,6 +65,7 @@ import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './Vis
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import VisageResketchSimulator from './VisageResketchSimulator';
+import VisageVideoImport from './VisageVideoImport';
 import { WEIGHT_PRESETS, elementPresetId, elementFromPresetId, elementWeights } from '../../lib/visageWeights';
 import CompareBar from '../../components/visage/CompareBar';
 import { useCompareStore } from '../../store/visageCompareStore';
@@ -312,6 +313,7 @@ export default function VisageCardChecker() {
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showScanModal, setShowScanModal] = useState<boolean>(false);
+  const [showVideoImport, setShowVideoImport] = useState<boolean>(false);
   const [simResetSignal, setSimResetSignal] = useState<number>(0);
   const [flashedSlots, setFlashedSlots] = useState<number[]>([]);
   const [isSimHighlighted, setIsSimHighlighted] = useState<boolean>(false);
@@ -3022,7 +3024,9 @@ export default function VisageCardChecker() {
         onApply={applyScan}
         analyse={analyseScan}
         onOpenCompare={() => navigate('/gallery/compare')}
+        onOpenVideo={() => setShowVideoImport(true)}
       />
+      <VisageVideoImport open={showVideoImport} onClose={() => setShowVideoImport(false)} visages={dbVisages} />
 
       <ExportVisageCardModal
         open={showExportModal}
