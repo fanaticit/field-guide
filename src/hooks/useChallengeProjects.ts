@@ -811,6 +811,8 @@ export interface HuntMonster {
   tiers: string[];
   /** Challenge ids that need this monster */
   challengeIds: string[];
+  /** Inks of the visage cards being hunted from this monster */
+  inks?: string[];
 }
 
 export interface HuntItemPlan {
@@ -886,6 +888,46 @@ export function groupMaterialsByMonster(
       return { ...g, materials, tiers };
     })
     .sort((a, b) => Number(a.monsterId === '__general__') - Number(b.monsterId === '__general__') || b.total - a.total);
+}
+
+/**
+ * Everything to hunt, by monster: weapon / armour parts (from their plans), plus visage cards
+ * (with their ink) and study tasks for that monster. Small monsters can't be hunted on their own,
+ * so they're left out and their parts count as other materials.
+ */
+export function huntTargets(
+  challenges: HunterChallenge[],
+  plans: HuntItemPlan[],
+  monsters: { id: string; name: string; icon?: string | null; tier?: string | null }[],
+): HuntMonster[] {
+  const small = new Set(monsters.filter((m) => m.tier === 'small').map((m) => m.id));
+  const huntable = monsters.filter((m) => !small.has(m.id));
+  const groups = groupMaterialsByMonster(plans, huntable);
+  const byId = new Map(groups.map((g) => [g.monsterId, g]));
+  for (const c of challenges) {
+    const isVisage = Boolean(c.visage_id || c.roll_visage_id) || c.challenge_type === 'visage_set' || c.challenge_type === 'visage_roll';
+    if (!isVisage && c.challenge_type !== 'monster') continue;
+    const mid = c.monster_id;
+    if (!mid || small.has(mid)) continue;
+    let g = byId.get(mid);
+    if (!g) {
+      const m = huntable.find((x) => x.id === mid);
+      if (!m) continue;
+      g = { monsterId: mid, monsterName: m.name, icon: m.icon ?? null, materials: [], total: 0, tiers: [], challengeIds: [] };
+      byId.set(mid, g);
+      groups.push(g);
+    }
+    if (!g.challengeIds.includes(c.id)) g.challengeIds.push(c.id);
+    if (isVisage && c.ink_type) {
+      const ink = c.ink_type.toLowerCase();
+      g.inks = g.inks ?? [];
+      if (!g.inks.includes(ink)) g.inks.push(ink);
+    }
+  }
+  return groups.sort((a, b) =>
+    Number(a.monsterId === '__general__') - Number(b.monsterId === '__general__')
+    || b.challengeIds.length - a.challengeIds.length
+    || b.total - a.total);
 }
 
 /** Upgrade steps for many weapons at once (rarity → materials). */

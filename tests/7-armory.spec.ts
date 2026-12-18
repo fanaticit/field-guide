@@ -8,15 +8,9 @@
 // them there when armour or skills are updated.
 // ─────────────────────────────────────────────────────────────
 import { expect, test } from './support/fixtures';
-import { CLICKED_BUILD, RATHALOS_R10, RATHALOS_R8, RULE_BUILDS, SPREAD_BUILDS } from './support/armour-builds';
-import { expectBuild, openBuild, pickRarity, readBuild, readRarityTable } from './support/armour-page';
+import { type ArmourBuild, CLICKED_BUILD, RATHALOS_R10, RATHALOS_R8, RULE_BUILDS, SPREAD_BUILDS, STATS_CASES } from './support/armour-builds';
+import { addSkill, expectBuild, openBuild, pickRarity, readBuild, readRarityTable, readStats } from './support/armour-page';
 
-/** Add a wanted skill with the skill search (top result). */
-async function addSkill(page: import('@playwright/test').Page, name: string) {
-  const box = page.getByRole('combobox').first();
-  await box.fill(name);
-  await page.getByRole('listbox').getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
-}
 
 // The build panel is the sidebar on wide screens.
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -43,6 +37,78 @@ test.describe('Armory', () => {
         }
       });
     }
+  });
+
+  test.describe('Armour — what the build gives (stat totals)', () => {
+    for (const c of STATS_CASES) {
+      test(c.title, async ({ page }) => {
+        await openBuild(page, { ...c.build, key: c.title, title: c.title } as ArmourBuild);
+        await expect.poll(() => readStats(page), { message: 'Stat tiles { always, upTo }', timeout: 15_000 }).toEqual(c.stats);
+      });
+    }
+
+    test('Tapping a stat shows the skills behind it and their conditions (Rathalos Set II at R10)', async ({ page }) => {
+      await openBuild(page, RATHALOS_R10);
+      await page.locator('[data-stat="affinity"]').click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText('What your build gives');
+      // Conditional parts name the skill, its level and when it works
+      await expect(dialog).toContainText('Weakspot Exploit');
+      await expect(dialog).toContainText('When hitting weak points');
+      await expect(dialog).toContainText('Wrecker');
+      await expect(dialog).toContainText('Great Sword');
+      await expect(dialog).toContainText('Against Radiant monsters');
+      // Always-on parts are marked as such
+      await expect(dialog.getByText('Fire Damage Up').first()).toBeVisible();
+      await dialog.getByRole('button', { name: 'Close' }).click();
+      await expect(dialog).toBeHidden();
+    });
+  });
+
+  test.describe('Armour — set bonus skills', () => {
+    test('A skill that comes from a set bonus finds that set (Sturdy Guard → Black Diablos Set VI)', async ({ page }) => {
+      await page.goto('/armory/armour');
+      await pickRarity(page, 14);
+      await addSkill(page, 'Sturdy Guard');
+      await page.getByPlaceholder('Find a set or monster…').fill('Black Diablos');
+      // Radiant Black Diablos has it on the Helm; Black Diablos only gives it as a 2-piece bonus
+      await expect(page.getByText('Black Diablos Set VI', { exact: true })).toBeVisible();
+      await expect(page.getByText('Radiant Black Diablos Set VI', { exact: true })).toBeVisible();
+    });
+
+    test('The skill search labels skills that only come from a set bonus (Desperation)', async ({ page }) => {
+      await page.goto('/armory/armour');
+      await page.getByRole('combobox').first().fill('Desperation');
+      await expect(page.getByRole('listbox').getByRole('button', { name: /^Desperation/ })).toContainText('set bonus');
+    });
+  });
+
+  test.describe('Armour — Auto Build stat comparisons', () => {
+    test('Shows what changes compared with the build you had before', async ({ page }) => {
+      await openBuild(page, RATHALOS_R10);
+      await addSkill(page, 'Insight');
+      await page.getByRole('button', { name: 'Auto Build' }).click();
+      const before = page.locator('div', { hasText: /^Compared with your build before/ }).last();
+      await expect(before).toBeVisible();
+      // Rathalos has no always-on affinity; an Insight build does
+      await expect(before.getByText(/^Affinity/)).toBeVisible();
+    });
+
+    test('Option B and C show their stat differences from option A (Blessing > Insight at R10)', async ({ page }) => {
+      await page.goto('/armory/armour');
+      await pickRarity(page, 10);
+      await addSkill(page, 'Blessing');
+      await addSkill(page, 'Insight');
+      await page.getByRole('button', { name: 'Auto Build' }).click();
+      const tabs = page.getByRole('tablist', { name: 'Auto Build options' });
+      await expect(tabs.getByRole('tab')).not.toHaveCount(0);
+      await tabs.getByRole('tab', { name: /Option B/ }).click();
+      const compare = page.locator('div', { hasText: /^Compared with option A/ }).last();
+      await expect(compare).toBeVisible();
+      // Lists the swapped slot, then either stat chips or "Same stats"
+      await expect(compare).toContainText(/Helm|Chest|Arms|Coil|Greaves/);
+      await expect(compare.getByText(/Same stats\.|Affinity|Damage|Defence|Health|damage/).first()).toBeVisible();
+    });
   });
 
   test.describe('Armour — using the page', () => {

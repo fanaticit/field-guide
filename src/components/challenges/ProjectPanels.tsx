@@ -7,6 +7,8 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MonsterIconStrip, HuntViewToggle } from './MonsterIconStrip';
+import { getInkConfig } from '../../data/schemas/visage';
+import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { useHuntIconsPreference } from './huntView';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
@@ -485,7 +487,13 @@ export function ProjectHuntList({
   selectedIds,
   onSelect,
   nameOf,
+  description = "Every part the weapon and armour still need to reach this project's targets, and the visage cards to find. Tap a monster to see the items that need it.",
+  emptyText = 'Everything in this project that needs hunting has reached its target.',
 }: {
+  /** Shown under the title */
+  description?: string;
+  /** Shown when there's nothing to hunt */
+  emptyText?: string;
   monsters: HuntMonster[];
   huntLevels: Map<string, Map<number, HuntLevel>>;
   /** Challenge ids of the selected monster, if any */
@@ -522,11 +530,20 @@ export function ProjectHuntList({
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-bold text-white">{m.monsterName}</span>
                       <span className="block truncate text-[10px] text-sky-500">
-                        {m.total} part{m.total === 1 ? '' : 's'} · {m.challengeIds.length} item{m.challengeIds.length === 1 ? '' : 's'}
+                        {m.total > 0 && `${m.total} part${m.total === 1 ? '' : 's'} · `}{m.challengeIds.length} item{m.challengeIds.length === 1 ? '' : 's'}
                       </span>
                     </span>
-                    {!general && m.tiers.length > 0 && (
-                      <span className="flex shrink-0 gap-0.5">
+                    {!general && ((m.inks?.length ?? 0) > 0 || m.tiers.length > 0) && (
+                      <span className="flex shrink-0 items-center gap-0.5">
+                        {/* Visage cards to find on this monster: their ink, before the part tiers */}
+                        {m.inks?.map((ink) => {
+                          const cfg = getInkConfig(ink);
+                          return (
+                            <span key={ink} title={`Visage card: ${cfg.shortName}`} className={cn('flex h-4 w-4 items-center justify-center rounded border', cfg.bg, cfg.border, cfg.text)}>
+                              <InkIconComponent iconName={cfg.iconName} size={10} />
+                            </span>
+                          );
+                        })}
                         {m.tiers.map((t) => (
                           <span key={t} title={tierHint(levels?.get(tierNumber(t) ?? 0), t)} className="rounded border border-yellow-500/30 bg-yellow-500/15 px-1 text-[9px] font-bold text-yellow-300">
                             {t}
@@ -552,6 +569,19 @@ export function ProjectHuntList({
                       <ul className="space-y-0.5 text-[10px] text-sky-300">
                         {m.tiers.map((t) => <li key={t}>{tierHint(levels?.get(tierNumber(t) ?? 0), t)}</li>)}
                       </ul>
+                    )}
+                    {(m.inks?.length ?? 0) > 0 && (
+                      <p className="flex flex-wrap items-center gap-1 text-[10px] text-sky-300">
+                        Visage cards:
+                        {m.inks!.map((ink) => {
+                          const cfg = getInkConfig(ink);
+                          return (
+                            <span key={ink} className={cn('inline-flex items-center gap-0.5 rounded border px-1', cfg.bg, cfg.border, cfg.text)}>
+                              <InkIconComponent iconName={cfg.iconName} size={9} /> {cfg.shortName}
+                            </span>
+                          );
+                        })}
+                      </p>
                     )}
                     <div className="flex flex-wrap gap-1">
                       {m.materials.map((mat) => (
@@ -582,14 +612,14 @@ export function ProjectHuntList({
           <span className="text-xs text-[var(--theme-accent)]">❖</span>
           <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Monsters to Hunt</h2>
           {monsters.length > 0 && (
-            <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-400">
+            <span className="ml-auto whitespace-nowrap rounded-full bg-sky-800 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-400">
               {monsters.filter((m) => m.monsterId !== '__general__').length} monsters
             </span>
           )}
           {monsters.length > 0 && <HuntViewToggle icons={iconsOnWide} onChange={setIconsOnWide} />}
         </div>
         <p className="mt-1 text-[10px] text-sky-500">
-          Every part the weapon and armour still need to reach this project's targets. Tap a monster to see the items that need it.
+          {description}
         </p>
       </div>
 
@@ -597,7 +627,7 @@ export function ProjectHuntList({
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
           <Crosshair size={28} className="mx-auto mb-2 text-sky-700" />
           <p className="text-xs font-semibold text-sky-400">Nothing left to hunt</p>
-          <p className="mt-1 text-[10px] text-sky-600">The weapon and armour in this project have reached their targets.</p>
+          <p className="mt-1 text-[10px] text-sky-600">{emptyText}</p>
         </div>
       ) : (
         <>

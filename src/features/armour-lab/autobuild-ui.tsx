@@ -7,9 +7,11 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, RotateCcw, Sparkles, Undo2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { autoBuild, changedSlots, type AutoBuildOutcome, type AutoGoal } from './autobuild';
-import { armourCap, diffBuilds, slotLabel, type LabBuild, type LabData, type LabSlot } from './logic';
+import { armourCap, computeBuild, diffBuilds, slotLabel, type LabBuild, type LabData, type LabSlot } from './logic';
 import type { LabPage } from './page-kit';
 import type { FocusWeapon } from './weapon-focus';
+import { StatDiff, useStatsCalculator } from './build-stats';
+import { diffStats, formatStat } from './stats';
 
 interface AutoRun {
   sig: string;
@@ -91,6 +93,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
   onFreeSlot: (slot: LabSlot) => void;
 }) {
   const run = auto.run;
+  const statsOf = useStatsCalculator(data);
   if (!run) return null;
   const { outcome } = run;
   const options = outcome.options;
@@ -140,6 +143,13 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
             <div role="tablist" aria-label="Auto Build options" className="mb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
               {options.map((o, i) => {
                 const vsA = i === 0 ? null : changedSlots(options[0].build, o.build);
+                // Biggest stat changes against option A, e.g. "Damage ~+4% · Defence −10"
+                const statChange =
+                  i === 0
+                    ? []
+                    : diffStats(statsOf(options[0].result), statsOf(o.result))
+                        .sort((x, y) => Math.abs(y.upTo) + Math.abs(y.always) - (Math.abs(x.upTo) + Math.abs(x.always)))
+                        .slice(0, 2);
                 return (
                   <button
                     key={i}
@@ -163,15 +173,30 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
                           : 'Recommended'
                         : `Swaps ${vsA.map(slotLabel).join(', ')}`}
                     </span>
+                    {statChange.length > 0 && (
+                      <span className="block truncate text-[10px] font-semibold">
+                        {statChange.map((d) => {
+                          const v = d.always !== 0 ? d.always : d.upTo;
+                          return (
+                            <span key={d.def.id} className={cn('mr-1.5', v > 0 ? 'text-emerald-300' : 'text-rose-300')}>
+                              {d.def.label} {d.always === 0 ? '~' : ''}
+                              {formatStat(d.def, v)}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           )}
 
-          {run.picked > 0 && <OptionDifference data={data} a={options[0]} b={option} />}
+          {run.picked > 0 && <OptionDifference data={data} a={options[0]} b={option} statsOf={statsOf} />}
 
           <GoalSummary data={data} outcome={outcome} reached={option.reached} myRarity={myRarity} name={name} />
+
+          <BeforeAfter data={data} previous={run.previous} option={option} myRarity={myRarity} statsOf={statsOf} />
 
           {option.freeSlots.length > 0 && (
             <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-emerald-100">
@@ -200,7 +225,27 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
 }
 
 /** What option B/C changes compared with option A */
-function OptionDifference({ data, a, b }: { data: LabData; a: AutoBuildOutcome['options'][number]; b: AutoBuildOutcome['options'][number] }) {
+type StatsOf = ReturnType<typeof useStatsCalculator>;
+
+/** What the picked option changes compared with the build before Auto Build ran */
+function BeforeAfter({ data, previous, option, myRarity, statsOf }: {
+  data: LabData;
+  previous: LabBuild;
+  option: AutoBuildOutcome['options'][number];
+  myRarity: number;
+  statsOf: StatsOf;
+}) {
+  const before = useMemo(() => computeBuild(data, previous, myRarity), [data, previous, myRarity]);
+  if (before.pieceCount === 0 || changedSlots(previous, option.build).length === 0) return null;
+  return (
+    <div className="mt-1.5 rounded-lg border border-mh-slate-800 bg-mh-slate-950/50 px-2 py-1.5">
+      <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-500">Compared with your build before</p>
+      <StatDiff from={statsOf(before)} to={statsOf(option.result)} />
+    </div>
+  );
+}
+
+function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuildOutcome['options'][number]; b: AutoBuildOutcome['options'][number]; statsOf: StatsOf }) {
   const slots = changedSlots(a.build, b.build);
   const d = diffBuilds(a.result, b.result);
   const setOf = (build: LabBuild, slot: LabSlot) => {
@@ -228,6 +273,7 @@ function OptionDifference({ data, a, b }: { data: LabData; a: AutoBuildOutcome['
           {d.defence !== 0 && <span className={d.defence > 0 ? 'text-emerald-300' : 'text-rose-300'}>Defence {d.defence > 0 ? '+' : ''}{d.defence}</span>}
         </p>
       )}
+      <StatDiff from={statsOf(a.result)} to={statsOf(b.result)} className="mt-1" />
     </div>
   );
 }

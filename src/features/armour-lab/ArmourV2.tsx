@@ -29,6 +29,7 @@ import { BuildActions, BuildSkillsList, LockedWarning, RarityOutlook, SetBonusLi
 import { LabLoading, LabNotices, LabOverlays, useLabPage, type LabPage } from './page-kit';
 import { ExportArmourImage } from './export';
 import { AddSetToChallenges } from './challenges';
+import { BuildStats, TopStats } from './build-stats';
 import { AutoBuildButton, AutoBuildResults, useAutoBuild } from './autobuild-ui';
 import { WeaponFocusMenu, useFocusWeapons, useSelectedFocus } from './weapon-focus';
 import {
@@ -238,9 +239,12 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
             {result.pieceCount}/5 pieces at <RarityBadge rarity={myRarity} /> · tap a piece for details
           </p>
         </div>
-        <p className="flex items-center gap-1 font-mono text-sm font-bold text-mh-slate-200" title="Total defence">
-          <Shield size={13} className="text-mh-gold-400" /> {result.defence}
-        </p>
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          <TopStats data={data} result={result} />
+          <p className="flex items-center gap-1 font-mono text-sm font-bold text-mh-slate-200" title="Total defence">
+            <img src="/img/ui/AttributeIcon_DefenseBonus.png" alt="" className="pointer-events-none h-6 w-6 shrink-0 object-contain" style={{ margin: -5.5 }} /> {result.defence}
+          </p>
+        </div>
       </header>
 
       <BuildRow data={data} build={store.build} myRarity={myRarity} onSlot={onSlot} onRemove={store.unequip} active={focusSlot} />
@@ -267,6 +271,7 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
               ))}
             </p>
           )}
+          <BuildStats data={data} result={result} pieceDefence={result.defence} />
           <section>
             <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">Skills ({result.skills.length})</h3>
             <BuildSkillsList data={data} result={result} wanted={wanted} changedKeys={lab.change?.keys} />

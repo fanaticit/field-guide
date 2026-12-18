@@ -129,3 +129,24 @@ export async function pickRarity(page: Page, rarity: number): Promise<void> {
   const group = page.getByRole('radiogroup', { name: 'Armour rarity' });
   await group.getByRole('radio', { name: String(rarity), exact: true }).click();
 }
+
+/** "What you get" tiles: stat id → { always, upTo } (needs the skill_effects table). */
+export async function readStats(page: Page): Promise<Record<string, { always: number; upTo: number }>> {
+  const section = panel(page).getByTestId('build-stats');
+  await expect(section, '"What you get" section (is the skill_effects table imported?)').toBeVisible({ timeout: 30_000 });
+  return section.evaluate((el) =>
+    Object.fromEntries(
+      [...el.querySelectorAll<HTMLElement>('[data-stat]')].map((b) => [
+        b.dataset.stat!,
+        { always: Number(b.dataset.always), upTo: Number(b.dataset.upto) },
+      ]),
+    ),
+  );
+}
+
+/** Add a wanted skill with the skill search (top result). */
+export async function addSkill(page: Page, name: string): Promise<void> {
+  const box = page.getByRole('combobox').first();
+  await box.fill(name);
+  await page.getByRole('listbox').getByRole('button', { name: new RegExp(`^${name}`) }).first().click();
+}
