@@ -354,9 +354,10 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
 
   const study = getMonsterStudy(monster.id);
   // Investigation Journey: how this monster is unlocked, and which steps need its studies
-  const unlockStep = stepUnlocking(journey, monster.id);
-  const studyNeeds = stepsNeedingStudiesOf(journey, monster.id);
-  const onJourney = isJourneyMonster(journey, monster.id);
+  const visibleJourney = journey.filter((s) => Boolean(profile?.show_spoilers) || !s.is_spoiler);
+  const unlockStep = stepUnlocking(visibleJourney, monster.id);
+  const studyNeeds = stepsNeedingStudiesOf(visibleJourney, monster.id);
+  const onJourney = isJourneyMonster(visibleJourney, monster.id);
   const requiredStudies = unlockStep?.studies_monster_id ? monsterStudyCount(studyMap[unlockStep.studies_monster_id]) : 0;
   const requiredIcon = unlockStep?.studies_monster_id ? monsterIcons?.get(unlockStep.studies_monster_id) : null;
   const tierCfg = TIER_CONFIG[monster.tier] ?? { label: monster.tier, cls: 'rarity-1' };
@@ -651,6 +652,14 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                     {monster.is_radiant && (
                       <span className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                         Radiant
+                      </span>
+                    )}
+                    {(monster.is_spoiler || monster.status === 'not_in_game') && (
+                      <span
+                        className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300"
+                        title={monster.status_reason || '***Spoiler***'}
+                      >
+                        Spoiler · Coming
                       </span>
                     )}
                   </div>

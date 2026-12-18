@@ -507,3 +507,39 @@ export const CLICKED_BUILD: ArmourBuild & { clicks: { search: string; buttons: s
     change: null,
   },
 };
+
+// ── Stat totals ("What you get") ─────────────────────────────
+// Worked out on 2026-12-18 from public.skill_effects (generated from the
+// game export by scripts/build_skill_effects_sql.py). always = always on;
+// upTo = with every condition met. Stats not listed must not appear.
+
+export interface StatsCase {
+  title: string;
+  build: Pick<ArmourBuild, 'pieces' | 'overrides' | 'rarity'> & { expected: Pick<ArmourExpected, 'pieces'> };
+  stats: Record<string, { always: number; upTo: number }>;
+}
+
+export const RADIANT_BLACK_DIABLOS = ['212011801', '212011802', '212011803', '212011804', '212011805'];
+
+export const STATS_CASES: StatsCase[] = [
+  {
+    title: 'Rathalos Set II at R10: conditional damage, fire and Radiant bonus',
+    build: { pieces: RATHALOS, overrides: [], rarity: 10, expected: { pieces: 5 } },
+    stats: {
+      affinity: { always: 0, upTo: 8 }, // Weakspot Exploit Lv2, weak points only
+      damage: { always: 0, upTo: 16 }, // Wrecker Lv4, Great Sword after a stagger
+      fire: { always: 12, upTo: 30 }, // Fire Damage Up Lv4: +12%, +30% in total vs Radiant
+      elemAttack: { always: 0, upTo: 25 }, // Wrecker Lv4
+    },
+  },
+  {
+    title: 'Radiant Black Diablos Set VI at R14: Radiant Power Surge health cost, Desperation',
+    build: { pieces: RADIANT_BLACK_DIABLOS, overrides: [], rarity: 14, expected: { pieces: 5 } },
+    stats: {
+      affinity: { always: 10, upTo: 10 }, // Insight Lv5
+      damage: { always: 9, upTo: 44 }, // Radiant Power Surge 9 always; Desperation 23 + Offensive Defense 12
+      healthPct: { always: -60, upTo: -60 }, // Radiant Power Surge Lv3: −60% on purpose, keeps you under low-health skill limits
+      defence: { always: 0, upTo: 50 }, // Desperation, below 61 health
+    },
+  },
+];

@@ -17,6 +17,9 @@ export interface DBMonster {
   is_radiant: boolean;
   games?: string[];
   is_active: boolean;
+  is_spoiler?: boolean;
+  status?: 'in_game' | 'not_in_game';
+  status_reason?: string | null;
   icon: string | null;
   sketch?: string | null;
   sort_order: number | null;
@@ -34,6 +37,7 @@ export interface MonsterFilters {
   species?: string;
   isActive?: boolean | null;
   game?: string;
+  showSpoilers?: boolean;
 }
 
 export const MONSTERS_KEY = 'admin-monsters';
@@ -45,7 +49,7 @@ export const DEFAULT_MONSTER_ICON = '/images/monsters/MonsterIcon_Unknow.png';
 
 export function useAdminMonsters(filters: MonsterFilters = {}) {
   return useQuery({
-    queryKey: [MONSTERS_KEY, filters.tier, filters.species, filters.search, filters.isActive],
+    queryKey: [MONSTERS_KEY, filters.tier, filters.species, filters.search, filters.isActive, filters.showSpoilers],
     queryFn: async () => {
       let q = supabase
         .from('monsters')
@@ -64,12 +68,18 @@ export function useAdminMonsters(filters: MonsterFilters = {}) {
       if (filters.isActive !== null && filters.isActive !== undefined) {
         q = q.eq('is_active', filters.isActive);
       }
+      if (filters.showSpoilers === false) {
+        q = q.eq('is_spoiler', false);
+      }
 
       const { data, error } = await q;
       if (error) throw error;
       const list = (data as DBMonster[]) ?? [];
       return list.map((m) => ({
         ...m,
+        is_spoiler: Boolean(m.is_spoiler),
+        status: m.status || 'in_game',
+        status_reason: m.status_reason ?? null,
         icon: m.icon || DEFAULT_MONSTER_ICON,
         sort_order: m.sort_order ?? m.sort_orders?.['mho'] ?? null,
       }));
@@ -102,19 +112,27 @@ export function useBaseMonsters() {
  * Used by the Monster Guide page so MHO reflects the admin
  * roster and ordering set in the admin panel.
  */
-export function usePublicMonsters(game: string = 'mho') {
+export function usePublicMonsters(game: string = 'mho', options: { showSpoilers?: boolean } = {}) {
+  const showSpoilers = Boolean(options.showSpoilers);
   return useQuery({
-    queryKey: ['public-monsters', game],
+    queryKey: ['public-monsters', game, showSpoilers],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let q = supabase
         .from('monsters')
         .select('*')
         .eq('is_active', true)
         .order('name', { ascending: true });
+      if (!showSpoilers) {
+        q = q.eq('is_spoiler', false);
+      }
+      const { data, error } = await q;
       if (error) throw error;
 
       const monsters = ((data as DBMonster[]) ?? []).map((m) => ({
         ...m,
+        is_spoiler: Boolean(m.is_spoiler),
+        status: m.status || 'in_game',
+        status_reason: m.status_reason ?? null,
         icon: m.icon || DEFAULT_MONSTER_ICON,
         sort_order: m.sort_order ?? m.sort_orders?.[game] ?? m.sort_orders?.['mho'] ?? null,
       }));

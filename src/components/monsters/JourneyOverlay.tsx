@@ -96,7 +96,11 @@ export function JourneyBar({
           'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold',
           spoilers ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-mh-slate-700 bg-mh-slate-900 text-mh-slate-400',
         )}
-        title={spoilers ? 'Monsters you have not unlocked yet are shown on the journey' : 'Only the monsters you have unlocked are shown on the journey'}
+        title={
+          spoilers
+            ? 'Unreleased spoiler monsters and locked journey unlocks are shown'
+            : 'Unreleased spoiler monsters and locked journey unlocks are hidden — change in Profile & Settings'
+        }
       >
         {spoilers ? <Eye size={11} /> : <EyeOff size={11} />}
         Spoilers {spoilers ? 'on' : 'off'}

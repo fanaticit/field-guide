@@ -38,6 +38,8 @@ export interface LabSkill {
   icon: string | null;
   /** Description of each level (1-based) */
   descByLevel: Record<number, string | null>;
+  /** The skills-table row id of each level (for skill_effects) */
+  rowIdByLevel?: Record<number, string>;
   skill_description?: string | null;
   active?: string | null;
   trigger?: string | null;
@@ -207,6 +209,7 @@ export function buildLabData(input: BuildLabDataInput): LabData {
         maxLevel: Math.max(1, base.max_levels),
         icon: base.icon,
         descByLevel: {},
+        rowIdByLevel: {},
         skill_description: base.skill_description ?? null,
         active: base.active ?? null,
         trigger: base.trigger ?? null,
@@ -223,6 +226,7 @@ export function buildLabData(input: BuildLabDataInput): LabData {
     if (!skill.conditions && s.conditions) skill.conditions = s.conditions;
     if (skill.duration_s == null && s.duration_s != null) skill.duration_s = s.duration_s;
     skill.descByLevel[s.level] = cleanGameText(s.description);
+    skill.rowIdByLevel![s.level] = s.id;
     skill.maxLevel = Math.max(skill.maxLevel, s.level);
     rowToSkill.set(s.id, { key: base.id, level: s.level });
   }

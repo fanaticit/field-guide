@@ -347,7 +347,7 @@ const bool = (v: unknown): boolean => v === true || v === 'true';
 
 /** Public visibility rules — mirror the logged-out view of the site. */
 const IS_PUBLIC: Record<string, (r: Row) => boolean> = {
-  monsters: (r) => bool(r.is_active),
+  monsters: (r) => bool(r.is_active) && !bool(r.is_spoiler),
   weapons: (r) => bool(r.is_active) && !bool(r.is_spoiler),
   adventurers: (r) => bool(r.is_active) && !bool(r.is_spoiler) && !bool(r.is_debug),
   buddies: (r) => bool(r.is_active) && !bool(r.is_spoiler) && !bool(r.is_debug),
@@ -358,7 +358,7 @@ const IS_PUBLIC: Record<string, (r: Row) => boolean> = {
 
 /** Server-side filters matching IS_PUBLIC, so less data crosses the wire. */
 const PUBLIC_FILTERS: Record<string, [string, unknown][]> = {
-  monsters: [['is_active', true]],
+  monsters: [['is_active', true], ['is_spoiler', false]],
   weapons: [['is_active', true], ['is_spoiler', false]],
   adventurers: [['is_active', true], ['is_spoiler', false]],
   buddies: [['is_active', true], ['is_spoiler', false]],
@@ -1092,6 +1092,7 @@ export class PublicDataSource {
       };
     };
     const steps = rows
+      .filter((r) => !bool(r.is_spoiler))
       .map((r): JourneyPageStep => {
         const text = str(r.what_unlocking_does);
         return {

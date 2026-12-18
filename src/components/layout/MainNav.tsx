@@ -347,15 +347,6 @@ export default function MainNav() {
   const DEFAULT_SPILL_ORDER = [
     'armory-armour',
     'gallery-check',
-    'challenges-weapons',
-    'challenges-monsters',
-    'gallery-collection',
-    'challenges-buddies',
-    'gallery-builder',
-    'armory-planner',
-    'challenges-adventurers',
-    'home-updates',
-    'gallery-my-cards',
   ];
 
   const isArmourActive = pathname.startsWith('/armory/armour');

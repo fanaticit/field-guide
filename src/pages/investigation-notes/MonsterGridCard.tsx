@@ -481,6 +481,14 @@ export default function MonsterGridCard({
         {monster.name}
       </span>
 
+      {(monster.is_spoiler || monster.status === 'not_in_game') && (
+        <span
+          className="mt-0.5 rounded bg-amber-500/20 border border-amber-500/40 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-amber-300"
+          title={monster.status_reason || '***Spoiler***'}
+        >
+          Coming
+        </span>
+      )}
       {monster.is_variant && (
         <span className="mt-0.5 rounded bg-purple-500/20 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-purple-300">
           Variant

@@ -85,6 +85,7 @@ import {
   projectProgress,
   materialsToTarget,
   groupMaterialsByMonster,
+  huntTargets,
   tierNumber,
   challengesRemovedOnClose,
   type ChallengeProject,
@@ -94,10 +95,9 @@ import {
   type UpgradeStep,
 } from '../hooks/useChallengeProjects';
 import { LevelStepper } from '../components/challenges/LevelStepper';
-import { MonsterIconStrip, HuntViewToggle } from '../components/challenges/MonsterIconStrip';
+import { MonsterIconStrip } from '../components/challenges/MonsterIconStrip';
 // Item pop-ups opened from "Details" (loaded the first time one is opened)
 const ChallengeDetails = lazy(() => import('../components/challenges/ChallengeDetails'));
-import { useHuntIconsPreference } from '../components/challenges/huntView';
 import {
   ProjectSwitcher,
   ProjectOverview,
@@ -968,9 +968,11 @@ interface HuntingTargetsPanelProps {
   weaponUpgradesMap?: Map<string, Map<number, GearMaterialRequirement[]>>;
   /** Show the icon grid on wide screens too (narrow screens always use it) */
   iconsOnWide?: boolean;
+  /** Only the planned activities / missing materials lists (the monsters are in Monsters to Hunt) */
+  notesOnly?: boolean;
 }
 
-function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, weaponsMap, armourUpgradesMap, weaponUpgradesMap, iconsOnWide = false }: HuntingTargetsPanelProps) {
+function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, weaponsMap, armourUpgradesMap, weaponUpgradesMap, iconsOnWide = false, notesOnly = false }: HuntingTargetsPanelProps) {
   const [expandedMonster, setExpandedMonster] = useState<string | null>(null);
   const selectedMonster = selection?.kind === 'monster' ? selection.value : null;
   const selectedActivity = selection?.kind === 'activity' ? selection.value : null;
@@ -1030,7 +1032,9 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
     return Array.from(materialCounts.entries()).sort((a, b) => b[1] - a[1]);
   }, [monsterGroups]);
 
-  if (monsterGroups.size === 0) {
+  // Notes only: the planned activities / missing materials you wrote down, in their own small panel
+  if (notesOnly && sortedActivities.length === 0 && sortedMaterials.length === 0) return null;
+  if (!notesOnly && monsterGroups.size === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-8 text-center">
         <Crosshair size={32} className="text-sky-700 mx-auto mb-3" />
@@ -1217,7 +1221,8 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
   const expandedEntry = sortedMonsters.find(([id]) => id === expandedMonster);
 
   return (
-    <div className="space-y-4">
+    <div className={cn('space-y-4', notesOnly && 'mho-panel-deep p-3 [&>div:first-of-type]:pt-0')}>
+      {!notesOnly && (<>
       {/* Narrow layout (panel above the list): monster icons with task counts; tap one for its details */}
       <div className={cn('space-y-2', !iconsOnWide && 'lg:hidden')}>
         <MonsterIconStrip
@@ -1238,6 +1243,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
       <div className={cn('hidden space-y-2', !iconsOnWide && 'lg:block')}>
         {sortedMonsters.map(renderMonster)}
       </div>
+      </>)}
 
       {/* Activities list */}
       {sortedActivities.length > 0 && (
@@ -1484,20 +1490,26 @@ export default function HunterChallenges() {
     }
     return map;
   }, [armourUpgrades]);
+  // Category tab (All / Weapons / Armour / …); the hunt list below follows it
+  const [category, setCategory]       = useState<CategoryFilter>('all');
+
+  // Parts each weapon / armour challenge still needs to reach its goal (the project's target in a project)
   const projectPlans = useMemo(() => {
     const plans = new Map<string, HuntItemPlan>();
-    if (!activeProject) return plans;
     for (const c of challenges) {
       const steps = c.weapon_id ? weaponSteps?.get(c.weapon_id) : c.armour_piece_id ? armourSteps.get(c.armour_piece_id) : undefined;
       const plan = materialsToTarget(c, c.max_rarity, steps);
       if (plan) plans.set(c.id, plan);
     }
     return plans;
-  }, [activeProject, challenges, weaponSteps, armourSteps]);
-  const huntMonsters = useMemo(
-    () => groupMaterialsByMonster([...projectPlans.values()], monsters),
-    [projectPlans, monsters],
-  );
+  }, [challenges, weaponSteps, armourSteps]);
+  // Monsters to hunt for what's still open in the current view and category tab:
+  // weapon / armour parts, visage cards (with their ink) and study tasks; no small monsters
+  const huntMonsters = useMemo(() => {
+    const open = challenges.filter((c) => isOpen(c) && isHuntItem(c) && matchesCategory(c, category));
+    const plans = open.map((c) => projectPlans.get(c.id)).filter((x): x is HuntItemPlan => Boolean(x));
+    return huntTargets(open, plans, monsters);
+  }, [challenges, category, projectPlans, monsters]);
   // Monsters that drop the parts each card's next step needs (so cards can show where to hunt)
   const nextStepMonsterIds = useMemo(() => {
     const ids = new Set<string>();
@@ -1602,7 +1614,6 @@ export default function HunterChallenges() {
     [activeProject, projects, challengesById],
   );
 
-  const [category, setCategory]       = useState<CategoryFilter>('all');
   const [showCollected, setShowCollected] = useState(false);
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
@@ -1823,8 +1834,6 @@ export default function HunterChallenges() {
   };
 
   const setChallengeLevel = useSetChallengeLevel();
-  // Hunting Targets as icons on wide screens too (remembered on this device)
-  const [huntIcons, setHuntIcons] = useHuntIconsPreference();
 
 
   // Removing asks first: it only removes the challenge, never the item from the hunter's account
@@ -1992,7 +2001,7 @@ export default function HunterChallenges() {
         <div className="flex flex-col lg:flex-row gap-5 items-start">
           {/* ── LEFT: Monsters to hunt + Recruitment list, then the project's items ── */}
           <div className="w-full lg:w-[280px] xl:w-[320px] shrink-0 space-y-4">
-            {activeProject && showHuntSection && (
+            {showHuntSection && (
               <ProjectHuntList
                 monsters={huntMonsters}
                 huntLevels={huntLevels ?? new Map()}
@@ -2002,34 +2011,24 @@ export default function HunterChallenges() {
                   const c = challenges.find((x) => x.id === id);
                   return c ? getChallengeDisplayName(c, weaponsMap) : 'Item';
                 }}
+                {...(activeProject ? {} : {
+                  description: 'Every part your weapons and armour still need, the visage cards you\'re looking for and your study tasks, by monster. Tap a monster to see what needs it.',
+                  emptyText: 'Add weapons, armour, visage cards or study tasks and the monsters to hunt show up here.',
+                })}
               />
             )}
+            {/* Planned activities and missing materials you noted (not part of the monster list) */}
             {!activeProject && showHuntSection && (
-              <div className="mho-panel-deep space-y-3 p-3">
-                <div className="mb-1 pb-2 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[var(--theme-accent)] text-xs">❖</span>
-                    <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Hunting Targets</h2>
-                    {monsterGroups.size > 0 && (
-                      <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 text-[10px] font-mono font-bold text-sky-400">
-                        {monsterGroups.size} monsters
-                      </span>
-                    )}
-                    {monsterGroups.size > 0 && <HuntViewToggle icons={huntIcons} onChange={setHuntIcons} />}
-                  </div>
-                  <p className="mt-1 text-[10px] text-sky-500">Monsters to hunt for your weapons, armour and visage cards.</p>
-                </div>
-                <HuntingTargetsPanel
-                  monsterGroups={monsterGroups}
-                  selection={selection}
-                  onSelect={setSelection}
-                  sketches={monsterSketches}
-                  weaponsMap={weaponsMap}
-                  armourUpgradesMap={armourUpgradesMap}
-                  weaponUpgradesMap={weaponUpgradesMap}
-                  iconsOnWide={huntIcons}
-                />
-              </div>
+              <HuntingTargetsPanel
+                monsterGroups={monsterGroups}
+                selection={selection}
+                onSelect={setSelection}
+                sketches={monsterSketches}
+                weaponsMap={weaponsMap}
+                armourUpgradesMap={armourUpgradesMap}
+                weaponUpgradesMap={weaponUpgradesMap}
+                notesOnly
+              />
             )}
 
             {showRecruitSection && (

@@ -203,7 +203,7 @@
   "height": "",
   "description": "Adventurer, or pyrotechnician? Why not both?\nAs a man with \"flamboyance\" etched into his very bones, Luxheart always claimed his travels were to \"explore the mysteries of nature.\"",
   "background": "Adventurer, or pyrotechnician? Why not both?\nAs a man with \"flamboyance\" etched into his very bones, Luxheart's true reason for traveling the world was simply to show off... though publicly, he always claimed it was to \"explore the mysteries of nature.\"\nIt wasn't until one of his performances accidentally provoked a monster and caused chaos that he realized his oft-repeated phrase about \"exploring nature\" couldn't stay just words. If he wanted to coexist with monsters, he needed to truly understand this world.\nJust as he was preparing to embark on a genuine journey of exploration, an invitation from a guild arrived.\n\"No wonder you're the guild leader—you've an eye for talent!\"",
-  "playstyle": "",
+  "playstyle": "Luxheart is a Disruptor adventurer who wields the great sword, dealing primarily sever damage. His Ultimate, Heating Up, can stun and suppress monsters. By using specific skills, he can rapidly accumulate Heat, unlocking Enhanced Basic Attacks and more powerful skill variants.",
   "default_buddy": "Mac",
   "traits": [],
   "skills": [
@@ -494,7 +494,7 @@
   "traits": [
    {
     "name": "Awareness",
-    "description": "Dragon damage dealt to weak points is increased by 40%.",
+    "description": "Increases dragon damage dealt to Weak Points by 40%.",
     "icon": "MHMobile/Content/UI/Dynamic/TraitIcon/Sou/TraitIcon_FSouA01_Exclusive.png"
    },
    {
@@ -691,7 +691,7 @@
   "height": "",
   "description": "An eternal mist that never lifted was once Haze's most comforting shield. She and her people lived in seclusion within a deep valley for generations, finding a unique peace within the darkness.",
   "background": "An eternal mist that never lifted was once Haze's most comforting shield. She and her people lived in seclusion within a deep valley for generations, finding a unique peace within the darkness. But a sudden monster attack tore through that mist—her homeland was lost, her companions perished, and deep scars were carved into this cold woman's heart: the more precious the happiness, the more certain it is to shatter.\nDrifting through foreign lands, she wrapped herself in distance and icy elegance. That is, until during one commission, Freya saw straight through the deadly edge hidden within her mist.\nNow, faced with the unreserved warmth of her new companions, Haze still maintains her composed, distant front. Inside, she remains tense, fearing loss once again, clumsily guarding her awkward, cold pride.",
-  "playstyle": "Haze is a Support Adventurer who wields dual blades, dealing primarily severing damage. After entering Demon Mode, landing attacks builds up the Demon Gauge; once the Demon Gauge is full, she can enter Archdemon Mode, sustaining damage output through Crimson Fang Slash and maintaining Deflect to keep her Chain Slash going.",
+  "playstyle": "Haze is a Support Adventurer who wields dual blades, dealing primarily sever damage. After entering Demon Mode, landing attacks builds up the Demon Gauge; once the Demon Gauge is full, she can enter Archdemon Mode, sustaining damage output through Crimson Fang Slash and maintaining Deflect to keep her Chain Slash going.",
   "default_buddy": "Mith",
   "traits": [
    {
@@ -726,25 +726,25 @@
     "name": "Demon Mode",
     "tags": "Enhance",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_DemonOn.png"
    },
    {
     "name": "Circling Chain Slash",
     "tags": "Dash",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_SwiftSlideSlash.png"
    },
    {
     "name": "Waning Moon Slash",
     "tags": "Burst",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_PierceCombo.png"
    },
    {
     "name": "Evade",
     "tags": "Dash",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_Roll.png"
    },
    {
     "name": "Scarlet Mark",
@@ -756,19 +756,19 @@
     "name": "Windrending Strike",
     "tags": "Damage",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_WindRendAssault.png"
    },
    {
     "name": "Windrending Strike",
     "tags": "Damage",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_WindRendAssault.png"
    },
    {
     "name": "Waning Moon Charge",
     "tags": "Damage",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_FSouA04_WindRendAssault.png"
    }
   ],
   "head_icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Sou/RoleHeadIcon_FSouA04.png",
@@ -868,7 +868,7 @@
    {
     "name": "Defensive Stance",
     "tags": "Guard / React",
-    "description": "Ouyang Varen swiftly moves in front of a squad member and raises his shield, granting squad members within 5 meters invulnerability for 5s.\nAfter a successful guard, Ouyang Varen will perform guard bash, raising his shield and dashing forward to deal damage. During this time, squad members within 5 meters can tap Basic Attack to perform a Perfect Evade Counter.",
+    "description": "Ouyang Varen swiftly moves in front of a squadmate and raises his shield, granting squadmates within 5 meters invulnerability for 5s.\nAfter a successful guard, Ouyang Varen will perform guard bash, raising his shield and dashing forward to deal damage. During this time, squadmates within 5 meters can tap Basic Attack to perform a Perfect Evade Counter.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLanA01_Defense.png"
    },
    {
@@ -904,7 +904,7 @@
   "height": "",
   "description": "Born in a land of eternal frost, Pepper spent countless days trapped indoors by unending blizzards. The only comfort she found was in adventure books depicting the vast world beyond her window.",
   "background": "Born in a land of eternal frost, Pepper spent countless days trapped indoors by unending blizzards. The only comfort she found was in adventure books depicting the vast world beyond her window.\nThen one day, a startled cry outside shattered the silence. Pepper threw open the door to find a rampaging monster and her fellow villagers working together to drive it away.\nOnce the crisis passed, that thrilling scene left a lasting impression on her. Pepper understood true adventure wasn't just found in the pages of a book; it demanded the courage to face danger, and the trust to guard a companion's back.\n\"I can only write my own chapter of adventure by closing the book and stepping outside.\"\nWith the resolve to turn knowledge into strength, she bid farewell to her hometown and joined the guild.",
-  "playstyle": "",
+  "playstyle": "Pepper is a Disruptor Adventurer who wields a heavy bowgun, dealing primarily ammo damage. Using the Basic Attack, Skill 3, or Perfect Guard grants Concentration stacks. Spend Concentration to unleash Skill 2 Bouncy Dash and take to the air.",
   "default_buddy": "Boomie",
   "traits": [
    {
@@ -1005,7 +1005,7 @@
   "traits": [
    {
     "name": "Regenerative Factor",
-    "description": "When Ultimate charge efficiency is 10% or higher, Skill 2 and Skill 3 damage increases by 5% for every 1% additional Ultimate charge efficiency.\nWhen Ultimate charge efficiency is 20% or higher, Skill 2 and Skill 3 damage increases by 5%, and the Ultimate's recovery effect increases by 20%, for every 1% additional Ultimate charge efficiency.",
+    "description": "When Ultimate charge efficiency is 10% or higher, Skill 2 and Skill 3 damage increases by 0.5% for every 1% additional Ultimate charge efficiency.\nWhen Ultimate charge efficiency is 20% or higher, Skill 2 and Skill 3 damage increases by 0.5%, and the Ultimate's recovery effect increases by 2%, for every 1% additional Ultimate charge efficiency.",
     "icon": "MHMobile/Content/UI/Dynamic/TraitIcon/Bow/TraitIcon_FBowA02_Exclusive.png"
    },
    {
@@ -1099,8 +1099,8 @@
   "role": "Assault",
   "age": "",
   "height": "",
-  "description": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness never dulled his edge. Instead, they gave him a bird-like agility and an unmatched gift for marksmanship.",
-  "background": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness never dulled his edge. Instead, they gave him a bird-like agility and an unmatched gift for marksmanship. Yet this talent never made him aloof; he always became the most reliable support whenever danger struck.\nDuring one life-or-death crisis, in his desperate effort to save someone, he pushed his senses to their absolute limit and unexpectedly entered a state of \"absolute focus\"—a place stripped of all distraction, where time itself seemed to stand still. In that moment, he could see the very trajectory of the wind, and the openings within all things. That extraordinary experience became an obsession he couldn't shake. To touch that ultimate state once more, he left behind his comfortable life and ventured alone into depths and peaks no one else dared to tread.\n\"One can truly see the shape of all things by constantly pushing past the world's limits.\"\nFor him, that simple, pure reason was more than enough to set him on the path of adventure into the unknown.",
+  "description": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness have not dulled his edge. Instead, they have given him a bird-like agility and an unmatched gift for marksmanship.",
+  "background": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness have not dulled his edge. Instead, they have given him a bird-like agility and an unmatched gift for marksmanship. Yet this talent has not made him aloof; he always becomes the most reliable support whenever danger struck.\nDuring one life-or-death crisis, in his desperate effort to save someone, he pushed his senses to their absolute limit and unexpectedly entered a state of \"absolute focus\"—a place stripped of all distraction, where time itself seemed to stand still. In that moment, he could see the very trajectory of the wind, and the openings within all things. That extraordinary experience became an obsession he couldn't shake. To touch that ultimate state once more, he left behind his comfortable life and ventured alone into depths and peaks no one else dared to tread.\n\"One can truly see the shape of all things by constantly pushing past the world's limits.\"\nFor him, that simple, pure reason was more than enough to set him on the path of adventure into the unknown.",
   "playstyle": "Luka is an Assault adventurer who wields the bow, dealing primarily ammo damage. All arrows shot become Piercing Arrows. Accumulate Thunder Coating energy through movement skills, then expend Thunder Coating energy to unleash Skill 3 for massive damage. Precisely tapping Skill 1 while shooting can trigger Thunderous Spin.",
   "default_buddy": "Zira",
   "traits": [
@@ -1139,7 +1139,7 @@
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBowA03_LightningFlash.png"
    },
    {
-    "name": "Arc Slash",
+    "name": "Arc Drift",
     "tags": "Dash",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBowA03_ShiftSlide.png"
@@ -1206,13 +1206,13 @@
   "age": "",
   "height": "",
   "description": "As a cherished young lady from a prestigious house in the northern lands, Stylia moves with effortless elegance in every gesture. Her only worry is the traditional dance she has long struggled to complete.",
-  "background": "As a cherished young lady from a prestigious house in the northern lands, Stylia moved with effortless elegance in every gesture. Her only worry was the traditional dance she had long struggled to complete. Hoping to broaden her experience in the wider world, she stepped outside her home with a lighthearted heart.\nBut the wilderness offers no grand stage. Faced with monsters, the dance steps she once took such pride in proved utterly powerless. While fleeing from a monster unlike anything she had ever seen, fate led her to cross paths with a guild.\nThis journey through the wilds—so different from the sheltered world she knew—left her deeply shaken, yet also awakened a resilience she never knew she had. Rather than retreating amid the hardships of the road, she quickly mastered countless survival skills.\n\"Father, it seems this dance still needs a bit more time to complete!\"\nEven now, she calls out those words toward home, her voice filled with bright hope for the unknown journey ahead.",
+  "background": "As a cherished young lady from a prestigious house in the northern lands, Stylia moves with effortless elegance in every gesture. Her only worry is the traditional dance she has long struggled to complete.\nOne day, hoping to broaden her experience in the wider world, she stepped outside her home with a lighthearted heart. But the wilderness offers no grand stage. Faced with monsters, the dance steps she once took such pride in proved utterly powerless. While fleeing from a monster unlike anything she had ever seen, fate led her to cross paths with a guild.\nThis journey through the wilds—so different from the sheltered world she knew—left her deeply shaken, yet also awakened a resilience she never knew she had. Rather than retreating amid the hardships of the road, she quickly mastered countless survival skills.\n\"Father, it seems this dance still needs a bit more time to complete!\"\nEven now, she calls out those words toward home, her voice filled with bright hope for the unknown journey ahead.",
   "playstyle": "Stylia is a Support adventurer who wields the bow, dealing primarily ammo damage. Her Basic Attacks and skills can shift the Performance Frequency. When the Performance Frequency is in the Resonance Phase, all skills are enhanced; when the Performance Frequency is in the Elegy Phase, some skills are locked.",
   "default_buddy": "Lynn",
   "traits": [
    {
     "name": "Regenerative Factor",
-    "description": "When Ultimate charge efficiency is 10% or higher, Skill 2 and Skill 3 damage increases by 5% for every 1% additional Ultimate charge efficiency.\nWhen Ultimate charge efficiency is 20% or higher, Skill 2 and Skill 3 damage increases by 5%, and the Ultimate's recovery effect increases by 20%, for every 1% additional Ultimate charge efficiency.",
+    "description": "When Ultimate charge efficiency is 10% or higher, Skill 2 and Skill 3 damage increases by 0.5% for every 1% additional Ultimate charge efficiency.\nWhen Ultimate charge efficiency is 20% or higher, Skill 2 and Skill 3 damage increases by 0.5%, and the Ultimate's recovery effect increases by 2%, for every 1% additional Ultimate charge efficiency.",
     "icon": "MHMobile/Content/UI/Dynamic/TraitIcon/Bow/TraitIcon_FBowA02_Exclusive.png"
    },
    {
@@ -1254,7 +1254,7 @@
    {
     "name": "Princess's Flight",
     "tags": "Attack",
-    "description": "Tap Co-op Skill, and Stylia begins to play, striking up a rousing melody. Inspired, the Buddy joins other companions in charging the monster, dealing damage while Stylia enters Resonance Phase.\nIf Co-op Skill hits the co-op focus part, co-op phase increases.",
+    "description": "Tap Co-op Skill, and Stylia begins to play, striking up a rousing melody. Inspired, the Buddy joins other companions in charging the monster, dealing damage while Stylia enters the Resonance Phase.\nIf Co-op Skill hits the co-op focus part, the co-op phase increases.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_FBowA04_SoaringWing.png"
    },
    {
@@ -1266,13 +1266,13 @@
    {
     "name": "Royal Salutation",
     "tags": "",
-    "description": "Tap Ultimate to have Stylia continuously play a harp concerto. The 1st strum during the performance grants all squad members 1 stack of a buff that increases all elemental damage by 6%. The 2nd strum grants all squad members 2 stacks of a buff that increases all elemental damage by 6%, up to 3 stacks. When the performance begins, Stylia's Resonance Phase window expands by 20%, lasting 15s.",
+    "description": "Tap Ultimate to have Stylia continuously play a harp concerto. The 1st strum during the performance grants all squadmates 1 stack of a buff that increases all elemental damage by 6%. The 2nd strum grants all squadmates 2 stacks of a buff that increases all elemental damage by 6%, up to 3 stacks. When the performance begins, Stylia's Resonance Phase window expands by 20%, lasting 15s.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_FBowA04_ChordCeremony.png"
    },
    {
     "name": "Evade",
     "tags": "",
-    "description": "Tap Roll to evade the monster's attack in the direction indicated by the joystick.\nSuccessfully performing a Perfect Evade grants 0.5s of invincibility.",
+    "description": "Tap to roll and evade the monster's attack in the direction indicated by the joystick.\nSuccessfully performing a Perfect Evade grants 0.5s of invincibility.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_Roll.png"
    },
    {
@@ -1399,7 +1399,7 @@
  {
   "id": 105001,
   "name": "Rhodes",
-  "title": "Thunder Smith",
+  "title": "Pounding Smith",
   "rarity": "SSR",
   "gender": "Male",
   "weapon": "Hammer",
@@ -1440,7 +1440,7 @@
     "name": "Steam Stance",
     "tags": "React",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Swo/RoleHeadIcon_FSwoA01.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Ham/SkilllIcon_MHamA01_SteamStance.png"
    },
    {
     "name": "Steam Skyrender",
@@ -1464,19 +1464,19 @@
     "name": "Felyne Flywheel Smash!",
     "tags": "Control",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Swo/RoleHeadIcon_FSwoA01.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Ham/SkilllIcon_MHamA01_FlywheelStrike.png"
    },
    {
     "name": "Felyne Flywheel Smash!",
     "tags": "Control",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Swo/RoleHeadIcon_FSwoA01.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Ham/SkilllIcon_MHamA01_FlywheelStrike.png"
    },
    {
     "name": "Steam Follow-Up",
     "tags": "",
     "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Swo/RoleHeadIcon_FSwoA01.png"
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Two/SkillIcon_MTwo_Attack.png"
    }
   ],
   "head_icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Ham/RoleHeadIcon_MHamA01.png",
@@ -1488,8 +1488,195 @@
   "keepsake_description": "A core forged from countless failures, capable of turning the restless hiss of steam into a steady heartbeat. Whenever fitted into a machine, it echoes Rhodes' most beloved rhythm among the gears. As long as this core keeps beating, he believes every crooked dream can still find its way to reality.",
   "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_MHamA01.png",
   "item_id": 230026,
-  "how_to_obtain": "Featured in limited Recruitment: Thunder Smith (2026-09-01 to 2026-11-27); Beginner's Recruitment pool; Standard Recruitment pool",
+  "how_to_obtain": "Featured in limited Recruitment: Pounding Smith (2026-09-01 to 2026-11-27); Beginner's Recruitment pool; Standard Recruitment pool",
   "game_status": "In game",
+  "debug": ""
+ },
+ {
+  "id": 107004,
+  "name": "Vitrana",
+  "title": "TBA",
+  "rarity": "SSR",
+  "gender": "Female",
+  "weapon": "Lance",
+  "element": "Ice",
+  "role": "Assault",
+  "age": "TBA",
+  "height": "TBA",
+  "description": "TBA",
+  "background": "TBA",
+  "playstyle": "TBA",
+  "default_buddy": "",
+  "traits": [
+   {
+    "name": "Aerial Fighter",
+    "description": "Pepper excels at leveraging the powerful firepower of Spread Ammo. Regardless of the ammo type loaded, Spread Ammo will be used, with greater range and tighter spread.",
+    "icon": "MHMobile/Content/UI/Dynamic/TraitIcon/Hbg/TraitIcon_FHbgA01_Exclusive.png"
+   },
+   {
+    "name": "Geologist",
+    "description": "25% chance to yield 1 additional ore per gather. Takes effect as long as the Adventurer is in the squad.",
+    "icon": "MHMobile/Content/UI/Dynamic/TraitIcon/MCO/TraitIcon_MCO_Soc_Geologist.png"
+   }
+  ],
+  "skills": [
+   {
+    "name": "TBA",
+    "tags": "Basic Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLan_Attack.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "React",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_StormCharge.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Dash",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_CloudstepWaltz.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_SteelCrossLance.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_MomentaryHavoc.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_TwinDragonSpin.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_TeamSkill01.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLan_GunRolling.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Damage / Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLanA01_RapidSpike.png"
+   }
+  ],
+  "head_icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Lan/RoleHeadIcon_FLanA04.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FLanA04.png",
+  "bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FLanA04.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/RoleProfileIcon/Lan/RoleProfileIcon_FLanA04.png",
+  "element_icon": "MHMobile/Content/UI/Dynamic/RoleAttributeIcon/RoleAttributeIcon_FLanA04_ElementUnact.png",
+  "keepsake": "TBA",
+  "keepsake_description": "TBA",
+  "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_FLanA04.png",
+  "item_id": null,
+  "how_to_obtain": "",
+  "game_status": "Spoiler – featured banner from 2027-01-22 03:00 UTC",
+  "debug": ""
+ },
+ {
+  "id": 110001,
+  "name": "Yumia",
+  "title": "TBA",
+  "rarity": "SSR",
+  "gender": "Female",
+  "weapon": "Charge Blade",
+  "element": "Dragon",
+  "role": "Assault",
+  "age": "TBA",
+  "height": "TBA",
+  "description": "TBA",
+  "background": "TBA",
+  "playstyle": "TBA",
+  "default_buddy": "",
+  "traits": [],
+  "skills": [
+   {
+    "name": "TBA",
+    "tags": "Basic Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_Roll.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Charge",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move2DoubleHit.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Burst",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move3.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "React",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move1.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Coop.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "Attack",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Coop.png"
+   },
+   {
+    "name": "TBA",
+    "tags": "",
+    "description": "",
+    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
+   }
+  ],
+  "head_icon": "MHMobile/Content/UI/Dynamic/RoleHeadIcon/Caxe/RoleHeadIcon_FCaxeA01.png",
+  "portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FCaxeA01.png",
+  "bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FCaxeA01.png",
+  "profile_icon": "MHMobile/Content/UI/Dynamic/RoleProfileIcon/Caxe/RoleProfileIcon_FCaxeA01.png",
+  "element_icon": "MHMobile/Content/UI/Dynamic/RoleAttributeIcon/RoleAttributeIcon_FCaxeA01_ElementUnact.png",
+  "keepsake": "TBA",
+  "keepsake_description": "TBA",
+  "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_FCaxeA01.png",
+  "item_id": 230022,
+  "how_to_obtain": "Recruitment",
+  "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC",
   "debug": ""
  }
 ]

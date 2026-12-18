@@ -2,45 +2,56 @@
  {
   "Kind": "Adventurer",
   "Item ID": 230025,
-  "Status": "Banner prepared (no dates yet)",
+  "English name": "Ryan",
+  "Art code": "MHbgA02",
+  "Status": "Scheduled – season debut 2027-02-18 19:59",
   "Monster (note)": "Teostra",
   "Weapon (note)": "Heavy Bowgun",
   "Name in designer note": "莱恩",
   "Designer note (Chinese)": "莱恩_炎王龙重弩冒险家",
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "113002 Ryan – Swift Flame King",
-  "Evidence": "banner 3008 (no name yet) (no dates yet); bond gift preferences for id 113002",
-  "Belongs to": ""
+  "Evidence": "banner 3008 (no name yet) (no dates yet); Season 1 new adventurer id 113002 from 2027-02-18 19:59; bond gift preferences for id 113002",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230028,
-  "Status": "Scheduled – season debut 2026-12-25 03:00",
+  "English name": "Yumia",
+  "Art code": "FCaxeA01",
+  "Status": "Upcoming – banner (no name yet) starts 2026-12-24 20:00",
   "Monster (note)": "Nergigante",
   "Weapon (note)": "Charge Blade",
   "Name in designer note": "尤米娅",
   "Designer note (Chinese)": "尤米娅_灭尽龙盾斧冒险家",
-  "Game text name": "(Test) Nergigante Charge Blade",
-  "Possible adventurer ID / English name (same weapon, not released)": "110001 (Test) Nergigante Charge Blade",
-  "Evidence": "banner 3006 (no name yet) (no dates yet); season 2 new adventurer id 110001 from 2026-12-25 03:00; bond gift preferences for id 110001",
-  "Belongs to": ""
+  "Game text name": "",
+  "Possible adventurer ID / English name (same weapon, not released)": "",
+  "Evidence": "banner 3006 (no name yet) (2026-12-24 20:00 to 2027-01-22 02:59)",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230029,
-  "Status": "Scheduled – season debut 2027-01-22 03:00",
+  "English name": "Vitrana",
+  "Art code": "FLanA04",
+  "Status": "Upcoming – banner (no name yet) starts 2027-01-22 03:00",
   "Monster (note)": "Kushala Daora",
   "Weapon (note)": "Lance",
   "Name in designer note": "维特兰娜",
   "Designer note (Chinese)": "维特兰娜_钢龙长枪冒险家",
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "107004 (no English name yet)",
-  "Evidence": "banner 3007 (no name yet) (no dates yet); season 2 new adventurer id 107004 from 2027-01-22 03:00; season 2 new adventurer id 107004 from 2027-02-19 03:00; bond gift preferences for id 107004",
-  "Belongs to": ""
+  "Evidence": "banner 3007 (no name yet) (2027-01-22 03:00 to 2027-02-18 19:59); Season 1 new adventurer id 107004 from 2027-01-22 03:00; bond gift preferences for id 107004",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230030,
+  "English name": "",
+  "Art code": "",
   "Status": "Banner prepared (no dates yet)",
   "Monster (note)": "Kirin",
   "Weapon (note)": "Gunlance",
@@ -49,11 +60,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "banner 3009 (no name yet) (no dates yet)",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230031,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Lunastra",
   "Weapon (note)": "Hammer",
@@ -62,11 +76,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230032,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Deviljho",
   "Weapon (note)": "Dual Blades",
@@ -75,11 +92,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230033,
+  "English name": "Drake",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Zinogre",
   "Weapon (note)": "Long Sword",
@@ -88,11 +108,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "102003 Drake",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230034,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Tigrex",
   "Weapon (note)": "Gunlance",
@@ -101,11 +124,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230035,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Brachydios",
   "Weapon (note)": "Heavy Bowgun",
@@ -114,11 +140,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230036,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Dodogama",
   "Weapon (note)": "Sword & Shield",
@@ -127,11 +156,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230037,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Glavenus",
   "Weapon (note)": "Great Sword",
@@ -140,11 +172,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230038,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Velkhana",
   "Weapon (note)": "Charge Blade",
@@ -153,11 +188,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230039,
+  "English name": "Drake",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "星龙",
   "Weapon (note)": "Long Sword",
@@ -166,11 +204,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "102003 Drake",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230040,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Rajang",
   "Weapon (note)": "Hammer",
@@ -179,37 +220,62 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
-  "Kind": "Signature buddy",
-  "Item ID": 320045,
-  "Status": "Planned – designer roster only",
-  "Monster (note)": "Nergigante",
+  "Kind": "Adventurer",
+  "Item ID": 230061,
+  "English name": "",
+  "Art code": "",
+  "Status": "Banner prepared (no dates yet)",
+  "Monster (note)": "Lunastra",
+  "Weapon (note)": "Hammer",
+  "Name in designer note": "",
+  "Designer note (Chinese)": "",
+  "Game text name": "",
+  "Possible adventurer ID / English name (same weapon, not released)": "",
+  "Evidence": "banner 3010 (no name yet) (no dates yet)",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
+ },
+ {
+  "Kind": "Adventurer",
+  "Item ID": 230062,
+  "English name": "",
+  "Art code": "",
+  "Status": "Banner prepared (no dates yet)",
+  "Monster (note)": "Deviljho",
   "Weapon (note)": "Charge Blade",
   "Name in designer note": "",
-  "Designer note (Chinese)": "?_SSR灭尽龙盾斧专属",
+  "Designer note (Chinese)": "",
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "",
-  "Belongs to": "item 230028 (Nergigante Charge Blade adventurer)"
+  "Evidence": "banner 3011 (no name yet) (no dates yet)",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
-  "Kind": "Signature buddy",
-  "Item ID": 320046,
-  "Status": "Planned – designer roster only",
-  "Monster (note)": "Kushala Daora",
-  "Weapon (note)": "Lance",
+  "Kind": "Adventurer",
+  "Item ID": 230063,
+  "English name": "",
+  "Art code": "",
+  "Status": "Banner prepared (no dates yet)",
+  "Monster (note)": "Zinogre",
+  "Weapon (note)": "Long Sword",
   "Name in designer note": "",
-  "Designer note (Chinese)": "?_SSR钢龙长枪专属",
+  "Designer note (Chinese)": "",
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "",
-  "Belongs to": "item 230029 (Kushala Daora Lance adventurer)"
+  "Evidence": "banner 3012 (no name yet) (no dates yet)",
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320047,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Lunastra",
   "Weapon (note)": "Hammer",
@@ -218,11 +284,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230031 (Lunastra Hammer adventurer)"
+  "Belongs to": "item 230061 (Lunastra Hammer adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320048,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "星龙",
   "Weapon (note)": "Long Sword",
@@ -231,11 +300,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230039 (星龙 Long Sword adventurer)"
+  "Belongs to": "item 230039 (星龙 Long Sword adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320049,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Deviljho",
   "Weapon (note)": "Dual Blades",
@@ -244,11 +316,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)"
+  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320050,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "河狸兽",
   "Weapon (note)": "Charge Blade",
@@ -257,11 +332,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320051,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Teostra",
   "Weapon (note)": "Heavy Bowgun",
@@ -270,11 +348,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)"
+  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320052,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Kirin",
   "Weapon (note)": "Gunlance",
@@ -283,11 +364,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230030 (Kirin Gunlance adventurer)"
+  "Belongs to": "item 230030 (Kirin Gunlance adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320056,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Dodogama",
   "Weapon (note)": "Gunlance",
@@ -296,37 +380,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
- },
- {
-  "Kind": "Default buddy",
-  "Item ID": 320118,
-  "Status": "Planned – designer roster only",
-  "Monster (note)": "Nergigante",
-  "Weapon (note)": "Charge Blade",
-  "Name in designer note": "",
-  "Designer note (Chinese)": "?_SSR灭尽龙盾斧默认",
-  "Game text name": "",
-  "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "",
-  "Belongs to": "item 230028 (Nergigante Charge Blade adventurer)"
- },
- {
-  "Kind": "Default buddy",
-  "Item ID": 320119,
-  "Status": "Planned – designer roster only",
-  "Monster (note)": "Kushala Daora",
-  "Weapon (note)": "Lance",
-  "Name in designer note": "",
-  "Designer note (Chinese)": "?_SSR钢龙长枪默认",
-  "Game text name": "",
-  "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "",
-  "Belongs to": "item 230029 (Kushala Daora Lance adventurer)"
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Signature buddy",
   "Item ID": 320120,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Lunastra",
   "Weapon (note)": "Hammer",
@@ -335,11 +396,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230031 (Lunastra Hammer adventurer)"
+  "Belongs to": "item 230061 (Lunastra Hammer adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Default buddy",
   "Item ID": 320121,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "星龙",
   "Weapon (note)": "Long Sword",
@@ -348,11 +412,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230039 (星龙 Long Sword adventurer)"
+  "Belongs to": "item 230039 (星龙 Long Sword adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Default buddy",
   "Item ID": 320122,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Deviljho",
   "Weapon (note)": "Dual Blades",
@@ -361,11 +428,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)"
+  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Default buddy",
   "Item ID": 320123,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "河狸兽",
   "Weapon (note)": "Charge Blade",
@@ -374,11 +444,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": ""
+  "Belongs to": "",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Default buddy",
   "Item ID": 320124,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Teostra",
   "Weapon (note)": "Heavy Bowgun",
@@ -387,11 +460,14 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)"
+  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)",
+  "game_status": "Spoiler – not in game yet"
  },
  {
   "Kind": "Default buddy",
   "Item ID": 320125,
+  "English name": "",
+  "Art code": "",
   "Status": "Planned – designer roster only",
   "Monster (note)": "Kirin",
   "Weapon (note)": "Gunlance",
@@ -400,6 +476,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230030 (Kirin Gunlance adventurer)"
+  "Belongs to": "item 230030 (Kirin Gunlance adventurer)",
+  "game_status": "Spoiler – not in game yet"
  }
 ]
