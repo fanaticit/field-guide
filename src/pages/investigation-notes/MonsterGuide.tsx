@@ -171,8 +171,11 @@ export default function MonsterGuide() {
   const [selectedMonster, setSelectedMonster] = useState<DBMonster | null>(null);
   const [selectedModalTab, setSelectedModalTab] = useState<MonsterModalTab>('all');
 
-  // Queries & Hooks
-  const { data: monsters = [], isLoading } = useAdminMonsters({ isActive: true });
+  // ── Spoilers preference (must be toggled in Profile & Settings) ──
+  const showSpoilers = Boolean(profile?.show_spoilers);
+
+  // Queries & Hooks — hide spoiler/unreleased monsters unless user enabled Show Spoilers
+  const { data: monsters = [], isLoading } = useAdminMonsters({ isActive: true, showSpoilers });
 
   // Auto-open monster detail modal if navigated with ?monster=... (or ?id=...) and optional ?tab=...
   const initialMonsterParam = searchParams.get('monster') || searchParams.get('id');
@@ -205,20 +208,24 @@ export default function MonsterGuide() {
   } = useUserMonsterStudy();
 
   // ── Investigation Journey ──
-  const showSpoilers = Boolean(profile?.show_spoilers);
   // /challenges/monsters?journey=1 (e.g. from the Investigation Journey guide) opens with it on
   const [journeyOn, setJourneyOn] = useState(() => searchParams.get('journey') === '1');
   const gridRef = useRef<HTMLDivElement>(null);
 
+  const visibleJourneySteps = useMemo(
+    () => journey.filter((s) => showSpoilers || !s.is_spoiler),
+    [journey, showSpoilers],
+  );
+
   // Studies already logged before the journey existed can unlock monsters too (once per visit)
   const journeySynced = useRef(false);
   useEffect(() => {
-    if (journeySynced.current || studyLoading || journey.length === 0) return;
+    if (journeySynced.current || studyLoading || visibleJourneySteps.length === 0) return;
     journeySynced.current = true;
     syncJourneyUnlocks().catch((err) => console.warn('Investigation Journey sync failed', err));
-  }, [studyLoading, journey, syncJourneyUnlocks]);
+  }, [studyLoading, visibleJourneySteps, syncJourneyUnlocks]);
 
-  const journeyPath = useMemo(() => buildJourneyPath(journey, (id) => studyMap[id]), [journey, studyMap]);
+  const journeyPath = useMemo(() => buildJourneyPath(visibleJourneySteps, (id) => studyMap[id]), [visibleJourneySteps, studyMap]);
   /** Without spoilers only the monsters already unlocked are shown on the journey */
   const visibleJourney = useMemo<JourneyNode[]>(
     () => journeyPath.filter((n) => showSpoilers || n.state === 'unlocked' || n.state === 'current'),
@@ -245,9 +252,9 @@ export default function MonsterGuide() {
   }, [journeyPath, studyMap]);
 
   const journeyFor = (monsterId: string): MonsterCardJourney | undefined => {
-    if (!journey.length) return undefined;
-    const unlockStep = stepUnlocking(journey, monsterId);
-    const studyNeeds = stepsNeedingStudiesOf(journey, monsterId);
+    if (!visibleJourneySteps.length) return undefined;
+    const unlockStep = stepUnlocking(visibleJourneySteps, monsterId);
+    const studyNeeds = stepsNeedingStudiesOf(visibleJourneySteps, monsterId);
     const state = journeyOn ? journeyStateById.get(monsterId) ?? null : null;
     if (!unlockStep && !studyNeeds.length && !journeyOn) return undefined;
     return {
@@ -295,9 +302,9 @@ export default function MonsterGuide() {
     return challenges.filter((c) => c.challenge_type === 'monster' && c.status !== 'abandoned');
   }, [challenges]);
 
-  // Overall Statistics (only large monsters and elder dragons that have Study Progress)
+  // Overall Statistics (only live large monsters and elder dragons that have Study Progress)
   const stats = useMemo(() => {
-    const studyableMonsters = monsters.filter((m) => m.tier !== 'small');
+    const studyableMonsters = monsters.filter((m) => m.tier !== 'small' && !m.is_spoiler);
     const total = studyableMonsters.length;
     let finishedCount = 0;
     let studiedCount = 0;
@@ -416,12 +423,12 @@ export default function MonsterGuide() {
     // Sorting (Game Order as default)
     list.sort((a, b) => {
       if (sortOrder === 'default') {
-        const orderA = a.sort_order ?? 9999;
-        const orderB = b.sort_order ?? 9999;
-        if (orderA !== orderB) return orderA - orderB;
         const isSmallA = a.tier === 'small';
         const isSmallB = b.tier === 'small';
         if (isSmallA !== isSmallB) return isSmallA ? 1 : -1;
+        const orderA = a.sort_order ?? 9999;
+        const orderB = b.sort_order ?? 9999;
+        if (orderA !== orderB) return orderA - orderB;
         return a.name.localeCompare(b.name);
       }
       if (sortOrder === 'name-asc') {

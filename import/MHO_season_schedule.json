@@ -12,7 +12,8 @@
   "End (UTC)": "2026-12-24 19:59",
   "Status": "Live",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 1,
@@ -27,7 +28,8 @@
   "End (UTC)": "2027-02-18 19:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 2,
@@ -42,7 +44,8 @@
   "End (UTC)": "2027-04-15 19:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "Spoiler – Season 2"
+  "game_status": "Spoiler – Season 2",
+  "is_spoiler": true
  },
  {
   "Season": 3,
@@ -57,7 +60,8 @@
   "End (UTC)": "2027-06-03 19:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "Spoiler – Season 3"
+  "game_status": "Spoiler – Season 3",
+  "is_spoiler": true
  },
  {
   "Season": 4,
@@ -72,7 +76,8 @@
   "End (UTC)": "2027-07-29 19:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "Spoiler – Season 4"
+  "game_status": "Spoiler – Season 4",
+  "is_spoiler": true
  },
  {
   "Season": 5,
@@ -87,7 +92,8 @@
   "End (UTC)": "2027-09-23 19:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/TextureBig/Season/PrismireKnight/Season_Bg_Dragon.png",
-  "game_status": "Spoiler – Season 5"
+  "game_status": "Spoiler – Season 5",
+  "is_spoiler": true
  },
  {
   "Season": 0,
@@ -102,7 +108,8 @@
   "End (UTC)": "2026-11-27 02:59",
   "Status": "Ended",
   "Notes": "Long Sword; In game; shown on the season page from 2026-10-28 21:00",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 0,
@@ -117,7 +124,8 @@
   "End (UTC)": "2027-01-22 02:59",
   "Status": "Live",
   "Notes": "Great Sword; In game; shown on the season page from 2026-11-20 03:00",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 0,
@@ -132,7 +140,8 @@
   "End (UTC)": "2026-12-25 02:59",
   "Status": "Live",
   "Notes": "Bow; In game; shown on the season page from 2026-11-20 03:00",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 0,
@@ -147,7 +156,8 @@
   "End (UTC)": "2026-12-24 19:59",
   "Status": "Upcoming",
   "Notes": "Charge Blade; In game; shown on the season page from 2026-12-23 03:00",
-  "game_status": "Spoiler – Season 0"
+  "game_status": "Spoiler – Season 0",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -162,7 +172,8 @@
   "End (UTC)": "2027-01-22 02:59",
   "Status": "Live",
   "Notes": "Great Sword; In game; shown on the season page from 2026-11-20 03:00",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 1,
@@ -177,7 +188,8 @@
   "End (UTC)": "2026-12-25 02:59",
   "Status": "Live",
   "Notes": "Bow; In game; shown on the season page from 2026-11-20 03:00",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 1,
@@ -192,7 +204,8 @@
   "End (UTC)": "2027-01-22 02:59",
   "Status": "Upcoming",
   "Notes": "Charge Blade; In game; shown on the season page from 2026-12-24 20:00",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -207,7 +220,8 @@
   "End (UTC)": "2027-02-18 19:59",
   "Status": "Upcoming",
   "Notes": "Lance; Not released (no source in the game data); shown on the season page from 2027-01-15 03:00",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -222,7 +236,8 @@
   "End (UTC)": "2027-02-18 19:59",
   "Status": "Upcoming",
   "Notes": "Heavy Bowgun; not in the adventurer data yet; shown on the season page from 2027-02-11 03:00",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 0,
@@ -237,7 +252,8 @@
   "End (UTC)": "2026-12-24 19:59",
   "Status": "Live",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_133.png",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 0,
@@ -252,7 +268,8 @@
   "End (UTC)": "2026-11-26 14:59",
   "Status": "Ended",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_134.png",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 0,
@@ -267,7 +284,8 @@
   "End (UTC)": "2026-12-17 14:59",
   "Status": "Ended",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "In game"
+  "game_status": "In game",
+  "is_spoiler": false
  },
  {
   "Season": 1,
@@ -282,7 +300,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_133.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -297,7 +316,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_134.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -307,12 +327,13 @@
   "Season end (UTC)": "2027-02-18 19:59",
   "Entry": "Elder dragon",
   "ID": 105701,
-  "Name": "Zinogre (Unfinished)",
+  "Name": "Zinogre",
   "Start (UTC)": "2026-12-24 21:00",
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -327,7 +348,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -342,7 +364,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -352,12 +375,13 @@
   "Season end (UTC)": "2027-02-18 19:59",
   "Entry": "Elder dragon",
   "ID": 104301,
-  "Name": "Deviljho (Unfinished)",
+  "Name": "Deviljho",
   "Start (UTC)": "2026-12-24 21:00",
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -367,12 +391,13 @@
   "Season end (UTC)": "2027-02-18 19:59",
   "Entry": "Elder dragon",
   "ID": 140005,
-  "Name": "TBA",
+  "Name": "Ruger Aidal, Mad King",
   "Start (UTC)": "2026-12-24 21:00",
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -387,7 +412,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -402,7 +428,8 @@
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -412,12 +439,13 @@
   "Season end (UTC)": "2027-02-18 19:59",
   "Entry": "Elder dragon",
   "ID": 100211,
-  "Name": "[Monster,100211MonsterName]",
+  "Name": "Radiant Azure Rathalos",
   "Start (UTC)": "2027-01-14 21:00",
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -427,12 +455,13 @@
   "Season end (UTC)": "2027-02-18 19:59",
   "Entry": "Elder dragon",
   "ID": 102701,
-  "Name": "Teostra (Unfinished)",
+  "Name": "Teostra",
   "Start (UTC)": "2027-01-21 21:00",
   "End (UTC)": "2027-02-18 20:59",
   "Status": "Upcoming",
   "Notes": "MHMobile/Content/UI/Dynamic/Season/Season_Bg_136.png",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  },
  {
   "Season": 1,
@@ -447,6 +476,7 @@
   "End (UTC)": "2027-04-14 21:59",
   "Status": "Upcoming",
   "Notes": "Tutorial/Default/Recruit_104001_ShowDetails",
-  "game_status": "Spoiler – Season 1"
+  "game_status": "Spoiler – Season 1",
+  "is_spoiler": true
  }
 ]

@@ -40,6 +40,8 @@ export interface JourneyStep {
   what_unlocking_does: string | null;
   unlocked_message: string | null;
   rewards: JourneyReward[];
+  is_spoiler?: boolean;
+  status_reason?: string | null;
 }
 
 export const INVESTIGATION_JOURNEY_KEY = 'investigation-journey';
