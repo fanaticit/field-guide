@@ -30,6 +30,8 @@ interface Props {
   collectionMap: Record<string, CardCollectionEntry>;
   notice: string | null;
   onNotice: (msg: string | null) => void;
+  /** Keep effects expanded (used inside mobile sheet modal) */
+  alwaysShowEffects?: boolean;
   // Optional legacy props kept for seamless compatibility
   isOwner?: boolean;
   onSave?: (asNew: boolean) => void;
@@ -44,6 +46,7 @@ export default function VisageBuilderPanel({
   collectionMap,
   notice,
   onNotice,
+  alwaysShowEffects = false,
 }: Props) {
   const { loadout, sourceMode, buildExceptions, setSlot, setSlotInk, toggleBuildException } = useVisageBuilderStore();
   const hasHuntingMaster = buildExceptions.includes(HUNTING_MASTER_EXCEPTION);
@@ -157,13 +160,13 @@ export default function VisageBuilderPanel({
     if (picks.length === 0) {
       onNotice(
         mineOnly
-          ? `No ${inkCfg.shortName} cards in your collection to fill with.`
+          ? `No ${inkCfg.shortName} cards in My Cards to fill with.`
           : `No ${inkCfg.shortName} cards available to fill with.`,
       );
     } else if (picks.length < 4) {
       onNotice(
         mineOnly
-          ? `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} from your collection could be added.`
+          ? `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} from My Cards could be added.`
           : `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} fit within the ${VISAGE_POINT_CAP} point limit.`,
       );
     } else {
@@ -195,7 +198,7 @@ export default function VisageBuilderPanel({
             <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} className={cn(notOwned && 'opacity-60')} />
             <div className="absolute top-0.5 right-0.5 bg-black/80 px-1 rounded text-[10px] font-bold text-white leading-tight">{visage.points}</div>
             {notOwned && (
-              <div className="absolute bottom-0.5 left-0.5" title="You don't own this card + ink">
+              <div className="absolute bottom-0.5 left-0.5" title="Not saved in My Cards">
                 <img
                   src="/img/ui/lock.png"
                   alt="Not owned"
@@ -403,7 +406,7 @@ export default function VisageBuilderPanel({
   };
 
   return (
-    <div ref={rootRef} className="mho-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-xl">
+    <div ref={rootRef} className="mho-panel rounded-2xl p-3 flex flex-col gap-2.5 shadow-xl">
       {/* Slots */}
       <div className="flex w-full items-start gap-2">
         <div className="w-[22%] shrink-0">{renderSlot('core')}</div>
@@ -531,16 +534,19 @@ export default function VisageBuilderPanel({
         </label>
       )}
 
-      {/* Effects (always on xl, collapsible below) */}
+      {/* Effects (always on xl or inside mobile sheet, collapsible otherwise) */}
       <div className="border-t border-white/10 pt-2">
-        <button
-          onClick={() => setShowEffects((s) => !s)}
-          className="xl:hidden w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 hover:text-white"
-        >
-          Effects
-          <ChevronDown size={14} className={cn('transition-transform', showEffects && 'rotate-180')} />
-        </button>
-        <div className={cn('mt-2 xl:mt-0', showEffects ? 'block' : 'hidden xl:block')}>
+        {!alwaysShowEffects && (
+          <button
+            type="button"
+            onClick={() => setShowEffects((s) => !s)}
+            className="xl:hidden w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 hover:text-white cursor-pointer"
+          >
+            Effects
+            <ChevronDown size={14} className={cn('transition-transform', showEffects && 'rotate-180')} />
+          </button>
+        )}
+        <div className={cn(alwaysShowEffects ? 'block' : cn('mt-2 xl:mt-0', showEffects ? 'block' : 'hidden xl:block'))}>
           <VisageBuildEffects
             loadout={loadout}
             sets={sets}

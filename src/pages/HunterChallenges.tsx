@@ -202,7 +202,7 @@ const CATEGORY_COLLECTION_PATH: Record<ItemCategory, string> = {
   armour: '/armory/armour',
   adventurer: '/challenges/adventurers',
   buddy: '/challenges/buddies',
-  visage: '/gallery/collection',
+  visage: '/gallery/my-cards',
   monster: '/challenges/monsters',
   meal: '/challenges/meals',
 };
@@ -229,7 +229,7 @@ export function getChallengeDetailUrl(c: HunterChallenge): string {
     return `/challenges/weapons${c.weapon_id ? `?weapon=${encodeURIComponent(c.weapon_id)}` : ''}`;
   }
   if (c.challenge_type === 'visage_set' || c.visage_id || isVisageRollChallenge(c)) {
-    return '/gallery/collection';
+    return '/gallery/my-cards';
   }
   if (c.challenge_type === 'monster' || c.monster_id) {
     const id = c.monster_id;

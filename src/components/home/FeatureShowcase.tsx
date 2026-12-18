@@ -129,13 +129,13 @@ const SECTIONS: Section[] = [
         linkLabel: 'Check my Card',
       },
       {
-        title: 'Manage your card collection',
+        title: 'Manage your My Cards collection',
         description:
-          'Keep track of which Visage Cards you have in game and what level each one is at, with your progress broken down by ink set and rarity.',
+          'Save and inspect the Superior Visage Cards you own in game, track levels, base tiers, resketch rolls, and compare copies side by side.',
         image: 'visage-collection',
-        imageAlt: 'Visage Collection album grouped by ink set',
-        to: '/gallery/collection',
-        linkLabel: 'Open the album',
+        imageAlt: 'My Visage Cards collection grouped by ink set',
+        to: '/gallery/my-cards',
+        linkLabel: 'Open My Cards',
       },
       {
         title: 'Create sets and link them to your builds',

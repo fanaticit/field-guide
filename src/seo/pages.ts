@@ -279,8 +279,8 @@ export const REFERENCE = {
     title: 'All Visage Cards – Core Effects & Inks | Monster Hunter Outlanders',
     description:
       'Every Visage Card in Monster Hunter Outlanders with its monster, core effect, ink types, points and max levels per rarity.',
-    toolPath: '/gallery/collection',
-    toolLabel: 'Open the Visage Collection',
+    toolPath: '/gallery/my-cards',
+    toolLabel: 'Open My Cards',
   },
 } as const;
 

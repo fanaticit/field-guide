@@ -15,9 +15,21 @@ import {
   CopyPlus,
   Globe,
   Lock,
+  ChevronDown,
+  X,
+  SlidersHorizontal,
+  Table2,
+  LayoutGrid,
+  Info,
+  ExternalLink,
 } from 'lucide-react';
 import { useVisageSetsData } from '../../hooks/useVisageSets';
-import { type DBVisage, getInkConfig, normalizeVisageRow } from '../../data/schemas/visage';
+import {
+  type DBVisage,
+  DEFAULT_VISAGE_RARITY,
+  getInkConfig,
+  normalizeVisageRow,
+} from '../../data/schemas/visage';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
 import { useAuthStore } from '../../store/authStore';
 import {
@@ -34,6 +46,9 @@ import DuplicateBuildModal from '../../components/visage-builder/DuplicateBuildM
 import MissingCardsChallengeModal from '../../components/visage-builder/MissingCardsChallengeModal';
 import ShareVisageSetModal from '../../components/visage-builder/ShareVisageSetModal';
 import VisageTargetPicker from '../../components/visage-builder/VisageTargetPicker';
+import VisageInkSummaryIcon from '../../components/visage-builder/VisageInkSummaryIcon';
+import VisageIcon from '../../components/visage/VisageIcon';
+import { FLOATING_BAR_CLASS, useStickyFriendlyRoot } from '../../features/armour-lab/ui';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import {
@@ -47,12 +62,15 @@ import {
 import {
   VISAGE_BUILD_SLOTS,
   VISAGE_POINT_CAP,
+  HUNTING_MASTER_EXCEPTION,
   canPlaceCard,
   firstEmptySlot,
   ownsCardInk,
   rowToLoadout,
   findDuplicateBuild,
   getBuildability,
+  getActiveSetBonuses,
+  getFilledCount,
   getTotalPoints,
   type MissingCard,
   type VisageBuildRow,
@@ -63,23 +81,63 @@ import { cn } from '../../lib/utils';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 
-const ACTIVE_PILL =
-  'bg-gradient-to-b from-[#EAD17A] to-[#C9A042] text-[#1A1408] font-bold shadow-[0_0_10px_var(--accent-gold-glow)]';
-const INACTIVE_PILL = 'text-[var(--text-secondary)] hover:text-white';
 const FIELD_INPUT =
   'w-full border border-[var(--border-subtle)] bg-black/30 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70';
 
 const INTRO_HIDDEN_KEY = 'visage-builder-intro-hidden';
+const CARD_DETAILS_KEY = 'visage-builder-card-details';
 
 export default function VisageSetBuilder() {
   const theme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
-  const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
+  useStickyFriendlyRoot();
+
+  const [introHidden, setIntroHidden] = useState(() => {
+    try {
+      const saved = localStorage.getItem(INTRO_HIDDEN_KEY);
+      if (saved !== null) return saved === '1';
+      return typeof window !== 'undefined' && window.innerWidth < 768;
+    } catch {
+      return false;
+    }
+  });
 
   const toggleIntro = () => {
     const next = !introHidden;
     setIntroHidden(next);
-    localStorage.setItem(INTRO_HIDDEN_KEY, next ? '1' : '0');
+    try {
+      localStorage.setItem(INTRO_HIDDEN_KEY, next ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
   };
+
+  // Show details = horizontal cards with Core Details text box next to each card (plus full ink labels).
+  // Hide details = compact selectable table view (points, visage & monster icons, core details) + icon-only ink chips.
+  const [showCardDetails, setShowCardDetails] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(CARD_DETAILS_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const toggleCardDetails = () => {
+    setShowCardDetails((prev) => {
+      try {
+        localStorage.setItem(CARD_DETAILS_KEY, prev ? '0' : '1');
+      } catch {
+        /* ignore */
+      }
+      return !prev;
+    });
+  };
+
+  // Mobile sheet for inspecting/editing equipped 5 slots & effects (mirrors /armory/armour/)
+  const [mobileBuildOpen, setMobileBuildOpen] = useState(false);
+  // Inline mobile builder ref + visibility observer (compresses to floating bottom bar when out of view)
+  const mobileInlineBuilderRef = useRef<HTMLDivElement>(null);
+  const [isInlineBuilderVisible, setIsInlineBuilderVisible] = useState(false);
+  // Collapsible details/notes row on mobile phones
+  const [mobileMetaOpen, setMobileMetaOpen] = useState(false);
 
   const { user, profile } = useAuthStore();
   const {
@@ -88,9 +146,6 @@ export default function VisageSetBuilder() {
     collectionMap,
     isLoading,
     getCardCollection,
-    setCardRarity,
-    setCardQuantity,
-    removeCardFromCollection,
   } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
   const navigate = useNavigate();
   const params = useParams();
@@ -100,7 +155,6 @@ export default function VisageSetBuilder() {
 
   const [selectedSetId, setSelectedSetId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'complete' | 'incomplete'>('all');
   const [inspectedCard, setInspectedCard] = useState<DBVisage | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
@@ -203,7 +257,7 @@ export default function VisageSetBuilder() {
 
   const getBuildBlock = (card: DBVisage, ink: string): string | null => {
     if (card.status === 'not_in_game' || card.is_spoiler) return 'Not available for builds (unreleased item)';
-    if (sourceMode === 'mine' && !ownsCardInk(collectionMap, card.id, ink)) return 'Not in your collection';
+    if (sourceMode === 'mine' && !ownsCardInk(collectionMap, card.id, ink)) return 'Not saved in My Cards';
     const slot = firstEmptySlot(loadout);
     if (!slot) return 'All slots are full';
     if (!canPlaceCard(loadout, card, slot)) return `Exceeds ${VISAGE_POINT_CAP} points`;
@@ -533,11 +587,9 @@ export default function VisageSetBuilder() {
     return false;
   };
 
-  // Filter and sort sets
+  // Filter and sort sets (by search query)
   const filteredSets = useMemo(() => {
     return sets.filter((s) => {
-      if (filterMode === 'complete' && s.collectedCards < s.totalCards) return false;
-      if (filterMode === 'incomplete' && s.collectedCards === s.totalCards) return false;
       if (searchQuery.trim() !== '') {
         const q = searchQuery.toLowerCase().trim();
         const matchesName = s.name.toLowerCase().includes(q);
@@ -547,9 +599,9 @@ export default function VisageSetBuilder() {
       }
       return true;
     });
-  }, [sets, filterMode, searchQuery]);
+  }, [sets, searchQuery]);
 
-  // Keep selection synced when search/filters change
+  // Keep selection synced when search changes
   useEffect(() => {
     if (filteredSets.length > 0) {
       const exists = filteredSets.some((s) => s.id === selectedSetId);
@@ -563,35 +615,83 @@ export default function VisageSetBuilder() {
     return sets.find((s) => s.id === selectedSetId) || filteredSets[0] || sets[0] || null;
   }, [sets, filteredSets, selectedSetId]);
 
-  // Columns for the active set, optionally filtered by search query
+  const handleSourceModeChange = (mode: 'mine' | 'any') => {
+    builder.setSourceMode(mode);
+    if (mode === 'mine' && activeSet && activeSet.collectedCards === 0) {
+      const firstOwnedSet = filteredSets.find((s) => s.collectedCards > 0);
+      if (firstOwnedSet) setSelectedSetId(firstOwnedSet.id);
+    }
+    triggerFeedback(mode === 'mine' ? 'Showing your saved cards from My Cards' : 'Showing all Visage cards');
+  };
+
+  // Columns for the active set, optionally filtered by My Cards mode and search query
   const displayedColumns = useMemo(() => {
     if (!activeSet) return [];
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return activeSet.groupedColumns;
-
-    const hasCardMatches = activeSet.cards.some((c) => cardMatchesSearch(c, q));
-    // If no specific card matches in this set, but the set matched by name, show all columns
-    if (!hasCardMatches) return activeSet.groupedColumns;
+    const hasCardMatches = q ? activeSet.cards.some((c) => cardMatchesSearch(c, q)) : false;
 
     return activeSet.groupedColumns
       .map((col) => {
-        const matchingCards = col.cards.filter((c) => cardMatchesSearch(c, q));
+        let cards = col.cards;
+        if (sourceMode === 'mine') {
+          cards = cards.filter((c) => Boolean(getCardCollection(c.id, activeSet.id)));
+        }
+        if (q && hasCardMatches) {
+          cards = cards.filter((c) => cardMatchesSearch(c, q));
+        }
         return {
           ...col,
-          cards: matchingCards,
-          totalCount: matchingCards.length,
-          collectedCount: matchingCards.filter((c) =>
-            getCardCollection(c.id, activeSet.id),
-          ).length,
+          cards,
+          totalCount: cards.length,
+          collectedCount: cards.filter((c) => Boolean(getCardCollection(c.id, activeSet.id))).length,
         };
       })
       .filter((col) => col.cards.length > 0);
-  }, [activeSet, searchQuery, getCardCollection]);
+  }, [activeSet, searchQuery, sourceMode, getCardCollection]);
+
+  // Flat list for Hide Details table view (already ordered by Points descending)
+  const displayedTableCards = useMemo(
+    () => displayedColumns.flatMap((col) => col.cards),
+    [displayedColumns],
+  );
+
+  // Observe whether the inline mobile builder underneath the cards is in view
+  useEffect(() => {
+    const el = mobileInlineBuilderRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsInlineBuilderVisible(entry.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const filledCount = getFilledCount(loadout);
+  const hasHuntingMaster = builder.buildExceptions.includes(HUNTING_MASTER_EXCEPTION);
+  const activeLoadoutBonuses = useMemo(
+    () => getActiveSetBonuses(loadout, sets, { hasHuntingMaster }),
+    [loadout, sets, hasHuntingMaster],
+  );
+  const hasMetaExtras = Boolean(builder.targetAdventurerId || builder.targetElement || builder.description.trim());
+
+  // Close mobile build sheet on Escape
+  useEffect(() => {
+    if (!mobileBuildOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileBuildOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileBuildOpen]);
 
   return (
-    <div data-rarity-theme={theme} className="section-theme flex flex-col flex-1 min-h-0 h-full gap-3 p-2 sm:p-3 text-white overflow-hidden">
+    <div data-rarity-theme={theme} className="section-theme w-full space-y-2.5 px-2 pb-24 pt-2 sm:px-4 lg:px-6 xl:pb-8 text-white">
       {/* ── Top Bar: PageTitlePanel with description, hide/show, and controls ── */}
-      <div className="relative z-20 shrink-0">
+      <div className="relative z-20 space-y-2">
         <PageTitlePanel
           backButton={
             <Link
@@ -758,78 +858,77 @@ export default function VisageSetBuilder() {
           </button>
         </PageTitlePanel>
 
-        {/* ── Builder Meta Dock: Scope Badge, Title, Card Source Toggle, Points Meter, Notes / Description ── */}
-        <div className="mho-panel flex flex-col landscape:flex-row md:flex-row gap-2.5 sm:gap-3 items-stretch landscape:items-center md:items-center justify-between p-2.5 sm:px-4 py-2.5 shadow-md mt-2">
-          {/* Scope Badge, Title, Source Toggle, Points Meter */}
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
-            {isCommunityView ? (
-              <span
-                className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"
-                title="Shared Community Set — copy to My Sets to customize and save your own version"
-              >
-                <Globe size={10} />
-                <span>Community</span>
-              </span>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40"
-                title={
-                  sharedCopiesCount > 0
-                    ? 'Your personal set (a separate copy has been shared to Community)'
-                    : 'Your private personal set — only you can see it until you share a copy'
-                }
-              >
-                <Lock size={10} />
-                <span>Personal</span>
-              </span>
-            )}
-            <input
-              ref={titleInputRef}
-              type="text"
-              placeholder="Visage Set Title (e.g. Master's Touch Dragon Visage)"
-              className="w-full bg-transparent border-b border-[var(--border-subtle)] hover:border-white/30 focus:border-[#FFD700] font-display text-base sm:text-lg font-bold text-white focus:ring-0 px-1 py-1 placeholder-[var(--text-secondary)] transition-colors"
-              value={builder.title}
-              onChange={(e) => builder.setMeta({ title: e.target.value })}
-            />
-
-            {/* Card source toggle */}
-            <div className="flex rounded-md bg-black/30 p-0.5 border border-[var(--border-subtle)] shrink-0 text-[10px] font-bold">
-              {(['mine', 'any'] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    builder.setSourceMode(m);
-                    triggerFeedback(m === 'mine' ? 'Filtering to your collected cards' : 'Showing all cards');
-                  }}
-                  className={cn(
-                    'px-2 py-0.5 rounded transition-all',
-                    builder.sourceMode === m
-                      ? 'bg-gradient-to-b from-[#EAD17A] to-[#C9A042] text-[#1A1408]'
-                      : 'text-[var(--text-secondary)] hover:text-white',
-                  )}
+        {/* ── Compact Builder Meta Dock: Scope Badge, Title, Card Source Toggle, Points, Target & Notes ── */}
+        <div className="relative z-20 mho-panel px-2.5 py-2 sm:px-3.5 sm:py-2 shadow-md space-y-2">
+          {/* Primary single line: Scope + Title + My Cards/Any + Points + mobile Details button */}
+          <div className="flex flex-wrap md:flex-nowrap items-center gap-2">
+            <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+              {isCommunityView ? (
+                <span
+                  className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"
+                  title="Shared Community Set — copy to My Sets to customize and save your own version"
                 >
-                  {m === 'mine' ? '📦 My Cards' : '🌐 Any'}
-                </button>
-              ))}
+                  <Globe size={10} />
+                  <span>Community</span>
+                </span>
+              ) : (
+                <span
+                  className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40"
+                  title={
+                    sharedCopiesCount > 0
+                      ? 'Your personal set (a separate copy has been shared to Community)'
+                      : 'Your private personal set — only you can see it until you share a copy'
+                  }
+                >
+                  <Lock size={10} />
+                  <span>Personal</span>
+                </span>
+              )}
+              <input
+                ref={titleInputRef}
+                type="text"
+                placeholder="Visage Set Title (e.g. Master's Touch Dragon Visage)"
+                className="w-full bg-transparent border-b border-[var(--border-subtle)] hover:border-white/30 focus:border-[#FFD700] font-display text-sm sm:text-base font-bold text-white focus:ring-0 px-1 py-0.5 placeholder-[var(--text-secondary)] transition-colors"
+                value={builder.title}
+                onChange={(e) => builder.setMeta({ title: e.target.value })}
+              />
             </div>
 
-            {/* Points meter */}
-            <span
-              className={cn(
-                'px-2 py-0.5 rounded text-[10px] font-bold shrink-0 border tabular-nums',
-                totalPoints > VISAGE_POINT_CAP
-                  ? 'bg-red-500/20 text-red-400 border-red-500/30'
-                  : 'bg-black/30 text-[var(--rarity-rare)] border border-[var(--border-subtle)]',
-              )}
-              title={`Total visage points: ${totalPoints} / ${VISAGE_POINT_CAP}`}
-            >
-              {totalPoints} / {VISAGE_POINT_CAP} pts
-            </span>
+            <div className="flex items-center gap-2 shrink-0 ml-auto">
+              {/* Points meter */}
+              <span
+                className={cn(
+                  'px-2 py-0.5 rounded text-[10px] font-bold shrink-0 border tabular-nums',
+                  totalPoints > VISAGE_POINT_CAP
+                    ? 'bg-red-500/20 text-red-400 border-red-500/30'
+                    : 'bg-black/30 text-[var(--rarity-rare)] border border-[var(--border-subtle)]',
+                )}
+                title={`Total visage points: ${totalPoints} / ${VISAGE_POINT_CAP}`}
+              >
+                {totalPoints} / {VISAGE_POINT_CAP} pts
+              </span>
+
+              {/* Mobile toggle for Target Adventurer, Element & Notes */}
+              <button
+                type="button"
+                onClick={() => setMobileMetaOpen((o) => !o)}
+                aria-expanded={mobileMetaOpen}
+                className={cn(
+                  'md:hidden inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold transition-colors cursor-pointer',
+                  mobileMetaOpen || hasMetaExtras
+                    ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
+                    : 'border-[var(--border-subtle)] bg-black/30 text-mh-slate-300',
+                )}
+              >
+                <SlidersHorizontal size={11} />
+                <span>Details</span>
+                <ChevronDown size={11} className={cn('transition-transform', mobileMetaOpen && 'rotate-180')} />
+              </button>
+            </div>
           </div>
 
-          {/* Target Adventurer & Element + Compact Notes field */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          {/* Secondary slim line: Target Adventurer, Element & Notes (always visible on md+, toggled on phones) */}
+          <div className={cn('items-center gap-2 pt-1.5 border-t border-white/5', mobileMetaOpen ? 'flex flex-wrap' : 'hidden md:flex')}>
             <VisageTargetPicker
               compact
               adventurerId={builder.targetAdventurerId}
@@ -842,11 +941,11 @@ export default function VisageSetBuilder() {
               }}
               onChangeElement={(el) => builder.setMeta({ targetElement: el })}
             />
-            <div className="w-full sm:w-[220px] lg:w-[280px] shrink-0">
+            <div className="flex-1 min-w-[180px]">
               <input
                 type="text"
-                placeholder="Notes or strategy description (optional)..."
-                className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-3 py-1.5 placeholder-[var(--text-secondary)] transition-colors"
+                placeholder="Notes or strategy description (optional)…"
+                className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-2.5 py-1 placeholder-[var(--text-secondary)] transition-colors"
                 value={builder.description}
                 onChange={(e) => builder.setMeta({ description: e.target.value })}
               />
@@ -855,334 +954,537 @@ export default function VisageSetBuilder() {
         </div>
       </div>
 
-      {/* ── Main Book Container ── */}
-      <div className="@container flex flex-1 min-h-0 flex-col overflow-hidden">
-        <div className="flex flex-1 min-h-0 flex-col @[1250px]:flex-row gap-3 overflow-hidden">
-          {/* ── Compact Sets Strip on top (narrow containers) ── */}
-          <div className="mho-panel-deep @[1250px]:hidden shrink-0 flex flex-col min-h-0">
-            {/* Compact search & filter row */}
-            <div className="p-2 border-b border-[var(--border-subtle)] flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+      {/* ── Main 2-Column Workspace (Cards on Left + Sticky Builder Panel on Right from xl:, matching /armory/armour/) ── */}
+      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_370px] 2xl:grid-cols-[minmax(0,1fr)_400px] items-start">
+        {/* ── Left Column: Compact Ink Selector + Active Ink Bonus + Dense Point-Grouped Cards ── */}
+        <div className="min-w-0 space-y-2.5">
+          {/* Compact Ink Selector & Search Panel (with My Cards / Any + Show/Hide details) */}
+          <section className="mho-panel p-2.5 sm:p-3 space-y-2 shadow-md">
+            {/* Search + My Cards/Any Mode + Show/Hide Details Toggle */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 min-w-[160px]">
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sets or monsters…"
-                  className={cn(FIELD_INPUT, 'rounded-md py-1 pl-7 pr-2')}
+                  placeholder="Search sets, monsters, or core abilities…"
+                  className={cn(FIELD_INPUT, 'rounded-lg py-1.5 pl-8 pr-7')}
                 />
-              </div>
-              {/* Filter pills */}
-              <div className="flex rounded-md border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[10px] shrink-0">
-                {(['all', 'complete', 'incomplete'] as const).map((m) => (
+                {searchQuery && (
                   <button
-                    key={m}
-                    onClick={() => setFilterMode(m)}
-                    className={cn(
-                      'px-2 py-0.5 rounded capitalize font-medium transition-colors',
-                      filterMode === m ? ACTIVE_PILL : INACTIVE_PILL,
-                    )}
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-mh-slate-400 hover:text-white cursor-pointer"
                   >
-                    {m === 'all' ? `All (${sets.length})` : m}
+                    <X size={12} />
                   </button>
-                ))}
+                )}
               </div>
-            </div>
 
-            {/* Horizontally scrollable sets chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto p-2 scrollbar-none">
-              {filteredSets.map((s) => {
-                const cfg = getInkConfig(s.id);
-                const isSelected = activeSet?.id === s.id;
-                const isComplete = s.collectedCards === s.totalCards && s.totalCards > 0;
-
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => setSelectedSetId(s.id)}
-                    className={cn(
-                      'flex items-center gap-2 rounded-xl px-2.5 py-1.5 shrink-0 transition-all text-left border select-none',
-                      isSelected
-                        ? 'bg-[var(--bg-superior)] border-[var(--border-active)] shadow-[0_0_12px_var(--accent-gold-glow)] text-white'
-                        : 'bg-white/5 border-[var(--border-subtle)] hover:border-[#FFD700]/50 text-mh-slate-300',
-                    )}
-                  >
-                    <div
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                {/* Card source toggle: Any (default) vs My Cards (/gallery/my-cards) */}
+                <div className="flex rounded-lg border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[11px] font-bold shrink-0">
+                  {(['any', 'mine'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => handleSourceModeChange(m)}
                       className={cn(
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs',
-                        cfg.bg,
-                        cfg.border,
-                        cfg.text,
+                        'px-2.5 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap',
+                        builder.sourceMode === m
+                          ? 'bg-gradient-to-b from-[#EAD17A] to-[#C9A042] text-[#1A1408] shadow-[0_0_10px_var(--accent-gold-glow)]'
+                          : 'text-[var(--text-secondary)] hover:text-white',
                       )}
+                      title={
+                        m === 'mine'
+                          ? 'Load only the Visage cards saved in your My Cards collection'
+                          : 'Browse and select from all Visage cards'
+                      }
                     >
-                      <InkIconComponent iconName={s.iconName || cfg.iconName} size={12} />
-                    </div>
-
-                    <span className={cn('text-xs font-bold whitespace-nowrap', isSelected ? 'text-[#FFD700]' : 'text-mh-slate-200')}>
-                      {s.shortName || s.name}
-                    </span>
-
-                    {searchQuery.trim() ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        {s.cards.filter((c) => cardMatchesSearch(c, searchQuery.toLowerCase().trim())).length}
-                      </span>
-                    ) : (
-                      <span
-                        className={cn(
-                          'font-mono text-[10px] font-bold px-1.5 py-0.5 rounded',
-                          isComplete
-                            ? 'text-green-400 bg-green-500/15 border border-green-500/30'
-                            : s.collectedCards > 0
-                              ? 'text-amber-400 bg-amber-500/10'
-                              : 'text-mh-slate-500',
-                        )}
-                      >
-                        {s.collectedCards}/{s.totalCards}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ── Left Sidebar: Sets List (wide containers) ── */}
-          <div className="mho-panel-deep hidden @[1250px]:flex w-72 @[1500px]:w-80 shrink-0 flex-col min-h-0 overflow-hidden">
-            {/* Search & Filter Bar */}
-            <div className="p-3 border-b border-[var(--border-subtle)] space-y-2 shrink-0">
-              <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sets or monsters…"
-                  className={cn(FIELD_INPUT, 'rounded-lg py-1.5 pl-8 pr-3')}
-                />
-              </div>
-
-              {/* Filter mode */}
-              <div className="grid grid-cols-3 rounded-lg border border-[var(--border-subtle)] bg-black/30 p-0.5 text-xs">
-                <button
-                  onClick={() => setFilterMode('all')}
-                  className={cn(
-                    'rounded-md py-1 font-medium transition-colors text-center text-[11px]',
-                    filterMode === 'all' ? ACTIVE_PILL : INACTIVE_PILL,
-                  )}
-                >
-                  All ({sets.length})
-                </button>
-                <button
-                  onClick={() => setFilterMode('complete')}
-                  className={cn(
-                    'rounded-md py-1 font-medium transition-colors text-center text-[11px]',
-                    filterMode === 'complete' ? ACTIVE_PILL : INACTIVE_PILL,
-                  )}
-                >
-                  Complete
-                </button>
-                <button
-                  onClick={() => setFilterMode('incomplete')}
-                  className={cn(
-                    'rounded-md py-1 font-medium transition-colors text-center text-[11px]',
-                    filterMode === 'incomplete' ? ACTIVE_PILL : INACTIVE_PILL,
-                  )}
-                >
-                  Incomplete
-                </button>
-              </div>
-            </div>
-
-            {/* Sets List Items */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1.5">
-              {filteredSets.length === 0 ? (
-                <div className="p-6 text-center text-xs text-mh-slate-500">
-                  No ink sets match your search criteria.
+                      {m === 'mine' ? '📦 My Cards' : '🌐 Any'}
+                    </button>
+                  ))}
                 </div>
-              ) : (
-                filteredSets.map((s) => {
+
+                {/* Show / Hide details toggle (Show = cards + core details box; Hide = compact table view) */}
+                <button
+                  type="button"
+                  onClick={toggleCardDetails}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer whitespace-nowrap',
+                    showCardDetails
+                      ? 'border-sky-400/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 hover:text-sky-200'
+                      : 'border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25',
+                  )}
+                  title={
+                    showCardDetails
+                      ? 'Switch to compact table view with points, visage & monster icons, and core details'
+                      : 'Switch to card view with core details alongside each card'
+                  }
+                >
+                  {showCardDetails ? <Table2 size={13} /> : <LayoutGrid size={13} />}
+                  <span>{showCardDetails ? 'Hide details' : 'Show details'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Ink Tabs Strip (horizontal scroll on phones, clean tight wrap on PC) */}
+            {filteredSets.length === 0 ? (
+              <p className="text-center text-xs text-mh-slate-500 py-2">No ink sets match your search criteria.</p>
+            ) : (
+              <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pb-0.5 scrollbar-none">
+                {filteredSets.map((s) => {
                   const cfg = getInkConfig(s.id);
                   const isSelected = activeSet?.id === s.id;
                   const isComplete = s.collectedCards === s.totalCards && s.totalCards > 0;
+                  const matchCount = searchQuery.trim()
+                    ? s.cards.filter((c) => cardMatchesSearch(c, searchQuery.toLowerCase().trim())).length
+                    : null;
+                  const labelName = s.shortName || s.name;
+                  const emptyInMine = sourceMode === 'mine' && s.collectedCards === 0;
 
                   return (
                     <button
                       key={s.id}
+                      type="button"
                       onClick={() => setSelectedSetId(s.id)}
+                      title={`${s.name} (${s.collectedCards}/${s.totalCards} in My Cards)`}
+                      aria-label={labelName}
+                      aria-pressed={isSelected}
                       className={cn(
-                        'w-full flex items-center justify-between rounded-xl px-3 py-2.5 transition-all text-left group border',
+                        'relative flex items-center gap-1.5 rounded-xl shrink-0 transition-all text-left border select-none cursor-pointer',
+                        showCardDetails ? 'px-2 py-1' : 'p-1.5',
                         isSelected
-                          ? 'bg-[var(--bg-superior)] border-[var(--border-active)] shadow-[0_0_12px_var(--accent-gold-glow)]'
+                          ? 'bg-[var(--bg-superior)] border-[var(--border-active)] shadow-[0_0_10px_var(--accent-gold-glow)] text-white'
                           : 'bg-white/5 border-[var(--border-subtle)] hover:border-[#FFD700]/50 hover:bg-white/10 text-mh-slate-300',
+                        emptyInMine && !isSelected && 'opacity-50',
                       )}
                     >
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={cn(
-                            'flex h-8 w-8 items-center justify-center rounded-lg border text-sm shadow-sm transition-transform group-hover:scale-105',
-                            cfg.bg,
-                            cfg.border,
-                            cfg.text,
-                          )}
-                        >
-                          <InkIconComponent iconName={s.iconName || cfg.iconName} size={16} />
-                        </div>
-                        <div>
+                      <div
+                        className={cn(
+                          'flex items-center justify-center rounded-lg border shrink-0',
+                          showCardDetails ? 'h-5 w-5' : 'h-7 w-7',
+                          cfg.bg,
+                          cfg.border,
+                          cfg.text,
+                        )}
+                      >
+                        <InkIconComponent iconName={s.iconName || cfg.iconName} size={showCardDetails ? 11 : 14} />
+                      </div>
+
+                      {showCardDetails && (
+                        <>
                           <span
                             className={cn(
-                              'font-display text-sm font-bold tracking-wide transition-colors block',
-                              isSelected ? 'text-white' : 'text-mh-slate-200 group-hover:text-white',
+                              'text-xs font-bold whitespace-nowrap',
+                              isSelected ? 'text-[#FFD700]' : 'text-mh-slate-200',
                             )}
                           >
-                            {s.shortName || s.name}
+                            {labelName}
                           </span>
-                          <span className="text-[10px] text-mh-slate-400 block -mt-0.5">
-                            {searchQuery.trim() ? (
-                              <span className="text-amber-300 font-semibold">
-                                {s.cards.filter((c) => cardMatchesSearch(c, searchQuery.toLowerCase().trim())).length} matching card{s.cards.filter((c) => cardMatchesSearch(c, searchQuery.toLowerCase().trim())).length !== 1 ? 's' : ''}
-                              </span>
-                            ) : (
-                              `${s.cards.length} Visages`
-                            )}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={cn(
-                            'font-mono text-xs font-bold px-2 py-0.5 rounded-md border',
-                            isComplete
-                              ? 'text-green-400 bg-green-500/15 border-green-500/30'
-                              : s.collectedCards > 0
-                                ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
-                                : 'text-mh-slate-500 bg-black/20 border-white/5',
+                          {matchCount !== null ? (
+                            <span className="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              {matchCount}
+                            </span>
+                          ) : (
+                            <span
+                              className={cn(
+                                'font-mono text-[10px] font-bold px-1 rounded',
+                                isComplete
+                                  ? 'text-green-400 bg-green-500/15'
+                                  : s.collectedCards > 0
+                                    ? 'text-amber-300 bg-amber-500/10'
+                                    : 'text-mh-slate-500',
+                              )}
+                            >
+                              {s.collectedCards}/{s.totalCards}
+                            </span>
                           )}
-                        >
-                          {s.collectedCards}/{s.totalCards}
+                        </>
+                      )}
+
+                      {!showCardDetails && matchCount !== null && (
+                        <span className="absolute -top-1 -right-1 rounded-full bg-amber-400 text-slate-950 font-mono text-[9px] font-black px-1 leading-tight shadow">
+                          {matchCount}
                         </span>
-                      </div>
+                      )}
                     </button>
                   );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* ── Right Content: Cards Grid without the Ink header ── */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4 lg:p-6">
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center">
-                <Loader2 size={32} className="animate-spin text-[#FFD700] mb-3" />
-                <p className="text-sm font-bold text-mh-slate-300">Loading Visage Sets…</p>
-              </div>
-            ) : activeSet ? (
-              <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
-                {/* Notice: The active set header ("Ink of Flames") has been removed to move the cards panel higher */}
-
-                {/* Inline Builder Panel (narrower containers) */}
-                <div className="@[1640px]:hidden">
-                  <VisageBuilderPanel
-                    sets={sets}
-                    visages={dbVisages}
-                    collectionMap={collectionMap}
-                    notice={notice}
-                    onNotice={setNotice}
-                  />
-                </div>
-
-                {/* ── Columns Grouped by Points ── */}
-                {displayedColumns.length > 0 ? (
-                  <div className="flex flex-wrap gap-4 sm:gap-6 items-start pb-3">
-                    {displayedColumns.map((col) => (
-                      <div
-                        key={col.points}
-                        className="mho-panel flex-1 min-w-[200px] max-w-[340px] p-4 shadow-md"
-                      >
-                        {/* Group Header */}
-                        <div className="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3.5">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[#FFD700] text-xs">❖</span>
-                            <span className="font-display text-sm font-bold uppercase tracking-wide text-white">
-                              Points: {col.points}
-                            </span>
-                          </div>
-                          <span className="font-mono text-xs font-semibold text-green-400">
-                            {col.collectedCount}/{col.totalCount}
-                          </span>
-                        </div>
-
-                        {/* Card Grid within this Point Group */}
-                        <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 justify-items-center">
-                          {col.cards.map((card) => (
-                            <VisageCard
-                              key={card.id}
-                              card={card}
-                              currentInk={activeSet.id}
-                              collectionEntry={getCardCollection(card.id, activeSet.id)}
-                              challenge={getVisageChallenge(challenges, card.id, activeSet.id)}
-                              onSetRarity={(rarity, qty) => setCardRarity(card.id, activeSet.id, rarity, qty)}
-                              onSetQuantity={(qty) => setCardQuantity(card.id, activeSet.id, qty)}
-                              onRemoveFromCollection={() => removeCardFromCollection(card.id, activeSet.id)}
-                              challengeActions={visageChallengeActions}
-                              onClick={() => handleBuildCardClick(card, activeSet.id)}
-                              buildMode={true}
-                              isCoreCard={loadout.core.visage?.id === card.id}
-                              buildCount={buildCountFor(card.id, activeSet.id)}
-                              buildDisabled={Boolean(getBuildBlock(card, activeSet.id))}
-                              buildDisabledReason={getBuildBlock(card, activeSet.id) ?? undefined}
-                              onInspect={() => setInspectedCard(card)}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 py-12 px-6 text-center">
-                    <h3 className="font-display text-sm font-bold text-mh-slate-300">
-                      {searchQuery.trim()
-                        ? `No cards in ${activeSet.name} match "${searchQuery}"`
-                        : `No Visage cards for ${activeSet.name} in Supabase yet`}
-                    </h3>
-                  </div>
-                )}
-
-                {/* ── Set Bonus Skills Section (Directly underneath the groups) ── */}
-                <div className="mho-card-rarity rarity-theme-standard p-5 shadow-lg space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#FFD700]">
-                    <span>{activeSet.name} Bonus</span>
-                  </div>
-
-                  <div className="space-y-2 pl-1">
-                    {activeSet.thresholds.map((tier, idx) => (
-                      <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-mh-slate-200">
-                        <span className="text-mh-gold-400 font-bold mt-0.5">•</span>
-                        <div>
-                          <span className="font-display font-bold text-mh-gold-300 mr-2">
-                            [ {tier.pieces}-Piece Set ]
-                          </span>
-                          <span className="text-mh-slate-100">
-                            {tier.description}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center p-12 text-center text-mh-slate-500 min-h-[300px]">
-                <Layers size={48} className="mb-3 opacity-30 text-mh-gold-400" />
-                <h3 className="font-display text-base font-bold text-mh-slate-300">
-                  No Visage Sets Found in Database
-                </h3>
+                })}
               </div>
             )}
-          </div>
 
-          {/* ── Builder Column (wide containers) ── */}
-          <div className="mho-panel-deep hidden @[1640px]:block w-[380px] @[1900px]:w-[420px] shrink-0 overflow-y-auto p-4 min-h-0">
+            {/* Compact Active Ink Set Bonus Strip (always visible right above the cards — no scrolling down!) */}
+            {activeSet && activeSet.thresholds.length > 0 && (
+              <div className="rounded-xl border border-amber-500/25 bg-black/35 px-3 py-2 flex flex-col lg:flex-row lg:items-center gap-1.5 lg:gap-4">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <InkIconComponent iconName={activeSet.iconName || getInkConfig(activeSet.id).iconName} size={13} />
+                  <span className="font-display text-xs font-bold text-[#FFD700] whitespace-nowrap">
+                    {activeSet.name}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[11px] sm:text-xs text-mh-slate-200">
+                  {activeSet.thresholds.map((tier, idx) => (
+                    <div key={idx} className="leading-snug">
+                      <span className="font-display font-bold text-mh-gold-300 mr-1.5">
+                        [ {tier.pieces}-Piece Set ]
+                      </span>
+                      <span className="text-mh-slate-100">{tier.description}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* ── Cards Picker: Show Details (horizontal cards + core text box) vs Hide Details (compact table) ── */}
+          {isLoading ? (
+            <div className="mho-panel flex flex-col items-center justify-center py-16 text-center">
+              <Loader2 size={28} className="animate-spin text-[#FFD700] mb-2" />
+              <p className="text-xs font-bold text-mh-slate-300">Loading Visage Sets…</p>
+            </div>
+          ) : activeSet ? (
+            displayedColumns.length > 0 ? (
+              showCardDetails ? (
+                /* ── SHOW DETAILS: Point-grouped horizontal strips with Core Details text box next to each card ── */
+                <div className="space-y-2.5">
+                  {displayedColumns.map((col) => (
+                    <section key={col.points} className="mho-panel p-2.5 sm:p-3 shadow-md">
+                      <div className="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[#FFD700] text-xs">❖</span>
+                          <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+                            Points: {col.points}
+                          </span>
+                          <span className="text-[10px] text-mh-slate-400">
+                            ({col.totalCount} {col.totalCount === 1 ? 'card' : 'cards'})
+                          </span>
+                        </div>
+                        <span
+                          className="font-mono text-[11px] font-semibold text-green-400"
+                          title="Owned in My Cards / Total in this tier"
+                        >
+                          {col.collectedCount}/{col.totalCount} in My Cards
+                        </span>
+                      </div>
+
+                      <div className="flex flex-nowrap gap-2.5 overflow-x-auto pb-1.5">
+                        {col.cards.map((card) => {
+                          const entry = getCardCollection(card.id, activeSet.id);
+                          const countInBuild = buildCountFor(card.id, activeSet.id);
+                          const inBuild = countInBuild > 0;
+                          const isCore = loadout.core.visage?.id === card.id;
+                          const blockReason = getBuildBlock(card, activeSet.id);
+
+                          return (
+                            <div
+                              key={card.id}
+                              className={cn(
+                                'flex items-stretch gap-2.5 rounded-xl border p-2 shrink-0 w-[272px] sm:w-[300px] transition-colors',
+                                inBuild
+                                  ? 'border-mh-gold-400/70 bg-amber-500/10'
+                                  : 'border-white/10 bg-black/25 hover:border-white/25',
+                              )}
+                            >
+                              <div className="shrink-0 flex items-center">
+                                <VisageCard
+                                  card={card}
+                                  currentInk={activeSet.id}
+                                  collectionEntry={entry}
+                                  challenge={getVisageChallenge(challenges, card.id, activeSet.id)}
+                                  challengeActions={visageChallengeActions}
+                                  onClick={() => handleBuildCardClick(card, activeSet.id)}
+                                  buildMode={true}
+                                  isCoreCard={isCore}
+                                  buildCount={countInBuild}
+                                  buildDisabled={Boolean(blockReason)}
+                                  buildDisabledReason={blockReason ?? undefined}
+                                  onInspect={() => setInspectedCard(card)}
+                                />
+                              </div>
+
+                              {/* Core Details Text Box right next to the card */}
+                              <div
+                                onClick={() => handleBuildCardClick(card, activeSet.id)}
+                                className={cn(
+                                  'flex-1 min-w-0 flex flex-col justify-between rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 transition-colors',
+                                  blockReason && !inBuild ? 'cursor-not-allowed opacity-75' : 'cursor-pointer hover:border-amber-400/40',
+                                )}
+                              >
+                                <div className="space-y-1 min-w-0">
+                                  <div className="flex items-start justify-between gap-1.5">
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span
+                                          className={cn(
+                                            'text-xs font-bold leading-tight truncate',
+                                            inBuild ? 'text-[#FFD700]' : 'text-white',
+                                          )}
+                                        >
+                                          {card.name}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                                        {isCore && (
+                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-400 text-slate-950">
+                                            ⭐ Core
+                                          </span>
+                                        )}
+                                        {!isCore && inBuild && (
+                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-mh-gold-400/90 text-slate-950">
+                                            {countInBuild > 1 ? `Equipped ×${countInBuild}` : '✓ Equipped'}
+                                          </span>
+                                        )}
+                                        {entry && (
+                                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                            My Cards{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setInspectedCard(card);
+                                      }}
+                                      title={`Inspect ${card.name}`}
+                                      aria-label={`Inspect ${card.name}`}
+                                      className="p-1 rounded-md text-mh-slate-400 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
+                                    >
+                                      <Info size={12} />
+                                    </button>
+                                  </div>
+
+                                  <div className="text-[11px] leading-snug text-mh-slate-200 max-h-[82px] overflow-y-auto pr-0.5">
+                                    {card.core_effect ? (
+                                      card.core_effect
+                                    ) : (
+                                      <span className="italic text-mh-slate-500">No core effect</span>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                /* ── HIDE DETAILS: Compact Selectable Table View (Points, Visage & Monster Icons, Core Details) ── */
+                <section className="mho-panel overflow-hidden shadow-md">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/10 bg-black/35 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                          <th className="py-2 pl-2.5 pr-2 w-11 text-center">Pts</th>
+                          <th className="py-2 px-2">Visage &amp; Monster</th>
+                          <th className="py-2 px-2">Core Details</th>
+                          <th className="py-2 pl-1 pr-2.5 w-16 text-right">Set</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {displayedTableCards.map((card) => {
+                          const entry = getCardCollection(card.id, activeSet.id);
+                          const countInBuild = buildCountFor(card.id, activeSet.id);
+                          const inBuild = countInBuild > 0;
+                          const isCore = loadout.core.visage?.id === card.id;
+                          const blockReason = getBuildBlock(card, activeSet.id);
+                          const inkCfg = getInkConfig(activeSet.id);
+
+                          return (
+                            <tr
+                              key={card.id}
+                              onClick={() => handleBuildCardClick(card, activeSet.id)}
+                              title={
+                                inBuild
+                                  ? `${card.name} — Click to remove from set`
+                                  : blockReason
+                                    ? `${card.name} — ${blockReason}`
+                                    : `${card.name} — Click to add to set`
+                              }
+                              className={cn(
+                                'transition-colors',
+                                inBuild
+                                  ? 'bg-amber-500/15 hover:bg-amber-500/20 cursor-pointer'
+                                  : blockReason
+                                    ? 'opacity-50 cursor-not-allowed'
+                                    : 'hover:bg-white/5 cursor-pointer',
+                              )}
+                            >
+                              {/* Points Cost */}
+                              <td className="py-1.5 pl-2.5 pr-2 text-center align-middle">
+                                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-black/50 border border-amber-500/40 font-display text-xs font-bold text-amber-300 tabular-nums">
+                                  {card.points}
+                                </span>
+                              </td>
+
+                              {/* Visage Icon + Monster Icon + Name */}
+                              <td className="py-1.5 px-2 align-middle">
+                                <div className="flex items-center gap-2 min-w-[135px]">
+                                  {/* Visage Card Icon (with Ink corner badge) */}
+                                  <div className="relative w-8 h-8 shrink-0">
+                                    <VisageIcon
+                                      visage={card}
+                                      rarity={entry?.rarity ?? DEFAULT_VISAGE_RARITY}
+                                      className={cn('rounded-md border border-white/15', !entry && 'opacity-75')}
+                                    />
+                                    <span
+                                      className={cn(
+                                        'absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-mh-slate-950 border border-white/20',
+                                        inkCfg.text,
+                                      )}
+                                    >
+                                      <InkIconComponent iconName={activeSet.iconName || inkCfg.iconName} size={9} />
+                                    </span>
+                                  </div>
+
+                                  {/* Monster Icon */}
+                                  {card.monster_icon && (
+                                    <img
+                                      src={card.monster_icon}
+                                      alt={card.monster_name || card.name}
+                                      draggable={false}
+                                      className="w-7 h-7 rounded-md bg-black/45 border border-white/10 p-0.5 object-contain shrink-0"
+                                    />
+                                  )}
+
+                                  <div className="min-w-0">
+                                    <div
+                                      className={cn(
+                                        'text-xs font-bold leading-tight truncate',
+                                        inBuild ? 'text-[#FFD700]' : 'text-white',
+                                      )}
+                                    >
+                                      {card.name}
+                                    </div>
+                                    <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                                      {isCore && (
+                                        <span className="text-[9px] font-black text-amber-300">⭐ Core</span>
+                                      )}
+                                      {!isCore && inBuild && (
+                                        <span className="text-[9px] font-black text-mh-gold-300">
+                                          ✓ {countInBuild > 1 ? `×${countInBuild}` : 'In Set'}
+                                        </span>
+                                      )}
+                                      {entry && (
+                                        <span className="text-[9px] font-semibold text-emerald-300">
+                                          My Cards{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+
+                              {/* Core Details Text */}
+                              <td className="py-1.5 px-2 align-middle text-[11px] sm:text-xs text-mh-slate-200 leading-snug">
+                                {card.core_effect ? (
+                                  card.core_effect
+                                ) : (
+                                  <span className="italic text-mh-slate-500">No core effect</span>
+                                )}
+                              </td>
+
+                              {/* Quick Select / Inspect */}
+                              <td className="py-1.5 pl-1 pr-2.5 text-right align-middle whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setInspectedCard(card);
+                                    }}
+                                    title={`Inspect ${card.name}`}
+                                    aria-label={`Inspect ${card.name}`}
+                                    className="p-1 rounded-md text-mh-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                                  >
+                                    <Info size={13} />
+                                  </button>
+                                  <span
+                                    className={cn(
+                                      'inline-flex items-center justify-center rounded-md px-1.5 py-0.5 text-[10px] font-black border',
+                                      inBuild
+                                        ? 'border-rose-400/50 bg-rose-500/20 text-rose-200'
+                                        : blockReason
+                                          ? 'border-white/10 bg-black/40 text-mh-slate-500'
+                                          : 'border-amber-400/50 bg-amber-500/15 text-amber-200',
+                                    )}
+                                  >
+                                    {inBuild ? '−' : blockReason ? '🔒' : '+'}
+                                  </span>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 py-10 px-6 text-center space-y-3">
+                <h3 className="font-display text-sm font-bold text-mh-slate-200">
+                  {sourceMode === 'mine'
+                    ? !user
+                      ? 'Sign in to load your cards from My Cards'
+                      : searchQuery.trim()
+                        ? `No cards in My Cards for ${activeSet.name} match "${searchQuery}"`
+                        : `You don't have any ${activeSet.name} cards saved in My Cards yet`
+                    : searchQuery.trim()
+                      ? `No cards in ${activeSet.name} match "${searchQuery}"`
+                      : `No Visage cards for ${activeSet.name} in Supabase yet`}
+                </h3>
+                {sourceMode === 'mine' && (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Link
+                      to="/gallery/my-cards"
+                      className="btn-mho-gold !px-3 !py-1.5 !text-xs flex items-center gap-1.5"
+                    >
+                      <span>Open My Cards</span>
+                      <ExternalLink size={12} />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleSourceModeChange('any')}
+                      className="btn-mho-panel !px-3 !py-1.5 !text-xs cursor-pointer"
+                    >
+                      Show Any Cards
+                    </button>
+                  </div>
+                )}
+              </div>
+            )
+          ) : (
+            <div className="flex flex-col items-center justify-center p-12 text-center text-mh-slate-500 min-h-[260px]">
+              <Layers size={44} className="mb-3 opacity-30 text-mh-gold-400" />
+              <h3 className="font-display text-base font-bold text-mh-slate-300">
+                No Visage Sets Found in Database
+              </h3>
+            </div>
+          )}
+
+          {/* ── Mobile / Tablet (< xl): Full Build & Details Underneath Cards (compresses to bottom bar when out of view) ── */}
+          <div ref={mobileInlineBuilderRef} className="xl:hidden pt-1">
+            <VisageBuilderPanel
+              sets={sets}
+              visages={dbVisages}
+              collectionMap={collectionMap}
+              notice={notice}
+              onNotice={setNotice}
+              alwaysShowEffects
+            />
+          </div>
+        </div>
+
+        {/* ── Right Column (Desktop xl+): Sticky Builder Panel, always beside the cards ── */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-2xl space-y-2">
             <VisageBuilderPanel
               sets={sets}
               visages={dbVisages}
@@ -1191,8 +1493,99 @@ export default function VisageSetBuilder() {
               onNotice={setNotice}
             />
           </div>
-        </div>
+        </aside>
       </div>
+
+      {/* ── Mobile / Tablet (< xl): Compressed Floating Build Bar when the inline builder below is out of view ── */}
+      {!isInlineBuilderVisible && !mobileBuildOpen && (
+        <button
+          type="button"
+          onClick={() => setMobileBuildOpen(true)}
+          className={cn(
+            FLOATING_BAR_CLASS,
+            'z-40 flex items-center gap-2.5 rounded-2xl border border-mh-gold-400/60 bg-mh-slate-900/95 px-3 py-2 text-left shadow-2xl backdrop-blur xl:hidden cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-150',
+          )}
+        >
+          {/* Mini 5-slot preview strip */}
+          <div className="flex items-center gap-1 shrink-0">
+            {VISAGE_BUILD_SLOTS.map((slot) => {
+              const { visage } = loadout[slot];
+              return (
+                <div
+                  key={slot}
+                  className={cn(
+                    'w-6 h-7 rounded border bg-mh-slate-800 overflow-hidden flex items-center justify-center',
+                    slot === 'core' ? 'border-rarity-5/80' : 'border-mh-slate-700',
+                  )}
+                >
+                  {visage ? (
+                    <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} />
+                  ) : (
+                    <span className="text-[9px] text-mh-slate-600">—</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-bold text-white leading-tight truncate">
+              Set {filledCount}/5 ·{' '}
+              <span className={totalPoints > VISAGE_POINT_CAP ? 'text-red-400' : 'text-amber-300'}>
+                {totalPoints}/{VISAGE_POINT_CAP} pts
+              </span>
+            </div>
+            <div className="text-[10px] text-mh-slate-400 truncate">
+              {filledCount === 0 ? 'Tap cards to add, or tap here to view set' : 'Tap to edit slots, inks & bonuses'}
+            </div>
+          </div>
+
+          <VisageInkSummaryIcon activeBonuses={activeLoadoutBonuses} className="!w-7 !h-7" />
+          <ChevronDown size={16} className="rotate-180 text-mh-slate-400 shrink-0" />
+        </button>
+      )}
+
+      {mobileBuildOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4 xl:hidden"
+          onMouseDown={() => setMobileBuildOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Your Visage Set"
+            onMouseDown={(e) => e.stopPropagation()}
+            className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-mh-slate-700 bg-mh-slate-900 shadow-2xl sm:max-w-xl sm:rounded-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-mh-slate-800 px-4 py-3 sticky top-0 bg-mh-slate-900/95 backdrop-blur z-10">
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">Your Visage Set</h2>
+                <span className="text-[11px] font-mono text-amber-300 font-bold">
+                  {filledCount}/5 · {totalPoints}/{VISAGE_POINT_CAP} pts
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileBuildOpen(false)}
+                className="rounded-lg p-1 text-mh-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="p-3">
+              <VisageBuilderPanel
+                sets={sets}
+                visages={dbVisages}
+                collectionMap={collectionMap}
+                notice={notice}
+                onNotice={setNotice}
+                alwaysShowEffects
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Share Copy to Community Modal ── */}
       <ShareVisageSetModal
@@ -1240,15 +1633,6 @@ export default function VisageSetBuilder() {
         open={inspectedCard !== null}
         collectionEntry={inspectedCard && activeSet ? getCardCollection(inspectedCard.id, activeSet.id) : null}
         challenge={inspectedCard && activeSet ? getVisageChallenge(challenges, inspectedCard.id, activeSet.id) : undefined}
-        onSetRarity={(rarity, qty) => {
-          if (inspectedCard && activeSet) setCardRarity(inspectedCard.id, activeSet.id, rarity, qty);
-        }}
-        onSetQuantity={(qty) => {
-          if (inspectedCard && activeSet) setCardQuantity(inspectedCard.id, activeSet.id, qty);
-        }}
-        onRemoveFromCollection={() => {
-          if (inspectedCard && activeSet) removeCardFromCollection(inspectedCard.id, activeSet.id);
-        }}
         challengeActions={visageChallengeActions}
         onClose={() => setInspectedCard(null)}
       />

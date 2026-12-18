@@ -18,7 +18,7 @@ const LEGACY_REDIRECTS: [RegExp, string][] = [
   [/^\/build-planner\/([^/]+)\/?$/, '/armory/planner/$1'],
   [/^\/gallery\/sets\/?$/, '/gallery/set'],
   [/^\/investigation-notes\/armour\/?$/, '/armory/armour'],
-  [/^\/investigation-notes\/visages\/?$/, '/gallery/collection'],
+  [/^\/investigation-notes\/visages\/?$/, '/gallery/my-cards'],
   [/^\/investigation-notes\/adventurers\/?$/, '/challenges/adventurers'],
   [/^\/investigation-notes\/buddies\/?$/, '/challenges/buddies'],
   [/^\/investigation-notes\/weapons\/?$/, '/challenges/weapons'],

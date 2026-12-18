@@ -1612,11 +1612,11 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                     type="button"
                     onClick={() => {
                       onClose();
-                      navigate('/gallery/collection');
+                      navigate('/gallery/my-cards');
                     }}
                     className="flex items-center gap-1 text-[11px] font-semibold text-mh-gold-400 hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>View in Visage Collection</span>
+                    <span>View in My Cards</span>
                     <ExternalLink size={11} />
                   </button>
                 </div>

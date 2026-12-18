@@ -67,7 +67,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   targetElement: null,
   loadout: emptyLoadout(),
   buildExceptions: [],
-  sourceMode: 'mine',
+  sourceMode: 'any',
   dirty: false,
 
   setSlot: (slot, visage, ink) => {

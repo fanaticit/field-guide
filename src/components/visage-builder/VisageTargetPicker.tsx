@@ -21,6 +21,8 @@ interface Props {
   onChangeElement: (element: string | null) => void;
   disabled?: boolean;
   compact?: boolean;
+  /** Horizontal alignment of the dropdown menus relative to their trigger buttons */
+  align?: 'left' | 'right';
 }
 
 export default function VisageTargetPicker({
@@ -30,6 +32,7 @@ export default function VisageTargetPicker({
   onChangeElement,
   disabled = false,
   compact = false,
+  align = 'left',
 }: Props) {
   const showSpoilers = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
@@ -139,7 +142,12 @@ export default function VisageTargetPicker({
         </button>
 
         {openMenu === 'adventurer' && (
-          <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 z-[120] w-72 sm:w-80 bg-mh-slate-900/95 border border-white/15 rounded-2xl shadow-2xl p-3 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 space-y-2.5">
+          <div
+            className={cn(
+              'absolute top-full mt-1.5 z-[120] w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-mh-slate-900/95 border border-white/15 rounded-2xl shadow-2xl p-3 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 space-y-2.5',
+              align === 'right' ? 'right-0' : 'left-0',
+            )}
+          >
             <div className="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-bold text-mh-slate-300">
               <span>Target Adventurer</span>
               {selectedAdv && (
@@ -292,7 +300,12 @@ export default function VisageTargetPicker({
         </button>
 
         {openMenu === 'element' && (
-          <div className="absolute right-0 top-full mt-1.5 z-[120] w-48 bg-mh-slate-900/95 border border-white/15 rounded-2xl shadow-2xl p-2 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 space-y-1">
+          <div
+            className={cn(
+              'absolute top-full mt-1.5 z-[120] w-48 max-w-[calc(100vw-2rem)] bg-mh-slate-900/95 border border-white/15 rounded-2xl shadow-2xl p-2 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 space-y-1',
+              align === 'right' ? 'right-0' : 'left-0',
+            )}
+          >
             <div className="flex items-center justify-between px-1.5 pb-1 border-b border-white/10 text-[11px] font-bold text-mh-slate-300">
               <span>Target Element</span>
               {normElem && (

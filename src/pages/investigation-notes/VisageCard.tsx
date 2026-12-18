@@ -360,57 +360,85 @@ export default function VisageCard({
         {/* Bottom Right: Rarity Ball Selector + Quantity Circle Ball */}
         <div
           className="relative flex items-center gap-1 z-10"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            if (onSetRarity) e.stopPropagation();
+          }}
         >
-          {/* Small Rarity Ball Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowQtyMenu(false);
-              setShowRarityMenu((prev) => !prev);
-            }}
-            title={
-              isOwned && currentRarity
-                ? `Rarity: ${VISAGE_RARITY_CONFIG[currentRarity].name} (Click to change)`
-                : 'Click to mark as owned in collection'
-            }
-            className={cn(
-              'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
-              isOwned && currentRarity
-                ? cn(VISAGE_RARITY_CONFIG[currentRarity].dotClass, 'ring-1')
-                : 'border border-dashed border-mh-slate-400 bg-black/50 text-mh-slate-400 hover:border-mh-gold-400 hover:text-white',
-            )}
-          >
-            {isOwned && currentRarity ? (
-              <span className="text-[8px] font-extrabold leading-none">
-                {currentRarity[0].toUpperCase()}
-              </span>
-            ) : (
-              <Plus size={9} />
-            )}
-          </button>
+          {onSetRarity ? (
+            <>
+              {/* Small Rarity Ball Button */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowQtyMenu(false);
+                  setShowRarityMenu((prev) => !prev);
+                }}
+                title={
+                  isOwned && currentRarity
+                    ? `Rarity: ${VISAGE_RARITY_CONFIG[currentRarity].name} (Click to change)`
+                    : 'Click to mark as owned in collection'
+                }
+                className={cn(
+                  'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
+                  isOwned && currentRarity
+                    ? cn(VISAGE_RARITY_CONFIG[currentRarity].dotClass, 'ring-1')
+                    : 'border border-dashed border-mh-slate-400 bg-black/50 text-mh-slate-400 hover:border-mh-gold-400 hover:text-white',
+                )}
+              >
+                {isOwned && currentRarity ? (
+                  <span className="text-[8px] font-extrabold leading-none">
+                    {currentRarity[0].toUpperCase()}
+                  </span>
+                ) : (
+                  <Plus size={9} />
+                )}
+              </button>
 
-          {/* Small Quantity Circle Button (1 - 5+) */}
-          {isOwned && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowRarityMenu(false);
-                setShowQtyMenu((prev) => !prev);
-              }}
-              title={`Quantity owned: ${currentQty >= 5 ? '5+' : currentQty} (Click to change)`}
-              className={cn(
-                'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
-                'bg-black/85 border border-amber-500/40 text-amber-300 hover:border-amber-400',
+              {/* Small Quantity Circle Button (1 - 5+) */}
+              {isOwned && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowRarityMenu(false);
+                    setShowQtyMenu((prev) => !prev);
+                  }}
+                  title={`Quantity owned: ${currentQty >= 5 ? '5+' : currentQty} (Click to change)`}
+                  className={cn(
+                    'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
+                    'bg-black/85 border border-amber-500/40 text-amber-300 hover:border-amber-400',
+                  )}
+                >
+                  <span className="text-[8px] sm:text-[9px] font-black leading-none">
+                    {currentQty >= 5 ? '5+' : currentQty}
+                  </span>
+                </button>
               )}
-            >
-              <span className="text-[8px] sm:text-[9px] font-black leading-none">
-                {currentQty >= 5 ? '5+' : currentQty}
+            </>
+          ) : isOwned && currentRarity ? (
+            <>
+              <span
+                title={`Owned in My Cards (${VISAGE_RARITY_CONFIG[currentRarity].name})`}
+                className={cn(
+                  'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm ring-1',
+                  VISAGE_RARITY_CONFIG[currentRarity].dotClass,
+                )}
+              >
+                <span className="text-[8px] font-extrabold leading-none">
+                  {currentRarity[0].toUpperCase()}
+                </span>
               </span>
-            </button>
-          )}
+              <span
+                title={`${currentQty >= 5 ? '5+' : currentQty} saved in My Cards`}
+                className="flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full bg-black/85 border border-amber-500/40 text-amber-300 shadow-sm"
+              >
+                <span className="text-[8px] sm:text-[9px] font-black leading-none">
+                  {currentQty >= 5 ? '5+' : currentQty}
+                </span>
+              </span>
+            </>
+          ) : null}
 
           {/* Rarity Selection Popup Menu */}
           {showRarityMenu && (

@@ -3,17 +3,23 @@
 // Manages grouping by sets and user collection tracking (rarity & quantity)
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { GUEST_COLLECTIONS_CHANGED_EVENT, readGuestJson, isBetterVisage, forgetGuestItem } from '../lib/guestCollections';
+import { GUEST_COLLECTIONS_CHANGED_EVENT, readGuestJson, forgetGuestItem } from '../lib/guestCollections';
 import { useAuthStore } from '../store/authStore';
 import { useAdminVisages } from './useAdminVisages';
 import { useAdminSkills, type SetBonusTier, type DBSkill } from './useAdminSkills';
+import { useMyVisageCards } from './useMyVisageCards';
 import {
   type DBVisage,
   type VisageRarity,
   getInkConfig,
 } from '../data/schemas/visage';
+
+function normalizeCollectionInk(inkType?: string | null): string {
+  const lower = (inkType || 'flames').toLowerCase();
+  return lower === 'fire' ? 'flames' : lower;
+}
 
 const STORAGE_KEY = 'mho_visage_user_collection_v2';
 export const USER_COLLECTION_QUERY_KEY = 'user-visage-collection';
@@ -84,54 +90,26 @@ export function useUserVisageCollection() {
     }
   };
 
-  // 1. Live Supabase Query (when signed in)
-  const { data: dbCollection = [], isLoading: isLoadingCollection } = useQuery({
-    queryKey: [USER_COLLECTION_QUERY_KEY, user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-      const { data, error } = await supabase
-        .from('user_visage_collection')
-        .select('*')
-        .eq('user_id', user.id);
-      if (error) {
-        console.warn('user_visage_collection query error:', error);
-        return [];
-      }
-      return (data ?? []) as Array<{
-        visage_id: string;
-        ink_type: string;
-        rarity: VisageRarity;
-        quantity: number;
-      }>;
-    },
-    enabled: Boolean(user),
-    staleTime: 1000 * 60,
-  });
+  // 1. Live My Cards Query (reads saved cards from /gallery/my-cards — user_visage_cards)
+  const { data: myVisageCards = [], isLoading: isLoadingCollection } = useMyVisageCards();
 
-  // Combined collection map keyed by `${visageId}:${inkType}`
+  // Collection map keyed by `${visageId}:${inkType}` built directly from My Cards
   const collectionMap = useMemo<Record<string, CardCollectionEntry>>(() => {
-    // Signed in: the account is the source of truth (browser copies are imported on login)
-    if (user) {
-      const map: Record<string, CardCollectionEntry> = {};
-      for (const item of dbCollection) {
-        const ink = item.ink_type || 'flames';
-        const key = `${item.visage_id}:${ink.toLowerCase()}`;
-        map[key] = {
-          rarity: item.rarity,
-          quantity: Math.min(5, Math.max(1, item.quantity || 1)),
-        };
-      }
-      // Cards saved in this browser that haven't reached the account yet (import pending or
-      // failed) are still shown, so nothing ever looks lost.
-      for (const [key, entry] of Object.entries(localMap)) {
-        if (!entry || !['fine', 'rare', 'epic', 'superior'].includes(entry.rarity)) continue;
-        const pending = { rarity: entry.rarity, quantity: Math.min(5, Math.max(1, Number(entry.quantity) || 1)) };
-        if (isBetterVisage(pending, map[key])) map[key] = pending;
-      }
-      return map;
+    const counts = new Map<string, number>();
+    for (const item of myVisageCards) {
+      const ink = normalizeCollectionInk(item.ink_type);
+      const key = `${item.visage_id}:${ink}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    return localMap;
-  }, [user, dbCollection, localMap]);
+    const map: Record<string, CardCollectionEntry> = {};
+    for (const [key, count] of counts.entries()) {
+      map[key] = {
+        rarity: 'superior',
+        quantity: Math.min(5, Math.max(1, count)),
+      };
+    }
+    return map;
+  }, [myVisageCards]);
 
   // 2. Mutations
   const upsertMutation = useMutation({
@@ -310,12 +288,12 @@ export function useUserVisageCollection() {
 
   // Helper APIs for components
   const getCardCollection = (cardId: string, inkType: string): CardCollectionEntry | null => {
-    const key = `${cardId}:${(inkType || 'flames').toLowerCase()}`;
+    const key = `${cardId}:${normalizeCollectionInk(inkType)}`;
     return collectionMap[key] || null;
   };
 
   const isCollected = (cardId: string, inkType: string): boolean => {
-    const key = `${cardId}:${(inkType || 'flames').toLowerCase()}`;
+    const key = `${cardId}:${normalizeCollectionInk(inkType)}`;
     return Boolean(collectionMap[key]);
   };
 

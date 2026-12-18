@@ -12,6 +12,7 @@ export type Page =
   | 'visage-check'
   | 'visage-set'
   | 'visage-collection'
+  | 'visage-my-cards'
   | 'challenges'
   | 'adventurers'
   | 'buddies'

@@ -1,7 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // VisageModal — Detailed card inspect view for MHO Visage Cards
 // ─────────────────────────────────────────────────────────────
-import { X, Sparkles, Trash2, CheckCircle2 } from 'lucide-react';
+import { X, Sparkles, Trash2, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router';
 import type { DBVisage, VisageRarity } from '../../data/schemas/visage';
 import {
   INK_CONFIG,
@@ -239,41 +240,61 @@ export default function VisageModal({
 
           {/* Collection Status & Rarity Picker Box */}
           <div className="rounded-xl bg-mh-slate-950/90 p-4 border border-mh-slate-800 space-y-3.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">
-                Hunter Collection Status
+                {onSetRarity ? 'Hunter Collection Status' : 'My Cards Status'}
               </span>
-              {isOwned && rarityCfg && (
+              {isOwned && rarityCfg ? (
                 <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-bold border', rarityCfg.badgeClass)}>
                   {rarityCfg.name} ({currentQty >= 5 ? '5+' : `${currentQty}x`})
                 </span>
-              )}
+              ) : !onSetRarity ? (
+                <span className="text-[11px] font-medium text-mh-slate-500">Not in My Cards</span>
+              ) : null}
             </div>
 
-            {/* Rarity Options Button Group */}
-            <div className="grid grid-cols-4 gap-2">
-              {VISAGE_RARITY_OPTIONS.map((rarityKey) => {
-                const cfg = VISAGE_RARITY_CONFIG[rarityKey];
-                const isSelected = currentRarity === rarityKey;
-                return (
-                  <button
-                    key={rarityKey}
-                    type="button"
-                    onClick={() => onSetRarity?.(rarityKey, isSelected ? currentQty : 1)}
-                    className={cn(
-                      'flex flex-col items-center justify-center rounded-lg p-2 border transition-all text-center',
-                      isSelected
-                        ? 'bg-mh-slate-800 border-mh-gold-400 ring-1 ring-mh-gold-400'
-                        : 'bg-mh-slate-900 border-mh-slate-800 hover:border-mh-slate-600 hover:bg-mh-slate-850',
-                    )}
-                  >
-                    <span className={cn('h-3.5 w-3.5 rounded-full shadow-sm mb-1', cfg.dotClass)} />
-                    <span className="text-xs font-bold text-mh-slate-200">{cfg.name}</span>
-                    <span className="text-[10px] text-mh-slate-500">({cfg.colorName})</span>
-                  </button>
-                );
-              })}
-            </div>
+            {onSetRarity ? (
+              /* Rarity Options Button Group (legacy editable collection mode) */
+              <div className="grid grid-cols-4 gap-2">
+                {VISAGE_RARITY_OPTIONS.map((rarityKey) => {
+                  const cfg = VISAGE_RARITY_CONFIG[rarityKey];
+                  const isSelected = currentRarity === rarityKey;
+                  return (
+                    <button
+                      key={rarityKey}
+                      type="button"
+                      onClick={() => onSetRarity(rarityKey, isSelected ? currentQty : 1)}
+                      className={cn(
+                        'flex flex-col items-center justify-center rounded-lg p-2 border transition-all text-center',
+                        isSelected
+                          ? 'bg-mh-slate-800 border-mh-gold-400 ring-1 ring-mh-gold-400'
+                          : 'bg-mh-slate-900 border-mh-slate-800 hover:border-mh-slate-600 hover:bg-mh-slate-850',
+                      )}
+                    >
+                      <span className={cn('h-3.5 w-3.5 rounded-full shadow-sm mb-1', cfg.dotClass)} />
+                      <span className="text-xs font-bold text-mh-slate-200">{cfg.name}</span>
+                      <span className="text-[10px] text-mh-slate-500">({cfg.colorName})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2 text-xs text-mh-slate-400">
+                <span>
+                  {isOwned
+                    ? `Saved in My Cards (${currentQty >= 5 ? '5+' : currentQty} ${currentQty === 1 ? 'copy' : 'copies'}).`
+                    : 'Add cards from Check my Card or scan them into My Cards.'}
+                </span>
+                <Link
+                  to="/gallery/my-cards"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 shrink-0 font-bold text-mh-gold-400 hover:text-mh-gold-300"
+                >
+                  <span>Open My Cards</span>
+                  <ExternalLink size={11} />
+                </Link>
+              </div>
+            )}
 
             {/* Challenge Tracking CTA */}
             <div className="pt-2 border-t border-mh-slate-800/80 flex items-center justify-between gap-2">
@@ -351,8 +372,8 @@ export default function VisageModal({
 
             {isMaxed && challengeActions && <VisageRollEffectsInfo card={card} />}
 
-            {/* Quantity Selector if Owned */}
-            {isOwned && (
+            {/* Quantity Selector if Owned (legacy editable collection mode) */}
+            {isOwned && onSetQuantity && (
               <div className="flex items-center justify-between pt-2 border-t border-mh-slate-800/80">
                 <span className="text-xs text-mh-slate-400 font-medium">
                   Count Owned (1 - 5+):
