@@ -679,9 +679,9 @@ export function VisageSelector() {
         <h2 className="font-display text-base font-bold uppercase tracking-wide text-white mr-auto flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>Visage Cards</h2>
         <button
           type="button"
-          onClick={() => navigate('/gallery')}
+          onClick={() => navigate('/gallery?from=planner')}
           className="btn-mho-panel !px-3 !py-1 !text-[10px] !border-[var(--theme-accent)] !text-[var(--theme-accent)] !bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] hover:!text-white cursor-pointer"
-          title="Browse Visage Sets and load one into this build"
+          title="Browse your Visage Sets (or Community Sets) and load one into this build"
         >
           Load a Visage Set
         </button>
@@ -845,7 +845,7 @@ export function VisageSelector() {
           or{' '}
           <button
             type="button"
-            onClick={() => navigate('/gallery')}
+            onClick={() => navigate('/gallery?from=planner')}
             className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
           >
             Load a Visage Set

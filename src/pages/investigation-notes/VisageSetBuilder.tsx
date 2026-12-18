@@ -11,6 +11,10 @@ import {
   Compass,
   Copy,
   Check,
+  Share2,
+  CopyPlus,
+  Globe,
+  Lock,
 } from 'lucide-react';
 import { useVisageSetsData } from '../../hooks/useVisageSets';
 import { type DBVisage, getInkConfig, normalizeVisageRow } from '../../data/schemas/visage';
@@ -28,11 +32,13 @@ import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import VisageBuilderPanel from '../../components/visage-builder/VisageBuilderPanel';
 import DuplicateBuildModal from '../../components/visage-builder/DuplicateBuildModal';
 import MissingCardsChallengeModal from '../../components/visage-builder/MissingCardsChallengeModal';
+import ShareVisageSetModal from '../../components/visage-builder/ShareVisageSetModal';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import {
   useVisageBuild,
   useSaveVisageBuild,
+  useShareVisageBuildToCommunity,
   useVisageBuildsList,
   useUserVisageFavorites,
   useUserVisageVotes,
@@ -121,8 +127,11 @@ export default function VisageSetBuilder() {
   }>({ open: false, duplicate: null, pendingAsNew: false });
   const [missingPrompt, setMissingPrompt] = useState<MissingCard[]>([]);
   const [missingError, setMissingError] = useState<string | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   const saveBuild = useSaveVisageBuild();
+  const shareBuildToCommunity = useShareVisageBuildToCommunity();
   const { data: loadedBuild } = useVisageBuild(buildParam);
   const { data: allBuilds = [] } = useVisageBuildsList();
   const { favoritesSet, addFavorite, isLoading: isFavoriting } = useUserVisageFavorites();
@@ -136,6 +145,20 @@ export default function VisageSetBuilder() {
   const filled = Object.values(loadout).some((e) => e.visage);
   const isOwner = !builder.buildId || builder.authorId === user?.id;
   const isSavedBuild = Boolean(builder.buildId);
+  const isCommunityView = Boolean(isSavedBuild && builder.isPublished);
+  const myPersonalBuilds = useMemo(
+    () => allBuilds.filter((b) => user && b.author_id === user.id && !b.is_published),
+    [allBuilds, user],
+  );
+  const communityBuilds = useMemo(() => allBuilds.filter((b) => b.is_published), [allBuilds]);
+  const sharedCopiesCount = useMemo(() => {
+    if (!builder.buildId || isCommunityView) return 0;
+    return communityBuilds.filter((b) => b.source_build_id === builder.buildId).length;
+  }, [builder.buildId, isCommunityView, communityBuilds]);
+  const existingCommunityMatch = useMemo(() => {
+    if (!shareModalOpen) return null;
+    return findDuplicateBuild(loadout, communityBuilds, visagesById);
+  }, [shareModalOpen, loadout, communityBuilds, visagesById]);
   const voteDisabledReason: string | null = useMemo(() => {
     if (!user) return 'Sign in to upvote';
     if (!builder.isPublished) return 'Only published sets can be upvoted';
@@ -279,19 +302,43 @@ export default function VisageSetBuilder() {
 
     setIsSaving(true);
     try {
-      const updateExisting = !asNew && builder.buildId && isOwner;
+      // Saving always writes to the user's own personal set (never mutates a Community snapshot)
+      const updateExistingPersonal = !asNew && !isCommunityView && Boolean(builder.buildId) && isOwner;
+      const sourceCommunityId = isCommunityView ? builder.buildId : undefined;
+      const existingTitles = new Set(myPersonalBuilds.map((b) => b.title.trim().toLowerCase()));
+      const baseTitle = builder.title.trim();
+      const saveTitle =
+        !updateExistingPersonal && isCommunityView && existingTitles.has(baseTitle.toLowerCase())
+          ? `${baseTitle} (Copy)`
+          : baseTitle;
+
       const id = await saveBuild.mutateAsync({
-        id: updateExisting ? builder.buildId : null,
+        id: updateExistingPersonal ? builder.buildId : null,
         authorId: user.id,
-        title: builder.title.trim(),
+        title: saveTitle,
         description: builder.description.trim(),
-        isPublished: builder.isPublished,
+        isPublished: false,
+        loadout,
+        buildExceptions: builder.buildExceptions,
+        ...(sourceCommunityId ? { sourceBuildId: sourceCommunityId } : {}),
+      });
+      builder.load({
+        buildId: id,
+        authorId: user.id,
+        title: saveTitle,
+        description: builder.description.trim(),
+        isPublished: false,
         loadout,
         buildExceptions: builder.buildExceptions,
       });
-      builder.markSaved(id, user.id);
       setIsJustSaved(true);
-      triggerFeedback(updateExisting ? 'Changes saved successfully!' : 'Visage set created and saved!');
+      triggerFeedback(
+        isCommunityView
+          ? 'Copied to My Sets! You can now edit your own version.'
+          : updateExistingPersonal
+            ? 'Personal set changes saved!'
+            : 'Saved to your personal Visage Sets!',
+      );
       setTimeout(() => setIsJustSaved(false), 2500);
 
       const next = new URLSearchParams(searchParams);
@@ -329,13 +376,10 @@ export default function VisageSetBuilder() {
       return;
     }
 
-    // Check for duplicate loadout in directory
-    const duplicate = findDuplicateBuild(
-      loadout,
-      allBuilds,
-      visagesById,
-      asNew ? null : builder.buildId,
-    );
+    // Only check duplicates against the user's own personal sets (never block copying from community)
+    const duplicate = !isCommunityView
+      ? findDuplicateBuild(loadout, myPersonalBuilds, visagesById, asNew ? null : builder.buildId)
+      : null;
 
     if (duplicate) {
       setDuplicateModal({
@@ -347,6 +391,61 @@ export default function VisageSetBuilder() {
     }
 
     executeSave(asNew);
+  };
+
+  const handleOpenShareModal = () => {
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
+    if (!filled) {
+      triggerFeedback('Equip at least one visage card before sharing');
+      return;
+    }
+    if (!builder.title.trim()) {
+      triggerFeedback('Please enter a title before sharing to the community');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setShareError(null);
+    setShareModalOpen(true);
+  };
+
+  const handleConfirmShareToCommunity = async ({ title, description }: { title: string; description: string }) => {
+    if (!user) return;
+    setShareError(null);
+    try {
+      // Ensure the user's personal set is saved first so it stays separate and up to date
+      let personalId = !isCommunityView && isOwner ? builder.buildId : null;
+      if (!personalId || builder.dirty) {
+        personalId = await saveBuild.mutateAsync({
+          id: personalId,
+          authorId: user.id,
+          title: builder.title.trim() || title.trim(),
+          description: builder.description.trim(),
+          isPublished: false,
+          loadout,
+          buildExceptions: builder.buildExceptions,
+        });
+        builder.markSaved(personalId, user.id);
+        const next = new URLSearchParams(searchParams);
+        next.set('build', personalId);
+        setSearchParams(next, { replace: true });
+      }
+
+      await shareBuildToCommunity.mutateAsync({
+        authorId: user.id,
+        sourceBuildId: personalId,
+        title,
+        description,
+        loadout,
+        buildExceptions: builder.buildExceptions,
+      });
+      setShareModalOpen(false);
+      triggerFeedback('Shared a separate copy to Community! Your personal set remains private.');
+    } catch (err: any) {
+      setShareError(err?.message || 'Failed to share set to community');
+    }
   };
 
   const handleFavoriteExistingDuplicate = async (dup: VisageBuildRow) => {
@@ -475,13 +574,13 @@ export default function VisageSetBuilder() {
         <PageTitlePanel
           backButton={
             <Link
-              to="/gallery/collection"
+              to="/gallery"
               className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
-              title="Back to Collection"
+              title="Back to Visage Sets"
             >
               <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
-              <span className="hidden sm:inline">Back to Collection</span>
-              <span className="sm:hidden">Collection</span>
+              <span className="hidden sm:inline">Back to Visage Sets</span>
+              <span className="sm:hidden">Sets</span>
             </Link>
           }
           icon="/img/ui/Visage%20Icon.png"
@@ -490,22 +589,23 @@ export default function VisageSetBuilder() {
           onToggleHidden={toggleIntro}
           description={
             <>
-              Assemble a 5-card Visage set (1 Core slot and 4 support slots) within the 25-point cap to activate Ink set
-              bonuses and unique core abilities. Search by monster name, set name, or{' '}
+              Assemble a 5-card Visage set (1 Core slot and 4 support slots) within the {VISAGE_POINT_CAP}-point cap to
+              activate Ink set bonuses and unique core abilities. Search by monster name, set name, or{' '}
               <span className="text-mh-slate-200 font-semibold">Core ability keywords</span> (e.g.{' '}
               <span className="text-mh-gold-300 font-semibold">"water"</span>,{' '}
               <span className="text-mh-gold-300 font-semibold">"affinity"</span>, or{' '}
-              <span className="text-mh-gold-300 font-semibold">"coating"</span>) to highlight matching Ink collections and
-              filter down directly to those cards. Edit the title and notes on-page, save directly to your sets, or click{' '}
-              <span className="text-mh-slate-200 font-semibold">Send to Planner</span> to attach your visage loadout to
-              your build.
+              <span className="text-mh-gold-300 font-semibold">"coating"</span>). Save sets privately to{' '}
+              <span className="text-mh-slate-200 font-semibold">My Sets</span> so you can edit them anytime, click{' '}
+              <span className="text-mh-slate-200 font-semibold">Share to Community</span> to publish a separate copy for
+              other hunters, or click <span className="text-mh-slate-200 font-semibold">Send to Planner</span> to attach
+              your loadout to a build.
             </>
           }
         >
           {isLoading && <Loader2 size={14} className="animate-spin text-[var(--theme-accent)] shrink-0" />}
 
-          {/* Upvote Button (only if saved build) */}
-          {isSavedBuild && (
+          {/* Upvote Button (only for Community sets) */}
+          {isCommunityView && (
             <button
               type="button"
               onClick={handleUpvote}
@@ -545,13 +645,13 @@ export default function VisageSetBuilder() {
             </button>
           )}
 
-          {/* Copy Link Button (only if saved build) */}
-          {isSavedBuild && (
+          {/* Copy Link Button (only for Community sets that others can view) */}
+          {isCommunityView && (
             <button
               type="button"
               onClick={handleCopyLink}
-              className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5 flex items-center gap-1.5 text-mh-slate-300 hover:text-white"
-              title="Copy link to this visage build"
+              className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5 flex items-center gap-1.5 text-mh-slate-300 hover:text-white cursor-pointer"
+              title="Copy shareable link to this community set"
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
               <span className="hidden md:inline">{copied ? 'Copied' : 'Link'}</span>
@@ -563,7 +663,7 @@ export default function VisageSetBuilder() {
             type="button"
             onClick={handleSendToPlanner}
             disabled={!filled}
-            className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3 flex items-center gap-1.5 text-amber-300 hover:text-white hover:border-amber-400/50 disabled:opacity-40"
+            className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3 flex items-center gap-1.5 text-amber-300 hover:text-white hover:border-amber-400/50 disabled:opacity-40 cursor-pointer"
             title="Send this visage set to the Build Planner"
           >
             <Compass size={14} className="text-amber-400" />
@@ -571,18 +671,47 @@ export default function VisageSetBuilder() {
             <span className="sm:hidden">Planner</span>
           </button>
 
-          {/* Save Changes / Save Set */}
-          {(!isSavedBuild || isOwner) && (
+          {/* Share Copy to Community (when editing a personal set) */}
+          {!isCommunityView && (
+            <button
+              type="button"
+              onClick={handleOpenShareModal}
+              disabled={!filled || isSaving || shareBuildToCommunity.isPending}
+              className="whitespace-nowrap text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-lg font-bold transition-all bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              title="Publish a separate copy of this set to the Community Collection"
+            >
+              <Share2 size={14} className="text-sky-300" />
+              <span className="hidden sm:inline">Share to Community</span>
+              <span className="sm:hidden">Share</span>
+            </button>
+          )}
+
+          {/* Primary Save / Copy to My Sets */}
+          {isCommunityView ? (
+            <button
+              type="button"
+              onClick={() => handleSaveRequest(true)}
+              disabled={!filled || isSaving}
+              className="btn-mho-gold whitespace-nowrap !px-2.5 sm:!px-3.5 !py-1.5 !text-xs sm:!text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              title="Copy this community set into your personal Visage Sets to edit and save"
+            >
+              {isSaving ? <Loader2 size={14} className="animate-spin" /> : <CopyPlus size={14} />}
+              <span className="hidden sm:inline">
+                {builder.dirty ? 'Save Copy to My Sets' : 'Copy to My Sets'}
+              </span>
+              <span className="sm:hidden">Copy</span>
+            </button>
+          ) : (
             <button
               type="button"
               onClick={() => handleSaveRequest(false)}
               disabled={!filled || isSaving}
-              className={`whitespace-nowrap text-xs sm:text-sm py-1.5 px-2.5 sm:px-3.5 flex items-center gap-1.5 rounded-lg font-bold transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`whitespace-nowrap text-xs sm:text-sm py-1.5 px-2.5 sm:px-3.5 flex items-center gap-1.5 rounded-lg font-bold transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
                 isJustSaved
                   ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)] scale-105'
                   : 'btn-mho-gold !px-2.5 sm:!px-3.5 !py-1.5 !text-xs sm:!text-sm'
               }`}
-              title={isSavedBuild ? 'Save Changes' : 'Save Set'}
+              title={isSavedBuild ? 'Save changes to your personal set' : 'Save to My Sets'}
             >
               {isJustSaved ? (
                 <CheckCircle2 size={14} className="text-emerald-400 animate-pulse" />
@@ -590,11 +719,9 @@ export default function VisageSetBuilder() {
                 <Save size={14} />
               )}
               <span className="hidden sm:inline">
-                {isJustSaved ? 'Saved!' : isSavedBuild ? 'Save Changes' : 'Save Set'}
+                {isJustSaved ? 'Saved!' : isSavedBuild ? 'Save Changes' : 'Save to My Sets'}
               </span>
-              <span className="sm:hidden">
-                {isJustSaved ? 'Saved!' : 'Save'}
-              </span>
+              <span className="sm:hidden">{isJustSaved ? 'Saved!' : 'Save'}</span>
             </button>
           )}
 
@@ -602,7 +729,7 @@ export default function VisageSetBuilder() {
           <button
             type="button"
             onClick={handleClearStartNew}
-            className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5"
+            className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5 cursor-pointer"
             title="Clear all selections and start a new visage set"
           >
             <RotateCcw size={14} />
@@ -610,10 +737,31 @@ export default function VisageSetBuilder() {
           </button>
         </PageTitlePanel>
 
-        {/* ── Builder Meta Dock: Title, Card Source Toggle, Points Meter, Notes / Description ── */}
+        {/* ── Builder Meta Dock: Scope Badge, Title, Card Source Toggle, Points Meter, Notes / Description ── */}
         <div className="mho-panel flex flex-col landscape:flex-row md:flex-row gap-2.5 sm:gap-3 items-stretch landscape:items-center md:items-center justify-between p-2.5 sm:px-4 py-2.5 shadow-md mt-2">
-          {/* Title, Source Toggle, Points Meter */}
+          {/* Scope Badge, Title, Source Toggle, Points Meter */}
           <div className="flex items-center gap-2 sm:gap-2.5 flex-1 min-w-0">
+            {isCommunityView ? (
+              <span
+                className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"
+                title="Shared Community Set — copy to My Sets to customize and save your own version"
+              >
+                <Globe size={10} />
+                <span>Community</span>
+              </span>
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40"
+                title={
+                  sharedCopiesCount > 0
+                    ? 'Your personal set (a separate copy has been shared to Community)'
+                    : 'Your private personal set — only you can see it until you share a copy'
+                }
+              >
+                <Lock size={10} />
+                <span>Personal</span>
+              </span>
+            )}
             <input
               ref={titleInputRef}
               type="text"
@@ -1010,6 +1158,20 @@ export default function VisageSetBuilder() {
           </div>
         </div>
       </div>
+
+      {/* ── Share Copy to Community Modal ── */}
+      <ShareVisageSetModal
+        open={shareModalOpen}
+        initialTitle={builder.title}
+        initialDescription={builder.description}
+        loadout={loadout}
+        existingCommunityMatch={existingCommunityMatch}
+        alreadySharedCount={sharedCopiesCount}
+        sharing={shareBuildToCommunity.isPending || isSaving}
+        error={shareError}
+        onClose={() => setShareModalOpen(false)}
+        onConfirm={handleConfirmShareToCommunity}
+      />
 
       {/* ── Duplicate Build Modal ── */}
       <DuplicateBuildModal

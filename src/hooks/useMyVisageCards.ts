@@ -68,7 +68,7 @@ export function useMyVisageCards() {
   });
 }
 
-/** The hunter's own Visage Sets (to note which set a card is in) */
+/** The hunter's own personal Visage Sets (to note which set a card is in) */
 export function useMyVisageBuilds() {
   const user = useAuthStore((s) => s.user);
   return useQuery({
@@ -79,6 +79,7 @@ export function useMyVisageBuilds() {
         .from('mho_visage_builds')
         .select('id, title')
         .eq('author_id', user!.id)
+        .eq('is_published', false)
         .order('updated_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as Array<{ id: string; title: string }>;

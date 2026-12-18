@@ -229,6 +229,7 @@ export interface VisageBuildRow {
   upvotes: number;
   downvotes: number;
   is_published: boolean;
+  source_build_id?: string | null;
   build_exceptions?: string[] | null;
   created_at: string;
   updated_at: string;

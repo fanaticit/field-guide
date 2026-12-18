@@ -1,5 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // VisageBuildRow — Compact horizontal list row for Visage Sets Directory
+// Supports Personal sets (Edit, Share copy to Community, Delete) and
+// Community sets (Upvote, Copy to My Sets, View).
 // ─────────────────────────────────────────────────────────────
 import {
   Star,
@@ -10,6 +12,11 @@ import {
   User,
   Calendar,
   Layers,
+  Globe,
+  Lock,
+  Share2,
+  CopyPlus,
+  Loader2,
 } from 'lucide-react';
 import {
   type VisageBuildRow as TVisageBuildRow,
@@ -36,6 +43,9 @@ interface Props {
   isFavorite: boolean;
   isAuthor: boolean;
   isSignedIn: boolean;
+  fromPlanner?: boolean;
+  sharedCommunityCount?: number;
+  isCopying?: boolean;
   onToggleFavorite: () => void;
   /** Position in the community ranking (null when the build has no upvotes yet) */
   rank: number | null;
@@ -44,6 +54,8 @@ interface Props {
   onToggleVote: () => void;
   onOpenInBuilder: () => void;
   onLoadToPlanner: () => void;
+  onShareToCommunity?: () => void;
+  onCopyToPersonal?: () => void;
   onDelete: () => void;
 }
 
@@ -57,6 +69,9 @@ export default function VisageBuildRow({
   isFavorite,
   isAuthor,
   isSignedIn,
+  fromPlanner = false,
+  sharedCommunityCount = 0,
+  isCopying = false,
   onToggleFavorite,
   rank,
   hasVoted,
@@ -64,8 +79,11 @@ export default function VisageBuildRow({
   onToggleVote,
   onOpenInBuilder,
   onLoadToPlanner,
+  onShareToCommunity,
+  onCopyToPersonal,
   onDelete,
 }: Props) {
+  const isCommunity = row.is_published;
   const dateStr = new Date(row.created_at).toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -76,7 +94,7 @@ export default function VisageBuildRow({
       onClick={onOpenInBuilder}
       className="mho-panel mho-panel-interactive flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 sm:px-4 sm:py-3 group cursor-pointer"
     >
-      {/* ── Left: Favorite Star, Title, Author & Description ── */}
+      {/* ── Left: Favorite Star, Title, Scope Badge, Author & Description ── */}
       <div className="flex items-start gap-2.5 min-w-0 md:w-1/3">
         {/* Favorite Star Button */}
         <button
@@ -93,17 +111,16 @@ export default function VisageBuildRow({
               : 'text-[var(--text-secondary)] hover:text-[#FFD700] hover:bg-white/10',
           )}
         >
-          <Star
-            size={16}
-            className={cn(isFavorite && 'fill-[#FFD700]')}
-          />
+          <Star size={16} className={cn(isFavorite && 'fill-[#FFD700]')} />
         </button>
 
-        <UpvoteButton count={row.upvotes} voted={hasVoted} disabledReason={voteDisabledReason} onClick={onToggleVote} />
+        {isCommunity && (
+          <UpvoteButton count={row.upvotes} voted={hasVoted} disabledReason={voteDisabledReason} onClick={onToggleVote} />
+        )}
 
         <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            {rank !== null && <RankBadge rank={rank} />}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {isCommunity && rank !== null && <RankBadge rank={rank} />}
             <h3
               onClick={onOpenInBuilder}
               className="font-display text-sm sm:text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors truncate"
@@ -111,9 +128,24 @@ export default function VisageBuildRow({
             >
               {row.title}
             </h3>
-            {!row.is_published && (
-              <span className="shrink-0 text-amber-400 text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/10 border border-amber-500/30">
-                Draft
+            {isCommunity ? (
+              <span className="inline-flex items-center gap-1 shrink-0 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35">
+                <Globe size={9} />
+                Community
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 shrink-0 text-sky-300 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35">
+                <Lock size={9} />
+                Personal
+              </span>
+            )}
+            {!isCommunity && sharedCommunityCount > 0 && (
+              <span
+                className="inline-flex items-center gap-1 shrink-0 text-emerald-300 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30"
+                title="A separate copy of this set has been shared to the Community Collection"
+              >
+                <Globe size={9} />
+                Shared copy
               </span>
             )}
           </div>
@@ -141,9 +173,7 @@ export default function VisageBuildRow({
           </div>
 
           {row.description && (
-            <p className="text-[11px] text-mh-slate-400 line-clamp-1 italic">
-              {row.description}
-            </p>
+            <p className="text-[11px] text-mh-slate-400 line-clamp-1 italic">{row.description}</p>
           )}
         </div>
       </div>
@@ -259,40 +289,81 @@ export default function VisageBuildRow({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onLoadToPlanner();
             }}
             title="Send this set to the Build Planner"
-            className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-500/20 border border-amber-500/40 px-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/30 hover:border-amber-400 hover:text-amber-200 transition-all shadow-sm"
+            className={cn(
+              'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition-all shadow-sm cursor-pointer',
+              fromPlanner
+                ? 'bg-mh-gold-500 border border-mh-gold-400 text-slate-950 hover:bg-mh-gold-400'
+                : 'bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 hover:border-amber-400 hover:text-amber-200',
+            )}
           >
-            <Layers size={12} className="text-amber-400" />
-            <span>Send to Planner</span>
+            <Layers size={12} className={fromPlanner ? 'text-slate-950' : 'text-amber-400'} />
+            <span>{fromPlanner ? 'Use in Planner' : 'Send to Planner'}</span>
           </button>
+
+          {/* Personal Set: Share copy to Community */}
+          {!isCommunity && isAuthor && onShareToCommunity && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onShareToCommunity();
+              }}
+              title="Share a separate copy of this set to the Community Collection"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-sky-500/15 border border-sky-400/40 px-2 text-xs font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-all cursor-pointer"
+            >
+              <Share2 size={12} />
+              <span>Share</span>
+            </button>
+          )}
+
+          {/* Community Set: Copy to My Sets */}
+          {isCommunity && onCopyToPersonal && (
+            <button
+              type="button"
+              disabled={isCopying}
+              onClick={(e) => {
+                e.stopPropagation();
+                onCopyToPersonal();
+              }}
+              title="Copy this community set into your personal Visage Sets"
+              className="flex h-7 items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-500/15 border border-emerald-400/40 px-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
+            >
+              {isCopying ? <Loader2 size={12} className="animate-spin" /> : <CopyPlus size={12} />}
+              <span>Copy to My Sets</span>
+            </button>
+          )}
 
           {isAuthor && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete();
               }}
-              title="Delete build"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-black/30 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors"
+              title={isCommunity ? 'Delete community set' : 'Delete personal set'}
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-black/30 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer"
             >
               <Trash2 size={13} />
             </button>
           )}
 
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onOpenInBuilder();
             }}
-            className="btn-mho-panel !px-2.5 !py-1 !text-xs"
+            className="btn-mho-panel !px-2.5 !py-1 !text-xs cursor-pointer"
           >
-            <span>{isAuthor ? 'Edit' : 'Open'}</span>
+            <span>{!isCommunity && isAuthor ? 'Edit' : 'View'}</span>
             <ExternalLink size={12} className="text-[#FFD700]" />
           </button>
         </div>
