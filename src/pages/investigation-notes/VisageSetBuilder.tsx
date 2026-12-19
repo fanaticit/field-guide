@@ -126,21 +126,45 @@ export default function VisageSetBuilder() {
 
   // Show details = horizontal cards with Core Details text box next to each card (plus full ink labels).
   // Hide details = compact selectable table view (points, visage & monster icons, core details) + icon-only ink chips.
+  // Automatically switches to Hide details whenever the viewport is too narrow to show the Core+4 panel on the right (< xl = 1280px).
   const [showCardDetails, setShowCardDetails] = useState<boolean>(() => {
     try {
+      if (typeof window !== 'undefined' && window.innerWidth < 1280) return false;
       return localStorage.getItem(CARD_DETAILS_KEY) !== '0';
     } catch {
       return true;
     }
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 1279px)');
+    const handleResize = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setShowCardDetails(false);
+      } else {
+        try {
+          setShowCardDetails(localStorage.getItem(CARD_DETAILS_KEY) !== '0');
+        } catch {
+          setShowCardDetails(true);
+        }
+      }
+    };
+    mq.addEventListener('change', handleResize);
+    return () => mq.removeEventListener('change', handleResize);
+  }, []);
+
   const toggleCardDetails = () => {
     setShowCardDetails((prev) => {
+      const next = !prev;
       try {
-        localStorage.setItem(CARD_DETAILS_KEY, prev ? '0' : '1');
+        if (typeof window === 'undefined' || window.innerWidth >= 1280) {
+          localStorage.setItem(CARD_DETAILS_KEY, next ? '1' : '0');
+        }
       } catch {
         /* ignore */
       }
-      return !prev;
+      return next;
     });
   };
 
@@ -161,7 +185,13 @@ export default function VisageSetBuilder() {
     isLoading,
     getCardCollection,
   } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
-  const [autoMatchOpen, setAutoMatchOpen] = useState(false);
+  const builder = useVisageBuilderStore();
+  const { loadout, sourceMode } = builder;
+
+  // Auto-open Match My Cards by default when arriving on a personal set that already has saved matched cards
+  const [autoMatchOpen, setAutoMatchOpen] = useState<boolean>(
+    () => !builder.isPublished && countAssignedMyCards(builder.matchedCardIds) > 0,
+  );
   const [staleCardsBanner, setStaleCardsBanner] = useState<{ count: number; slots: string[] } | null>(null);
   const verifiedStaleSigRef = useRef<string>('');
   const navigate = useNavigate();
@@ -174,9 +204,6 @@ export default function VisageSetBuilder() {
   const [searchQuery, setSearchQuery] = useState('');
   const [inspectedCard, setInspectedCard] = useState<DBVisage | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
-
-  const builder = useVisageBuilderStore();
-  const { loadout, sourceMode } = builder;
   const [notice, setNotice] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isJustSaved, setIsJustSaved] = useState(false);
@@ -261,6 +288,9 @@ export default function VisageSetBuilder() {
     if (builder.buildId === loadedBuild.id) return;
     setStaleCardsBanner(null);
     verifiedStaleSigRef.current = '';
+    const loadedMatched = normalizeMatchedCardIds(loadedBuild.matched_card_ids);
+    // Open Match My Cards automatically when loading a personal set with previously matched cards
+    setAutoMatchOpen(!loadedBuild.is_published && Object.keys(loadedMatched).length > 0);
     builder.load({
       buildId: loadedBuild.id,
       authorId: loadedBuild.author_id,
@@ -270,7 +300,7 @@ export default function VisageSetBuilder() {
       targetAdventurerId: loadedBuild.target_adventurer_id ?? null,
       targetElement: loadedBuild.target_element ?? null,
       targetWeights: loadedBuild.target_weights ?? null,
-      matchedCardIds: normalizeMatchedCardIds(loadedBuild.matched_card_ids),
+      matchedCardIds: loadedMatched,
       loadout: rowToLoadout(loadedBuild, visagesById),
       buildExceptions: Array.isArray(loadedBuild.build_exceptions) ? loadedBuild.build_exceptions : [],
     });
@@ -363,6 +393,7 @@ export default function VisageSetBuilder() {
   const handleClearStartNew = () => {
     builder.reset();
     setStaleCardsBanner(null);
+    setAutoMatchOpen(false);
     navigate('/gallery/set', { replace: true });
     triggerFeedback('Started new visage set. Pick cards from below!');
     setTimeout(() => {
@@ -1156,6 +1187,41 @@ export default function VisageSetBuilder() {
               targetElement={builder.targetElement}
               onChange={(w) => builder.setMeta({ targetWeights: w })}
             />
+            <button
+              type="button"
+              onClick={() => setAutoMatchOpen((prev) => !prev)}
+              aria-expanded={autoMatchOpen}
+              title={
+                assignedMyCardsCount > 0
+                  ? `Match My Cards (${assignedMyCardsCount}/5 linked from My Cards)`
+                  : 'Match this set with your best cards from My Cards'
+              }
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap',
+                autoMatchOpen
+                  ? 'border-mh-gold-400 bg-mh-gold-500/20 text-mh-gold-300 shadow-[0_0_8px_var(--accent-gold-glow)]'
+                  : assignedMyCardsCount > 0
+                    ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:border-emerald-300'
+                    : 'border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 hover:text-white',
+              )}
+            >
+              {assignedMyCardsCount > 0 ? (
+                <img
+                  src="/img/ui/RoleAmulet_Ring_Enabled.png"
+                  alt=""
+                  draggable={false}
+                  className="w-3.5 h-3.5 object-contain shrink-0"
+                />
+              ) : (
+                <Sparkles size={12} className="text-amber-300 shrink-0" />
+              )}
+              <span>Match My Cards</span>
+              {assignedMyCardsCount > 0 && (
+                <span className="rounded bg-black/40 border border-white/10 px-1 py-0.2 font-mono text-[10px] font-bold text-emerald-300">
+                  {assignedMyCardsCount}/5
+                </span>
+              )}
+            </button>
             <div className="flex-1 min-w-[180px]">
               <input
                 type="text"
@@ -1183,7 +1249,7 @@ export default function VisageSetBuilder() {
                     {staleCardsBanner.count} assigned card{staleCardsBanner.count === 1 ? '' : 's'} ({staleCardsBanner.slots.join(', ')})
                   </strong>{' '}
                   {staleCardsBanner.count === 1 ? 'is' : 'are'} no longer in <strong>My Cards</strong> (possibly updated or cleared after upgrading) and{' '}
-                  {staleCardsBanner.count === 1 ? 'was' : 'were'} unassigned from this set. Run Auto Match to reassign your updated cards.
+                  {staleCardsBanner.count === 1 ? 'was' : 'were'} unassigned from this set. Click Match My Cards to reassign your updated cards.
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -1196,7 +1262,7 @@ export default function VisageSetBuilder() {
                   className="btn-mho-gold !px-2.5 !py-1 !text-xs inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles size={12} />
-                  <span>Auto Match Again</span>
+                  <span>Match My Cards</span>
                 </button>
                 <button
                   type="button"
@@ -1210,10 +1276,10 @@ export default function VisageSetBuilder() {
             </div>
           )}
 
-          {/* Auto Match with My Cards (mirrors /armory/armour/ Auto Builder + /gallery/check/ Stat Aims) */}
+          {/* Match My Cards Panel (only shown when opened via Match My Cards button or auto-opened when set has linked cards) */}
           <VisageAutoMatchPanel
             open={autoMatchOpen}
-            onOpenChange={setAutoMatchOpen}
+            onClose={() => setAutoMatchOpen(false)}
             loadout={loadout}
             sets={sets}
             visages={dbVisages}
@@ -1227,14 +1293,15 @@ export default function VisageSetBuilder() {
             onApplyMatched={(nextLoadout, matchedIds) => {
               builder.applyMatchedLoadout(nextLoadout, matchedIds);
               setStaleCardsBanner(null);
-              triggerFeedback('Assigned best matching cards from My Cards to your set!');
+              triggerFeedback('Matched best cards from My Cards to your set!');
             }}
-            onApplyAndSave={!isCommunityView && isOwner ? handleApplyAndSaveAutoMatch : undefined}
+            onSaveAssigned={!isCommunityView && isOwner ? handleApplyAndSaveAutoMatch : undefined}
             onClearAssigned={() => {
               builder.setMatchedCardIds({});
-              triggerFeedback('Unassigned My Cards from this set.');
+              triggerFeedback('Cleared assigned My Cards from this set.');
             }}
             isSaving={isSaving}
+            isDirty={builder.dirty}
             isCommunityView={isCommunityView}
             challenges={challenges}
             challengeActions={visageChallengeActions}

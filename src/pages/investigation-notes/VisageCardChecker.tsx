@@ -1445,6 +1445,12 @@ export default function VisageCardChecker() {
               )}
               title={`Card Power: ${powerResult.power}${wearerLabel ? ` (${wearerLabel})` : ''}`}
             >
+              <img
+                src="/img/ui/Visage_Power.png"
+                alt=""
+                draggable={false}
+                className="w-4 h-4 object-contain shrink-0 drop-shadow"
+              />
               <span className={cn('text-[10px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
                 Power
               </span>
@@ -1557,6 +1563,12 @@ export default function VisageCardChecker() {
               )}
               title={`Card Power: ${powerResult.power} (${wearerLabel})`}
             >
+              <img
+                src="/img/ui/Visage_Power.png"
+                alt=""
+                draggable={false}
+                className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0 drop-shadow"
+              />
               <div className="flex flex-col">
                 <span className={cn('text-[9px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
                   Card Power
@@ -2871,7 +2883,12 @@ export default function VisageCardChecker() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
           <div className="flex items-center gap-2">
-            <span className="text-[#FFD700] text-sm">❖</span>
+            <img
+              src="/img/ui/Visage_Power.png"
+              alt=""
+              draggable={false}
+              className="w-5 h-5 object-contain shrink-0 drop-shadow"
+            />
             <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
               Card Power: how it's calculated
             </h2>
@@ -2991,7 +3008,15 @@ export default function VisageCardChecker() {
                 );
               })}
               <div className="flex items-center gap-2 px-3 py-2 border-t border-amber-500/30 bg-amber-500/10">
-                <span className="flex-1 font-bold text-amber-200">Power (rounded down)</span>
+                <span className="flex-1 inline-flex items-center gap-1.5 font-bold text-amber-200">
+                  <img
+                    src="/img/ui/Visage_Power.png"
+                    alt=""
+                    draggable={false}
+                    className="w-4 h-4 object-contain shrink-0"
+                  />
+                  Power (rounded down)
+                </span>
                 <span className="font-mono font-black text-amber-300 text-sm">{powerResult.power}</span>
               </div>
             </div>

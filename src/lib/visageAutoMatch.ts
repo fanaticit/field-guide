@@ -35,6 +35,7 @@ import {
   type ActiveSetBonus,
   type VisageBuildSlot,
   type VisageLoadout,
+  type VisageMatchedCardIds,
 } from './visageBuild';
 
 export interface AutoMatchOptions {
@@ -647,5 +648,160 @@ export function autoMatchVisageSet(params: {
     activeBonuses,
     totalAttributes,
     consideredCards: evaluated.length,
+  };
+}
+
+/**
+ * Summarize the cards currently assigned to a set via `matchedCardIds` so revisiting
+ * a saved set immediately displays those exact cards and their combined Total Set Benefit.
+ */
+export function summarizeAssignedCards(params: {
+  loadout: VisageLoadout;
+  assignedCardIds: VisageMatchedCardIds;
+  myCards: SavedVisageCardRow[];
+  visages: DBVisage[];
+  sets: VisageSet[];
+  calc: VisageCalcEngine | null;
+  resketch: ResketchDataset;
+  shares: Record<string, number>;
+  wearerElement: WearerElement;
+  hasHuntingMaster: boolean;
+}): AutoMatchResult {
+  const { loadout, assignedCardIds, myCards, visages, sets, calc, resketch, shares, wearerElement, hasHuntingMaster } =
+    params;
+  const visagesById = new Map(visages.map((v) => [v.id, v]));
+  const myCardsById = new Map(myCards.map((c) => [c.id, c]));
+  const pool = resketch[COMPARE_QUALITY]?.pool ?? [];
+  const statMax = statMaxFor(pool);
+  const percentEffects = new Set(
+    pool.filter((e) => e.values.some((v) => String(v).includes('%'))).map((e) => e.effect),
+  );
+  const topShare = Math.max(0, ...Object.values(shares));
+
+  const slots: MatchedSlotResult[] = [];
+  const matchedCards: EvaluatedSavedCard[] = [];
+  let requiredCount = 0;
+
+  for (const slot of VISAGE_BUILD_SLOTS) {
+    const bp = loadout[slot];
+    const bpVisage = bp.visage;
+    const bpInk = bpVisage ? normalizeInk(bp.ink ?? bpVisage.ink_types?.[0]) : null;
+    const bpPoints = bpVisage?.points ?? 0;
+
+    if (!bpVisage || !bpInk) {
+      slots.push({
+        slot,
+        blueprintVisage: null,
+        blueprintInk: null,
+        blueprintPoints: 0,
+        matched: null,
+        missing: false,
+        swapped: false,
+        note: null,
+      });
+      continue;
+    }
+
+    requiredCount += 1;
+    const assignedId = assignedCardIds[slot];
+    const row = assignedId ? myCardsById.get(assignedId) : undefined;
+    const assignedVisage = row ? visagesById.get(row.visage_id) : undefined;
+
+    if (row && assignedVisage) {
+      const evaluated = evaluateSavedCard(row, assignedVisage, {
+        calc,
+        resketch,
+        shares,
+        wearerElement,
+        statMax,
+        percentEffects,
+        topShare,
+      });
+      matchedCards.push(evaluated);
+      slots.push({
+        slot,
+        blueprintVisage: bpVisage,
+        blueprintInk: bpInk,
+        blueprintPoints: bpPoints,
+        matched: evaluated,
+        missing: false,
+        swapped: false,
+        note: 'Assigned from My Cards',
+      });
+    } else {
+      slots.push({
+        slot,
+        blueprintVisage: bpVisage,
+        blueprintInk: bpInk,
+        blueprintPoints: bpPoints,
+        matched: null,
+        missing: true,
+        swapped: false,
+        note:
+          slot === 'core'
+            ? `Need exact Core card: ${bpVisage.name} (${bpPoints} pts)`
+            : `No card assigned yet for this ${bpPoints}pt Ink slot`,
+      });
+    }
+  }
+
+  const attrMap = new Map<string, AggregatedAttribute>();
+  const addAttr = (effect: string, value: number, isPercent: boolean, source: 'base' | 'roll') => {
+    if (!Number.isFinite(value) || value === 0) return;
+    const key = `${effect}::${isPercent ? '%' : 'flat'}`;
+    let agg = attrMap.get(key);
+    if (!agg) {
+      const aimShare = shares[effect] ?? 0;
+      agg = {
+        effect,
+        isPercent,
+        total: 0,
+        baseTotal: 0,
+        rollTotal: 0,
+        sources: 0,
+        aimed: aimShare > 0,
+        aimShare,
+      };
+      attrMap.set(key, agg);
+    }
+    agg.total += value;
+    if (source === 'base') agg.baseTotal += value;
+    else agg.rollTotal += value;
+    agg.sources += 1;
+  };
+
+  for (const c of matchedCards) {
+    for (const b of c.base) {
+      if (b.valueNum !== null) addAttr(b.effect, b.valueNum, b.isPercent, 'base');
+    }
+    for (const sl of c.activeSlots) {
+      addAttr(sl.effect, sl.value, sl.isPercent, 'roll');
+    }
+  }
+
+  const totalAttributes = Array.from(attrMap.values()).sort(
+    (a, b) =>
+      Number(b.aimed) - Number(a.aimed) ||
+      b.aimShare - a.aimShare ||
+      b.total - a.total ||
+      a.effect.localeCompare(b.effect),
+  );
+
+  const coreSlot = slots[0];
+  return {
+    requiredCount,
+    matchedCount: matchedCards.length,
+    slots,
+    missingSlots: slots.filter((s) => s.missing),
+    resultingLoadout: loadout,
+    totalPoints: getTotalPoints(loadout),
+    totalMatchScore: matchedCards.reduce((sum, c) => sum + c.matchScore, 0),
+    totalPower: matchedCards.reduce((sum, c) => sum + c.power, 0),
+    coreEffect: loadout.core.visage?.core_effect ?? null,
+    coreCardName: loadout.core.visage?.name ?? null,
+    coreOwned: Boolean(coreSlot?.matched),
+    activeBonuses: getActiveSetBonuses(loadout, sets, { hasHuntingMaster }),
+    totalAttributes,
+    consideredCards: myCards.length,
   };
 }
