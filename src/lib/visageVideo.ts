@@ -301,16 +301,24 @@ export interface InkUpdatePlan {
 /**
  * How the cards read from a video update one ink in My Cards. A saved card with exactly
  * the same rolls as a card in the video is kept as it is (notes, set) and takes the game's
- * lock. Others: replace_unlocked removes the unlocked ones, replace_all removes them all,
- * add_only removes none. Cards in the video with no exact match are added.
+ * lock. Other saved cards of that ink: replace_all removes them all, replace_unlocked
+ * removes the unlocked ones, add_only removes none. Cards in the video with no exact
+ * match are added.
+ *
+ * Only the chosen ink is ever removed from. A card of another ink that the player ticks
+ * is added (or, if My Cards already has it with the same rolls, kept): nothing of its
+ * own ink is replaced.
  */
 export function planInkUpdate(existing: ExistingCard[], incoming: IncomingCard[], ink: string, mode: InkUpdateMode): InkUpdatePlan {
   const mine = existing.filter((c) => normInk(c.stats.ink) === normInk(ink));
   const free = new Set(mine.map((c) => c.id));
+  const claimed = new Set<string>();
   const plan: InkUpdatePlan = { kept: [], untouched: [], remove: [], add: [], lock: [], unlock: [] };
   for (const card of incoming) {
-    const match = mine.find((c) => free.has(c.id) && sameStats(c.stats, card.stats));
+    // sameStats includes the ink, so a card of another ink only matches its own saved copy
+    const match = existing.find((c) => !claimed.has(c.id) && sameStats(c.stats, card.stats));
     if (match) {
+      claimed.add(match.id);
       free.delete(match.id);
       plan.kept.push(match.id);
       if (card.locked === true && !match.locked) plan.lock.push(match.id);

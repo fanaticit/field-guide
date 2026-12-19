@@ -60,10 +60,11 @@ interface VideoCard {
   seenEarlier: boolean;
 }
 
-const MODE_TEXT: Record<InkUpdateMode, { label: string; help: string }> = {
-  replace_unlocked: { label: 'Replace unlocked cards', help: 'Locked cards in My Cards always stay.' },
-  replace_all: { label: 'Replace all cards', help: 'Locked cards that aren’t in the video are removed too.' },
-  add_only: { label: 'Only add new cards', help: 'Nothing is removed from My Cards.' },
+/** The choices, in order; the ink's icon and name go between `before` and "cards" */
+const MODE_TEXT: Record<InkUpdateMode, { before: string; help: string }> = {
+  replace_all: { before: 'Replace all', help: 'My Cards ends up with exactly the cards in the video, locked ones included.' },
+  replace_unlocked: { before: 'Replace unlocked', help: 'Locked cards in My Cards always stay.' },
+  add_only: { before: 'Only add new', help: 'Nothing is removed from My Cards.' },
 };
 
 const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
@@ -85,7 +86,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const [ink, setInk] = useState<string>('');
   const [include, setInclude] = useState<Record<string, boolean>>({});
   const [lockOverride, setLockOverride] = useState<Record<string, boolean>>({});
-  const [mode, setMode] = useState<InkUpdateMode>('replace_unlocked');
+  const [mode, setMode] = useState<InkUpdateMode>('replace_all');
   const [result, setResult] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -512,7 +513,14 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                       <div className="flex flex-wrap gap-1 text-[9px] font-bold">
                         {c.needsCheck && <span className="rounded border border-amber-500/40 px-1 text-amber-300" title="Compare with the picture">Check</span>}
                         {skip === 'not-superior' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">Only Superior cards are saved</span>}
-                        {skip === 'other-ink' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">Another ink</span>}
+                        {skip === 'other-ink' && (
+                          <span
+                            className="rounded border border-white/15 px-1 text-mh-slate-400"
+                            title={`Not ${inkCfg?.name ?? 'this ink'}. Tick it to add it to My Cards too: only ${inkCfg?.shortName ?? 'this ink'} cards are ever replaced.`}
+                          >
+                            Another ink{c.stats ? ` · ${getInkConfig(c.stats.ink).shortName}` : ''}
+                          </span>
+                        )}
                         {skip === 'repeat' && (
                           <span className="rounded border border-white/15 px-1 text-mh-slate-400" title="Same rolls and padlock as the card before it. Tick it if it's another copy.">
                             Same as the card before
@@ -557,7 +565,16 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                     >
                       <input type="radio" name="video-mode" checked={mode === m} onChange={() => setMode(m)} className="mt-0.5 accent-amber-400" />
                       <span>
-                        <span className="block font-bold text-white">{MODE_TEXT[m].label}</span>
+                        <span className="flex flex-wrap items-center gap-1 font-bold text-white">
+                          {MODE_TEXT[m].before}
+                          {inkCfg && (
+                            <span className={cn('inline-flex items-center gap-0.5', inkCfg.text)}>
+                              <InkIconComponent iconName={inkCfg.iconName} size={12} />
+                              {inkCfg.shortName}
+                            </span>
+                          )}
+                          cards
+                        </span>
                         <span className="text-mh-slate-400">{MODE_TEXT[m].help}</span>
                       </span>
                     </label>
