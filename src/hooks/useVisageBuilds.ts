@@ -5,7 +5,15 @@ import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
-import { loadoutToColumns, getRowBuildExceptions, type VisageBuildRow, type VisageLoadout } from '../lib/visageBuild';
+import {
+  loadoutToColumns,
+  getRowBuildExceptions,
+  normalizeMatchedCardIds,
+  type VisageBuildRow,
+  type VisageLoadout,
+  type VisageMatchedCardIds,
+  type VisageTargetWeights,
+} from '../lib/visageBuild';
 import { MY_VISAGE_BUILDS_KEY } from './useMyVisageCards';
 
 export const VISAGE_BUILDS_KEY = 'mho_visage_builds';
@@ -52,6 +60,8 @@ export interface SaveVisageBuildInput {
   sourceBuildId?: string | null;
   targetAdventurerId?: string | null;
   targetElement?: string | null;
+  targetWeights?: VisageTargetWeights | null;
+  matchedCardIds?: VisageMatchedCardIds | null;
 }
 
 /** Insert or update a visage build row, gracefully omitting optional columns if migrations aren't applied yet. */
@@ -65,7 +75,14 @@ async function persistVisageBuildRow(id: string | null | undefined, payload: Rec
   let { data, error } = await runSave(currentBody);
 
   // Graceful fallback for optional newer columns if a migration hasn't run yet
-  for (const col of ['target_adventurer_id', 'target_element', 'source_build_id', 'build_exceptions'] as const) {
+  for (const col of [
+    'target_weights',
+    'matched_card_ids',
+    'target_adventurer_id',
+    'target_element',
+    'source_build_id',
+    'build_exceptions',
+  ] as const) {
     if (error && error.message?.includes(col)) {
       const next = { ...currentBody };
       delete next[col];
@@ -89,6 +106,9 @@ export function useSaveVisageBuild() {
         }
       }
 
+      const cleanMatched = input.isPublished ? null : normalizeMatchedCardIds(input.matchedCardIds);
+      const hasAnyMatched = cleanMatched && Object.keys(cleanMatched).length > 0;
+
       const payload: Record<string, unknown> = {
         author_id: input.authorId,
         title: input.title.trim(),
@@ -97,6 +117,8 @@ export function useSaveVisageBuild() {
         build_exceptions: input.buildExceptions ?? [],
         target_adventurer_id: input.targetAdventurerId ?? null,
         target_element: input.targetElement ?? null,
+        target_weights: input.targetWeights ?? null,
+        matched_card_ids: hasAnyMatched ? cleanMatched : null,
         ...loadoutToColumns(input.loadout),
       };
       if (input.sourceBuildId !== undefined) {
@@ -120,6 +142,7 @@ export interface ShareVisageBuildInput {
   buildExceptions?: string[];
   targetAdventurerId?: string | null;
   targetElement?: string | null;
+  targetWeights?: VisageTargetWeights | null;
 }
 
 /**
@@ -144,6 +167,8 @@ export function useShareVisageBuildToCommunity() {
         source_build_id: input.sourceBuildId ?? null,
         target_adventurer_id: input.targetAdventurerId ?? null,
         target_element: input.targetElement ?? null,
+        target_weights: input.targetWeights ?? null,
+        matched_card_ids: null,
         build_exceptions: input.buildExceptions ?? [],
         ...loadoutToColumns(input.loadout),
       };
@@ -163,7 +188,7 @@ export interface CopyVisageBuildToPersonalInput {
 
 /**
  * Copies a Community Visage set into the user's own personal sets (`is_published = false`).
- * Returns the newly created personal set ID.
+ * Preserves target adventurer, element, and target_weights; starts with no personal matched_card_ids.
  */
 export function useCopyVisageBuildToPersonal() {
   const qc = useQueryClient();
@@ -177,6 +202,8 @@ export function useCopyVisageBuildToPersonal() {
         source_build_id: sourceRow.id,
         target_adventurer_id: sourceRow.target_adventurer_id ?? null,
         target_element: sourceRow.target_element ?? null,
+        target_weights: sourceRow.target_weights ?? null,
+        matched_card_ids: null,
         core_visage_id: sourceRow.core_visage_id,
         visage_2_id: sourceRow.visage_2_id,
         visage_3_id: sourceRow.visage_3_id,
@@ -195,6 +222,25 @@ export function useCopyVisageBuildToPersonal() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] });
       qc.invalidateQueries({ queryKey: [MY_VISAGE_BUILDS_KEY] });
+    },
+  });
+}
+
+/** Silently persists cleaned `matched_card_ids` when stale My Cards entries were removed on load. */
+export function useUpdateVisageMatchedCards() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, matchedCardIds }: { id: string; matchedCardIds: VisageMatchedCardIds }) => {
+      const clean = normalizeMatchedCardIds(matchedCardIds);
+      const nextVal = Object.keys(clean).length > 0 ? clean : null;
+      const { error } = await supabase
+        .from('mho_visage_builds')
+        .update({ matched_card_ids: nextVal })
+        .eq('id', id);
+      if (error && !error.message?.includes('matched_card_ids')) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] });
     },
   });
 }

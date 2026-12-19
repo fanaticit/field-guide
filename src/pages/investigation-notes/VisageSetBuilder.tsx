@@ -13,8 +13,6 @@ import {
   Check,
   Share2,
   CopyPlus,
-  Globe,
-  Lock,
   ChevronDown,
   X,
   SlidersHorizontal,
@@ -22,6 +20,9 @@ import {
   LayoutGrid,
   Info,
   ExternalLink,
+  AlertTriangle,
+  Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { useVisageSetsData } from '../../hooks/useVisageSets';
 import {
@@ -45,16 +46,22 @@ import VisageBuilderPanel from '../../components/visage-builder/VisageBuilderPan
 import DuplicateBuildModal from '../../components/visage-builder/DuplicateBuildModal';
 import MissingCardsChallengeModal from '../../components/visage-builder/MissingCardsChallengeModal';
 import ShareVisageSetModal from '../../components/visage-builder/ShareVisageSetModal';
+import DeleteVisageSetModal from '../../components/visage-builder/DeleteVisageSetModal';
 import VisageTargetPicker from '../../components/visage-builder/VisageTargetPicker';
+import VisageTargetAttributesButton from '../../components/visage-builder/VisageTargetAttributesButton';
 import VisageInkSummaryIcon from '../../components/visage-builder/VisageInkSummaryIcon';
+import VisageAutoMatchPanel from '../../components/visage-builder/VisageAutoMatchPanel';
 import VisageIcon from '../../components/visage/VisageIcon';
+import { useMyVisageCards } from '../../hooks/useMyVisageCards';
 import { FLOATING_BAR_CLASS, useStickyFriendlyRoot } from '../../features/armour-lab/ui';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import {
   useVisageBuild,
   useSaveVisageBuild,
+  useDeleteVisageBuild,
   useShareVisageBuildToCommunity,
+  useUpdateVisageMatchedCards,
   useVisageBuildsList,
   useUserVisageFavorites,
   useUserVisageVotes,
@@ -72,8 +79,14 @@ import {
   getActiveSetBonuses,
   getFilledCount,
   getTotalPoints,
+  countAssignedMyCards,
+  normalizeMatchedCardIds,
+  slotLabel,
   type MissingCard,
   type VisageBuildRow,
+  type VisageLoadout,
+  type VisageMatchedCardIds,
+  type VisageTargetWeights,
 } from '../../lib/visageBuild';
 import { useVisageChallengeActions } from './useVisageChallengeActions';
 import { useChallengeProjects, useCreateProject, useAddChallengesToProject, projectErrorMessage } from '../../hooks/useChallengeProjects';
@@ -140,6 +153,7 @@ export default function VisageSetBuilder() {
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false);
 
   const { user, profile } = useAuthStore();
+  const { data: myCards = [], isFetched: myCardsFetched } = useMyVisageCards();
   const {
     sets,
     dbVisages,
@@ -147,6 +161,9 @@ export default function VisageSetBuilder() {
     isLoading,
     getCardCollection,
   } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
+  const [autoMatchOpen, setAutoMatchOpen] = useState(false);
+  const [staleCardsBanner, setStaleCardsBanner] = useState<{ count: number; slots: string[] } | null>(null);
+  const verifiedStaleSigRef = useRef<string>('');
   const navigate = useNavigate();
   const params = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -184,9 +201,13 @@ export default function VisageSetBuilder() {
   const [missingError, setMissingError] = useState<string | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const saveBuild = useSaveVisageBuild();
+  const deleteBuild = useDeleteVisageBuild();
   const shareBuildToCommunity = useShareVisageBuildToCommunity();
+  const updateMatchedCards = useUpdateVisageMatchedCards();
   const { data: loadedBuild } = useVisageBuild(buildParam);
   const { data: allBuilds = [] } = useVisageBuildsList();
   const { favoritesSet, addFavorite, isLoading: isFavoriting } = useUserVisageFavorites();
@@ -238,6 +259,8 @@ export default function VisageSetBuilder() {
   useEffect(() => {
     if (!loadedBuild || visagesById.size === 0) return;
     if (builder.buildId === loadedBuild.id) return;
+    setStaleCardsBanner(null);
+    verifiedStaleSigRef.current = '';
     builder.load({
       buildId: loadedBuild.id,
       authorId: loadedBuild.author_id,
@@ -246,11 +269,49 @@ export default function VisageSetBuilder() {
       isPublished: loadedBuild.is_published,
       targetAdventurerId: loadedBuild.target_adventurer_id ?? null,
       targetElement: loadedBuild.target_element ?? null,
+      targetWeights: loadedBuild.target_weights ?? null,
+      matchedCardIds: normalizeMatchedCardIds(loadedBuild.matched_card_ids),
       loadout: rowToLoadout(loadedBuild, visagesById),
       buildExceptions: Array.isArray(loadedBuild.build_exceptions) ? loadedBuild.build_exceptions : [],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedBuild, visagesById]);
+
+  // Verify assigned My Cards still exist in My Cards when loading a personal set.
+  // If the user cleared/re-scanned an Ink after upgrading cards, remove stale IDs & notify them.
+  useEffect(() => {
+    if (!user || !myCardsFetched || isCommunityView) return;
+    const assignedEntries = VISAGE_BUILD_SLOTS.filter((s) => Boolean(builder.matchedCardIds[s]));
+    if (assignedEntries.length === 0) return;
+
+    const liveIds = new Set(myCards.map((c) => c.id));
+    const missingSlotLabels: string[] = [];
+    const cleaned: VisageMatchedCardIds = {};
+
+    for (const slot of VISAGE_BUILD_SLOTS) {
+      const cardId = builder.matchedCardIds[slot];
+      if (!cardId) continue;
+      if (liveIds.has(cardId)) {
+        cleaned[slot] = cardId;
+      } else {
+        missingSlotLabels.push(slotLabel(slot));
+      }
+    }
+
+    if (missingSlotLabels.length === 0) return;
+
+    const sig = `${builder.buildId ?? 'draft'}:${assignedEntries.map((s) => builder.matchedCardIds[s]).join(',')}`;
+    if (verifiedStaleSigRef.current === sig) return;
+    verifiedStaleSigRef.current = sig;
+
+    builder.setMatchedCardIds(cleaned, { markDirty: false });
+    setStaleCardsBanner({ count: missingSlotLabels.length, slots: missingSlotLabels });
+
+    if (builder.buildId && isOwner) {
+      updateMatchedCards.mutate({ id: builder.buildId, matchedCardIds: cleaned });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, myCardsFetched, myCards, isCommunityView, isOwner, builder.buildId, builder.matchedCardIds]);
 
   const buildCountFor = (cardId: string, ink: string) =>
     VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage?.id === cardId && loadout[s].ink === ink).length;
@@ -301,11 +362,55 @@ export default function VisageSetBuilder() {
 
   const handleClearStartNew = () => {
     builder.reset();
+    setStaleCardsBanner(null);
     navigate('/gallery/set', { replace: true });
     triggerFeedback('Started new visage set. Pick cards from below!');
     setTimeout(() => {
       titleInputRef.current?.focus();
     }, 80);
+  };
+
+  const currentSavedRow: VisageBuildRow | null = useMemo(() => {
+    if (!builder.buildId) return null;
+    if (loadedBuild && loadedBuild.id === builder.buildId) return loadedBuild;
+    const fromList = allBuilds.find((b) => b.id === builder.buildId);
+    if (fromList) return fromList;
+    if (!user) return null;
+    return {
+      id: builder.buildId,
+      author_id: builder.authorId ?? user.id,
+      title: builder.title || 'Untitled Visage Set',
+      description: builder.description || null,
+      core_visage_id: loadout.core.visage?.id ?? null,
+      visage_2_id: loadout[2].visage?.id ?? null,
+      visage_3_id: loadout[3].visage?.id ?? null,
+      visage_4_id: loadout[4].visage?.id ?? null,
+      visage_5_id: loadout[5].visage?.id ?? null,
+      core_ink_type: loadout.core.ink,
+      visage_2_ink_type: loadout[2].ink,
+      visage_3_ink_type: loadout[3].ink,
+      visage_4_ink_type: loadout[4].ink,
+      visage_5_ink_type: loadout[5].ink,
+      total_points: totalPoints,
+      upvotes: 0,
+      downvotes: 0,
+      is_published: builder.isPublished,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+  }, [builder.buildId, builder.authorId, builder.title, builder.description, builder.isPublished, loadedBuild, allBuilds, user, loadout, totalPoints]);
+
+  const handleConfirmDelete = async () => {
+    if (!builder.buildId) return;
+    setDeleteError(null);
+    try {
+      await deleteBuild.mutateAsync(builder.buildId);
+      setDeleteModalOpen(false);
+      builder.reset();
+      navigate('/gallery', { replace: true });
+    } catch (err: any) {
+      setDeleteError(err?.message || 'Failed to delete visage set');
+    }
   };
 
   const handleSendToPlanner = () => {
@@ -377,6 +482,8 @@ export default function VisageSetBuilder() {
         isPublished: false,
         targetAdventurerId: builder.targetAdventurerId,
         targetElement: builder.targetElement,
+        targetWeights: builder.targetWeights,
+        matchedCardIds: isCommunityView ? {} : builder.matchedCardIds,
         loadout,
         buildExceptions: builder.buildExceptions,
         ...(sourceCommunityId ? { sourceBuildId: sourceCommunityId } : {}),
@@ -389,6 +496,8 @@ export default function VisageSetBuilder() {
         isPublished: false,
         targetAdventurerId: builder.targetAdventurerId,
         targetElement: builder.targetElement,
+        targetWeights: builder.targetWeights,
+        matchedCardIds: isCommunityView ? {} : builder.matchedCardIds,
         loadout,
         buildExceptions: builder.buildExceptions,
       });
@@ -472,16 +581,75 @@ export default function VisageSetBuilder() {
     setShareModalOpen(true);
   };
 
+  const handleApplyAndSaveAutoMatch = async (
+    nextLoadout: VisageLoadout,
+    matchedIds: VisageMatchedCardIds,
+  ) => {
+    builder.applyMatchedLoadout(nextLoadout, matchedIds);
+    setStaleCardsBanner(null);
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
+    if (!builder.title.trim()) {
+      triggerFeedback('Assigned cards! Enter a set title and click Save to keep them.');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const updateExistingPersonal = !isCommunityView && Boolean(builder.buildId) && isOwner;
+      const id = await saveBuild.mutateAsync({
+        id: updateExistingPersonal ? builder.buildId : null,
+        authorId: user.id,
+        title: builder.title.trim(),
+        description: builder.description.trim(),
+        isPublished: false,
+        targetAdventurerId: builder.targetAdventurerId,
+        targetElement: builder.targetElement,
+        targetWeights: builder.targetWeights,
+        matchedCardIds: matchedIds,
+        loadout: nextLoadout,
+        buildExceptions: builder.buildExceptions,
+      });
+      builder.load({
+        buildId: id,
+        authorId: user.id,
+        title: builder.title.trim(),
+        description: builder.description.trim(),
+        isPublished: false,
+        targetAdventurerId: builder.targetAdventurerId,
+        targetElement: builder.targetElement,
+        targetWeights: builder.targetWeights,
+        matchedCardIds: matchedIds,
+        loadout: nextLoadout,
+        buildExceptions: builder.buildExceptions,
+      });
+      const next = new URLSearchParams(searchParams);
+      next.set('build', id);
+      setSearchParams(next, { replace: true });
+      setIsJustSaved(true);
+      triggerFeedback('Assigned My Cards saved to your Visage Set!');
+      setTimeout(() => setIsJustSaved(false), 2500);
+    } catch (err: any) {
+      alert(err?.message || 'Failed to save assigned cards to set');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleConfirmShareToCommunity = async ({
     title,
     description,
     targetAdventurerId,
     targetElement,
+    targetWeights,
   }: {
     title: string;
     description: string;
     targetAdventurerId: string | null;
     targetElement: string | null;
+    targetWeights: VisageTargetWeights | null;
   }) => {
     if (!user) return;
     setShareError(null);
@@ -497,6 +665,8 @@ export default function VisageSetBuilder() {
           isPublished: false,
           targetAdventurerId: builder.targetAdventurerId,
           targetElement: builder.targetElement,
+          targetWeights: builder.targetWeights,
+          matchedCardIds: builder.matchedCardIds,
           loadout,
           buildExceptions: builder.buildExceptions,
         });
@@ -513,6 +683,7 @@ export default function VisageSetBuilder() {
         description,
         targetAdventurerId,
         targetElement,
+        targetWeights,
         loadout,
         buildExceptions: builder.buildExceptions,
       });
@@ -676,7 +847,13 @@ export default function VisageSetBuilder() {
     () => getActiveSetBonuses(loadout, sets, { hasHuntingMaster }),
     [loadout, sets, hasHuntingMaster],
   );
-  const hasMetaExtras = Boolean(builder.targetAdventurerId || builder.targetElement || builder.description.trim());
+  const assignedMyCardsCount = useMemo(
+    () => (isCommunityView ? 0 : countAssignedMyCards(builder.matchedCardIds)),
+    [isCommunityView, builder.matchedCardIds],
+  );
+  const hasMetaExtras = Boolean(
+    builder.targetAdventurerId || builder.targetElement || builder.targetWeights || builder.description.trim(),
+  );
 
   // Close mobile build sheet on Escape
   useEffect(() => {
@@ -704,7 +881,7 @@ export default function VisageSetBuilder() {
               <span className="sm:hidden">Sets</span>
             </Link>
           }
-          icon="/img/ui/Visage%20Icon.png"
+          icon={assignedMyCardsCount > 0 ? '/img/ui/RoleAmulet_Ring_Enabled.png' : '/img/ui/Visage%20Icon.png'}
           title="Building Visage Set"
           hidden={introHidden}
           onToggleHidden={toggleIntro}
@@ -856,6 +1033,23 @@ export default function VisageSetBuilder() {
             <RotateCcw size={14} />
             <span className="hidden md:inline">Clear</span>
           </button>
+
+          {/* Delete Saved Set Button (only for saved sets owned by the user) */}
+          {isSavedBuild && isOwner && (
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteModalOpen(true);
+              }}
+              className="whitespace-nowrap text-xs sm:text-sm py-1.5 px-2 sm:px-2.5 flex items-center gap-1.5 rounded-lg font-bold transition-all bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 hover:text-rose-100 cursor-pointer"
+              title={isCommunityView ? 'Delete this community set' : 'Delete this personal set'}
+              aria-label="Delete set"
+            >
+              <Trash2 size={14} />
+              <span className="hidden md:inline">Delete</span>
+            </button>
+          )}
         </PageTitlePanel>
 
         {/* ── Compact Builder Meta Dock: Scope Badge, Title, Card Source Toggle, Points, Target & Notes ── */}
@@ -868,20 +1062,35 @@ export default function VisageSetBuilder() {
                   className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"
                   title="Shared Community Set — copy to My Sets to customize and save your own version"
                 >
-                  <Globe size={10} />
+                  <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-3.5 h-3.5 object-contain" />
                   <span>Community</span>
                 </span>
               ) : (
                 <span
-                  className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/40"
+                  className={cn(
+                    'inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border',
+                    assignedMyCardsCount > 0
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      : 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+                  )}
                   title={
-                    sharedCopiesCount > 0
-                      ? 'Your personal set (a separate copy has been shared to Community)'
-                      : 'Your private personal set — only you can see it until you share a copy'
+                    assignedMyCardsCount > 0
+                      ? `Your personal set · ${assignedMyCardsCount} card${assignedMyCardsCount === 1 ? '' : 's'} assigned from My Cards`
+                      : sharedCopiesCount > 0
+                        ? 'Your personal set (a separate copy has been shared to Community)'
+                        : 'Your private personal set — only you can see it until you share a copy'
                   }
                 >
-                  <Lock size={10} />
-                  <span>Personal</span>
+                  <img
+                    src={
+                      assignedMyCardsCount > 0
+                        ? '/img/ui/RoleAmulet_Ring_Enabled.png'
+                        : '/img/ui/RoleAmulet_Ring_NotEnabled.png'
+                    }
+                    alt=""
+                    className="w-3.5 h-3.5 object-contain"
+                  />
+                  <span>{assignedMyCardsCount > 0 ? `Personal · ${assignedMyCardsCount}/5` : 'Personal'}</span>
                 </span>
               )}
               <input
@@ -927,8 +1136,8 @@ export default function VisageSetBuilder() {
             </div>
           </div>
 
-          {/* Secondary slim line: Target Adventurer, Element & Notes (always visible on md+, toggled on phones) */}
-          <div className={cn('items-center gap-2 pt-1.5 border-t border-white/5', mobileMetaOpen ? 'flex flex-wrap' : 'hidden md:flex')}>
+          {/* Secondary slim line: Target Adventurer, Element, Target Attributes & Notes (always visible on md+, toggled on phones) */}
+          <div className={cn('items-center gap-2 pt-1.5 border-t border-white/5', mobileMetaOpen ? 'flex flex-wrap' : 'hidden md:flex md:flex-wrap')}>
             <VisageTargetPicker
               compact
               adventurerId={builder.targetAdventurerId}
@@ -940,6 +1149,12 @@ export default function VisageSetBuilder() {
                 });
               }}
               onChangeElement={(el) => builder.setMeta({ targetElement: el })}
+            />
+            <VisageTargetAttributesButton
+              compact
+              targetWeights={builder.targetWeights}
+              targetElement={builder.targetElement}
+              onChange={(w) => builder.setMeta({ targetWeights: w })}
             />
             <div className="flex-1 min-w-[180px]">
               <input
@@ -956,8 +1171,76 @@ export default function VisageSetBuilder() {
 
       {/* ── Main 2-Column Workspace (Cards on Left + Sticky Builder Panel on Right from xl:, matching /armory/armour/) ── */}
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_370px] 2xl:grid-cols-[minmax(0,1fr)_400px] items-start">
-        {/* ── Left Column: Compact Ink Selector + Active Ink Bonus + Dense Point-Grouped Cards ── */}
+        {/* ── Left Column: Auto Match with My Cards + Compact Ink Selector + Cards ── */}
         <div className="min-w-0 space-y-2.5">
+          {/* Stale Assigned My Cards Notification (when cards were cleared/re-scanned in My Cards after upgrading) */}
+          {staleCardsBanner && (
+            <div className="rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-100 shadow-md animate-in fade-in duration-150">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <AlertTriangle size={15} className="text-amber-300 shrink-0 mt-0.5" />
+                <p className="leading-snug">
+                  <strong className="text-white">
+                    {staleCardsBanner.count} assigned card{staleCardsBanner.count === 1 ? '' : 's'} ({staleCardsBanner.slots.join(', ')})
+                  </strong>{' '}
+                  {staleCardsBanner.count === 1 ? 'is' : 'are'} no longer in <strong>My Cards</strong> (possibly updated or cleared after upgrading) and{' '}
+                  {staleCardsBanner.count === 1 ? 'was' : 'were'} unassigned from this set. Run Auto Match to reassign your updated cards.
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAutoMatchOpen(true);
+                    setStaleCardsBanner(null);
+                  }}
+                  className="btn-mho-gold !px-2.5 !py-1 !text-xs inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Sparkles size={12} />
+                  <span>Auto Match Again</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStaleCardsBanner(null)}
+                  className="p-1 rounded-md text-amber-200 hover:text-white hover:bg-white/10 cursor-pointer"
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Auto Match with My Cards (mirrors /armory/armour/ Auto Builder + /gallery/check/ Stat Aims) */}
+          <VisageAutoMatchPanel
+            open={autoMatchOpen}
+            onOpenChange={setAutoMatchOpen}
+            loadout={loadout}
+            sets={sets}
+            visages={dbVisages}
+            myCards={myCards}
+            isSignedIn={Boolean(user)}
+            hasHuntingMaster={hasHuntingMaster}
+            targetElement={builder.targetElement}
+            targetWeights={builder.targetWeights}
+            assignedCardIds={builder.matchedCardIds}
+            onChangeTargetWeights={(w) => builder.setMeta({ targetWeights: w })}
+            onApplyMatched={(nextLoadout, matchedIds) => {
+              builder.applyMatchedLoadout(nextLoadout, matchedIds);
+              setStaleCardsBanner(null);
+              triggerFeedback('Assigned best matching cards from My Cards to your set!');
+            }}
+            onApplyAndSave={!isCommunityView && isOwner ? handleApplyAndSaveAutoMatch : undefined}
+            onClearAssigned={() => {
+              builder.setMatchedCardIds({});
+              triggerFeedback('Unassigned My Cards from this set.');
+            }}
+            isSaving={isSaving}
+            isCommunityView={isCommunityView}
+            challenges={challenges}
+            challengeActions={visageChallengeActions}
+            onRequireLogin={() => setLoginModalOpen(true)}
+          />
+
           {/* Compact Ink Selector & Search Panel (with My Cards / Any + Show/Hide details) */}
           <section className="mho-panel p-2.5 sm:p-3 space-y-2 shadow-md">
             {/* Search + My Cards/Any Mode + Show/Hide Details Toggle */}
@@ -1170,7 +1453,7 @@ export default function VisageSetBuilder() {
                         </span>
                       </div>
 
-                      <div className="flex flex-nowrap gap-2.5 overflow-x-auto pb-1.5">
+                      <div className="flex flex-nowrap gap-2.5 overflow-x-auto overflow-y-hidden pb-1.5">
                         {col.cards.map((card) => {
                           const entry = getCardCollection(card.id, activeSet.id);
                           const countInBuild = buildCountFor(card.id, activeSet.id);
@@ -1258,7 +1541,7 @@ export default function VisageSetBuilder() {
                                     </button>
                                   </div>
 
-                                  <div className="text-[11px] leading-snug text-mh-slate-200 max-h-[82px] overflow-y-auto pr-0.5">
+                                  <div className="text-[11px] leading-snug text-mh-slate-200">
                                     {card.core_effect ? (
                                       card.core_effect
                                     ) : (
@@ -1594,6 +1877,7 @@ export default function VisageSetBuilder() {
         initialDescription={builder.description}
         initialTargetAdventurerId={builder.targetAdventurerId}
         initialTargetElement={builder.targetElement}
+        initialTargetWeights={builder.targetWeights}
         loadout={loadout}
         existingCommunityMatch={existingCommunityMatch}
         alreadySharedCount={sharedCopiesCount}
@@ -1601,6 +1885,16 @@ export default function VisageSetBuilder() {
         error={shareError}
         onClose={() => setShareModalOpen(false)}
         onConfirm={handleConfirmShareToCommunity}
+      />
+
+      {/* ── Delete Set Confirmation Modal ── */}
+      <DeleteVisageSetModal
+        target={deleteModalOpen ? currentSavedRow : null}
+        hasSharedCommunityCopy={sharedCopiesCount > 0}
+        deleting={deleteBuild.isPending}
+        error={deleteError}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={handleConfirmDelete}
       />
 
       {/* ── Duplicate Build Modal ── */}

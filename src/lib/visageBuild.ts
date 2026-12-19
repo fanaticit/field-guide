@@ -7,6 +7,8 @@ import { getInkConfig, type DBVisage } from '../data/schemas/visage';
 export type { DBVisage };
 import type { DBSkill, SetBonusTier } from '../hooks/useAdminSkills';
 import type { CardCollectionEntry, VisageSet } from '../hooks/useVisageSets';
+import { toPowerElement } from './visagePower';
+import { WEIGHT_PRESETS, elementFromPresetId, elementPresetId, elementWeights } from './visageWeights';
 
 export const VISAGE_POINT_CAP = 12;
 export const HUNTING_MASTER_EXCEPTION = 'hunting_master_1' as const;
@@ -25,6 +27,78 @@ export function normalizeTargetElement(raw: string | null | undefined): VisageTa
 export type VisageBuildSlot = 'core' | 2 | 3 | 4 | 5;
 export const VISAGE_BUILD_SLOTS: VisageBuildSlot[] = ['core', 2, 3, 4, 5];
 
+/** Saved "What stats are you aiming for?" configuration stored on a Visage Set. */
+export interface VisageTargetWeights {
+  presetId: string;
+  weights: Record<string, number>;
+}
+
+/** Per-slot mapping of assigned `user_visage_cards.id` UUIDs on a personal Visage Set. */
+export type VisageMatchedCardIds = Partial<Record<VisageBuildSlot, string>>;
+
+/** Default stat weights for a set's target element (Element 85%, Damage/Defense/Physical 5% each) or Physical preset. */
+export function defaultTargetWeightsForElement(targetElement: string | null | undefined): VisageTargetWeights {
+  const powerEl = toPowerElement(targetElement);
+  if (powerEl) {
+    return { presetId: elementPresetId(powerEl), weights: elementWeights(powerEl) };
+  }
+  return { presetId: WEIGHT_PRESETS[0].id, weights: { ...WEIGHT_PRESETS[0].weights } };
+}
+
+/** Resolve effective target weights from saved DB/store value, falling back to element-based default. */
+export function resolveVisageTargetWeights(
+  saved: VisageTargetWeights | null | undefined,
+  targetElement: string | null | undefined,
+): VisageTargetWeights {
+  if (saved && saved.weights && typeof saved.weights === 'object') {
+    const presetEl = saved.presetId ? elementFromPresetId(saved.presetId) : null;
+    if (saved.presetId === 'custom') {
+      return { presetId: 'custom', weights: { ...saved.weights } };
+    }
+    if (presetEl) {
+      return { presetId: saved.presetId, weights: elementWeights(presetEl) };
+    }
+    const preset = WEIGHT_PRESETS.find((p) => p.id === saved.presetId);
+    if (preset) {
+      return { presetId: preset.id, weights: { ...preset.weights } };
+    }
+    if (Object.keys(saved.weights).length > 0) {
+      return { presetId: 'custom', weights: { ...saved.weights } };
+    }
+  }
+  return defaultTargetWeightsForElement(targetElement);
+}
+
+/** Normalize raw JSONB `matched_card_ids` from Supabase into a clean slot map. */
+export function normalizeMatchedCardIds(raw: unknown): VisageMatchedCardIds {
+  if (!raw || typeof raw !== 'object') return {};
+  const obj = raw as Record<string, unknown>;
+  const out: VisageMatchedCardIds = {};
+  for (const slot of VISAGE_BUILD_SLOTS) {
+    const val = obj[String(slot)];
+    if (typeof val === 'string' && val.trim().length > 0) {
+      out[slot] = val.trim();
+    }
+  }
+  return out;
+}
+
+/** Count how many slots have an assigned card UUID from My Cards (optionally checking against live My Cards IDs). */
+export function countAssignedMyCards(
+  matched: VisageMatchedCardIds | null | undefined,
+  liveIds?: Set<string> | null,
+): number {
+  if (!matched) return 0;
+  let n = 0;
+  for (const slot of VISAGE_BUILD_SLOTS) {
+    const id = matched[slot];
+    if (!id) continue;
+    if (liveIds && !liveIds.has(id)) continue;
+    n += 1;
+  }
+  return n;
+}
+
 export interface VisageSlotEntry {
   visage: DBVisage | null;
   ink: string | null;
@@ -42,11 +116,18 @@ export function emptyLoadout(): VisageLoadout {
   };
 }
 
-/** Same normalisation as useVisageSetsData (fire → flames). */
+/** Canonical ink id (strips ink_of_ / "Ink of ", maps fire → flames and ice → frost). */
 export function normalizeInk(ink: string | null | undefined): string | null {
   if (!ink) return null;
-  const k = ink.toLowerCase().replace(/^ink_of_/, '');
-  return k === 'fire' ? 'flames' : k;
+  const k = ink
+    .toLowerCase()
+    .trim()
+    .replace(/^ink[_\s]+of[_\s]+/, '')
+    .replace(/['’]/g, '')
+    .replace(/\s+/g, '_');
+  if (k === 'fire') return 'flames';
+  if (k === 'ice') return 'frost';
+  return k || null;
 }
 
 /**
@@ -243,6 +324,8 @@ export interface VisageBuildRow {
   source_build_id?: string | null;
   target_adventurer_id?: string | null;
   target_element?: string | null;
+  target_weights?: VisageTargetWeights | null;
+  matched_card_ids?: VisageMatchedCardIds | null;
   build_exceptions?: string[] | null;
   created_at: string;
   updated_at: string;

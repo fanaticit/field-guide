@@ -17,8 +17,10 @@ import {
 } from '../data/schemas/visage';
 
 function normalizeCollectionInk(inkType?: string | null): string {
-  const lower = (inkType || 'flames').toLowerCase();
-  return lower === 'fire' ? 'flames' : lower;
+  const lower = (inkType || 'flames').toLowerCase().trim().replace(/^ink[_\s]+of[_\s]+/, '');
+  if (lower === 'fire') return 'flames';
+  if (lower === 'ice') return 'frost';
+  return lower;
 }
 
 const STORAGE_KEY = 'mho_visage_user_collection_v2';
@@ -393,7 +395,7 @@ export function useVisageSetsData(options?: { showSpoilers?: boolean }) {
 
       if (Array.isArray(visage.ink_types) && visage.ink_types.length > 0) {
         for (const ink of visage.ink_types) {
-          const normInk = ink === 'fire' ? 'flames' : ink;
+          const normInk = normalizeCollectionInk(ink);
           addCardToSet(normInk, visage);
           linkedAnySet = true;
         }

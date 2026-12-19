@@ -41,6 +41,7 @@ import { useBuildPlannerStore } from '../store/buildPlannerStore';
 import { usePublicAdventurers } from '../hooks/useAdminAdventurers';
 import { resolveAdventurerMedia, type DBAdventurer } from '../data/schemas/adventurer';
 import { useVisageSetsData } from '../hooks/useVisageSets';
+import { useMyVisageCards } from '../hooks/useMyVisageCards';
 import {
   useVisageBuildsList,
   useDeleteVisageBuild,
@@ -60,7 +61,11 @@ import {
   HUNTING_MASTER_EXCEPTION,
   VISAGE_TARGET_ELEMENTS,
   normalizeTargetElement,
+  normalizeInk,
+  countAssignedMyCards,
+  normalizeMatchedCardIds,
   type VisageBuildRow as TVisageBuildRow,
+  type VisageTargetWeights,
 } from '../lib/visageBuild';
 import { getInkConfig, INK_OPTIONS } from '../data/schemas/visage';
 import { loadVisageLoadoutIntoPlanner } from '../lib/loadVisageSetIntoPlanner';
@@ -116,6 +121,11 @@ export default function VisageBuilds() {
 
   const { data: rawBuilds = [], isLoading: isLoadingBuilds, error: buildsError } = useVisageBuildsList();
   const { sets, dbVisages, collectionMap, isLoading: isLoadingVisages } = useVisageSetsData();
+  const { data: myCards = [], isFetched: myCardsFetched } = useMyVisageCards();
+  const liveMyCardIds = useMemo(
+    () => (user && myCardsFetched ? new Set(myCards.map((c) => c.id)) : null),
+    [user, myCardsFetched, myCards],
+  );
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
   const deleteBuild = useDeleteVisageBuild();
   const shareToCommunity = useShareVisageBuildToCommunity();
@@ -251,8 +261,23 @@ export default function VisageBuilds() {
     });
   }, [rawBuilds, visagesById, collectionMap, sets, adventurersById]);
 
+  // Canonical, deduplicated Ink options for the filter dropdown (combines INK_OPTIONS + any live set inks)
+  const inkFilterOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const raw of INK_OPTIONS) {
+      const id = normalizeInk(raw);
+      if (id && !seen.has(id)) seen.set(id, getInkConfig(id).name);
+    }
+    for (const s of sets) {
+      const id = normalizeInk(s.id);
+      if (id && !seen.has(id)) seen.set(id, s.name || getInkConfig(id).name);
+    }
+    return Array.from(seen.entries()).map(([id, name]) => ({ id, name }));
+  }, [sets]);
+
   // Filtered builds by scope, search, ink, element, buildable, favorites
   const filtered = useMemo(() => {
+    const targetInk = inkFilter !== 'all' ? normalizeInk(inkFilter) : null;
     const matches = processedBuilds.filter(
       ({ row, loadout, buildability, activeBonuses, targetAdventurer, targetElement }) => {
         // Scope filter: My Sets (personal only) | My Sets + Community | Community Only
@@ -268,11 +293,19 @@ export default function VisageBuilds() {
         // Buildable only
         if (buildableOnly && !buildability.buildable) return false;
 
-        // Ink filter
-        if (inkFilter !== 'all') {
+        // Ink filter — matches any set that includes this Ink on any card or active bonus
+        if (targetInk) {
+          const rawRowInks = [
+            row.core_ink_type,
+            row.visage_2_ink_type,
+            row.visage_3_ink_type,
+            row.visage_4_ink_type,
+            row.visage_5_ink_type,
+          ];
           const matchesInk =
-            activeBonuses.some((b) => b.ink === inkFilter) ||
-            Object.values(loadout).some((s) => s.ink === inkFilter);
+            activeBonuses.some((b) => normalizeInk(b.ink) === targetInk) ||
+            Object.values(loadout).some((s) => normalizeInk(s.ink) === targetInk) ||
+            rawRowInks.some((k) => normalizeInk(k) === targetInk);
           if (!matchesInk) return false;
         }
 
@@ -327,6 +360,8 @@ export default function VisageBuilds() {
       isPublished: row.is_published,
       targetAdventurerId: row.target_adventurer_id ?? null,
       targetElement: row.target_element ?? null,
+      targetWeights: row.target_weights ?? null,
+      matchedCardIds: normalizeMatchedCardIds(row.matched_card_ids),
       loadout,
       buildExceptions: getRowBuildExceptions(row),
     });
@@ -381,11 +416,13 @@ export default function VisageBuilds() {
     description,
     targetAdventurerId,
     targetElement,
+    targetWeights,
   }: {
     title: string;
     description: string;
     targetAdventurerId: string | null;
     targetElement: string | null;
+    targetWeights: VisageTargetWeights | null;
   }) => {
     if (!user || !shareTarget) return;
     setShareError(null);
@@ -398,6 +435,7 @@ export default function VisageBuilds() {
         description,
         targetAdventurerId,
         targetElement,
+        targetWeights,
         loadout,
         buildExceptions: getRowBuildExceptions(shareTarget),
       });
@@ -686,9 +724,9 @@ export default function VisageBuilds() {
                 className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
               >
                 <option value="all">All Ink Sets</option>
-                {INK_OPTIONS.map((ink) => (
-                  <option key={ink} value={ink}>
-                    {getInkConfig(ink).name}
+                {inkFilterOptions.map((ink) => (
+                  <option key={ink.id} value={ink.id}>
+                    {ink.name}
                   </option>
                 ))}
               </select>
@@ -942,7 +980,11 @@ export default function VisageBuilds() {
         ) : viewMode === 'list' ? (
           /* ── List View (Ultra-clean: Ring Icon, Title, Adv/Elem icons, 5 Visages, Single/Split Ink Icon, Responsive Action Buttons) ── */
           <div className="flex flex-col space-y-2">
-            {filtered.map(({ row, loadout, activeBonuses, missingKeys, targetAdventurer, targetElement }) => (
+            {filtered.map(({ row, loadout, activeBonuses, missingKeys, targetAdventurer, targetElement }) => {
+              const assignedCardsCount = !row.is_published
+                ? countAssignedMyCards(row.matched_card_ids, liveMyCardIds)
+                : 0;
+              return (
               <VisageBuildRow
                 key={row.id}
                 row={row}
@@ -951,6 +993,7 @@ export default function VisageBuilds() {
                 missingKeys={missingKeys}
                 targetAdventurer={targetAdventurer}
                 targetElement={targetElement}
+                assignedCardsCount={assignedCardsCount}
                 isAuthor={user?.id === row.author_id}
                 fromPlanner={fromPlanner}
                 isCopying={copyingId === row.id}
@@ -970,7 +1013,8 @@ export default function VisageBuilds() {
                   setDeleteTarget(row);
                 }}
               />
-            ))}
+              );
+            })}
           </div>
         ) : (
           /* ── Panel / Grid View ── */
@@ -979,6 +1023,10 @@ export default function VisageBuilds() {
               ({ row, loadout, buildability, activeBonuses, duplicateIds, missingKeys, targetAdventurer, targetElement }) => {
                 const isAuthor = user?.id === row.author_id;
                 const isCommunity = row.is_published;
+                const assignedCardsCount = !isCommunity
+                  ? countAssignedMyCards(row.matched_card_ids, liveMyCardIds)
+                  : 0;
+                const hasAssignedCards = assignedCardsCount > 0;
                 const isFav = favoritesSet.has(row.id);
                 const sharedCount = sharedCopyCountBySourceId.get(row.id) ?? 0;
                 const dateStr = new Date(row.created_at).toLocaleDateString(undefined, {
@@ -992,15 +1040,35 @@ export default function VisageBuilds() {
                     onClick={() => handleOpenInBuilder(row)}
                     className="mho-panel mho-panel-interactive flex flex-col justify-between p-4 space-y-3 group cursor-pointer"
                   >
-                    {/* Card Header: Title ONLY on the top row (no points pill in corner) */}
+                    {/* Card Header: Ring Icon + Title ONLY on the top row (no points pill in corner) */}
                     <div className="space-y-1.5">
-                      <h3
-                        onClick={() => handleOpenInBuilder(row)}
-                        className="font-display text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors leading-snug line-clamp-1"
-                        title={row.title}
-                      >
-                        {row.title}
-                      </h3>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <img
+                          src={
+                            isCommunity
+                              ? '/img/ui/RoleAmulet_Ring_Select.png'
+                              : hasAssignedCards
+                                ? '/img/ui/RoleAmulet_Ring_Enabled.png'
+                                : '/img/ui/RoleAmulet_Ring_NotEnabled.png'
+                          }
+                          alt={isCommunity ? 'Community Set' : hasAssignedCards ? 'My Cards Assigned' : 'Personal Set'}
+                          title={
+                            isCommunity
+                              ? 'Community Set'
+                              : hasAssignedCards
+                                ? `${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
+                                : 'Personal Set'
+                          }
+                          className="w-6 h-6 object-contain shrink-0 drop-shadow"
+                        />
+                        <h3
+                          onClick={() => handleOpenInBuilder(row)}
+                          className="font-display text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors leading-snug line-clamp-1 min-w-0 flex-1"
+                          title={row.title}
+                        >
+                          {row.title}
+                        </h3>
+                      </div>
 
                       {/* Meta Row: Scope badge, Author, Date, Favorite Star, Rank & Upvote */}
                       <div className="flex items-center justify-between gap-2 text-[11px] text-mh-slate-500">
@@ -1011,9 +1079,29 @@ export default function VisageBuilds() {
                               Community
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35">
-                              <img src="/img/ui/RoleAmulet_Ring_NotEnabled.png" alt="" className="w-3 h-3 object-contain" />
-                              Personal
+                            <span
+                              className={cn(
+                                'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border',
+                                hasAssignedCards
+                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                                  : 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+                              )}
+                              title={
+                                hasAssignedCards
+                                  ? `${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
+                                  : 'Personal set'
+                              }
+                            >
+                              <img
+                                src={
+                                  hasAssignedCards
+                                    ? '/img/ui/RoleAmulet_Ring_Enabled.png'
+                                    : '/img/ui/RoleAmulet_Ring_NotEnabled.png'
+                                }
+                                alt=""
+                                className="w-3.5 h-3.5 object-contain"
+                              />
+                              {hasAssignedCards ? `Personal · ${assignedCardsCount}/5` : 'Personal'}
                             </span>
                           )}
 
@@ -1294,6 +1382,7 @@ export default function VisageBuilds() {
           initialDescription={shareTarget.description ?? ''}
           initialTargetAdventurerId={shareTarget.target_adventurer_id ?? null}
           initialTargetElement={shareTarget.target_element ?? null}
+          initialTargetWeights={shareTarget.target_weights ?? null}
           loadout={shareTargetLoadout}
           existingCommunityMatch={shareCommunityMatch}
           alreadySharedCount={sharedCopyCountBySourceId.get(shareTarget.id) ?? 0}

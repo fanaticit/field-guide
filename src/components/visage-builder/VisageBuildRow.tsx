@@ -30,6 +30,7 @@ import VisageInkSummaryIcon from './VisageInkSummaryIcon';
 import { cn } from '../../lib/utils';
 
 const PERSONAL_RING_ICON = '/img/ui/RoleAmulet_Ring_NotEnabled.png';
+const PERSONAL_ASSIGNED_RING_ICON = '/img/ui/RoleAmulet_Ring_Enabled.png';
 const COMMUNITY_RING_ICON = '/img/ui/RoleAmulet_Ring_Select.png';
 
 interface Props {
@@ -39,6 +40,8 @@ interface Props {
   missingKeys: Set<string>;
   targetAdventurer?: DBAdventurer | null;
   targetElement?: string | null;
+  /** Number of slots currently assigned from My Cards on this personal set */
+  assignedCardsCount?: number;
   isAuthor: boolean;
   fromPlanner?: boolean;
   isCopying?: boolean;
@@ -56,6 +59,7 @@ export default function VisageBuildRow({
   missingKeys,
   targetAdventurer = null,
   targetElement = null,
+  assignedCardsCount = 0,
   isAuthor,
   fromPlanner = false,
   isCopying = false,
@@ -66,6 +70,7 @@ export default function VisageBuildRow({
   onDelete,
 }: Props) {
   const isCommunity = row.is_published;
+  const hasAssignedCards = !isCommunity && assignedCardsCount > 0;
   const canEdit = !isCommunity && isAuthor;
   const elementLabel = targetElement ? ELEMENT_LABELS[targetElement.toLowerCase()] ?? targetElement : null;
 
@@ -77,9 +82,21 @@ export default function VisageBuildRow({
       {/* ── Left: Ring Icon, Set Name, Target Adventurer & Element Icons ── */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <img
-          src={isCommunity ? COMMUNITY_RING_ICON : PERSONAL_RING_ICON}
-          alt={isCommunity ? 'Community Set' : 'My Set'}
-          title={isCommunity ? 'Community Set' : 'My Personal Set'}
+          src={
+            isCommunity
+              ? COMMUNITY_RING_ICON
+              : hasAssignedCards
+                ? PERSONAL_ASSIGNED_RING_ICON
+                : PERSONAL_RING_ICON
+          }
+          alt={isCommunity ? 'Community Set' : hasAssignedCards ? 'My Set (My Cards Assigned)' : 'My Set'}
+          title={
+            isCommunity
+              ? 'Community Set'
+              : hasAssignedCards
+                ? `My Personal Set · ${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
+                : 'My Personal Set'
+          }
           className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0 drop-shadow"
         />
 

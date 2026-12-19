@@ -4,9 +4,10 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { Globe, Loader2, X, Info, Sparkles } from 'lucide-react';
-import type { VisageBuildRow, VisageLoadout } from '../../lib/visageBuild';
+import type { VisageBuildRow, VisageLoadout, VisageTargetWeights } from '../../lib/visageBuild';
 import VisageLoadoutStrip from './VisageLoadoutStrip';
 import VisageTargetPicker from './VisageTargetPicker';
+import VisageTargetAttributesButton from './VisageTargetAttributesButton';
 
 interface Props {
   open: boolean;
@@ -14,6 +15,7 @@ interface Props {
   initialDescription: string;
   initialTargetAdventurerId?: string | null;
   initialTargetElement?: string | null;
+  initialTargetWeights?: VisageTargetWeights | null;
   loadout: VisageLoadout;
   /** Existing identical community set, if one is already shared (shown as a gentle heads-up) */
   existingCommunityMatch?: VisageBuildRow | null;
@@ -26,6 +28,7 @@ interface Props {
     description: string;
     targetAdventurerId: string | null;
     targetElement: string | null;
+    targetWeights: VisageTargetWeights | null;
   }) => void;
 }
 
@@ -35,6 +38,7 @@ export default function ShareVisageSetModal({
   initialDescription,
   initialTargetAdventurerId = null,
   initialTargetElement = null,
+  initialTargetWeights = null,
   loadout,
   existingCommunityMatch = null,
   alreadySharedCount = 0,
@@ -47,6 +51,7 @@ export default function ShareVisageSetModal({
   const [description, setDescription] = useState(initialDescription);
   const [targetAdventurerId, setTargetAdventurerId] = useState<string | null>(initialTargetAdventurerId);
   const [targetElement, setTargetElement] = useState<string | null>(initialTargetElement);
+  const [targetWeights, setTargetWeights] = useState<VisageTargetWeights | null>(initialTargetWeights);
 
   useEffect(() => {
     if (open) {
@@ -54,8 +59,9 @@ export default function ShareVisageSetModal({
       setDescription(initialDescription);
       setTargetAdventurerId(initialTargetAdventurerId);
       setTargetElement(initialTargetElement);
+      setTargetWeights(initialTargetWeights);
     }
-  }, [open, initialTitle, initialDescription, initialTargetAdventurerId, initialTargetElement]);
+  }, [open, initialTitle, initialDescription, initialTargetAdventurerId, initialTargetElement, initialTargetWeights]);
 
   if (!open) return null;
 
@@ -151,17 +157,24 @@ export default function ShareVisageSetModal({
 
           <div className="space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-              Target Adventurer &amp; Element (Optional)
+              Target Adventurer, Element &amp; Attributes (Optional)
             </span>
-            <VisageTargetPicker
-              adventurerId={targetAdventurerId}
-              element={targetElement}
-              onChangeAdventurer={(id, suggestedEl) => {
-                setTargetAdventurerId(id);
-                if (suggestedEl !== undefined) setTargetElement(suggestedEl);
-              }}
-              onChangeElement={setTargetElement}
-            />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <VisageTargetPicker
+                adventurerId={targetAdventurerId}
+                element={targetElement}
+                onChangeAdventurer={(id, suggestedEl) => {
+                  setTargetAdventurerId(id);
+                  if (suggestedEl !== undefined) setTargetElement(suggestedEl);
+                }}
+                onChangeElement={setTargetElement}
+              />
+              <VisageTargetAttributesButton
+                targetWeights={targetWeights}
+                targetElement={targetElement}
+                onChange={setTargetWeights}
+              />
+            </div>
           </div>
 
           <label className="block space-y-1">
@@ -194,7 +207,7 @@ export default function ShareVisageSetModal({
           <button
             type="button"
             disabled={!title.trim() || sharing}
-            onClick={() => onConfirm({ title, description, targetAdventurerId, targetElement })}
+            onClick={() => onConfirm({ title, description, targetAdventurerId, targetElement, targetWeights })}
             className="flex items-center gap-1.5 rounded-xl bg-mh-gold-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-mh-gold-400 disabled:opacity-40 transition-all cursor-pointer shadow-md"
           >
             {sharing ? <Loader2 size={14} className="animate-spin" /> : <Globe size={14} />}
