@@ -80,6 +80,7 @@ import {
   getFilledCount,
   getTotalPoints,
   countAssignedMyCards,
+  normalizeInk,
   normalizeMatchedCardIds,
   slotLabel,
   type MissingCard,
@@ -292,9 +293,7 @@ export default function VisageSetBuilder() {
     const hasSavedMatched = !loadedBuild.is_published && Object.keys(loadedMatched).length > 0;
     // Open Match My Cards automatically (and switch to My Cards source) when loading a personal set with previously matched cards
     setAutoMatchOpen(hasSavedMatched);
-    if (hasSavedMatched) {
-      builder.setSourceMode('mine');
-    }
+    builder.setSourceMode(hasSavedMatched ? 'mine' : 'any');
     builder.load({
       buildId: loadedBuild.id,
       authorId: loadedBuild.author_id,
@@ -559,13 +558,15 @@ export default function VisageSetBuilder() {
       next.set('build', id);
       setSearchParams(next, { replace: true });
 
-      // Offer to track cards the hunter doesn't own yet
-      const missing = getBuildability(loadout, collectionMap).missing.filter(
-        (m) => !getVisageChallenge(challenges, m.visage.id, m.ink),
-      );
-      if (missing.length > 0) {
-        setMissingError(null);
-        setMissingPrompt(missing);
+      // Only offer to track missing cards when using My Cards mode (never prompt when browsing "Any")
+      if (sourceMode === 'mine') {
+        const missing = getBuildability(loadout, collectionMap).missing.filter(
+          (m) => !getVisageChallenge(challenges, m.visage.id, m.ink),
+        );
+        if (missing.length > 0) {
+          setMissingError(null);
+          setMissingPrompt(missing);
+        }
       }
     } catch (err: any) {
       console.error('Failed to save build:', err);
@@ -830,11 +831,62 @@ export default function VisageSetBuilder() {
     return sets.find((s) => s.id === selectedSetId) || filteredSets[0] || sets[0] || null;
   }, [sets, filteredSets, selectedSetId]);
 
+  // Pick the best Ink tab that actually has cards in My Cards (prefer the set's Core Ink, then other loadout Inks, then first owned Ink)
+  const pickBestOwnedSetId = useCallback(
+    (candidates: typeof filteredSets, currentLoadout: VisageLoadout): string | null => {
+      const preferredInks: string[] = [];
+      for (const slot of VISAGE_BUILD_SLOTS) {
+        const ink = normalizeInk(currentLoadout[slot].ink ?? currentLoadout[slot].visage?.ink_types?.[0]);
+        if (ink && !preferredInks.includes(ink)) preferredInks.push(ink);
+      }
+      for (const ink of preferredInks) {
+        const match = candidates.find((s) => s.id === ink && s.collectedCards > 0);
+        if (match) return match.id;
+      }
+      const firstOwned = candidates.find((s) => s.collectedCards > 0);
+      return firstOwned ? firstOwned.id : null;
+    },
+    [],
+  );
+
+  // When opening the page directly in My Cards mode (e.g. a saved set with linked cards) or once My Cards finish loading,
+  // automatically jump to an Ink that has saved cards so the user never sees an empty Ink tab on load.
+  const autoSelectedMineKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (sourceMode !== 'mine') {
+      autoSelectedMineKeyRef.current = null;
+      return;
+    }
+    if (!myCardsFetched || filteredSets.length === 0) return;
+
+    // Wait until sets have reflected the loaded My Cards counts
+    const hasAnyOwnedInSets = filteredSets.some((s) => s.collectedCards > 0);
+    if (myCards.length > 0 && !hasAnyOwnedInSets) return;
+
+    const sessionKey = `${builder.buildId ?? 'draft'}:${loadout.core.ink ?? ''}:${myCards.length}`;
+    if (autoSelectedMineKeyRef.current === sessionKey) return;
+    autoSelectedMineKeyRef.current = sessionKey;
+
+    if (!activeSet || activeSet.collectedCards === 0) {
+      const bestId = pickBestOwnedSetId(filteredSets, loadout);
+      if (bestId) setSelectedSetId(bestId);
+    }
+  }, [
+    sourceMode,
+    myCardsFetched,
+    myCards.length,
+    filteredSets,
+    activeSet,
+    builder.buildId,
+    loadout,
+    pickBestOwnedSetId,
+  ]);
+
   const handleSourceModeChange = (mode: 'mine' | 'any') => {
     builder.setSourceMode(mode);
-    if (mode === 'mine' && activeSet && activeSet.collectedCards === 0) {
-      const firstOwnedSet = filteredSets.find((s) => s.collectedCards > 0);
-      if (firstOwnedSet) setSelectedSetId(firstOwnedSet.id);
+    if (mode === 'mine' && (!activeSet || activeSet.collectedCards === 0)) {
+      const bestId = pickBestOwnedSetId(filteredSets, loadout);
+      if (bestId) setSelectedSetId(bestId);
     }
     triggerFeedback(mode === 'mine' ? 'Showing your saved cards from My Cards' : 'Showing all Visage cards');
   };
@@ -1451,7 +1503,6 @@ export default function VisageSetBuilder() {
             targetElement={builder.targetElement}
             targetWeights={builder.targetWeights}
             assignedCardIds={builder.matchedCardIds}
-            onChangeTargetWeights={(w) => builder.setMeta({ targetWeights: w })}
             onApplyMatched={(nextLoadout, matchedIds) => {
               builder.applyMatchedLoadout(nextLoadout, matchedIds);
               setStaleCardsBanner(null);
@@ -2150,7 +2201,12 @@ export default function VisageSetBuilder() {
         error={missingError}
         projects={challengeProjects}
         onConfirm={handleConfirmMissingChallenges}
-        onDecline={() => setMissingPrompt([])}
+        onDecline={() => {
+          setMissingPrompt([]);
+          setIsJustSaved(true);
+          triggerFeedback('Visage set saved!');
+          setTimeout(() => setIsJustSaved(false), 2500);
+        }}
       />
 
       {/* ── Card Detail Modal (if inspected) ── */}

@@ -5,9 +5,10 @@
 // Layout:
 //   • Top: Header with Match My Cards / Re-Match, Clear, Undo, Save Set, Close
 //   • Middle: Linked/Recommended Cards from My Cards (+ Challenge on missing)
-//             beside Total Set Benefit (with Visage_Power.png & stat icons)
-//   • Bottom: "What stats are you aiming for?" (Base 100% on top, Resketch 100%
-//             below) + support slot point mode & Locked Only filter.
+//             beside Total Set Benefit (Core Effect → Total Attributes incl.
+//             Ink Set Bonuses → Ink Set Bonuses)
+//   • Bottom: Single-line summary of active Target Attributes (%) + compact
+//             support-slot matching options.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -42,7 +43,7 @@ import { VisageInkRollButton } from '../../pages/investigation-notes/VisageInkRo
 import type { RollRarity } from '../../lib/visageCalc';
 import { shortEffect } from '../../lib/visageCompare';
 import { toPowerElement, type ElementName, type WearerElement } from '../../lib/visagePower';
-import { BASE_WEIGHT_PRESETS, WEIGHT_PRESETS, elementFromPresetId } from '../../lib/visageWeights';
+import { elementFromPresetId } from '../../lib/visageWeights';
 import {
   VISAGE_BUILD_SLOTS,
   VISAGE_POINT_CAP,
@@ -63,7 +64,6 @@ import {
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageIcon from '../visage/VisageIcon';
 import VisageStatIcon from './VisageStatIcon';
-import VisageTargetWeightsEditor from './VisageTargetWeightsEditor';
 import { cn } from '../../lib/utils';
 
 const OPTS_STORAGE_KEY = 'visage-automatch-options-v1';
@@ -103,7 +103,6 @@ interface Props {
   targetElement: string | null;
   targetWeights: VisageTargetWeights | null;
   assignedCardIds: VisageMatchedCardIds;
-  onChangeTargetWeights: (next: VisageTargetWeights | null) => void;
   onApplyMatched: (nextLoadout: VisageLoadout, matchedCardIds: VisageMatchedCardIds) => void;
   /** Optional one-click save when editing an owned personal set */
   onSaveAssigned?: (nextLoadout: VisageLoadout, matchedCardIds: VisageMatchedCardIds) => Promise<void>;
@@ -128,7 +127,6 @@ export default function VisageAutoMatchPanel({
   targetElement,
   targetWeights,
   assignedCardIds,
-  onChangeTargetWeights,
   onApplyMatched,
   onSaveAssigned,
   onClearAssigned,
@@ -170,19 +168,21 @@ export default function VisageAutoMatchPanel({
     [targetElement],
   );
 
-  const activeBaseLabel = useMemo(() => {
-    if (resolvedWeights.basePresetId === 'custom') return 'Custom Base';
-    return (
-      BASE_WEIGHT_PRESETS.find((p) => p.id === resolvedWeights.basePresetId)?.label ??
-      'Base Target'
-    );
-  }, [resolvedWeights.basePresetId]);
+  const activeBaseEntries = useMemo(
+    () =>
+      Object.entries(activeBaseShares)
+        .filter(([, pct]) => pct > 0)
+        .sort((a, b) => b[1] - a[1]),
+    [activeBaseShares],
+  );
 
-  const activeResketchLabel = useMemo(() => {
-    if (resolvedWeights.presetId === 'custom') return 'Custom Rolls';
-    if (activePresetElement) return `${activePresetElement} Attack`;
-    return WEIGHT_PRESETS.find((p) => p.id === resolvedWeights.presetId)?.label ?? 'Physical Attack';
-  }, [resolvedWeights.presetId, activePresetElement]);
+  const activeResketchEntries = useMemo(
+    () =>
+      Object.entries(activeShares)
+        .filter(([, pct]) => pct > 0)
+        .sort((a, b) => b[1] - a[1]),
+    [activeShares],
+  );
 
   const wearerElement: WearerElement = activePresetElement ?? targetPowerEl ?? null;
   const filledCount = getFilledCount(loadout);
@@ -382,12 +382,6 @@ export default function VisageAutoMatchPanel({
                   {isSignedIn ? `${myCards.length} in My Cards` : 'Sign in required'}
                 </span>
               )}
-              <span className="hidden md:inline-flex rounded-md border border-sky-400/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
-                Base: {activeBaseLabel}
-              </span>
-              <span className="hidden lg:inline-flex rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                Rolls: {activeResketchLabel}
-              </span>
             </div>
           </div>
         </div>
@@ -824,8 +818,116 @@ export default function VisageAutoMatchPanel({
                 </div>
               )}
 
+              {/* ── Total Card Attributes (includes active Ink Set Bonuses) ── */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                    Total Attributes (Cards + Set Bonuses)
+                  </span>
+                  <div className="flex items-center gap-2 text-[10px]">
+                    {displayedResult.totalAttributes.some((a) => a.setBonusConditional > 0) && (
+                      <span className="text-sky-300/85" title="Includes conditional or stacked Ink Set Bonuses when triggered">
+                        ~ conditional
+                      </span>
+                    )}
+                    {displayedResult.missingSlots.length > 0 && (
+                      <span className="text-amber-300/90">
+                        {displayedResult.matchedCount} matched card{displayedResult.matchedCount === 1 ? '' : 's'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {displayedResult.totalAttributes.length === 0 ? (
+                  <p className="text-xs text-mh-slate-500 italic">
+                    No card attributes or active Ink set bonuses recorded yet.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {displayedResult.totalAttributes.map((attr) => {
+                      const breakdownParts: string[] = [];
+                      if (attr.baseTotal > 0) {
+                        breakdownParts.push(`Base ${formatAttributeValue(attr.baseTotal, attr.isPercent)}`);
+                      }
+                      if (attr.rollTotal > 0) {
+                        breakdownParts.push(`Rolls ${formatAttributeValue(attr.rollTotal, attr.isPercent)}`);
+                      }
+                      if (attr.setBonusTotal > 0 && attr.setBonusConditional > 0) {
+                        breakdownParts.push(
+                          `Set ${formatAttributeValue(attr.setBonusTotal, attr.isPercent)} (~${formatAttributeValue(attr.setBonusConditional, attr.isPercent)})`,
+                        );
+                      } else if (attr.setBonusTotal > 0) {
+                        breakdownParts.push(`Set ${formatAttributeValue(attr.setBonusTotal, attr.isPercent)}`);
+                      } else if (attr.setBonusConditional > 0) {
+                        breakdownParts.push(`Set ~${formatAttributeValue(attr.setBonusConditional, attr.isPercent)}`);
+                      }
+
+                      return (
+                        <div
+                          key={`${attr.effect}-${attr.isPercent ? 'pct' : 'flat'}`}
+                          className={cn(
+                            'rounded-lg border px-2 py-1.5 flex items-center gap-2',
+                            attr.aimed
+                              ? 'border-amber-400/45 bg-amber-500/10'
+                              : 'border-white/10 bg-white/[0.03]',
+                          )}
+                        >
+                          <VisageStatIcon effect={attr.effect} size={28} box={18} />
+                          <div className="min-w-0 flex-1">
+                            <div
+                              className={cn(
+                                'text-[11px] font-bold truncate',
+                                attr.aimed ? 'text-amber-100' : 'text-mh-slate-200',
+                              )}
+                              title={attr.effect}
+                            >
+                              {shortEffect(attr.effect)}
+                            </div>
+                            {breakdownParts.length > 0 && (
+                              <div className="text-[9px] text-mh-slate-400 tabular-nums truncate" title={breakdownParts.join(' · ')}>
+                                {breakdownParts.join(' · ')}
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-right shrink-0 leading-tight">
+                            {attr.total > 0 ? (
+                              <>
+                                <div
+                                  className={cn(
+                                    'font-mono text-xs font-black tabular-nums',
+                                    attr.aimed ? 'text-amber-300' : 'text-white',
+                                  )}
+                                >
+                                  {formatAttributeValue(attr.total, attr.isPercent)}
+                                </div>
+                                {attr.setBonusConditional > 0 && (
+                                  <div
+                                    className="font-mono text-[10px] font-bold text-sky-300 tabular-nums"
+                                    title="Up to this total when conditional Ink Set Bonus is active"
+                                  >
+                                    ~{formatAttributeValue(attr.totalUpTo, attr.isPercent)}
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <div
+                                className="font-mono text-xs font-black text-sky-300 tabular-nums"
+                                title="Conditional Ink Set Bonus"
+                              >
+                                ~{formatAttributeValue(attr.setBonusConditional, attr.isPercent)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* ── Ink Set Bonuses (placed underneath Total Attributes) ── */}
               {displayedResult.activeBonuses.length > 0 && (
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 pt-1 border-t border-white/10">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
                     Ink Set Bonuses
                   </span>
@@ -869,119 +971,82 @@ export default function VisageAutoMatchPanel({
                   </div>
                 </div>
               )}
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-                    Total Card Attributes (Base + Rolls)
-                  </span>
-                  {displayedResult.missingSlots.length > 0 && (
-                    <span className="text-[10px] text-amber-300/90">
-                      From {displayedResult.matchedCount} matched card{displayedResult.matchedCount === 1 ? '' : 's'}
-                    </span>
-                  )}
-                </div>
-
-                {displayedResult.totalAttributes.length === 0 ? (
-                  <p className="text-xs text-mh-slate-500 italic">
-                    No base or resketch attributes recorded on the matched cards yet.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                    {displayedResult.totalAttributes.map((attr) => (
-                      <div
-                        key={`${attr.effect}-${attr.isPercent ? 'pct' : 'flat'}`}
-                        className={cn(
-                          'rounded-lg border px-2 py-1.5 flex items-center gap-2',
-                          attr.aimed
-                            ? 'border-amber-400/45 bg-amber-500/10'
-                            : 'border-white/10 bg-white/[0.03]',
-                        )}
-                      >
-                        <VisageStatIcon effect={attr.effect} size={28} box={18} />
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className={cn(
-                              'text-[11px] font-bold truncate',
-                              attr.aimed ? 'text-amber-100' : 'text-mh-slate-200',
-                            )}
-                            title={attr.effect}
-                          >
-                            {shortEffect(attr.effect)}
-                          </div>
-                          {(attr.baseTotal > 0 || attr.rollTotal > 0) && (
-                            <div className="text-[9px] text-mh-slate-400 tabular-nums">
-                              {attr.baseTotal > 0 && `Base ${formatAttributeValue(attr.baseTotal, attr.isPercent)}`}
-                              {attr.baseTotal > 0 && attr.rollTotal > 0 && ' · '}
-                              {attr.rollTotal > 0 && `Rolls ${formatAttributeValue(attr.rollTotal, attr.isPercent)}`}
-                            </div>
-                          )}
-                        </div>
-                        <span
-                          className={cn(
-                            'font-mono text-xs font-black shrink-0 tabular-nums',
-                            attr.aimed ? 'text-amber-300' : 'text-white',
-                          )}
-                        >
-                          {formatAttributeValue(attr.total, attr.isPercent)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>
       ) : null}
 
-      {/* ── 2. BOTTOM: "What stats are you aiming for?" (Base 100% ON TOP, Resketch 100% BELOW) + Matching Constraints ── */}
-      <div className="rounded-xl border border-white/10 bg-black/30 p-2.5 sm:p-3 space-y-3">
-        <VisageTargetWeightsEditor
-          targetWeights={targetWeights}
-          targetElement={targetElement}
-          onChange={onChangeTargetWeights}
-          collapsibleSliders
-        />
+      {/* ── 2. BOTTOM: Compact Single-Line Target Attributes Summary + Matching Constraints ── */}
+      <div className="rounded-xl border border-white/10 bg-black/30 px-2.5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px]">
+        {/* One-line target attributes & percentages (edit via Target Attributes button above) */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+          {activeBaseEntries.length > 0 && (
+            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">Base:</span>
+              {activeBaseEntries.map(([stat, pct]) => (
+                <span key={`base-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
+                  <VisageStatIcon effect={stat} size={15} box={12} />
+                  <span>{shortEffect(stat)}</span>
+                  <strong className="font-mono text-sky-300 tabular-nums">{pct}%</strong>
+                </span>
+              ))}
+            </span>
+          )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px]">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-mh-slate-400 font-semibold">Support slots:</span>
-            <div className="inline-flex rounded-md border border-white/10 bg-black/40 p-0.5 text-[10px] font-bold">
-              <button
-                type="button"
-                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: false }))}
-                className={cn(
-                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
-                  !filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
-                )}
-                title="Match each support slot's Ink using any point split that stays within the 12-point cap"
-              >
-                Same Ink · ≤{VISAGE_POINT_CAP} pts
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: true }))}
-                className={cn(
-                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
-                  filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
-                )}
-                title="Match each support slot's exact Ink AND exact point cost"
-              >
-                Exact slot points
-              </button>
-            </div>
+          {activeBaseEntries.length > 0 && activeResketchEntries.length > 0 && (
+            <span className="text-white/20 select-none">|</span>
+          )}
+
+          {activeResketchEntries.length > 0 && (
+            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Rolls:</span>
+              {activeResketchEntries.map(([stat, pct]) => (
+                <span key={`roll-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
+                  <VisageStatIcon effect={stat} size={15} box={12} />
+                  <span>{shortEffect(stat)}</span>
+                  <strong className="font-mono text-amber-300 tabular-nums">{pct}%</strong>
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+
+        {/* Compact Support Slot & Locked Filter */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0 ml-auto">
+          <div className="inline-flex rounded-md border border-white/10 bg-black/40 p-0.5 text-[10px] font-bold">
+            <button
+              type="button"
+              onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: false }))}
+              className={cn(
+                'px-2 py-0.5 rounded cursor-pointer transition-colors',
+                !filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
+              )}
+              title="Match each support slot's Ink using any point split that stays within the 12-point cap"
+            >
+              Same Ink · ≤{VISAGE_POINT_CAP} pts
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: true }))}
+              className={cn(
+                'px-2 py-0.5 rounded cursor-pointer transition-colors',
+                filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
+              )}
+              title="Match each support slot's exact Ink AND exact point cost"
+            >
+              Exact slot points
+            </button>
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-mh-slate-300 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-1 text-[10px] text-mh-slate-300 cursor-pointer select-none whitespace-nowrap">
             <input
               type="checkbox"
               checked={filterPrefs.lockedOnly}
               onChange={(e) => setFilterPrefs((p) => ({ ...p, lockedOnly: e.target.checked }))}
               className="accent-amber-400 rounded cursor-pointer"
             />
-            <Lock size={11} className="text-amber-300" />
-            <span>Locked cards only</span>
+            <Lock size={10} className="text-amber-300" />
+            <span>Locked only</span>
           </label>
         </div>
       </div>

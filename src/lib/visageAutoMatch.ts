@@ -102,10 +102,17 @@ export interface MatchedSlotResult {
 export interface AggregatedAttribute {
   effect: string;
   isPercent: boolean;
+  /** Always-on total (baseTotal + rollTotal + setBonusTotal). */
   total: number;
   baseTotal: number;
   rollTotal: number;
-  /** How many cards/entries contributed to this stat. */
+  /** Always-on contribution from achieved Ink Set Bonuses (e.g. 2pc +5%). */
+  setBonusTotal: number;
+  /** Conditional or stacked contribution from achieved Ink Set Bonuses (e.g. 4pc +24% for 20s). */
+  setBonusConditional: number;
+  /** Maximum total including conditional set bonuses (total + setBonusConditional). */
+  totalUpTo: number;
+  /** How many cards/set tiers contributed to this stat. */
   sources: number;
   /** Whether this stat has >0% weight in the user's stat aims. */
   aimed: boolean;
@@ -143,6 +150,203 @@ export interface AutoMatchResult {
 }
 
 const monsterKeyOf = (v: DBVisage) => v.monster_id || v.name.toLowerCase().trim();
+
+interface ParsedSetBonusStat {
+  effect: string;
+  value: number;
+  isPercent: boolean;
+  conditional: boolean;
+}
+
+const SET_BONUS_STAT_PATTERNS: Array<{ regex: RegExp; effect: string }> = [
+  { regex: /\bfire\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Fire Damage' },
+  { regex: /\bwater\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Water Damage' },
+  { regex: /\bthunder\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Thunder Damage' },
+  { regex: /\b(?:ice|frost)\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Ice Damage' },
+  { regex: /\bdragon\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Dragon Damage' },
+  { regex: /\bphysical\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Physical Damage' },
+  { regex: /\belemental\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Elemental damage' },
+  { regex: /\bsquad\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Squad Damage' },
+  { regex: /\bultimate\s+damage\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Ultimate Damage' },
+  { regex: /\bultimate\s+charge\s+rate\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Ultimate Charge Rate' },
+  { regex: /\baffinity\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Affinity' },
+  { regex: /\bhealing\s+or\s+shield\s+effect,\s*the\s+effect\s*\+(\d+(?:\.\d+)?)(%?)/gi, effect: 'Healing & Shield Effect' },
+];
+
+/**
+ * Parse numeric stat gains from an Ink Set Bonus tier description.
+ * Distinguishes always-on bonuses (e.g. 2pc "Fire damage +5%.") from conditional/stacked
+ * bonuses (e.g. 4pc "After dealing damage..., thunder damage +5% for 12s, up to 5 stacks.").
+ */
+export function parseInkSetBonusStats(description: string | null | undefined): ParsedSetBonusStat[] {
+  const text = (description || '').trim();
+  if (!text) return [];
+
+  const out: ParsedSetBonusStat[] = [];
+
+  // Special dual-value pattern: "Elemental Damage +3%, increased to 10% when the monster is suppressed."
+  const increasedRe =
+    /\b(elemental\s+damage|fire\s+damage|water\s+damage|thunder\s+damage|(?:ice|frost)\s+damage|dragon\s+damage|physical\s+damage|squad\s+damage|ultimate\s+damage|ultimate\s+charge\s+rate|affinity)\s*\+(\d+(?:\.\d+)?)(%?)\s*,\s*increased\s+to\s+(\d+(?:\.\d+)?)(%?)/gi;
+  const matchedRanges: Array<[number, number]> = [];
+  let incMatch: RegExpExecArray | null;
+  while ((incMatch = increasedRe.exec(text)) !== null) {
+    matchedRanges.push([incMatch.index, incMatch.index + incMatch[0].length]);
+    const rawName = incMatch[1].toLowerCase().replace(/\s+/g, ' ');
+    const canonical =
+      rawName === 'elemental damage'
+        ? 'Elemental damage'
+        : rawName === 'ultimate charge rate'
+          ? 'Ultimate Charge Rate'
+          : rawName === 'frost damage'
+            ? 'Ice Damage'
+            : rawName.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    const baseVal = parseFloat(incMatch[2]);
+    const maxVal = parseFloat(incMatch[4]);
+    const isPercent = incMatch[3] === '%' || incMatch[5] === '%';
+    if (Number.isFinite(baseVal) && baseVal > 0) {
+      out.push({ effect: canonical, value: baseVal, isPercent, conditional: false });
+    }
+    if (Number.isFinite(maxVal) && Number.isFinite(baseVal) && maxVal > baseVal) {
+      out.push({ effect: canonical, value: maxVal - baseVal, isPercent, conditional: true });
+    }
+  }
+
+  // Strip already-handled "increased to" clauses before running general stat matching
+  let remainder = text;
+  if (matchedRanges.length > 0) {
+    for (let i = matchedRanges.length - 1; i >= 0; i--) {
+      const [start, end] = matchedRanges[i];
+      remainder = remainder.slice(0, start) + ' ' + remainder.slice(end);
+    }
+  }
+
+  const stacksMatch = remainder.match(/up\s+to\s+(\d+)\s+stacks?/i);
+  const stacks = stacksMatch ? Math.max(1, parseInt(stacksMatch[1], 10)) : 1;
+  const isConditional =
+    stacks > 1 ||
+    /\b(?:after|when|each\s+time|within|while|if)\b/i.test(remainder) ||
+    /\bfor\s+\d+(?:\.\d+)?s\b/i.test(remainder);
+
+  for (const { regex, effect } of SET_BONUS_STAT_PATTERNS) {
+    regex.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = regex.exec(remainder)) !== null) {
+      const val = parseFloat(m[1]);
+      if (!Number.isFinite(val) || val <= 0) continue;
+      const isPercent = m[2] === '%';
+      out.push({
+        effect,
+        value: val * stacks,
+        isPercent,
+        conditional: isConditional,
+      });
+    }
+  }
+
+  return out;
+}
+
+/** Map an Ink Set Bonus damage stat to its corresponding Resketch Attack stat for aim highlighting. */
+function relatedAimShareFor(
+  effect: string,
+  shares: Record<string, number>,
+  baseShares: Record<string, number>,
+): number {
+  let best = Math.max(shares[effect] ?? 0, baseShares[effect] ?? 0);
+  const elemMatch = effect.match(/^(Fire|Water|Thunder|Ice|Dragon|Physical)\s+Damage$/i);
+  if (elemMatch) {
+    const attackName = `${elemMatch[1][0].toUpperCase()}${elemMatch[1].slice(1).toLowerCase()} Attack`;
+    best = Math.max(best, shares[attackName] ?? 0);
+  }
+  if (effect === 'Squad Damage' || effect === 'Ultimate Damage') {
+    best = Math.max(best, shares['Damage'] ?? 0);
+  }
+  return best;
+}
+
+function aggregateSetAttributes(params: {
+  matchedCards: EvaluatedSavedCard[];
+  activeBonuses: ActiveSetBonus[];
+  shares: Record<string, number>;
+  baseShares: Record<string, number>;
+}): AggregatedAttribute[] {
+  const { matchedCards, activeBonuses, shares, baseShares } = params;
+  const attrMap = new Map<string, AggregatedAttribute>();
+
+  const getOrCreate = (effect: string, isPercent: boolean): AggregatedAttribute => {
+    const key = `${effect}::${isPercent ? '%' : 'flat'}`;
+    let agg = attrMap.get(key);
+    if (!agg) {
+      const aimShare = relatedAimShareFor(effect, shares, baseShares);
+      agg = {
+        effect,
+        isPercent,
+        total: 0,
+        baseTotal: 0,
+        rollTotal: 0,
+        setBonusTotal: 0,
+        setBonusConditional: 0,
+        totalUpTo: 0,
+        sources: 0,
+        aimed: aimShare > 0,
+        aimShare,
+      };
+      attrMap.set(key, agg);
+    }
+    return agg;
+  };
+
+  const addAttr = (
+    effect: string,
+    value: number,
+    isPercent: boolean,
+    source: 'base' | 'roll' | 'set' | 'set_cond',
+  ) => {
+    if (!Number.isFinite(value) || value === 0) return;
+    const agg = getOrCreate(effect, isPercent);
+    if (source === 'base') {
+      agg.baseTotal += value;
+      agg.total += value;
+    } else if (source === 'roll') {
+      agg.rollTotal += value;
+      agg.total += value;
+    } else if (source === 'set') {
+      agg.setBonusTotal += value;
+      agg.total += value;
+    } else {
+      agg.setBonusConditional += value;
+    }
+    agg.totalUpTo = agg.total + agg.setBonusConditional;
+    agg.sources += 1;
+  };
+
+  for (const c of matchedCards) {
+    for (const b of c.base) {
+      if (b.valueNum !== null) addAttr(b.effect, b.valueNum, b.isPercent, 'base');
+    }
+    for (const sl of c.activeSlots) {
+      addAttr(sl.effect, sl.value, sl.isPercent, 'roll');
+    }
+  }
+
+  for (const bonus of activeBonuses) {
+    for (const tier of bonus.achieved) {
+      const parsed = parseInkSetBonusStats(tier.description);
+      for (const stat of parsed) {
+        addAttr(stat.effect, stat.value, stat.isPercent, stat.conditional ? 'set_cond' : 'set');
+      }
+    }
+  }
+
+  return Array.from(attrMap.values()).sort(
+    (a, b) =>
+      Number(b.aimed) - Number(a.aimed) ||
+      b.aimShare - a.aimShare ||
+      b.totalUpTo - a.totalUpTo ||
+      b.total - a.total ||
+      a.effect.localeCompare(b.effect),
+  );
+}
 
 /** Format a summed stat cleanly ("+142" or "+12.5%"). */
 export function formatAttributeValue(value: number, isPercent: boolean): string {
@@ -614,51 +818,16 @@ export function autoMatchVisageSet(params: {
     }
   }
 
-  // 6. Aggregate total attributes across all matched cards from My Cards (Base at current level + Active Resketch Slots)
-  const attrMap = new Map<string, AggregatedAttribute>();
-  const addAttr = (effect: string, value: number, isPercent: boolean, source: 'base' | 'roll') => {
-    if (!Number.isFinite(value) || value === 0) return;
-    const key = `${effect}::${isPercent ? '%' : 'flat'}`;
-    let agg = attrMap.get(key);
-    if (!agg) {
-      const aimShare = Math.max(shares[effect] ?? 0, effectiveBaseShares[effect] ?? 0);
-      agg = {
-        effect,
-        isPercent,
-        total: 0,
-        baseTotal: 0,
-        rollTotal: 0,
-        sources: 0,
-        aimed: aimShare > 0,
-        aimShare,
-      };
-      attrMap.set(key, agg);
-    }
-    agg.total += value;
-    if (source === 'base') agg.baseTotal += value;
-    else agg.rollTotal += value;
-    agg.sources += 1;
-  };
-
-  for (const c of matchedCards) {
-    for (const b of c.base) {
-      if (b.valueNum !== null) addAttr(b.effect, b.valueNum, b.isPercent, 'base');
-    }
-    for (const sl of c.activeSlots) {
-      addAttr(sl.effect, sl.value, sl.isPercent, 'roll');
-    }
-  }
-
-  const totalAttributes = Array.from(attrMap.values()).sort(
-    (a, b) =>
-      Number(b.aimed) - Number(a.aimed) ||
-      b.aimShare - a.aimShare ||
-      b.total - a.total ||
-      a.effect.localeCompare(b.effect),
-  );
-
+  // 6. Compute active Ink set bonuses & aggregate total attributes (Base + Resketch Rolls + Achieved Ink Set Bonuses)
   const activeBonuses = getActiveSetBonuses(resultingLoadout, sets, {
     hasHuntingMaster: options.hasHuntingMaster,
+  });
+
+  const totalAttributes = aggregateSetAttributes({
+    matchedCards,
+    activeBonuses,
+    shares,
+    baseShares: effectiveBaseShares,
   });
 
   const requiredCount = (coreVisage ? 1 : 0) + supportReqs.length;
@@ -792,47 +961,13 @@ export function summarizeAssignedCards(params: {
     }
   }
 
-  const attrMap = new Map<string, AggregatedAttribute>();
-  const addAttr = (effect: string, value: number, isPercent: boolean, source: 'base' | 'roll') => {
-    if (!Number.isFinite(value) || value === 0) return;
-    const key = `${effect}::${isPercent ? '%' : 'flat'}`;
-    let agg = attrMap.get(key);
-    if (!agg) {
-      const aimShare = Math.max(shares[effect] ?? 0, effectiveBaseShares[effect] ?? 0);
-      agg = {
-        effect,
-        isPercent,
-        total: 0,
-        baseTotal: 0,
-        rollTotal: 0,
-        sources: 0,
-        aimed: aimShare > 0,
-        aimShare,
-      };
-      attrMap.set(key, agg);
-    }
-    agg.total += value;
-    if (source === 'base') agg.baseTotal += value;
-    else agg.rollTotal += value;
-    agg.sources += 1;
-  };
-
-  for (const c of matchedCards) {
-    for (const b of c.base) {
-      if (b.valueNum !== null) addAttr(b.effect, b.valueNum, b.isPercent, 'base');
-    }
-    for (const sl of c.activeSlots) {
-      addAttr(sl.effect, sl.value, sl.isPercent, 'roll');
-    }
-  }
-
-  const totalAttributes = Array.from(attrMap.values()).sort(
-    (a, b) =>
-      Number(b.aimed) - Number(a.aimed) ||
-      b.aimShare - a.aimShare ||
-      b.total - a.total ||
-      a.effect.localeCompare(b.effect),
-  );
+  const activeBonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
+  const totalAttributes = aggregateSetAttributes({
+    matchedCards,
+    activeBonuses,
+    shares,
+    baseShares: effectiveBaseShares,
+  });
 
   const coreSlot = slots[0];
   return {
@@ -847,7 +982,7 @@ export function summarizeAssignedCards(params: {
     coreEffect: loadout.core.visage?.core_effect ?? null,
     coreCardName: loadout.core.visage?.name ?? null,
     coreOwned: Boolean(coreSlot?.matched),
-    activeBonuses: getActiveSetBonuses(loadout, sets, { hasHuntingMaster }),
+    activeBonuses,
     totalAttributes,
     consideredCards: myCards.length,
   };

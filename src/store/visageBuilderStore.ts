@@ -186,6 +186,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
       matchedCardIds: {},
       loadout: emptyLoadout(),
       buildExceptions: [HUNTING_MASTER_EXCEPTION],
+      sourceMode: 'any',
       dirty: false,
     }),
 }));
