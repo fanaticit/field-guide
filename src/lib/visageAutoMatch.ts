@@ -55,6 +55,7 @@ export interface EvaluatedBaseRoll {
   atLevel: string | null;
   valueNum: number | null;
   isPercent: boolean;
+  aimed: boolean;
 }
 
 export interface EvaluatedSlotRoll {
@@ -160,11 +161,15 @@ export function evaluateSavedCard(
   ctx: {
     calc: VisageCalcEngine | null;
     resketch: ResketchDataset;
+    /** Resketch attribute 100% shares */
     shares: Record<string, number>;
+    /** Separate Base Card attribute 100% shares */
+    baseShares?: Record<string, number>;
     wearerElement: WearerElement;
     statMax: Record<string, number>;
     percentEffects: Set<string>;
     topShare: number;
+    topBaseShare?: number;
   },
 ): EvaluatedSavedCard {
   const quality = COMPARE_QUALITY;
@@ -173,8 +178,13 @@ export function evaluateSavedCard(
   const ink = normalizeInk(row.ink_type) ?? normInk(row.ink_type);
   const unlocked = unlockedSlotsAt(row.level);
 
+  const effectiveBaseShares = ctx.baseShares ?? ctx.shares;
+  const effectiveTopBaseShare =
+    ctx.topBaseShare ?? Math.max(0, ...Object.values(effectiveBaseShares));
+
   let baseScore = 0;
-  const base: EvaluatedBaseRoll[] = (Array.isArray(row.base) ? row.base : []).map((b) => {
+  const baseRows = Array.isArray(row.base) ? row.base : [];
+  const base: EvaluatedBaseRoll[] = baseRows.map((b) => {
     const ev =
       b.tier !== null && ctx.calc && poolId
         ? ctx.calc.baseByTier(poolId, b.effect, b.tier, Math.min(10, Math.max(1, row.level)))
@@ -183,19 +193,23 @@ export function evaluateSavedCard(
     const isPercent = Boolean(atLevel?.includes('%') || /Damage$|Rate$|Affinity|Crit/i.test(b.effect));
     const valueNum = atLevel !== null ? parseCalcNum(atLevel) : null;
     const rarity = ev ? baseTierRarity(ev.tier, ev.maxTier) : null;
+    const share = effectiveBaseShares[b.effect] ?? 0;
+    const aimed = share > 0;
 
     if (ev && ev.maxTier > 0) {
-      const share = ctx.shares[b.effect] ?? 0;
       const tierFrac = ev.maxTier <= 1 ? 1 : ev.tier / ev.maxTier;
       const bestLv10 = parseCalcNum(ev.bestPossibleLevel10);
       const levelFrac = valueNum !== null && bestLv10 > 0 ? Math.min(1, valueNum / bestLv10) : tierFrac;
-      if (share > 0 && ctx.topShare > 0) {
-        // Aimed base effect contributes strongly (up to 25 pts per base slot at Lv10 max tier)
-        baseScore += levelFrac * (share / ctx.topShare) * 25;
+      if (aimed && effectiveTopBaseShare > 0) {
+        // 2 max-tier Lv10 matching base rolls of top aimed base stat = 100 pts
+        baseScore += levelFrac * (share / effectiveTopBaseShare) * 50;
       } else {
         // Unweighted base effect acts as a small quality tie-breaker
         baseScore += tierFrac * 1.5;
       }
+    } else if (aimed && effectiveTopBaseShare > 0) {
+      // Fallback if tier wasn't scanned: still reward matching base effect preference
+      baseScore += 0.65 * (share / effectiveTopBaseShare) * 50;
     }
 
     return {
@@ -206,8 +220,20 @@ export function evaluateSavedCard(
       atLevel,
       valueNum: valueNum !== null && Number.isFinite(valueNum) ? valueNum : null,
       isPercent,
+      aimed,
     };
   });
+
+  // Synergy bonus when both base effects match the same aimed base stat (e.g. 2× Affinity / 2× Elemental damage)
+  if (
+    base.length >= 2 &&
+    base[0].aimed &&
+    base[0].effect === base[1].effect &&
+    effectiveTopBaseShare > 0
+  ) {
+    const pairShare = effectiveBaseShares[base[0].effect] ?? 0;
+    baseScore += (pairShare / effectiveTopBaseShare) * 6;
+  }
 
   let rollScore = 0;
   const rawSlots = Array.isArray(row.slots) ? row.slots.slice(0, unlocked) : [];
@@ -245,8 +271,8 @@ export function evaluateSavedCard(
     ctx.wearerElement,
   ).power;
 
-  // Combined score prioritizes aimed resketch rolls + aimed base effects, with gentle level/power tie-breakers
-  const matchScore = rollScore + baseScore + row.level * 0.05 + power * 0.0001;
+  // Base attributes carry slight preference over resketch rolls (since base rolls are permanent)
+  const matchScore = baseScore * 1.1 + rollScore + row.level * 0.05 + power * 0.0001;
 
   return {
     row,
@@ -274,10 +300,11 @@ export function autoMatchVisageSet(params: {
   calc: VisageCalcEngine | null;
   resketch: ResketchDataset;
   shares: Record<string, number>;
+  baseShares?: Record<string, number>;
   wearerElement: WearerElement;
   options: AutoMatchOptions;
 }): AutoMatchResult {
-  const { blueprint, myCards, visages, sets, calc, resketch, shares, wearerElement, options } = params;
+  const { blueprint, myCards, visages, sets, calc, resketch, shares, baseShares, wearerElement, options } = params;
   const visagesById = new Map(visages.map((v) => [v.id, v]));
   const pool = resketch[COMPARE_QUALITY]?.pool ?? [];
   const statMax = statMaxFor(pool);
@@ -285,6 +312,8 @@ export function autoMatchVisageSet(params: {
     pool.filter((e) => e.values.some((v) => String(v).includes('%'))).map((e) => e.effect),
   );
   const topShare = Math.max(0, ...Object.values(shares));
+  const effectiveBaseShares = baseShares ?? shares;
+  const topBaseShare = Math.max(0, ...Object.values(effectiveBaseShares));
 
   // 1. Evaluate all eligible saved cards in My Cards
   const filteredRows = options.lockedOnly ? myCards.filter((r) => r.is_locked) : myCards;
@@ -297,10 +326,12 @@ export function autoMatchVisageSet(params: {
         calc,
         resketch,
         shares,
+        baseShares: effectiveBaseShares,
         wearerElement,
         statMax,
         percentEffects,
         topShare,
+        topBaseShare,
       }),
     );
   }
@@ -590,7 +621,7 @@ export function autoMatchVisageSet(params: {
     const key = `${effect}::${isPercent ? '%' : 'flat'}`;
     let agg = attrMap.get(key);
     if (!agg) {
-      const aimShare = shares[effect] ?? 0;
+      const aimShare = Math.max(shares[effect] ?? 0, effectiveBaseShares[effect] ?? 0);
       agg = {
         effect,
         isPercent,
@@ -664,11 +695,23 @@ export function summarizeAssignedCards(params: {
   calc: VisageCalcEngine | null;
   resketch: ResketchDataset;
   shares: Record<string, number>;
+  baseShares?: Record<string, number>;
   wearerElement: WearerElement;
   hasHuntingMaster: boolean;
 }): AutoMatchResult {
-  const { loadout, assignedCardIds, myCards, visages, sets, calc, resketch, shares, wearerElement, hasHuntingMaster } =
-    params;
+  const {
+    loadout,
+    assignedCardIds,
+    myCards,
+    visages,
+    sets,
+    calc,
+    resketch,
+    shares,
+    baseShares,
+    wearerElement,
+    hasHuntingMaster,
+  } = params;
   const visagesById = new Map(visages.map((v) => [v.id, v]));
   const myCardsById = new Map(myCards.map((c) => [c.id, c]));
   const pool = resketch[COMPARE_QUALITY]?.pool ?? [];
@@ -677,6 +720,8 @@ export function summarizeAssignedCards(params: {
     pool.filter((e) => e.values.some((v) => String(v).includes('%'))).map((e) => e.effect),
   );
   const topShare = Math.max(0, ...Object.values(shares));
+  const effectiveBaseShares = baseShares ?? shares;
+  const topBaseShare = Math.max(0, ...Object.values(effectiveBaseShares));
 
   const slots: MatchedSlotResult[] = [];
   const matchedCards: EvaluatedSavedCard[] = [];
@@ -712,10 +757,12 @@ export function summarizeAssignedCards(params: {
         calc,
         resketch,
         shares,
+        baseShares: effectiveBaseShares,
         wearerElement,
         statMax,
         percentEffects,
         topShare,
+        topBaseShare,
       });
       matchedCards.push(evaluated);
       slots.push({
@@ -751,7 +798,7 @@ export function summarizeAssignedCards(params: {
     const key = `${effect}::${isPercent ? '%' : 'flat'}`;
     let agg = attrMap.get(key);
     if (!agg) {
-      const aimShare = shares[effect] ?? 0;
+      const aimShare = Math.max(shares[effect] ?? 0, effectiveBaseShares[effect] ?? 0);
       agg = {
         effect,
         isPercent,

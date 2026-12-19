@@ -2,10 +2,12 @@
 // VisageAutoMatchPanel — "Match My Cards" panel on /gallery/set.
 // Only shown when opened via the "Match My Cards" button (or auto-opened
 // when a set already has saved matched cards from My Cards).
-// Supports Match My Cards -> Re-Match (clears & re-searches for a better
-// match), Clear (unsets assigned cards), Target Attributes weights (incl.
-// Base Card Attributes), + Challenge on missing slots, /armory/armour/-style
-// stat icons, and Visage_Power.png next to Total Set Benefit & Power.
+// Layout:
+//   • Top: Header with Match My Cards / Re-Match, Clear, Undo, Save Set, Close
+//   • Middle: Linked/Recommended Cards from My Cards (+ Challenge on missing)
+//             beside Total Set Benefit (with Visage_Power.png & stat icons)
+//   • Bottom: "What stats are you aiming for?" (Base 100% on top, Resketch 100%
+//             below) + support slot point mode & Locked Only filter.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -19,7 +21,6 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
-  Sliders,
   Sparkles,
   Undo2,
   X,
@@ -39,14 +40,9 @@ import type { VisageChallengeActions } from '../../pages/investigation-notes/use
 import { VisageChallengeButton } from '../../pages/investigation-notes/VisageChallengeButton';
 import { VisageInkRollButton } from '../../pages/investigation-notes/VisageInkRollChallenge';
 import type { RollRarity } from '../../lib/visageCalc';
-import { COMPARE_QUALITY, shortEffect } from '../../lib/visageCompare';
-import { POWER_ELEMENTS, toPowerElement, type ElementName, type WearerElement } from '../../lib/visagePower';
-import {
-  WEIGHT_PRESETS,
-  elementFromPresetId,
-  elementPresetId,
-  elementWeights,
-} from '../../lib/visageWeights';
+import { shortEffect } from '../../lib/visageCompare';
+import { toPowerElement, type ElementName, type WearerElement } from '../../lib/visagePower';
+import { BASE_WEIGHT_PRESETS, WEIGHT_PRESETS, elementFromPresetId } from '../../lib/visageWeights';
 import {
   VISAGE_BUILD_SLOTS,
   VISAGE_POINT_CAP,
@@ -66,8 +62,8 @@ import {
 } from '../../lib/visageAutoMatch';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageIcon from '../visage/VisageIcon';
-import { ELEMENT_ICON_SRC } from '../ElementIcon';
 import VisageStatIcon from './VisageStatIcon';
+import VisageTargetWeightsEditor from './VisageTargetWeightsEditor';
 import { cn } from '../../lib/utils';
 
 const OPTS_STORAGE_KEY = 'visage-automatch-options-v1';
@@ -89,9 +85,6 @@ function loadFilterPrefs(): MatchFilterPrefs {
     return { exactPoints: false, lockedOnly: false };
   }
 }
-
-const totalShare = (w: Record<string, number>) =>
-  Object.values(w).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
 
 const rollRarityBadge = (r: RollRarity | null) =>
   r
@@ -146,9 +139,8 @@ export default function VisageAutoMatchPanel({
   challengeActions,
   onRequireLogin,
 }: Props) {
-  const { calc, baseEffects, resketchDataset, isLoading: loadingCalc } = useVisageCalculatorEngine();
+  const { calc, resketchDataset } = useVisageCalculatorEngine();
 
-  const [showSliders, setShowSliders] = useState(false);
   const [filterPrefs, setFilterPrefs] = useState<MatchFilterPrefs>(() =>
     typeof window === 'undefined' ? { exactPoints: false, lockedOnly: false } : loadFilterPrefs(),
   );
@@ -171,35 +163,23 @@ export default function VisageAutoMatchPanel({
     [targetWeights, targetElement],
   );
   const activeShares = resolvedWeights.weights;
+  const activeBaseShares = resolvedWeights.baseWeights;
   const activePresetElement = elementFromPresetId(resolvedWeights.presetId);
   const targetPowerEl = useMemo<ElementName | null>(
     () => toPowerElement(targetElement),
     [targetElement],
   );
 
-  const { resketchEffects, baseOnlyEffects } = useMemo(() => {
-    const pool = resketchDataset[COMPARE_QUALITY]?.pool ?? [];
-    const resketch = Array.from(new Set(pool.map((p) => p.effect)));
-    const resketchSet = new Set(resketch);
+  const activeBaseLabel = useMemo(() => {
+    if (resolvedWeights.basePresetId === 'custom') return 'Custom Base';
+    return (
+      BASE_WEIGHT_PRESETS.find((p) => p.id === resolvedWeights.basePresetId)?.label ??
+      'Base Target'
+    );
+  }, [resolvedWeights.basePresetId]);
 
-    const baseSet = new Set<string>();
-    for (const bp of baseEffects) {
-      for (const e of bp.effects) {
-        if (e.effect && !resketchSet.has(e.effect)) baseSet.add(e.effect);
-      }
-    }
-    for (const k of Object.keys(activeShares)) {
-      if (!resketchSet.has(k)) baseSet.add(k);
-    }
-
-    return {
-      resketchEffects: resketch,
-      baseOnlyEffects: Array.from(baseSet).sort((a, b) => a.localeCompare(b)),
-    };
-  }, [resketchDataset, baseEffects, activeShares]);
-
-  const activeAimLabel = useMemo(() => {
-    if (resolvedWeights.presetId === 'custom') return 'Custom Weights';
+  const activeResketchLabel = useMemo(() => {
+    if (resolvedWeights.presetId === 'custom') return 'Custom Rolls';
     if (activePresetElement) return `${activePresetElement} Attack`;
     return WEIGHT_PRESETS.find((p) => p.id === resolvedWeights.presetId)?.label ?? 'Physical Attack';
   }, [resolvedWeights.presetId, activePresetElement]);
@@ -224,6 +204,7 @@ export default function VisageAutoMatchPanel({
       calc,
       resketch: resketchDataset,
       shares: activeShares,
+      baseShares: activeBaseShares,
       wearerElement,
       options: {
         exactPoints: filterPrefs.exactPoints,
@@ -242,6 +223,7 @@ export default function VisageAutoMatchPanel({
     calc,
     resketchDataset,
     activeShares,
+    activeBaseShares,
     wearerElement,
     filterPrefs.exactPoints,
     filterPrefs.lockedOnly,
@@ -260,6 +242,7 @@ export default function VisageAutoMatchPanel({
       calc,
       resketch: resketchDataset,
       shares: activeShares,
+      baseShares: activeBaseShares,
       wearerElement,
       hasHuntingMaster,
     });
@@ -276,14 +259,13 @@ export default function VisageAutoMatchPanel({
     calc,
     resketchDataset,
     activeShares,
+    activeBaseShares,
     wearerElement,
     hasHuntingMaster,
   ]);
 
-  // Display saved assigned cards when assigned; otherwise show the live best-match preview
   const displayedResult = assignedSummary ?? bestMatch;
 
-  // Check if Re-Match would find a strictly better set than the currently assigned cards
   const hasBetterMatchAvailable = useMemo(() => {
     if (!assignedSummary || !bestMatch) return false;
     if (bestMatch.matchedCount > assignedSummary.matchedCount) return true;
@@ -307,20 +289,6 @@ export default function VisageAutoMatchPanel({
     return ids;
   };
 
-  const applyPreset = (presetId: string) => {
-    const el = elementFromPresetId(presetId);
-    const weights = el
-      ? elementWeights(el)
-      : { ...(WEIGHT_PRESETS.find((p) => p.id === presetId)?.weights ?? WEIGHT_PRESETS[0].weights) };
-    onChangeTargetWeights({ presetId, weights });
-  };
-
-  const setStatShare = (eff: string, val: number) => {
-    const nextWeights = { ...activeShares, [eff]: val };
-    if (val <= 0) delete nextWeights[eff];
-    onChangeTargetWeights({ presetId: 'custom', weights: nextWeights });
-  };
-
   const snapshotCurrent = () => ({
     loadout: {
       core: { ...loadout.core },
@@ -332,7 +300,7 @@ export default function VisageAutoMatchPanel({
     matchedCardIds: { ...assignedCardIds },
   });
 
-  /** Match My Cards (initial match) OR Re-Match (clears current selection & finds best match from My Cards). */
+  /** Match My Cards (initial match) OR Re-Match (clears current selection & searches My Cards for a better match). */
   const handleMatchOrRematch = () => {
     if (!bestMatch) return;
     const isRematch = assignedCount > 0;
@@ -344,9 +312,8 @@ export default function VisageAutoMatchPanel({
         (nextIds[s] ?? null) === (assignedCardIds[s] ?? null),
     );
 
+    setUndoSnapshot(snapshotCurrent());
     if (isRematch) {
-      // Explicitly clear the current selection before applying the newly searched match
-      setUndoSnapshot(snapshotCurrent());
       onClearAssigned();
       onApplyMatched(bestMatch.resultingLoadout, nextIds);
       setStatusMessage(
@@ -355,7 +322,6 @@ export default function VisageAutoMatchPanel({
           : `Re-matched! Updated to your best ${bestMatch.matchedCount}/${bestMatch.requiredCount} cards from My Cards.`,
       );
     } else {
-      setUndoSnapshot(snapshotCurrent());
       onApplyMatched(bestMatch.resultingLoadout, nextIds);
       setStatusMessage(
         bestMatch.missingSlots.length === 0
@@ -385,12 +351,11 @@ export default function VisageAutoMatchPanel({
     setStatusMessage('Saved matched My Cards to your Visage Set!');
   };
 
-  const customTotal = totalShare(activeShares);
   const canRunMatch = Boolean(isSignedIn && myCards.length > 0 && filledCount > 0 && bestMatch);
 
   return (
     <section className="mho-panel p-2.5 sm:p-3 shadow-md space-y-3 border border-mh-gold-400/40 animate-in fade-in duration-150">
-      {/* ── Panel Header: Title + Match My Cards / Re-Match + Clear + Save + Close ── */}
+      {/* ── Panel Header: Title + Match My Cards / Re-Match + Clear + Undo + Save + Close ── */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
         <div className="flex items-center gap-2 min-w-0">
           {assignedCount > 0 ? (
@@ -417,16 +382,18 @@ export default function VisageAutoMatchPanel({
                   {isSignedIn ? `${myCards.length} in My Cards` : 'Sign in required'}
                 </span>
               )}
-              <span className="hidden sm:inline-flex rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                Aim: {activeAimLabel}
+              <span className="hidden md:inline-flex rounded-md border border-sky-400/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                Base: {activeBaseLabel}
+              </span>
+              <span className="hidden lg:inline-flex rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                Rolls: {activeResketchLabel}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Action Controls: Match My Cards / Re-Match, Clear, Undo, Save, Close */}
+        {/* Action Controls */}
         <div className="flex items-center gap-1.5 flex-wrap shrink-0 ml-auto">
-          {/* Primary Match My Cards -> Re-Match button */}
           <button
             type="button"
             disabled={!canRunMatch}
@@ -442,7 +409,6 @@ export default function VisageAutoMatchPanel({
             <span>{assignedCount > 0 ? 'Re-Match' : 'Match My Cards'}</span>
           </button>
 
-          {/* Clear button right next to Match My Cards / Re-Match: unsets assigned cards from the set */}
           <button
             type="button"
             disabled={assignedCount === 0 || isCommunityView}
@@ -483,7 +449,7 @@ export default function VisageAutoMatchPanel({
             type="button"
             onClick={onClose}
             aria-label="Hide Match My Cards"
-            title="Hide Match My Cards"
+            title="Exit Match My Cards and return to full builder"
             className="rounded-lg p-1 text-mh-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X size={15} />
@@ -491,299 +457,7 @@ export default function VisageAutoMatchPanel({
         </div>
       </div>
 
-      {/* ── 1. "What stats are you aiming for?" (synced with set's Target Attributes) ── */}
-      <div className="rounded-xl border border-white/10 bg-black/30 p-2.5 sm:p-3 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-mh-slate-200">What stats are you aiming for?</span>
-            <span className="text-[10px] text-mh-slate-400">
-              (Saved with set &amp; shared with community)
-            </span>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {targetWeights && (
-              <button
-                type="button"
-                onClick={() => onChangeTargetWeights(null)}
-                className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:text-sky-300 cursor-pointer"
-                title="Reset to automatic default based on the set's target element"
-              >
-                <RotateCcw size={10} />
-                <span>Default</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowSliders((s) => !s)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 cursor-pointer"
-            >
-              <Sliders size={12} />
-              <span>{showSliders ? 'Hide Sliders' : 'Customize Weights'}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Playstyle Presets + Single-Element Focus Icons */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {WEIGHT_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => applyPreset(preset.id)}
-              className={cn(
-                'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer',
-                resolvedWeights.presetId === preset.id
-                  ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.2)]'
-                  : 'bg-white/5 border-white/10 text-mh-slate-400 hover:text-white',
-              )}
-            >
-              {preset.label}
-            </button>
-          ))}
-
-          <div className="h-4 w-px bg-white/10 mx-0.5 hidden sm:block" />
-
-          <div className="flex items-center gap-1 flex-wrap">
-            {POWER_ELEMENTS.map((el) => {
-              const id = elementPresetId(el);
-              const active = resolvedWeights.presetId === id;
-              return (
-                <button
-                  key={el}
-                  type="button"
-                  onClick={() => applyPreset(id)}
-                  title={`${el} focus (${el} Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%)`}
-                  className={cn(
-                    'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer',
-                    active
-                      ? 'bg-amber-500/20 border-amber-400/70 text-amber-200'
-                      : 'bg-white/5 border-white/10 text-mh-slate-400 hover:text-white hover:border-white/25',
-                  )}
-                >
-                  <img
-                    src={ELEMENT_ICON_SRC[el.toLowerCase()]}
-                    alt={el}
-                    className="h-3.5 w-3.5 object-contain"
-                  />
-                  <span>{el}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {activePresetElement && (
-          <p className="text-[11px] text-amber-200/85 leading-snug">
-            Weighted for {activePresetElement}: {activePresetElement} Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%.
-          </p>
-        )}
-
-        {/* Custom Weight Sliders (Resketch & Base + Base-Only Attributes) */}
-        {showSliders && (
-          <div className="p-2.5 rounded-xl bg-black/45 border border-white/10 space-y-2 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
-              <span className="text-mh-slate-400">
-                Split 100% across the stats you want (0% = not counted).
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => onChangeTargetWeights({ presetId: 'custom', weights: {} })}
-                  disabled={customTotal === 0}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                >
-                  Zero all
-                </button>
-                <span
-                  className={cn(
-                    'font-mono font-bold px-2 py-0.5 rounded',
-                    customTotal === 100
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-amber-500/15 text-amber-300',
-                  )}
-                >
-                  {customTotal}% / 100%
-                </span>
-              </div>
-            </div>
-
-            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div
-                className={cn('h-full transition-all', customTotal === 100 ? 'bg-emerald-400' : 'bg-amber-400')}
-                style={{ width: `${Math.min(100, customTotal)}%` }}
-              />
-            </div>
-
-            {loadingCalc ? (
-              <p className="text-xs text-mh-slate-400 py-1">Loading stat list…</p>
-            ) : (
-              <div className="space-y-2.5">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-                    Resketch &amp; Base Attributes
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                    {resketchEffects.map((eff) => {
-                      const current = activeShares[eff] ?? 0;
-                      const maxForThis = Math.max(0, 100 - (customTotal - current));
-                      return (
-                        <div
-                          key={eff}
-                          className={cn(
-                            'flex items-center justify-between gap-2 p-1.5 rounded-lg',
-                            current > 0 ? 'bg-amber-500/10' : 'bg-white/5',
-                          )}
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <VisageStatIcon effect={eff} size={22} box={15} />
-                            <span className={cn('truncate text-[11px]', current > 0 ? 'text-white font-semibold' : 'text-mh-slate-400')}>
-                              {eff}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setStatShare(eff, 0)}
-                              disabled={current === 0}
-                              className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                            >
-                              0
-                            </button>
-                            <input
-                              type="range"
-                              min={0}
-                              max={maxForThis}
-                              step={5}
-                              value={Math.min(current, maxForThis)}
-                              onChange={(e) => setStatShare(eff, Number(e.target.value))}
-                              className="w-16 sm:w-20 accent-amber-400 cursor-pointer"
-                            />
-                            <span className="w-8 text-right font-mono text-[10px] font-bold text-amber-300 tabular-nums">
-                              {current}%
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setStatShare(eff, maxForThis)}
-                              disabled={current >= maxForThis}
-                              className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                            >
-                              Max
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {baseOnlyEffects.length > 0 && (
-                  <div className="space-y-1 pt-2 border-t border-white/10">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300/90 block">
-                      Base Card Attributes
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                      {baseOnlyEffects.map((eff) => {
-                        const current = activeShares[eff] ?? 0;
-                        const maxForThis = Math.max(0, 100 - (customTotal - current));
-                        return (
-                          <div
-                            key={eff}
-                            className={cn(
-                              'flex items-center justify-between gap-2 p-1.5 rounded-lg',
-                              current > 0 ? 'bg-sky-500/15' : 'bg-white/5',
-                            )}
-                          >
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <VisageStatIcon effect={eff} size={22} box={15} />
-                              <span className={cn('truncate text-[11px]', current > 0 ? 'text-white font-semibold' : 'text-mh-slate-400')}>
-                                {eff}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => setStatShare(eff, 0)}
-                                disabled={current === 0}
-                                className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                              >
-                                0
-                              </button>
-                              <input
-                                type="range"
-                                min={0}
-                                max={maxForThis}
-                                step={5}
-                                value={Math.min(current, maxForThis)}
-                                onChange={(e) => setStatShare(eff, Number(e.target.value))}
-                                className="w-16 sm:w-20 accent-sky-400 cursor-pointer"
-                              />
-                              <span className="w-8 text-right font-mono text-[10px] font-bold text-sky-300 tabular-nums">
-                                {current}%
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setStatShare(eff, maxForThis)}
-                                disabled={current >= maxForThis}
-                                className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
-                              >
-                                Max
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Matching Constraints Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/5 text-[11px]">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-mh-slate-400 font-semibold">Support slots:</span>
-            <div className="inline-flex rounded-md border border-white/10 bg-black/40 p-0.5 text-[10px] font-bold">
-              <button
-                type="button"
-                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: false }))}
-                className={cn(
-                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
-                  !filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
-                )}
-                title="Match each support slot's Ink using any point split that stays within the 12-point cap"
-              >
-                Same Ink · ≤{VISAGE_POINT_CAP} pts
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: true }))}
-                className={cn(
-                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
-                  filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
-                )}
-                title="Match each support slot's exact Ink AND exact point cost"
-              >
-                Exact slot points
-              </button>
-            </div>
-          </div>
-
-          <label className="inline-flex items-center gap-1.5 text-mh-slate-300 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={filterPrefs.lockedOnly}
-              onChange={(e) => setFilterPrefs((p) => ({ ...p, lockedOnly: e.target.checked }))}
-              className="accent-amber-400 rounded cursor-pointer"
-            />
-            <Lock size={11} className="text-amber-300" />
-            <span>Locked cards only</span>
-          </label>
-        </div>
-      </div>
-
-      {/* ── 2. Empty / Sign-in / Blueprint-needed states ── */}
+      {/* ── 1. Matched Results & Total Set Benefit (immediately on top!) ── */}
       {!isSignedIn ? (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-amber-100">
@@ -812,9 +486,7 @@ export default function VisageAutoMatchPanel({
           Add a <strong>Core</strong> card (and support Ink placeholders) to your set first, or open an existing Visage Set, then click <strong>Match My Cards</strong> to pick your best copies.
         </div>
       ) : displayedResult ? (
-        /* ── 3. Matched Set Results & Total Benefit Breakdown ── */
         <div className="space-y-2.5">
-          {/* Status / Better Match Banner */}
           {statusMessage && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200">
               <span>{statusMessage}</span>
@@ -963,7 +635,6 @@ export default function VisageAutoMatchPanel({
                             </div>
                             <p className="text-[11px] text-amber-100/85 leading-snug">{item.note}</p>
 
-                            {/* + Challenge buttons (with project picker, matching the rest of the site) */}
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                               <VisageChallengeButton
                                 card={placeholderCard}
@@ -1064,6 +735,7 @@ export default function VisageAutoMatchPanel({
                                   className={cn(
                                     'inline-flex items-center gap-1 rounded border px-1.5 py-0.2 text-[10px] font-semibold',
                                     rollRarityBadge(b.rarity),
+                                    b.aimed && 'ring-1 ring-sky-400/75',
                                   )}
                                 >
                                   <VisageStatIcon effect={b.effect} size={16} box={12} />
@@ -1129,7 +801,6 @@ export default function VisageAutoMatchPanel({
                 </span>
               </div>
 
-              {/* A. Core Inherent Effect */}
               {displayedResult.coreCardName && (
                 <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2 space-y-1">
                   <div className="flex items-center justify-between gap-1.5">
@@ -1153,7 +824,6 @@ export default function VisageAutoMatchPanel({
                 </div>
               )}
 
-              {/* B. Active Ink Set Bonuses */}
               {displayedResult.activeBonuses.length > 0 && (
                 <div className="space-y-1.5">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
@@ -1200,7 +870,6 @@ export default function VisageAutoMatchPanel({
                 </div>
               )}
 
-              {/* C. Total Combined Card Attributes from My Cards */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
@@ -1265,6 +934,57 @@ export default function VisageAutoMatchPanel({
           </div>
         </div>
       ) : null}
+
+      {/* ── 2. BOTTOM: "What stats are you aiming for?" (Base 100% ON TOP, Resketch 100% BELOW) + Matching Constraints ── */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-2.5 sm:p-3 space-y-3">
+        <VisageTargetWeightsEditor
+          targetWeights={targetWeights}
+          targetElement={targetElement}
+          onChange={onChangeTargetWeights}
+          collapsibleSliders
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px]">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-mh-slate-400 font-semibold">Support slots:</span>
+            <div className="inline-flex rounded-md border border-white/10 bg-black/40 p-0.5 text-[10px] font-bold">
+              <button
+                type="button"
+                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: false }))}
+                className={cn(
+                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
+                  !filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
+                )}
+                title="Match each support slot's Ink using any point split that stays within the 12-point cap"
+              >
+                Same Ink · ≤{VISAGE_POINT_CAP} pts
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterPrefs((p) => ({ ...p, exactPoints: true }))}
+                className={cn(
+                  'px-2 py-0.5 rounded cursor-pointer transition-colors',
+                  filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
+                )}
+                title="Match each support slot's exact Ink AND exact point cost"
+              >
+                Exact slot points
+              </button>
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 text-mh-slate-300 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={filterPrefs.lockedOnly}
+              onChange={(e) => setFilterPrefs((p) => ({ ...p, lockedOnly: e.target.checked }))}
+              className="accent-amber-400 rounded cursor-pointer"
+            />
+            <Lock size={11} className="text-amber-300" />
+            <span>Locked cards only</span>
+          </label>
+        </div>
+      </div>
     </section>
   );
 }

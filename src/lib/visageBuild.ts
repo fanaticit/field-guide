@@ -8,7 +8,13 @@ export type { DBVisage };
 import type { DBSkill, SetBonusTier } from '../hooks/useAdminSkills';
 import type { CardCollectionEntry, VisageSet } from '../hooks/useVisageSets';
 import { toPowerElement } from './visagePower';
-import { WEIGHT_PRESETS, elementFromPresetId, elementPresetId, elementWeights } from './visageWeights';
+import {
+  BASE_WEIGHT_PRESETS,
+  WEIGHT_PRESETS,
+  elementFromPresetId,
+  elementPresetId,
+  elementWeights,
+} from './visageWeights';
 
 export const VISAGE_POINT_CAP = 12;
 export const HUNTING_MASTER_EXCEPTION = 'hunting_master_1' as const;
@@ -27,46 +33,105 @@ export function normalizeTargetElement(raw: string | null | undefined): VisageTa
 export type VisageBuildSlot = 'core' | 2 | 3 | 4 | 5;
 export const VISAGE_BUILD_SLOTS: VisageBuildSlot[] = ['core', 2, 3, 4, 5];
 
-/** Saved "What stats are you aiming for?" configuration stored on a Visage Set. */
+/** Saved "What stats are you aiming for?" configuration stored on a Visage Set (in `target_weights` JSONB). */
 export interface VisageTargetWeights {
+  /** Resketch attributes preset id & 100% split */
   presetId: string;
   weights: Record<string, number>;
+  /** Base card attributes preset id & separate 100% split */
+  basePresetId?: string;
+  baseWeights?: Record<string, number>;
+}
+
+/** Fully resolved target weights with both Base (100%) and Resketch (100%) budgets populated. */
+export interface ResolvedVisageTargetWeights {
+  presetId: string;
+  weights: Record<string, number>;
+  basePresetId: string;
+  baseWeights: Record<string, number>;
 }
 
 /** Per-slot mapping of assigned `user_visage_cards.id` UUIDs on a personal Visage Set. */
 export type VisageMatchedCardIds = Partial<Record<VisageBuildSlot, string>>;
 
-/** Default stat weights for a set's target element (Element 85%, Damage/Defense/Physical 5% each) or Physical preset. */
-export function defaultTargetWeightsForElement(targetElement: string | null | undefined): VisageTargetWeights {
+/** Default base-card weights: Elemental 90 / Affinity 10 for elemental sets, or 2× Affinity for physical/neutral. */
+export function defaultBaseWeightsForElement(targetElement: string | null | undefined): {
+  basePresetId: string;
+  baseWeights: Record<string, number>;
+} {
   const powerEl = toPowerElement(targetElement);
-  if (powerEl) {
-    return { presetId: elementPresetId(powerEl), weights: elementWeights(powerEl) };
-  }
-  return { presetId: WEIGHT_PRESETS[0].id, weights: { ...WEIGHT_PRESETS[0].weights } };
+  const preset = powerEl ? BASE_WEIGHT_PRESETS[0] : BASE_WEIGHT_PRESETS[2];
+  return { basePresetId: preset.id, baseWeights: { ...preset.weights } };
 }
 
-/** Resolve effective target weights from saved DB/store value, falling back to element-based default. */
+/** Default stat weights for a set's target element (Element 85%, Damage/Defense/Physical 5% each) or Physical preset. */
+export function defaultTargetWeightsForElement(targetElement: string | null | undefined): ResolvedVisageTargetWeights {
+  const powerEl = toPowerElement(targetElement);
+  const baseDef = defaultBaseWeightsForElement(targetElement);
+  if (powerEl) {
+    return {
+      presetId: elementPresetId(powerEl),
+      weights: elementWeights(powerEl),
+      ...baseDef,
+    };
+  }
+  return {
+    presetId: WEIGHT_PRESETS[0].id,
+    weights: { ...WEIGHT_PRESETS[0].weights },
+    ...baseDef,
+  };
+}
+
+/** Resolve effective target weights (separate Base 100% + Resketch 100%) from saved DB/store value. */
 export function resolveVisageTargetWeights(
   saved: VisageTargetWeights | null | undefined,
   targetElement: string | null | undefined,
-): VisageTargetWeights {
+): ResolvedVisageTargetWeights {
+  const defaults = defaultTargetWeightsForElement(targetElement);
+
+  // 1. Resolve Resketch 100% weights
+  let presetId = defaults.presetId;
+  let weights = defaults.weights;
   if (saved && saved.weights && typeof saved.weights === 'object') {
     const presetEl = saved.presetId ? elementFromPresetId(saved.presetId) : null;
     if (saved.presetId === 'custom') {
-      return { presetId: 'custom', weights: { ...saved.weights } };
-    }
-    if (presetEl) {
-      return { presetId: saved.presetId, weights: elementWeights(presetEl) };
-    }
-    const preset = WEIGHT_PRESETS.find((p) => p.id === saved.presetId);
-    if (preset) {
-      return { presetId: preset.id, weights: { ...preset.weights } };
-    }
-    if (Object.keys(saved.weights).length > 0) {
-      return { presetId: 'custom', weights: { ...saved.weights } };
+      presetId = 'custom';
+      weights = { ...saved.weights };
+    } else if (presetEl) {
+      presetId = saved.presetId;
+      weights = elementWeights(presetEl);
+    } else {
+      const preset = WEIGHT_PRESETS.find((p) => p.id === saved.presetId);
+      if (preset) {
+        presetId = preset.id;
+        weights = { ...preset.weights };
+      } else if (Object.keys(saved.weights).length > 0) {
+        presetId = 'custom';
+        weights = { ...saved.weights };
+      }
     }
   }
-  return defaultTargetWeightsForElement(targetElement);
+
+  // 2. Resolve Base Card 100% weights (independent of Resketch)
+  let basePresetId = defaults.basePresetId;
+  let baseWeights = defaults.baseWeights;
+  if (saved && saved.baseWeights && typeof saved.baseWeights === 'object') {
+    if (saved.basePresetId === 'custom') {
+      basePresetId = 'custom';
+      baseWeights = { ...saved.baseWeights };
+    } else {
+      const basePreset = BASE_WEIGHT_PRESETS.find((p) => p.id === saved.basePresetId);
+      if (basePreset) {
+        basePresetId = basePreset.id;
+        baseWeights = { ...basePreset.weights };
+      } else if (Object.keys(saved.baseWeights).length > 0) {
+        basePresetId = 'custom';
+        baseWeights = { ...saved.baseWeights };
+      }
+    }
+  }
+
+  return { presetId, weights, basePresetId, baseWeights };
 }
 
 /** Normalize raw JSONB `matched_card_ids` from Supabase into a clean slot map. */

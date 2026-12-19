@@ -289,8 +289,12 @@ export default function VisageSetBuilder() {
     setStaleCardsBanner(null);
     verifiedStaleSigRef.current = '';
     const loadedMatched = normalizeMatchedCardIds(loadedBuild.matched_card_ids);
-    // Open Match My Cards automatically when loading a personal set with previously matched cards
-    setAutoMatchOpen(!loadedBuild.is_published && Object.keys(loadedMatched).length > 0);
+    const hasSavedMatched = !loadedBuild.is_published && Object.keys(loadedMatched).length > 0;
+    // Open Match My Cards automatically (and switch to My Cards source) when loading a personal set with previously matched cards
+    setAutoMatchOpen(hasSavedMatched);
+    if (hasSavedMatched) {
+      builder.setSourceMode('mine');
+    }
     builder.load({
       buildId: loadedBuild.id,
       authorId: loadedBuild.author_id,
@@ -306,6 +310,15 @@ export default function VisageSetBuilder() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedBuild, visagesById]);
+
+  // When arriving from /gallery on a set that already had linked My Cards (so Match Mode starts open),
+  // switch card selection to My Cards automatically.
+  useEffect(() => {
+    if (autoMatchOpen && builder.sourceMode !== 'mine') {
+      builder.setSourceMode('mine');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoMatchOpen]);
 
   // Verify assigned My Cards still exist in My Cards when loading a personal set.
   // If the user cleared/re-scanned an Ink after upgrading cards, remove stale IDs & notify them.
@@ -1189,7 +1202,13 @@ export default function VisageSetBuilder() {
             />
             <button
               type="button"
-              onClick={() => setAutoMatchOpen((prev) => !prev)}
+              onClick={() => {
+                const next = !autoMatchOpen;
+                setAutoMatchOpen(next);
+                if (next) {
+                  handleSourceModeChange('mine');
+                }
+              }}
               aria-expanded={autoMatchOpen}
               title={
                 assignedMyCardsCount > 0
@@ -1235,8 +1254,150 @@ export default function VisageSetBuilder() {
         </div>
       </div>
 
-      {/* ── Main 2-Column Workspace (Cards on Left + Sticky Builder Panel on Right from xl:, matching /armory/armour/) ── */}
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_370px] 2xl:grid-cols-[minmax(0,1fr)_400px] items-start">
+      {/* ── Match Mode Sticky Hover Bar (replaces the Core/Builder sidebar like Check my Card's scrolled summary bar) ── */}
+      {autoMatchOpen && (
+        <div className="sticky top-2 z-30 rounded-2xl border border-mh-gold-400/50 bg-mh-slate-950/92 px-3 py-2 shadow-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5 animate-in fade-in duration-150">
+          {/* 5 Target Cards in the Set + their Inks */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 shrink-0">
+              Target Set
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {VISAGE_BUILD_SLOTS.map((slot) => {
+                const { visage, ink } = loadout[slot];
+                const isCore = slot === 'core';
+                const cfg = getInkConfig(ink);
+                const isLinked = Boolean(builder.matchedCardIds[slot]);
+                return (
+                  <div
+                    key={slot}
+                    title={
+                      visage
+                        ? `${slotLabel(slot)}: ${visage.name} (${visage.points} pts · ${cfg.shortName})${isLinked ? ' · Linked from My Cards' : ''}`
+                        : `${slotLabel(slot)}: Empty`
+                    }
+                    className={cn(
+                      'relative w-9 h-11 sm:w-10 sm:h-12 rounded-lg border-2 bg-mh-slate-900 flex items-center justify-center overflow-hidden shrink-0 transition-all',
+                      isCore
+                        ? 'border-rarity-5 shadow-[0_0_10px_rgba(255,215,0,0.22)]'
+                        : isLinked
+                          ? 'border-emerald-400/75'
+                          : 'border-mh-slate-700',
+                    )}
+                  >
+                    {visage ? (
+                      <>
+                        <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} />
+                        <span className="absolute top-0 right-0 bg-black/85 px-1 rounded-bl text-[9px] font-black text-amber-300 leading-tight">
+                          {visage.points}
+                        </span>
+                        {isCore && (
+                          <span className="absolute top-0 left-0 bg-amber-400 text-slate-950 px-0.5 rounded-br text-[8px] font-black leading-tight">
+                            ★
+                          </span>
+                        )}
+                        {ink && (
+                          <span className="absolute bottom-0 right-0 w-4 h-4 rounded-tl bg-black/80 flex items-center justify-center">
+                            <InkIconComponent iconName={cfg.iconName} size={10} />
+                          </span>
+                        )}
+                        {isLinked && (
+                          <span
+                            className="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-tr bg-emerald-400 border-t border-r border-black/70"
+                            aria-label="Linked from My Cards"
+                          />
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-mh-slate-600 font-bold">{isCore ? '★' : '—'}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right side: Proof of Mastery compact chip + Ink Type Icons with effective counts (incl. Mastery bonus) + Points */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+            {/* Proof of Mastery — Hunting Master I small indicator & toggle */}
+            <button
+              type="button"
+              onClick={() => builder.toggleBuildException(HUNTING_MASTER_EXCEPTION)}
+              title="Proof of Mastery — Hunting Master I: Core card counts as 2 cards toward its Ink set bonus"
+              className={cn(
+                'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer shrink-0',
+                hasHuntingMaster
+                  ? 'border-amber-400/60 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
+                  : 'border-white/10 bg-white/5 text-mh-slate-400 hover:text-white',
+              )}
+            >
+              <CheckCircle2
+                size={11}
+                className={hasHuntingMaster ? 'text-amber-300 shrink-0' : 'text-mh-slate-500 shrink-0'}
+              />
+              <span>Mastery I</span>
+              {hasHuntingMaster && <span className="text-[9px] text-amber-300/90">+1</span>}
+            </button>
+
+            {/* Ink type icons + counting numbers (including Proof of Mastery bonus) */}
+            {activeLoadoutBonuses.length > 0 && (
+              <div className="flex items-center gap-1 flex-wrap">
+                {activeLoadoutBonuses.map((bonus) => {
+                  const cfg = getInkConfig(bonus.ink);
+                  const achieved = bonus.achieved.length > 0;
+                  const tip = bonus.thresholds
+                    .map((t) => `[${t.pieces}pc${bonus.count >= t.pieces ? ' ✓' : ''}] ${t.description}`)
+                    .join('\n');
+                  return (
+                    <div
+                      key={bonus.ink}
+                      title={`${bonus.name}: ${bonus.count} counting${bonus.isCoreInk && hasHuntingMaster ? ' (includes +1 from Proof of Mastery)' : ''}\n${tip}`}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-black tabular-nums',
+                        achieved
+                          ? cn(cfg.bg, cfg.border, cfg.text, 'shadow-sm')
+                          : 'border-white/10 bg-black/40 text-mh-slate-300',
+                      )}
+                    >
+                      <InkIconComponent iconName={cfg.iconName} size={13} />
+                      <span>{bonus.count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <span
+              className={cn(
+                'rounded-lg border px-2 py-1 font-mono text-[10px] font-bold tabular-nums shrink-0',
+                totalPoints > VISAGE_POINT_CAP
+                  ? 'border-red-500/40 bg-red-500/15 text-red-300'
+                  : 'border-white/10 bg-black/40 text-amber-300',
+              )}
+            >
+              {totalPoints}/{VISAGE_POINT_CAP} pts
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setAutoMatchOpen(false)}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 px-2 py-1 text-[10px] font-bold text-mh-slate-200 hover:text-white cursor-pointer shrink-0"
+              title="Close Match My Cards and show the full Core & 4-card builder panel"
+            >
+              <X size={11} />
+              <span className="hidden sm:inline">Show Builder</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Main Workspace (Full-width in Match Mode; 2-Column with Sticky Builder on Right in normal Builder Mode) ── */}
+      <div
+        className={cn(
+          'grid gap-3 items-start',
+          autoMatchOpen ? 'grid-cols-1' : 'xl:grid-cols-[minmax(0,1fr)_370px] 2xl:grid-cols-[minmax(0,1fr)_400px]',
+        )}
+      >
         {/* ── Left Column: Auto Match with My Cards + Compact Ink Selector + Cards ── */}
         <div className="min-w-0 space-y-2.5">
           {/* Stale Assigned My Cards Notification (when cards were cleared/re-scanned in My Cards after upgrading) */}
@@ -1257,6 +1418,7 @@ export default function VisageSetBuilder() {
                   type="button"
                   onClick={() => {
                     setAutoMatchOpen(true);
+                    handleSourceModeChange('mine');
                     setStaleCardsBanner(null);
                   }}
                   className="btn-mho-gold !px-2.5 !py-1 !text-xs inline-flex items-center gap-1 cursor-pointer"
@@ -1819,35 +1981,39 @@ export default function VisageSetBuilder() {
             </div>
           )}
 
-          {/* ── Mobile / Tablet (< xl): Full Build & Details Underneath Cards (compresses to bottom bar when out of view) ── */}
-          <div ref={mobileInlineBuilderRef} className="xl:hidden pt-1">
-            <VisageBuilderPanel
-              sets={sets}
-              visages={dbVisages}
-              collectionMap={collectionMap}
-              notice={notice}
-              onNotice={setNotice}
-              alwaysShowEffects
-            />
-          </div>
+          {/* ── Mobile / Tablet (< xl): Full Build & Details Underneath Cards (hidden in Match Mode) ── */}
+          {!autoMatchOpen && (
+            <div ref={mobileInlineBuilderRef} className="xl:hidden pt-1">
+              <VisageBuilderPanel
+                sets={sets}
+                visages={dbVisages}
+                collectionMap={collectionMap}
+                notice={notice}
+                onNotice={setNotice}
+                alwaysShowEffects
+              />
+            </div>
+          )}
         </div>
 
-        {/* ── Right Column (Desktop xl+): Sticky Builder Panel, always beside the cards ── */}
-        <aside className="hidden xl:block">
-          <div className="sticky top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-2xl space-y-2">
-            <VisageBuilderPanel
-              sets={sets}
-              visages={dbVisages}
-              collectionMap={collectionMap}
-              notice={notice}
-              onNotice={setNotice}
-            />
-          </div>
-        </aside>
+        {/* ── Right Column (Desktop xl+): Sticky Builder Panel (hidden in Match Mode — replaced by sticky hover bar above) ── */}
+        {!autoMatchOpen && (
+          <aside className="hidden xl:block">
+            <div className="sticky top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-2xl space-y-2">
+              <VisageBuilderPanel
+                sets={sets}
+                visages={dbVisages}
+                collectionMap={collectionMap}
+                notice={notice}
+                onNotice={setNotice}
+              />
+            </div>
+          </aside>
+        )}
       </div>
 
-      {/* ── Mobile / Tablet (< xl): Compressed Floating Build Bar when the inline builder below is out of view ── */}
-      {!isInlineBuilderVisible && !mobileBuildOpen && (
+      {/* ── Mobile / Tablet (< xl): Compressed Floating Build Bar when the inline builder below is out of view (hidden in Match Mode) ── */}
+      {!autoMatchOpen && !isInlineBuilderVisible && !mobileBuildOpen && (
         <button
           type="button"
           onClick={() => setMobileBuildOpen(true)}

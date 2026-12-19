@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 import type { DBVisage } from '../data/schemas/visage';
 import {
+  HUNTING_MASTER_EXCEPTION,
   emptyLoadout,
   firstEmptySlot,
   normalizeInk,
@@ -84,7 +85,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   targetWeights: null,
   matchedCardIds: {},
   loadout: emptyLoadout(),
-  buildExceptions: [],
+  buildExceptions: [HUNTING_MASTER_EXCEPTION],
   sourceMode: 'any',
   dirty: false,
 
@@ -184,7 +185,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
       targetWeights: null,
       matchedCardIds: {},
       loadout: emptyLoadout(),
-      buildExceptions: [],
+      buildExceptions: [HUNTING_MASTER_EXCEPTION],
       dirty: false,
     }),
 }));

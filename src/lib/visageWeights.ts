@@ -68,6 +68,24 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
     },
   },
   {
+    id: 'max_damage',
+    label: 'Max Damage',
+    weights: {
+      Damage: 60,
+      'Physical Attack': 25,
+      'Elemental Critical Damage': 15,
+    },
+  },
+  {
+    id: 'elem_crit',
+    label: 'Elem. Crit Focus',
+    weights: {
+      'Elemental Critical Damage': 50,
+      Damage: 30,
+      'Physical Attack': 20,
+    },
+  },
+  {
     id: 'balanced',
     label: 'Balanced (incl. Defense)',
     weights: {
@@ -75,6 +93,73 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
       Damage: 30,
       'Elemental Critical Damage': 20,
       Defense: 15,
+    },
+  },
+  {
+    id: 'survival',
+    label: 'Defense Focus',
+    weights: {
+      Defense: 60,
+      Damage: 20,
+      'Physical Attack': 20,
+    },
+  },
+];
+
+/** Quick-set presets for permanent Base Card Attributes (separate 100% budget). */
+export const BASE_WEIGHT_PRESETS: WeightPreset[] = [
+  {
+    id: 'base_elem_aff',
+    label: 'Elemental 90 / Affinity 10',
+    weights: {
+      'Elemental damage': 90,
+      Affinity: 10,
+    },
+  },
+  {
+    id: 'base_double_elem',
+    label: '2× Elemental Damage',
+    weights: {
+      'Elemental damage': 100,
+    },
+  },
+  {
+    id: 'base_double_aff',
+    label: '2× Affinity',
+    weights: {
+      Affinity: 100,
+    },
+  },
+  {
+    id: 'base_aff_elem',
+    label: 'Affinity 70 / Elemental 30',
+    weights: {
+      Affinity: 70,
+      'Elemental damage': 30,
+    },
+  },
+  {
+    id: 'base_aff_ult',
+    label: 'Affinity 80 / Ult 20',
+    weights: {
+      Affinity: 80,
+      'Ultimate Charge Rate': 20,
+    },
+  },
+  {
+    id: 'base_double_ult',
+    label: '2× Ult. Charge',
+    weights: {
+      'Ultimate Charge Rate': 100,
+    },
+  },
+  {
+    id: 'base_balanced',
+    label: 'Balanced Base',
+    weights: {
+      'Elemental damage': 35,
+      Affinity: 35,
+      'Ultimate Charge Rate': 30,
     },
   },
 ];
