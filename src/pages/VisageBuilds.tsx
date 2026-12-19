@@ -57,7 +57,7 @@ import {
   getActiveSetBonuses,
   getDuplicateIds,
   getRowBuildExceptions,
-  findDuplicateBuild,
+  stripVisageDescriptionMeta,
   HUNTING_MASTER_EXCEPTION,
   VISAGE_TARGET_ELEMENTS,
   normalizeTargetElement,
@@ -65,13 +65,12 @@ import {
   countAssignedMyCards,
   normalizeMatchedCardIds,
   type VisageBuildRow as TVisageBuildRow,
-  type VisageTargetWeights,
 } from '../lib/visageBuild';
 import { getInkConfig, INK_OPTIONS } from '../data/schemas/visage';
 import { loadVisageLoadoutIntoPlanner } from '../lib/loadVisageSetIntoPlanner';
 import VisageLoadoutStrip from '../components/visage-builder/VisageLoadoutStrip';
 import VisageBuildRow from '../components/visage-builder/VisageBuildRow';
-import ShareVisageSetModal from '../components/visage-builder/ShareVisageSetModal';
+import ShareVisageSetModal, { type ShareVisageSetPayload } from '../components/visage-builder/ShareVisageSetModal';
 import DeleteVisageSetModal from '../components/visage-builder/DeleteVisageSetModal';
 import UpvoteButton from '../components/visage-builder/UpvoteButton';
 import RankBadge from '../components/visage-builder/RankBadge';
@@ -356,7 +355,7 @@ export default function VisageBuilds() {
       buildId: row.id,
       authorId: row.author_id,
       title: row.title,
-      description: row.description ?? '',
+      description: stripVisageDescriptionMeta(row.description),
       isPublished: row.is_published,
       targetAdventurerId: row.target_adventurer_id ?? null,
       targetElement: row.target_element ?? null,
@@ -417,20 +416,17 @@ export default function VisageBuilds() {
     targetAdventurerId,
     targetElement,
     targetWeights,
-  }: {
-    title: string;
-    description: string;
-    targetAdventurerId: string | null;
-    targetElement: string | null;
-    targetWeights: VisageTargetWeights | null;
-  }) => {
+    updateCommunityId,
+    removeFromPersonal,
+  }: ShareVisageSetPayload) => {
     if (!user || !shareTarget) return;
     setShareError(null);
     try {
       const loadout = rowToLoadout(shareTarget, visagesById);
       await shareToCommunity.mutateAsync({
         authorId: user.id,
-        sourceBuildId: shareTarget.id,
+        sourceBuildId: removeFromPersonal ? null : shareTarget.id,
+        updateBuildId: updateCommunityId,
         title,
         description,
         targetAdventurerId,
@@ -439,10 +435,19 @@ export default function VisageBuilds() {
         loadout,
         buildExceptions: getRowBuildExceptions(shareTarget),
       });
+      if (removeFromPersonal) {
+        await deleteBuild.mutateAsync(shareTarget.id);
+      }
       setShareTarget(null);
       setActionBanner({
         tone: 'amber',
-        message: `Shared a separate copy of "${title.trim()}" to the Community Collection! Your personal set remains private and editable.`,
+        message: removeFromPersonal
+          ? updateCommunityId
+            ? `Updated Community set "${title.trim()}" and removed your personal copy from My Sets.`
+            : `Shared "${title.trim()}" to the Community Collection and removed it from My Sets.`
+          : updateCommunityId
+            ? `Updated your existing Community set "${title.trim()}"! Your personal set remains private.`
+            : `Shared a separate copy of "${title.trim()}" to the Community Collection! Your personal set remains private and editable.`,
         actionLabel: 'View Community Sets',
         onAction: () => {
           setScope('community');
@@ -488,10 +493,6 @@ export default function VisageBuilds() {
     () => (shareTarget ? rowToLoadout(shareTarget, visagesById) : null),
     [shareTarget, visagesById],
   );
-  const shareCommunityMatch = useMemo(() => {
-    if (!shareTargetLoadout) return null;
-    return findDuplicateBuild(shareTargetLoadout, communityBuilds, visagesById);
-  }, [shareTargetLoadout, communityBuilds, visagesById]);
 
   const isLoading = isLoadingBuilds || isLoadingVisages;
 
@@ -1235,10 +1236,10 @@ export default function VisageBuilds() {
                       )}
 
                       {/* Set Notes — placed underneath the Core effect */}
-                      {row.description && (
+                      {stripVisageDescriptionMeta(row.description) && (
                         <p className="text-[11px] text-mh-slate-300 leading-relaxed whitespace-pre-line break-words pt-1 border-t border-white/5">
                           <span className="text-mh-slate-400 font-semibold">Notes: </span>
-                          {row.description}
+                          {stripVisageDescriptionMeta(row.description)}
                         </p>
                       )}
 
@@ -1379,14 +1380,18 @@ export default function VisageBuilds() {
         <ShareVisageSetModal
           open={Boolean(shareTarget)}
           initialTitle={shareTarget.title}
-          initialDescription={shareTarget.description ?? ''}
+          initialDescription={stripVisageDescriptionMeta(shareTarget.description)}
           initialTargetAdventurerId={shareTarget.target_adventurer_id ?? null}
           initialTargetElement={shareTarget.target_element ?? null}
           initialTargetWeights={shareTarget.target_weights ?? null}
           loadout={shareTargetLoadout}
-          existingCommunityMatch={shareCommunityMatch}
+          buildExceptions={getRowBuildExceptions(shareTarget)}
+          communityBuilds={communityBuilds}
+          visagesById={visagesById}
+          currentUserId={user?.id ?? null}
           alreadySharedCount={sharedCopyCountBySourceId.get(shareTarget.id) ?? 0}
-          sharing={shareToCommunity.isPending}
+          canRemovePersonal={!shareTarget.is_published && shareTarget.author_id === user?.id}
+          sharing={shareToCommunity.isPending || deleteBuild.isPending}
           error={shareError}
           onClose={() => setShareTarget(null)}
           onConfirm={handleConfirmShare}

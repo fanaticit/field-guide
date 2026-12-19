@@ -7,7 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { sameStats, scanToStats, COMPARE_QUALITY, type CompareEntry } from '../lib/visageCompare';
+import { sameStats, scanToStats, COMPARE_QUALITY, type CardStats, type CompareEntry } from '../lib/visageCompare';
 
 /** Most cards in the compare list */
 export const COMPARE_LIMIT = 150;
@@ -39,6 +39,8 @@ interface CompareState {
   setSaved: (pairs: Array<{ id: string; savedId: string | null }>) => void;
   /** A My Cards row was deleted: the copies in the list are no longer saved */
   forgetSaved: (savedIds: string[]) => void;
+  /** A saved card was edited: its copy in the compare list gets the new rolls */
+  updateSavedStats: (savedId: string, stats: CardStats) => void;
 }
 
 const newId = () =>
@@ -91,6 +93,9 @@ export const useCompareStore = create<CompareState>()(
             return p ? { ...e, savedId: p.savedId } : e;
           }),
         }),
+
+      updateSavedStats: (savedId, stats) =>
+        set({ entries: get().entries.map((e) => (e.savedId === savedId ? { ...e, stats, needsCheck: false } : e)) }),
 
       forgetSaved: (savedIds) =>
         set({

@@ -106,8 +106,13 @@ export default function MyVisageCardsPage() {
 
   const inCompare = (id: string) => compareEntries.find((e) => e.savedId === id) ?? null;
 
-  const sendToCompare = (list: SavedVisageCardRow[]) => {
+  /** Add cards to the compare list; `open`: then go to the Compare page (on this group) */
+  const sendToCompare = (list: SavedVisageCardRow[], open?: { mode?: 'card' | 'ink'; key?: string }) => {
     const res = addToCompare(list.map((c) => ({ source: 'saved' as const, savedId: c.id, stats: rowToStats(c) })));
+    if (open) {
+      navigate('/gallery/compare', { state: { focus: open } });
+      return;
+    }
     const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
     if (res.duplicates) parts.push(`${res.duplicates} already there`);
     if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
@@ -280,7 +285,7 @@ export default function MyVisageCardsPage() {
                 {shown.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => sendToCompare(shown)}
+                    onClick={() => sendToCompare(shown, {})}
                     className="btn-mho-panel flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
                   >
                     <Layers size={12} /> Compare all shown ({shown.length})
@@ -352,7 +357,7 @@ export default function MyVisageCardsPage() {
                     {s.cards.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => sendToCompare(s.cards)}
+                        onClick={() => sendToCompare(s.cards, { mode: 'ink', key: `ink:${s.ink}:${s.points}` })}
                         className="ml-auto font-semibold normal-case tracking-normal text-sky-400 hover:text-sky-300"
                       >
                         Compare these
@@ -369,7 +374,7 @@ export default function MyVisageCardsPage() {
                         builds={builds}
                         inCompare={Boolean(inCompare(c.id))}
                         onToggleCompare={() => toggleCompare(c)}
-                        onOpen={() => navigate('/gallery/check', { state: { loadCard: rowToStats(c) } })}
+                        onOpen={() => navigate('/gallery/check', { state: { loadCard: rowToStats(c), savedId: c.id } })}
                       />
                     ))}
                   </ul>

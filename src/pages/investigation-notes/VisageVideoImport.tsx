@@ -426,7 +426,11 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <p className="text-mh-slate-300">
                 <strong className="text-white">{cards.length}</strong> card{cards.length === 1 ? '' : 's'} found
-                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked
+                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked ·{' '}
+                <span className="inline-flex items-center gap-0.5" data-video-locked-count={cards.filter((c) => c.locked).length}>
+                  <img src="/img/ui/lock.png" alt="" className="h-3 w-3" />
+                  <strong className="text-white">{cards.filter((c) => c.locked).length}</strong> locked in the game
+                </span>
                 {emptyFrames > 0 && <span className="text-mh-slate-500"> · {emptyFrames} pause{emptyFrames === 1 ? '' : 's'} without a card skipped</span>}
               </p>
               {inks.length > 0 && (
@@ -486,7 +490,14 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                           <p className="truncate text-xs font-bold">{v?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card'}</p>
                           <p className="text-[10px] text-mh-slate-400">
                             {c.scan.quality !== COMPARE_QUALITY ? c.scan.quality : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0} slot
-                            {(c.stats?.slots.length ?? 0) === 1 ? '' : 's'}
+                            {(c.stats?.slots.length ?? 0) === 1 ? '' : 's'} ·{' '}
+                            {c.locked === null && lockOverride[c.id] === undefined ? (
+                              <span className="text-amber-300" title="The padlock next to Cost couldn’t be seen: tap the lock to set it">padlock not seen</span>
+                            ) : locked ? (
+                              <span className="font-semibold text-amber-300">{lockOverride[c.id] === undefined ? 'locked in the game' : 'locked'}</span>
+                            ) : (
+                              <span>not locked</span>
+                            )}
                           </p>
                         </div>
                         <button

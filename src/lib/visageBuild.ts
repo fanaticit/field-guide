@@ -397,8 +397,56 @@ export interface VisageBuildRow {
   author?: { username: string | null } | null;
 }
 
-export function getRowBuildExceptions(row: Pick<VisageBuildRow, 'build_exceptions'>): string[] {
-  return Array.isArray(row.build_exceptions) ? row.build_exceptions : [];
+const EXCEPTIONS_COMMENT_RE = /(?:\r?\n\r?\n)?<!--\s*exceptions:(.*?)\s*-->/;
+
+/** Strip any hidden metadata comments (e.g. fallback `<!-- exceptions:... -->`) from a set description. */
+export function stripVisageDescriptionMeta(description: string | null | undefined): string {
+  if (!description) return '';
+  return description.replace(EXCEPTIONS_COMMENT_RE, '').trim();
+}
+
+/** Append fallback `<!-- exceptions:... -->` marker to description when the DB column isn't available yet. */
+export function appendVisageDescriptionExceptions(
+  description: string | null | undefined,
+  exceptions: string[],
+): string | null {
+  const clean = stripVisageDescriptionMeta(description);
+  if (!exceptions || exceptions.length === 0) return clean || null;
+  const marker = `<!-- exceptions:${JSON.stringify(exceptions)} -->`;
+  return clean ? `${clean}\n\n${marker}` : marker;
+}
+
+export function getRowBuildExceptions(
+  row: Pick<VisageBuildRow, 'build_exceptions' | 'description'>,
+): string[] {
+  const raw = row.build_exceptions as unknown;
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw.filter((x): x is string => typeof x === 'string');
+  }
+  if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.filter((x): x is string => typeof x === 'string');
+      }
+    } catch {
+      /* ignore malformed JSON */
+    }
+  }
+  if (row.description) {
+    const match = row.description.match(EXCEPTIONS_COMMENT_RE);
+    if (match?.[1]) {
+      try {
+        const parsed = JSON.parse(match[1]);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((x): x is string => typeof x === 'string');
+        }
+      } catch {
+        /* ignore malformed comment */
+      }
+    }
+  }
+  return [];
 }
 
 const ID_COL: Record<VisageBuildSlot, keyof VisageBuildRow> = {
@@ -448,6 +496,190 @@ export function getLoadoutSignature(loadout: VisageLoadout): string {
     .sort()
     .join('|');
   return `${coreKey}#${secondaryKeys}`;
+}
+
+/**
+ * Combination signature for Community duplicate checks:
+ * Core card + Ink + Points, plus the sorted multiset of support slots' (Ink + Points)
+ * regardless of which specific monsters fill slots 2–5.
+ */
+export function getSetCombinationSignature(loadout: VisageLoadout): string {
+  const coreVisage = loadout.core.visage;
+  const coreKey = `${coreVisage?.id ?? 'none'}:${normalizeInk(loadout.core.ink) ?? 'none'}:${coreVisage?.points ?? 0}`;
+  const supportKeys = ([2, 3, 4, 5] as VisageBuildSlot[])
+    .map((s) => {
+      const v = loadout[s].visage;
+      if (!v) return 'empty:0';
+      return `${normalizeInk(loadout[s].ink ?? v.ink_types?.[0]) ?? 'none'}:${v.points}`;
+    })
+    .sort()
+    .join('|');
+  return `${coreKey}#${supportKeys}`;
+}
+
+/** Canonical string comparing target adventurer, target element, and resolved Base + Resketch target weights. */
+export function canonicalTargetAttributesKey(
+  targetAdventurerId: string | null | undefined,
+  targetElement: string | null | undefined,
+  targetWeights: VisageTargetWeights | null | undefined,
+): string {
+  const resolved = resolveVisageTargetWeights(targetWeights, targetElement);
+  const normWeights = (w: Record<string, number>) =>
+    Object.entries(w)
+      .filter(([, v]) => Number(v) > 0)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}:${Math.round(Number(v))}`)
+      .join(',');
+  return [
+    targetAdventurerId || '',
+    normalizeTargetElement(targetElement) || '',
+    normWeights(resolved.baseWeights),
+    normWeights(resolved.weights),
+  ].join('|');
+}
+
+export type CommunityDuplicateStatus =
+  | 'none'
+  | 'combo_warning'
+  | 'can_update_own'
+  | 'title_taken_other'
+  | 'exact_duplicate';
+
+export interface CommunityDuplicateCheckResult {
+  status: CommunityDuplicateStatus;
+  /** Matching community set (exact duplicate, same-title set to update, or same Ink+Points combo). */
+  match: VisageBuildRow | null;
+  /** Also tracks a same-combination match even if there is no title conflict. */
+  comboMatch: VisageBuildRow | null;
+  /** Human-readable summary of what differs when status === 'can_update_own'. */
+  changedFields: string[];
+}
+
+/**
+ * Evaluate a draft Community share against all existing published Community sets:
+ *  - Same title + same notes + same target attributes (and same loadout/mastery, or owned by another user) → exact_duplicate (BLOCK)
+ *  - Same title (owned by current user) with different notes, target attributes, cards, or Proof of Mastery → can_update_own (ASK TO UPDATE)
+ *  - Same title (owned by another user) with different notes/targets → title_taken_other (WARN/RENAME)
+ *  - Different title, same 5-card Ink + Points combination (even with different support monsters) → combo_warning (WARN, ALLOW)
+ */
+export function checkCommunityShareDuplicate(params: {
+  title: string;
+  description: string;
+  targetAdventurerId: string | null;
+  targetElement: string | null;
+  targetWeights: VisageTargetWeights | null;
+  loadout: VisageLoadout;
+  buildExceptions: string[];
+  communityBuilds: VisageBuildRow[];
+  visagesById: Map<string, DBVisage>;
+  currentUserId?: string | null;
+}): CommunityDuplicateCheckResult {
+  const {
+    title,
+    description,
+    targetAdventurerId,
+    targetElement,
+    targetWeights,
+    loadout,
+    buildExceptions,
+    communityBuilds,
+    visagesById,
+    currentUserId,
+  } = params;
+
+  const normTitle = title.trim().toLowerCase();
+  const normDesc = stripVisageDescriptionMeta(description).trim().toLowerCase();
+  const draftTargetKey = canonicalTargetAttributesKey(targetAdventurerId, targetElement, targetWeights);
+  const draftComboSig = getSetCombinationSignature(loadout);
+  const draftExactSig = getLoadoutSignature(loadout);
+  const draftFilled = getFilledCount(loadout);
+  const draftExceptionsKey = [...buildExceptions].sort().join(',');
+
+  let sameTitleRow: VisageBuildRow | null = null;
+  let comboMatch: VisageBuildRow | null = null;
+
+  for (const row of communityBuilds) {
+    if (!row.is_published) continue;
+    const rowTitle = row.title.trim().toLowerCase();
+    const rowLoadout = rowToLoadout(row, visagesById);
+
+    if (!sameTitleRow && normTitle && rowTitle === normTitle) {
+      sameTitleRow = row;
+    }
+
+    if (
+      !comboMatch &&
+      draftFilled >= 2 &&
+      getFilledCount(rowLoadout) === draftFilled &&
+      getSetCombinationSignature(rowLoadout) === draftComboSig
+    ) {
+      comboMatch = row;
+    }
+  }
+
+  if (sameTitleRow) {
+    const rowDesc = stripVisageDescriptionMeta(sameTitleRow.description).trim().toLowerCase();
+    const rowTargetKey = canonicalTargetAttributesKey(
+      sameTitleRow.target_adventurer_id,
+      sameTitleRow.target_element,
+      sameTitleRow.target_weights,
+    );
+    const rowLoadout = rowToLoadout(sameTitleRow, visagesById);
+    const rowExactSig = getLoadoutSignature(rowLoadout);
+    const rowExceptionsKey = [...getRowBuildExceptions(sameTitleRow)].sort().join(',');
+
+    const sameDesc = rowDesc === normDesc;
+    const sameTargets = rowTargetKey === draftTargetKey;
+    const sameCards = rowExactSig === draftExactSig;
+    const sameExceptions = rowExceptionsKey === draftExceptionsKey;
+    const isOwnCommunitySet = Boolean(currentUserId && sameTitleRow.author_id === currentUserId);
+
+    if (sameDesc && sameTargets && (!isOwnCommunitySet || (sameCards && sameExceptions))) {
+      return {
+        status: 'exact_duplicate',
+        match: sameTitleRow,
+        comboMatch,
+        changedFields: [],
+      };
+    }
+
+    if (isOwnCommunitySet) {
+      const changedFields: string[] = [];
+      if (!sameDesc) changedFields.push('notes');
+      if (!sameTargets) changedFields.push('target attributes');
+      if (!sameCards) changedFields.push('cards');
+      if (!sameExceptions) changedFields.push('Proof of Mastery');
+      return {
+        status: 'can_update_own',
+        match: sameTitleRow,
+        comboMatch,
+        changedFields,
+      };
+    }
+
+    return {
+      status: 'title_taken_other',
+      match: sameTitleRow,
+      comboMatch,
+      changedFields: [],
+    };
+  }
+
+  if (comboMatch) {
+    return {
+      status: 'combo_warning',
+      match: comboMatch,
+      comboMatch,
+      changedFields: [],
+    };
+  }
+
+  return {
+    status: 'none',
+    match: null,
+    comboMatch: null,
+    changedFields: [],
+  };
 }
 
 /**

@@ -69,7 +69,7 @@ import { WEIGHT_PRESETS, elementPresetId, elementFromPresetId, elementWeights } 
 import CompareBar from '../../components/visage/CompareBar';
 import { useCompareStore } from '../../store/visageCompareStore';
 import { sameStats, type CardStats } from '../../lib/visageCompare';
-import { useMyVisageCards, useSaveVisageCards, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import LoginModal from '../../components/auth/LoginModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
@@ -899,13 +899,17 @@ export default function VisageCardChecker() {
     setSimResetSignal((n) => n + 1);
   };
 
-  // A card opened from the Compare page or My Cards (router state: { loadCard })
+  // A card opened from the Compare page or My Cards (router state: { loadCard, savedId? }).
+  // With savedId it's a card from My Cards: Save then offers to update it instead of adding a copy.
   const location = useLocation();
   const navigate = useNavigate();
+  const [editingSaved, setEditingSaved] = useState<{ savedId: string; visageId: string; ink: string } | null>(null);
   useEffect(() => {
-    const st = (location.state as { loadCard?: CardStats } | null)?.loadCard;
+    const state = location.state as { loadCard?: CardStats; savedId?: string } | null;
+    const st = state?.loadCard;
     if (!st || dbVisages.length === 0) return;
     const card = dbVisages.find((v) => v.id === st.visageId);
+    setEditingSaved(card && state?.savedId ? { savedId: state.savedId, visageId: card.id, ink: normInk(st.ink) } : null);
     if (card) {
       setSelectionMode('monster');
       applyScan({
@@ -973,14 +977,50 @@ export default function VisageCardChecker() {
     });
   };
 
-  /** Save this card, as entered, to My Cards (signed in) */
-  const handleSaveToMyCards = async () => {
+  /** The saved card being edited, while the same card and ink are still picked */
+  const editingRow =
+    editingSaved && currentCard?.id === editingSaved.visageId && selectedInk === editingSaved.ink
+      ? myCards.find((r) => r.id === editingSaved.savedId) ?? null
+      : null;
+  const updateCard = useUpdateVisageCard();
+  const updateCompareCopy = useCompareStore((st) => st.updateSavedStats);
+  /** "Update the saved card, or save a new copy?" */
+  const [savePrompt, setSavePrompt] = useState(false);
+
+  /** Put the changes into the saved card instead of adding a copy */
+  const handleUpdateSaved = async () => {
+    setSavePrompt(false);
+    const stats = canSaveToMyCards ? buildCheckerStats() : null;
+    if (!stats || !editingRow) return;
+    if (sameStats(rowToStats(editingRow), stats)) {
+      showToolNote({ text: 'No changes to save: it’s the same as in My Cards', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    try {
+      await updateCard.mutateAsync({
+        id: editingRow.id,
+        patch: { ink_type: stats.ink, level: stats.level, base: stats.base, slots: stats.slots },
+      });
+      updateCompareCopy(editingRow.id, stats);
+      showToolNote({ text: 'Updated in My Cards', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+    } catch (err) {
+      showToolNote({ text: err instanceof Error ? err.message : 'Couldn’t update the card', ok: false });
+    }
+  };
+
+  /** Save this card, as entered, to My Cards (signed in). `asNew`: skip the "update it?" question */
+  const handleSaveToMyCards = async (asNew = false) => {
     if (!user) {
       setLoginOpen(true);
       return;
     }
     const stats = canSaveToMyCards ? buildCheckerStats() : null;
     if (!stats) return;
+    if (editingRow && !asNew) {
+      setSavePrompt(true);
+      return;
+    }
+    setSavePrompt(false);
     if (myCards.some((row) => sameStats(rowToStats(row), stats))) {
       showToolNote({ text: 'Already in My Cards with these rolls', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
       return;
@@ -1015,6 +1055,8 @@ export default function VisageCardChecker() {
   };
 
   const handleClearAll = () => {
+    setEditingSaved(null);
+    setSavePrompt(false);
     clearCheckerCookie();
     setBaseRolls(EMPTY_BASE_ROLLS());
     setResketchSlots(EMPTY_SLOTS());
@@ -1278,10 +1320,12 @@ export default function VisageCardChecker() {
           : cardQuality !== 'Superior'
             ? 'Only Superior cards are saved'
             : baseComplete
-              ? 'Save this card, as entered, to My Cards'
+              ? editingRow
+                ? 'Save your changes to this card in My Cards'
+                : 'Save this card, as entered, to My Cards'
               : 'Pick both base effects and their tiers first',
         onClick: () => void handleSaveToMyCards(),
-        disabled: saveCards.isPending || (Boolean(user) && !canSaveToMyCards),
+        disabled: saveCards.isPending || updateCard.isPending || (Boolean(user) && !canSaveToMyCards),
       },
     ];
     return (
@@ -1303,7 +1347,38 @@ export default function VisageCardChecker() {
             {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
           </button>
         ))}
-        {toolNote && (
+        {savePrompt && editingRow && (
+          <div
+            role="dialog"
+            aria-label="Update the saved card?"
+            data-checker-save-prompt=""
+            className="absolute right-0 top-full z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-2.5 text-[11px] text-mh-slate-200 shadow-2xl"
+          >
+            <p>
+              This card came from <strong className="text-white">My Cards</strong>. Update it with your changes, or save a new copy?
+            </p>
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <button type="button" onClick={() => setSavePrompt(false)} className="px-1.5 font-semibold text-mh-slate-400 hover:text-white">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSaveToMyCards(true)}
+                className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 font-bold text-mh-slate-200 hover:bg-white/10"
+              >
+                Save as new
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleUpdateSaved()}
+                className="rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2 py-1 font-bold text-black hover:brightness-110"
+              >
+                Update card
+              </button>
+            </div>
+          </div>
+        )}
+        {toolNote && !savePrompt && (
           <p
             role="status"
             data-checker-note=""
@@ -1630,6 +1705,27 @@ export default function VisageCardChecker() {
               </span>
             </h2>
 
+
+            {/* Editing a card from My Cards (Save asks to update it) */}
+            {editingRow && (
+              <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-100" data-checker-editing="">
+                <img src="/img/ui/Visage%20Icon.png" alt="" className="h-4 w-4 object-contain" />
+                <span className="flex-1">
+                  Editing your saved copy from <strong>My Cards</strong>. Save updates it.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSaved(null);
+                    setSavePrompt(false);
+                  }}
+                  className="shrink-0 font-semibold text-amber-300 hover:text-white"
+                  title="Saving will add a new copy instead"
+                >
+                  Stop editing
+                </button>
+              </div>
+            )}
 
             {/* Selection order: Monster → Ink or Ink → Monster */}
             <SelectionModeToggle value={selectionMode} onChange={setSelectionMode} showText={showDetails} />

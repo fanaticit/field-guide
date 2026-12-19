@@ -51,6 +51,7 @@ import {
   getFilledCount,
   resolveVisageTargetWeights,
   slotLabel,
+  type VisageBuildSlot,
   type VisageLoadout,
   type VisageMatchedCardIds,
   type VisageTargetWeights,
@@ -103,9 +104,11 @@ interface Props {
   targetElement: string | null;
   targetWeights: VisageTargetWeights | null;
   assignedCardIds: VisageMatchedCardIds;
-  onApplyMatched: (nextLoadout: VisageLoadout, matchedCardIds: VisageMatchedCardIds) => void;
+  onApplyMatched: (matchedCardIds: VisageMatchedCardIds) => void;
+  /** Unlink a single slot's assigned My Card (without touching the blueprint) */
+  onUnlinkSlot?: (slot: VisageBuildSlot) => void;
   /** Optional one-click save when editing an owned personal set */
-  onSaveAssigned?: (nextLoadout: VisageLoadout, matchedCardIds: VisageMatchedCardIds) => Promise<void>;
+  onSaveAssigned?: (matchedCardIds: VisageMatchedCardIds) => Promise<void>;
   onClearAssigned: () => void;
   isSaving?: boolean;
   isDirty?: boolean;
@@ -128,6 +131,7 @@ export default function VisageAutoMatchPanel({
   targetWeights,
   assignedCardIds,
   onApplyMatched,
+  onUnlinkSlot,
   onSaveAssigned,
   onClearAssigned,
   isSaving = false,
@@ -142,10 +146,7 @@ export default function VisageAutoMatchPanel({
   const [filterPrefs, setFilterPrefs] = useState<MatchFilterPrefs>(() =>
     typeof window === 'undefined' ? { exactPoints: false, lockedOnly: false } : loadFilterPrefs(),
   );
-  const [undoSnapshot, setUndoSnapshot] = useState<{
-    loadout: VisageLoadout;
-    matchedCardIds: VisageMatchedCardIds;
-  } | null>(null);
+  const [undoSnapshot, setUndoSnapshot] = useState<VisageMatchedCardIds | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -289,16 +290,7 @@ export default function VisageAutoMatchPanel({
     return ids;
   };
 
-  const snapshotCurrent = () => ({
-    loadout: {
-      core: { ...loadout.core },
-      2: { ...loadout[2] },
-      3: { ...loadout[3] },
-      4: { ...loadout[4] },
-      5: { ...loadout[5] },
-    },
-    matchedCardIds: { ...assignedCardIds },
-  });
+  const snapshotCurrent = (): VisageMatchedCardIds => ({ ...assignedCardIds });
 
   /** Match My Cards (initial match) OR Re-Match (clears current selection & searches My Cards for a better match). */
   const handleMatchOrRematch = () => {
@@ -306,23 +298,19 @@ export default function VisageAutoMatchPanel({
     const isRematch = assignedCount > 0;
     const nextIds = extractMatchedIds(bestMatch);
     const sameSelection = VISAGE_BUILD_SLOTS.every(
-      (s) =>
-        bestMatch.resultingLoadout[s].visage?.id === loadout[s].visage?.id &&
-        bestMatch.resultingLoadout[s].ink === loadout[s].ink &&
-        (nextIds[s] ?? null) === (assignedCardIds[s] ?? null),
+      (s) => (nextIds[s] ?? null) === (assignedCardIds[s] ?? null),
     );
 
     setUndoSnapshot(snapshotCurrent());
     if (isRematch) {
-      onClearAssigned();
-      onApplyMatched(bestMatch.resultingLoadout, nextIds);
+      onApplyMatched(nextIds);
       setStatusMessage(
         sameSelection
           ? 'Re-checked My Cards — your assigned cards are already the strongest match!'
           : `Re-matched! Updated to your best ${bestMatch.matchedCount}/${bestMatch.requiredCount} cards from My Cards.`,
       );
     } else {
-      onApplyMatched(bestMatch.resultingLoadout, nextIds);
+      onApplyMatched(nextIds);
       setStatusMessage(
         bestMatch.missingSlots.length === 0
           ? `Matched & assigned ${bestMatch.matchedCount}/${bestMatch.requiredCount} cards from My Cards! Click Save to keep them.`
@@ -340,14 +328,14 @@ export default function VisageAutoMatchPanel({
 
   const handleUndo = () => {
     if (!undoSnapshot) return;
-    onApplyMatched(undoSnapshot.loadout, undoSnapshot.matchedCardIds);
+    onApplyMatched(undoSnapshot);
     setUndoSnapshot(null);
     setStatusMessage(null);
   };
 
   const handleSaveCurrent = async () => {
     if (!onSaveAssigned || !displayedResult) return;
-    await onSaveAssigned(loadout, assignedCardIds);
+    await onSaveAssigned(assignedCardIds);
     setStatusMessage('Saved matched My Cards to your Visage Set!');
   };
 
@@ -579,7 +567,7 @@ export default function VisageAutoMatchPanel({
 
               <div className="space-y-1.5">
                 {displayedResult.slots
-                  .filter((s) => s.blueprintVisage !== null)
+                  .filter((s) => s.blueprintVisage !== null || s.matched !== null)
                   .map((item) => {
                     const ink = item.matched?.ink ?? item.blueprintInk ?? 'flames';
                     const inkCfg = getInkConfig(ink);
@@ -693,27 +681,56 @@ export default function VisageAutoMatchPanel({
                                 </span>
                               )}
                             </div>
-                            <span
-                              className={cn(
-                                'inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-bold border shrink-0',
-                                inkCfg.bg,
-                                inkCfg.border,
-                                inkCfg.text,
+                            <div className="flex items-center gap-1 shrink-0">
+                              <span
+                                className={cn(
+                                  'inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-bold border shrink-0',
+                                  inkCfg.bg,
+                                  inkCfg.border,
+                                  inkCfg.text,
+                                )}
+                              >
+                                <InkIconComponent iconName={inkCfg.iconName} size={10} />
+                                {inkCfg.shortName}
+                              </span>
+                              {!isCommunityView && assignedCardIds[item.slot] && onUnlinkSlot && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUndoSnapshot(snapshotCurrent());
+                                    onUnlinkSlot(item.slot);
+                                  }}
+                                  title={`Unlink ${m.visage.name} from ${slotLabel(item.slot)}`}
+                                  aria-label={`Unlink ${slotLabel(item.slot)}`}
+                                  className="p-0.5 rounded text-mh-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
+                                >
+                                  <X size={12} />
+                                </button>
                               )}
-                            >
-                              <InkIconComponent iconName={inkCfg.iconName} size={10} />
-                              {inkCfg.shortName}
-                            </span>
+                            </div>
                           </div>
 
-                          {item.swapped && item.blueprintVisage && (
+                          {(item.inkMismatch || item.pointsMismatch) && item.blueprintVisage ? (
+                            <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300 flex-wrap">
+                              <AlertTriangle size={10} className="shrink-0" />
+                              <span>
+                                Placeholder for {item.blueprintVisage.name} ({item.blueprintPoints}pt{' '}
+                                {getInkConfig(item.blueprintInk).shortName})
+                              </span>
+                            </div>
+                          ) : item.swapped && item.blueprintVisage ? (
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300">
                               <ArrowRightLeft size={10} />
                               <span>
                                 Replaces {item.blueprintVisage.name} ({item.blueprintPoints}pt) for better stats
                               </span>
                             </div>
-                          )}
+                          ) : !item.blueprintVisage ? (
+                            <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300">
+                              <AlertTriangle size={10} className="shrink-0" />
+                              <span>Manual placeholder from My Cards</span>
+                            </div>
+                          ) : null}
 
                           {m.row.notes && (
                             <p className="text-[10px] italic text-mh-slate-400 truncate" title={m.row.notes}>

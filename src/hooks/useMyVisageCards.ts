@@ -120,7 +120,7 @@ export function useUpdateVisageCard() {
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<Pick<SavedVisageCardRow, 'is_locked' | 'notes' | 'build_id'>> }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: Partial<Pick<SavedVisageCardRow, 'is_locked' | 'notes' | 'build_id' | 'ink_type' | 'level' | 'base' | 'slots'>> }) => {
       const { error } = await supabase.from('user_visage_cards').update(patch).eq('id', id);
       if (error) throw error;
     },

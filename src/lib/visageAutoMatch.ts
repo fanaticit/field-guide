@@ -93,8 +93,12 @@ export interface MatchedSlotResult {
   matched: EvaluatedSavedCard | null;
   /** True when the blueprint had a card here, but no qualifying card exists in My Cards. */
   missing: boolean;
-  /** True when a support slot was fulfilled by a different monster than the blueprint placeholder. */
+  /** True when a slot was fulfilled by a different monster than the blueprint card. */
   swapped: boolean;
+  /** True when a manually assigned placeholder card has a different Ink than the blueprint slot. */
+  inkMismatch?: boolean;
+  /** True when a manually assigned placeholder card has a different point cost than the blueprint slot. */
+  pointsMismatch?: boolean;
   /** Human-readable explanation when missing or swapped. */
   note: string | null;
 }
@@ -894,6 +898,13 @@ export function summarizeAssignedCards(params: {
 
   const slots: MatchedSlotResult[] = [];
   const matchedCards: EvaluatedSavedCard[] = [];
+  const effectiveLoadout: VisageLoadout = {
+    core: { ...loadout.core },
+    2: { ...loadout[2] },
+    3: { ...loadout[3] },
+    4: { ...loadout[4] },
+    5: { ...loadout[5] },
+  };
   let requiredCount = 0;
 
   for (const slot of VISAGE_BUILD_SLOTS) {
@@ -902,24 +913,53 @@ export function summarizeAssignedCards(params: {
     const bpInk = bpVisage ? normalizeInk(bp.ink ?? bpVisage.ink_types?.[0]) : null;
     const bpPoints = bpVisage?.points ?? 0;
 
+    const assignedId = assignedCardIds[slot];
+    const row = assignedId ? myCardsById.get(assignedId) : undefined;
+    const assignedVisage = row ? visagesById.get(row.visage_id) : undefined;
+
     if (!bpVisage || !bpInk) {
-      slots.push({
-        slot,
-        blueprintVisage: null,
-        blueprintInk: null,
-        blueprintPoints: 0,
-        matched: null,
-        missing: false,
-        swapped: false,
-        note: null,
-      });
+      if (row && assignedVisage) {
+        const evaluated = evaluateSavedCard(row, assignedVisage, {
+          calc,
+          resketch,
+          shares,
+          baseShares: effectiveBaseShares,
+          wearerElement,
+          statMax,
+          percentEffects,
+          topShare,
+          topBaseShare,
+        });
+        matchedCards.push(evaluated);
+        effectiveLoadout[slot] = { visage: assignedVisage, ink: evaluated.ink };
+        slots.push({
+          slot,
+          blueprintVisage: null,
+          blueprintInk: null,
+          blueprintPoints: 0,
+          matched: evaluated,
+          missing: false,
+          swapped: true,
+          inkMismatch: false,
+          pointsMismatch: false,
+          note: 'Manual placeholder from My Cards',
+        });
+      } else {
+        slots.push({
+          slot,
+          blueprintVisage: null,
+          blueprintInk: null,
+          blueprintPoints: 0,
+          matched: null,
+          missing: false,
+          swapped: false,
+          note: null,
+        });
+      }
       continue;
     }
 
     requiredCount += 1;
-    const assignedId = assignedCardIds[slot];
-    const row = assignedId ? myCardsById.get(assignedId) : undefined;
-    const assignedVisage = row ? visagesById.get(row.visage_id) : undefined;
 
     if (row && assignedVisage) {
       const evaluated = evaluateSavedCard(row, assignedVisage, {
@@ -934,6 +974,10 @@ export function summarizeAssignedCards(params: {
         topBaseShare,
       });
       matchedCards.push(evaluated);
+      effectiveLoadout[slot] = { visage: assignedVisage, ink: evaluated.ink };
+      const swapped = assignedVisage.id !== bpVisage.id;
+      const inkMismatch = evaluated.ink !== bpInk;
+      const pointsMismatch = assignedVisage.points !== bpPoints;
       slots.push({
         slot,
         blueprintVisage: bpVisage,
@@ -941,8 +985,15 @@ export function summarizeAssignedCards(params: {
         blueprintPoints: bpPoints,
         matched: evaluated,
         missing: false,
-        swapped: false,
-        note: 'Assigned from My Cards',
+        swapped,
+        inkMismatch,
+        pointsMismatch,
+        note:
+          inkMismatch || pointsMismatch
+            ? `Placeholder for ${bpVisage.name} (${bpPoints}pt)`
+            : swapped
+              ? `Replaces ${bpVisage.name} (${bpPoints}pt)`
+              : 'Assigned from My Cards',
       });
     } else {
       slots.push({
@@ -961,7 +1012,7 @@ export function summarizeAssignedCards(params: {
     }
   }
 
-  const activeBonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
+  const activeBonuses = getActiveSetBonuses(effectiveLoadout, sets, { hasHuntingMaster });
   const totalAttributes = aggregateSetAttributes({
     matchedCards,
     activeBonuses,
@@ -970,17 +1021,18 @@ export function summarizeAssignedCards(params: {
   });
 
   const coreSlot = slots[0];
+  const effectiveCore = effectiveLoadout.core.visage;
   return {
     requiredCount,
     matchedCount: matchedCards.length,
     slots,
     missingSlots: slots.filter((s) => s.missing),
-    resultingLoadout: loadout,
-    totalPoints: getTotalPoints(loadout),
+    resultingLoadout: effectiveLoadout,
+    totalPoints: getTotalPoints(effectiveLoadout),
     totalMatchScore: matchedCards.reduce((sum, c) => sum + c.matchScore, 0),
     totalPower: matchedCards.reduce((sum, c) => sum + c.power, 0),
-    coreEffect: loadout.core.visage?.core_effect ?? null,
-    coreCardName: loadout.core.visage?.name ?? null,
+    coreEffect: effectiveCore?.core_effect ?? loadout.core.visage?.core_effect ?? null,
+    coreCardName: effectiveCore?.name ?? loadout.core.visage?.name ?? null,
     coreOwned: Boolean(coreSlot?.matched),
     activeBonuses,
     totalAttributes,

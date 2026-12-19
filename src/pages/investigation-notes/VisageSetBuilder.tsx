@@ -45,14 +45,15 @@ import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import VisageBuilderPanel from '../../components/visage-builder/VisageBuilderPanel';
 import DuplicateBuildModal from '../../components/visage-builder/DuplicateBuildModal';
 import MissingCardsChallengeModal from '../../components/visage-builder/MissingCardsChallengeModal';
-import ShareVisageSetModal from '../../components/visage-builder/ShareVisageSetModal';
+import ShareVisageSetModal, { type ShareVisageSetPayload } from '../../components/visage-builder/ShareVisageSetModal';
 import DeleteVisageSetModal from '../../components/visage-builder/DeleteVisageSetModal';
+import AssignMyCardSlotModal from '../../components/visage-builder/AssignMyCardSlotModal';
 import VisageTargetPicker from '../../components/visage-builder/VisageTargetPicker';
 import VisageTargetAttributesButton from '../../components/visage-builder/VisageTargetAttributesButton';
 import VisageInkSummaryIcon from '../../components/visage-builder/VisageInkSummaryIcon';
 import VisageAutoMatchPanel from '../../components/visage-builder/VisageAutoMatchPanel';
 import VisageIcon from '../../components/visage/VisageIcon';
-import { useMyVisageCards } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, type SavedVisageCardRow } from '../../hooks/useMyVisageCards';
 import { FLOATING_BAR_CLASS, useStickyFriendlyRoot } from '../../features/armour-lab/ui';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
@@ -78,16 +79,18 @@ import {
   getBuildability,
   getActiveSetBonuses,
   getFilledCount,
+  getRowBuildExceptions,
   getTotalPoints,
   countAssignedMyCards,
   normalizeInk,
   normalizeMatchedCardIds,
   slotLabel,
+  stripVisageDescriptionMeta,
   type MissingCard,
   type VisageBuildRow,
+  type VisageBuildSlot,
   type VisageLoadout,
   type VisageMatchedCardIds,
-  type VisageTargetWeights,
 } from '../../lib/visageBuild';
 import { useVisageChallengeActions } from './useVisageChallengeActions';
 import { useChallengeProjects, useCreateProject, useAddChallengesToProject, projectErrorMessage } from '../../hooks/useChallengeProjects';
@@ -231,6 +234,11 @@ export default function VisageSetBuilder() {
   const [shareError, setShareError] = useState<string | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [assignSlotModal, setAssignSlotModal] = useState<{
+    card: DBVisage;
+    ink: string;
+    copies: SavedVisageCardRow[];
+  } | null>(null);
 
   const saveBuild = useSaveVisageBuild();
   const deleteBuild = useDeleteVisageBuild();
@@ -245,6 +253,7 @@ export default function VisageSetBuilder() {
   const [isUpvoteAnimating, setIsUpvoteAnimating] = useState(false);
 
   const visagesById = useMemo(() => new Map(dbVisages.map((v) => [v.id, v])), [dbVisages]);
+  const myCardsById = useMemo(() => new Map(myCards.map((c) => [c.id, c])), [myCards]);
   const totalPoints = getTotalPoints(loadout);
   const filled = Object.values(loadout).some((e) => e.visage);
   const isOwner = !builder.buildId || builder.authorId === user?.id;
@@ -259,10 +268,6 @@ export default function VisageSetBuilder() {
     if (!builder.buildId || isCommunityView) return 0;
     return communityBuilds.filter((b) => b.source_build_id === builder.buildId).length;
   }, [builder.buildId, isCommunityView, communityBuilds]);
-  const existingCommunityMatch = useMemo(() => {
-    if (!shareModalOpen) return null;
-    return findDuplicateBuild(loadout, communityBuilds, visagesById);
-  }, [shareModalOpen, loadout, communityBuilds, visagesById]);
   const voteDisabledReason: string | null = useMemo(() => {
     if (!user) return 'Sign in to upvote';
     if (!builder.isPublished) return 'Only published sets can be upvoted';
@@ -298,14 +303,14 @@ export default function VisageSetBuilder() {
       buildId: loadedBuild.id,
       authorId: loadedBuild.author_id,
       title: loadedBuild.title,
-      description: loadedBuild.description ?? '',
+      description: stripVisageDescriptionMeta(loadedBuild.description),
       isPublished: loadedBuild.is_published,
       targetAdventurerId: loadedBuild.target_adventurer_id ?? null,
       targetElement: loadedBuild.target_element ?? null,
       targetWeights: loadedBuild.target_weights ?? null,
       matchedCardIds: loadedMatched,
       loadout: rowToLoadout(loadedBuild, visagesById),
-      buildExceptions: Array.isArray(loadedBuild.build_exceptions) ? loadedBuild.build_exceptions : [],
+      buildExceptions: getRowBuildExceptions(loadedBuild),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedBuild, visagesById]);
@@ -355,11 +360,37 @@ export default function VisageSetBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, myCardsFetched, myCards, isCommunityView, isOwner, builder.buildId, builder.matchedCardIds]);
 
-  const buildCountFor = (cardId: string, ink: string) =>
-    VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage?.id === cardId && loadout[s].ink === ink).length;
+  const getOwnedCopiesForCardInk = useCallback(
+    (cardId: string, ink: string): SavedVisageCardRow[] => {
+      const normInk = normalizeInk(ink);
+      if (!normInk) return [];
+      return myCards
+        .filter((c) => c.visage_id === cardId && normalizeInk(c.ink_type) === normInk)
+        .sort((a, b) => b.level - a.level);
+    },
+    [myCards],
+  );
+
+  const buildCountFor = (cardId: string, ink: string) => {
+    const normInk = normalizeInk(ink);
+    if (autoMatchOpen) {
+      return VISAGE_BUILD_SLOTS.filter((s) => {
+        const assignedId = builder.matchedCardIds[s];
+        if (!assignedId) return false;
+        const row = myCardsById.get(assignedId);
+        return Boolean(row && row.visage_id === cardId && normalizeInk(row.ink_type) === normInk);
+      }).length;
+    }
+    return VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage?.id === cardId && loadout[s].ink === ink).length;
+  };
 
   const getBuildBlock = (card: DBVisage, ink: string): string | null => {
     if (card.status === 'not_in_game' || card.is_spoiler) return 'Not available for builds (unreleased item)';
+    if (autoMatchOpen) {
+      if (!user) return 'Sign in to assign cards from My Cards';
+      if (getOwnedCopiesForCardInk(card.id, ink).length === 0) return 'Not saved in My Cards';
+      return null;
+    }
     if (sourceMode === 'mine' && !ownsCardInk(collectionMap, card.id, ink)) return 'Not saved in My Cards';
     const slot = firstEmptySlot(loadout);
     if (!slot) return 'All slots are full';
@@ -367,7 +398,75 @@ export default function VisageSetBuilder() {
     return null;
   };
 
+  const handleAssignMyCardToSlot = (slot: VisageBuildSlot, cardRowId: string) => {
+    const nextMatched: VisageMatchedCardIds = { ...builder.matchedCardIds };
+    // Avoid assigning the exact same physical My Cards copy to two slots at once
+    for (const s of VISAGE_BUILD_SLOTS) {
+      if (nextMatched[s] === cardRowId && s !== slot) {
+        delete nextMatched[s];
+      }
+    }
+    nextMatched[slot] = cardRowId;
+    builder.setMatchedCardIds(nextMatched);
+    setStaleCardsBanner(null);
+    const assignedName = assignSlotModal?.card.name || 'Card';
+    setAssignSlotModal(null);
+    triggerFeedback(`Assigned ${assignedName} from My Cards to ${slotLabel(slot)}. Save to keep it!`);
+  };
+
   const handleBuildCardClick = (card: DBVisage, ink: string) => {
+    if (autoMatchOpen) {
+      if (!user) {
+        setLoginModalOpen(true);
+        return;
+      }
+      const normInk = normalizeInk(ink) ?? ink;
+      const copies = getOwnedCopiesForCardInk(card.id, normInk);
+      if (copies.length === 0) {
+        setNotice(`${card.name} (${getInkConfig(normInk).shortName}) is not in your My Cards yet.`);
+        return;
+      }
+
+      // If the user owns 1 copy and there is a direct unassigned matching slot, place it straight into that slot
+      if (copies.length === 1) {
+        const singleCopy = copies[0];
+        const alreadyAssignedSlot = VISAGE_BUILD_SLOTS.find((s) => builder.matchedCardIds[s] === singleCopy.id);
+        if (!alreadyAssignedSlot) {
+          const coreMatches =
+            loadout.core.visage?.id === card.id &&
+            normalizeInk(loadout.core.ink ?? loadout.core.visage.ink_types?.[0]) === normInk &&
+            !builder.matchedCardIds.core;
+          if (coreMatches) {
+            builder.setMatchedCardIds({ ...builder.matchedCardIds, core: singleCopy.id });
+            setStaleCardsBanner(null);
+            setNotice(null);
+            triggerFeedback(`Assigned ${card.name} from My Cards to Core. Save to keep it!`);
+            return;
+          }
+
+          const matchingOpenSupport = ([2, 3, 4, 5] as const).find((s) => {
+            const bp = loadout[s];
+            if (!bp.visage || builder.matchedCardIds[s]) return false;
+            const bpInk = normalizeInk(bp.ink ?? bp.visage.ink_types?.[0]);
+            return bpInk === normInk && bp.visage.points === card.points;
+          });
+          if (matchingOpenSupport) {
+            builder.setMatchedCardIds({ ...builder.matchedCardIds, [matchingOpenSupport]: singleCopy.id });
+            setStaleCardsBanner(null);
+            setNotice(null);
+            triggerFeedback(`Assigned ${card.name} from My Cards to ${slotLabel(matchingOpenSupport)}. Save to keep it!`);
+            return;
+          }
+        }
+      }
+
+      // Otherwise (different Ink or points, all matching slots already filled, or multiple copies in My Cards),
+      // ask the user which slot they want to place this My Cards card into as a placeholder!
+      setAssignSlotModal({ card, ink: normInk, copies });
+      setNotice(null);
+      return;
+    }
+
     if (buildCountFor(card.id, ink) > 0) {
       builder.removeCard(card.id, ink);
       setNotice(null);
@@ -617,6 +716,10 @@ export default function VisageSetBuilder() {
       triggerFeedback('Equip at least one visage card before sharing');
       return;
     }
+    if (!isSavedBuild || builder.dirty) {
+      triggerFeedback('Please save your changes before sharing to the community');
+      return;
+    }
     if (!builder.title.trim()) {
       triggerFeedback('Please enter a title before sharing to the community');
       titleInputRef.current?.focus();
@@ -626,11 +729,8 @@ export default function VisageSetBuilder() {
     setShareModalOpen(true);
   };
 
-  const handleApplyAndSaveAutoMatch = async (
-    nextLoadout: VisageLoadout,
-    matchedIds: VisageMatchedCardIds,
-  ) => {
-    builder.applyMatchedLoadout(nextLoadout, matchedIds);
+  const handleApplyAndSaveAutoMatch = async (matchedIds: VisageMatchedCardIds) => {
+    builder.setMatchedCardIds(matchedIds);
     setStaleCardsBanner(null);
     if (!user) {
       setLoginModalOpen(true);
@@ -654,7 +754,7 @@ export default function VisageSetBuilder() {
         targetElement: builder.targetElement,
         targetWeights: builder.targetWeights,
         matchedCardIds: matchedIds,
-        loadout: nextLoadout,
+        loadout,
         buildExceptions: builder.buildExceptions,
       });
       builder.load({
@@ -667,7 +767,7 @@ export default function VisageSetBuilder() {
         targetElement: builder.targetElement,
         targetWeights: builder.targetWeights,
         matchedCardIds: matchedIds,
-        loadout: nextLoadout,
+        loadout,
         buildExceptions: builder.buildExceptions,
       });
       const next = new URLSearchParams(searchParams);
@@ -689,41 +789,18 @@ export default function VisageSetBuilder() {
     targetAdventurerId,
     targetElement,
     targetWeights,
-  }: {
-    title: string;
-    description: string;
-    targetAdventurerId: string | null;
-    targetElement: string | null;
-    targetWeights: VisageTargetWeights | null;
-  }) => {
+    updateCommunityId,
+    removeFromPersonal,
+  }: ShareVisageSetPayload) => {
     if (!user) return;
     setShareError(null);
     try {
-      // Ensure the user's personal set is saved first so it stays separate and up to date
-      let personalId = !isCommunityView && isOwner ? builder.buildId : null;
-      if (!personalId || builder.dirty) {
-        personalId = await saveBuild.mutateAsync({
-          id: personalId,
-          authorId: user.id,
-          title: builder.title.trim() || title.trim(),
-          description: builder.description.trim(),
-          isPublished: false,
-          targetAdventurerId: builder.targetAdventurerId,
-          targetElement: builder.targetElement,
-          targetWeights: builder.targetWeights,
-          matchedCardIds: builder.matchedCardIds,
-          loadout,
-          buildExceptions: builder.buildExceptions,
-        });
-        builder.markSaved(personalId, user.id);
-        const next = new URLSearchParams(searchParams);
-        next.set('build', personalId);
-        setSearchParams(next, { replace: true });
-      }
+      const personalId = !isCommunityView && isOwner ? builder.buildId : null;
 
-      await shareBuildToCommunity.mutateAsync({
+      const publishedId = await shareBuildToCommunity.mutateAsync({
         authorId: user.id,
-        sourceBuildId: personalId,
+        sourceBuildId: removeFromPersonal ? null : personalId,
+        updateBuildId: updateCommunityId,
         title,
         description,
         targetAdventurerId,
@@ -732,8 +809,26 @@ export default function VisageSetBuilder() {
         loadout,
         buildExceptions: builder.buildExceptions,
       });
+
+      if (removeFromPersonal && personalId) {
+        await deleteBuild.mutateAsync(personalId);
+        setShareModalOpen(false);
+        builder.reset();
+        navigate(`/gallery/set?build=${publishedId}`, { replace: true });
+        triggerFeedback(
+          updateCommunityId
+            ? 'Updated Community set and removed your personal copy!'
+            : 'Shared to Community and removed from My Sets!',
+        );
+        return;
+      }
+
       setShareModalOpen(false);
-      triggerFeedback('Shared a separate copy to Community! Your personal set remains private.');
+      triggerFeedback(
+        updateCommunityId
+          ? 'Updated your existing Community Visage Set!'
+          : 'Shared a separate copy to Community! Your personal set remains private.',
+      );
     } catch (err: any) {
       setShareError(err?.message || 'Failed to share set to community');
     }
@@ -1065,14 +1160,20 @@ export default function VisageSetBuilder() {
             <span className="sm:hidden">Planner</span>
           </button>
 
-          {/* Share Copy to Community (when editing a personal set) */}
+          {/* Share Copy to Community (when editing a personal set — disabled while unsaved changes exist) */}
           {!isCommunityView && (
             <button
               type="button"
               onClick={handleOpenShareModal}
-              disabled={!filled || isSaving || shareBuildToCommunity.isPending}
+              disabled={!filled || isSaving || shareBuildToCommunity.isPending || builder.dirty || !isSavedBuild}
               className="whitespace-nowrap text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-lg font-bold transition-all bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              title="Publish a separate copy of this set to the Community Collection"
+              title={
+                !isSavedBuild
+                  ? 'Save your set to My Sets first before sharing to the community'
+                  : builder.dirty
+                    ? 'Save your changes first before sharing to the community'
+                    : 'Publish a separate copy of this set to the Community Collection'
+              }
             >
               <Share2 size={14} className="text-sky-300" />
               <span className="hidden sm:inline">Share to Community</span>
@@ -1503,10 +1604,16 @@ export default function VisageSetBuilder() {
             targetElement={builder.targetElement}
             targetWeights={builder.targetWeights}
             assignedCardIds={builder.matchedCardIds}
-            onApplyMatched={(nextLoadout, matchedIds) => {
-              builder.applyMatchedLoadout(nextLoadout, matchedIds);
+            onApplyMatched={(matchedIds) => {
+              builder.setMatchedCardIds(matchedIds);
               setStaleCardsBanner(null);
               triggerFeedback('Matched best cards from My Cards to your set!');
+            }}
+            onUnlinkSlot={(slot) => {
+              const next = { ...builder.matchedCardIds };
+              delete next[slot];
+              builder.setMatchedCardIds(next);
+              triggerFeedback(`Unlinked ${slotLabel(slot)} from My Cards.`);
             }}
             onSaveAssigned={!isCommunityView && isOwner ? handleApplyAndSaveAutoMatch : undefined}
             onClearAssigned={() => {
@@ -2163,12 +2270,30 @@ export default function VisageSetBuilder() {
         initialTargetElement={builder.targetElement}
         initialTargetWeights={builder.targetWeights}
         loadout={loadout}
-        existingCommunityMatch={existingCommunityMatch}
+        buildExceptions={builder.buildExceptions}
+        communityBuilds={communityBuilds}
+        visagesById={visagesById}
+        currentUserId={user?.id ?? null}
         alreadySharedCount={sharedCopiesCount}
-        sharing={shareBuildToCommunity.isPending || isSaving}
+        canRemovePersonal={!isCommunityView && Boolean(builder.buildId) && isOwner}
+        sharing={shareBuildToCommunity.isPending || deleteBuild.isPending || isSaving}
         error={shareError}
         onClose={() => setShareModalOpen(false)}
         onConfirm={handleConfirmShareToCommunity}
+      />
+
+      {/* ── Assign My Cards Card to Slot Modal (Match Mode) ── */}
+      <AssignMyCardSlotModal
+        open={Boolean(assignSlotModal)}
+        card={assignSlotModal?.card ?? null}
+        ink={assignSlotModal?.ink ?? null}
+        copies={assignSlotModal?.copies ?? []}
+        loadout={loadout}
+        assignedCardIds={builder.matchedCardIds}
+        myCardsById={myCardsById}
+        visagesById={visagesById}
+        onAssign={handleAssignMyCardToSlot}
+        onClose={() => setAssignSlotModal(null)}
       />
 
       {/* ── Delete Set Confirmation Modal ── */}

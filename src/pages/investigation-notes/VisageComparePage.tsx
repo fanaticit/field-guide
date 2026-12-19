@@ -9,7 +9,7 @@
 // stats. Tick cards to save them to My Cards (signed in) or remove them.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { AlertTriangle, ArrowLeft, Check, Crown, ExternalLink, Layers, Loader2, Save, ScanLine, Sparkles, Trash2, X } from 'lucide-react';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
 import { useVisageCalculatorEngine } from '../../hooks/useVisageCalculatorData';
@@ -25,7 +25,7 @@ import VisageScanModal from './VisageScanModal';
 import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
-import { useMyVisageCards, useSaveVisageCards, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import {
   analyseCompareCard,
   buildGroups,
@@ -61,6 +61,8 @@ export default function VisageComparePage() {
 
   const { data: myCards = [] } = useMyVisageCards();
   const saveCards = useSaveVisageCards();
+  const updateCard = useUpdateVisageCard();
+  const myCardsById = useMemo(() => new Map(myCards.map((r) => [r.id, r])), [myCards]);
 
   useEffect(() => adoptOldScanList(visages), [visages]);
 
@@ -80,6 +82,17 @@ export default function VisageComparePage() {
   }, [mode]);
 
   const [activeKey, setActiveKey] = useState<string | null>(null);
+
+  // Opened from My Cards on a group (router state: { focus: { mode, key } })
+  const location = useLocation();
+  useEffect(() => {
+    const focus = (location.state as { focus?: { mode?: CompareMode; key?: string } } | null)?.focus;
+    if (!focus) return;
+    if (focus.mode) setMode(focus.mode);
+    if (focus.key) setActiveKey(focus.key);
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -138,7 +151,7 @@ export default function VisageComparePage() {
 
   const openInChecker = (e: CompareEntry) => {
     if (!e.stats) return;
-    navigate('/gallery/check', { state: { loadCard: e.stats } });
+    navigate('/gallery/check', { state: { loadCard: e.stats, savedId: e.savedId ?? undefined } });
   };
 
   const saveSelected = async () => {
@@ -379,6 +392,37 @@ export default function VisageComparePage() {
                                 </span>
                               )}
                               {entry.needsCheck && <span className="rounded border border-amber-500/40 px-1.5 py-px text-amber-300">Check</span>}
+                              {(() => {
+                                const row = entry.savedId ? myCardsById.get(entry.savedId) : undefined;
+                                const keeper = a.verdict?.kind === 'high' || a.verdict?.kind === 'must_keep';
+                                if (row?.is_locked) {
+                                  return (
+                                    <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 bg-amber-500/10 px-1.5 py-px text-amber-200" data-compare-locked="">
+                                      <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
+                                    </span>
+                                  );
+                                }
+                                if (!keeper) return null;
+                                return row ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCard.mutate({ id: row.id, patch: { is_locked: true } })}
+                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in My Cards (and in the game) so it isn't used up.`}
+                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400 bg-amber-500/25 px-1.5 py-px text-amber-100 hover:bg-amber-500/40"
+                                    data-compare-suggest-lock=""
+                                  >
+                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Lock it
+                                  </button>
+                                ) : (
+                                  <span
+                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in the game so it isn't used up, and save it to My Cards to keep track of it.`}
+                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400/60 px-1.5 py-px text-amber-200"
+                                    data-compare-suggest-lock=""
+                                  >
+                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Worth locking
+                                  </span>
+                                );
+                              })()}
                             </div>
                           </th>
                         );
