@@ -174,7 +174,7 @@ export default function MyVisageCardsPage() {
         <p className="text-[11px] leading-snug text-mh-slate-400">
           Every copy you own, saved to your account. <span className="text-mh-slate-200 font-semibold">Lock</span> the ones to keep,
           note which <span className="text-mh-slate-200 font-semibold">set</span> each is in, and send cards to the compare list. Cards
-          get here by scanning screenshots and saving them from the Compare page. When a card changes in game, scan it again, save
+          get here from a video, from scanned screenshots (saved on the Compare page), or from Check my Card’s Save button. When a card changes in game, scan it again, save
           the new copy and remove the old one.
         </p>
       </div>
@@ -208,7 +208,7 @@ export default function MyVisageCardsPage() {
         <div className="mho-panel rounded-2xl border border-white/10 p-6 text-center space-y-3" data-my-cards-empty="">
           <p className="font-display text-sm font-bold">No saved cards yet</p>
           <p className="mx-auto max-w-md text-xs text-mh-slate-400">
-            Screen-record your cards one ink at a time and read them all from the video, or scan screenshots and save them from the Compare page.
+            Screen-record your cards one ink at a time and read them all from the video, scan screenshots and save them from the Compare page, or enter a card on Check my Card and press Save.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setVideoOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">

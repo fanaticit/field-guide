@@ -68,7 +68,9 @@ import VisageVideoImport from './VisageVideoImport';
 import { WEIGHT_PRESETS, elementPresetId, elementFromPresetId, elementWeights } from '../../lib/visageWeights';
 import CompareBar from '../../components/visage/CompareBar';
 import { useCompareStore } from '../../store/visageCompareStore';
-import type { CardStats } from '../../lib/visageCompare';
+import { sameStats, type CardStats } from '../../lib/visageCompare';
+import { useMyVisageCards, useSaveVisageCards, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import LoginModal from '../../components/auth/LoginModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -919,34 +921,80 @@ export default function VisageCardChecker() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbVisages, location.state]);
 
-  // "Add to compare": this card as entered, into the compare list
+  // "Compare" / "Save": this card as entered, into the compare list or My Cards
   const addToCompare = useCompareStore((st) => st.add);
-  const [compareNote, setCompareNote] = useState<string | null>(null);
-  const compareNoteTimer = useRef<number | null>(null);
+  const user = useAuthStore((st) => st.user);
+  const { data: myCards = [] } = useMyVisageCards();
+  const saveCards = useSaveVisageCards();
+  const [loginOpen, setLoginOpen] = useState(false);
+  /** The note that pops up under the title-bar buttons */
+  const [toolNote, setToolNote] = useState<{ text: string; ok: boolean; to?: string; linkText?: string } | null>(null);
+  const toolNoteTimer = useRef<number | null>(null);
+  const showToolNote = (note: { text: string; ok: boolean; to?: string; linkText?: string }) => {
+    setToolNote(note);
+    if (toolNoteTimer.current !== null) window.clearTimeout(toolNoteTimer.current);
+    toolNoteTimer.current = window.setTimeout(() => setToolNote(null), 3500);
+  };
   const checkerHasStats =
     cardQuality === 'Superior' &&
     (baseRolls.slice(0, MAX_BASE_SLOTS).some((r) => r?.effect && r.tier !== '') ||
     resketchSlots.slice(0, unlockedResketchCount).some((sl) => sl.effect && sl.value !== ''));
+  /** Both base effects picked, each with its tier: enough to save the card */
+  const baseComplete = baseRolls.slice(0, MAX_BASE_SLOTS).every((r) => r?.effect && r.tier !== '');
+  const canSaveToMyCards = Boolean(currentCard) && cardQuality === 'Superior' && baseComplete;
+
+  const buildCheckerStats = (): CardStats | null =>
+    currentCard
+      ? {
+          visageId: currentCard.id,
+          ink: currentCard.ink_types.find((i) => normInk(i) === selectedInk) ?? selectedInk,
+          quality: cardQuality,
+          level: cardLevel,
+          base: baseRolls
+            .slice(0, MAX_BASE_SLOTS)
+            .filter((r) => r?.effect)
+            .map((r) => ({ effect: r.effect, tier: r.tier === '' ? null : r.tier })),
+          slots: resketchSlots
+            .slice(0, unlockedResketchCount)
+            .filter((sl) => sl.effect && sl.value !== '')
+            .map((sl) => ({ effect: sl.effect, value: sl.value as number })),
+        }
+      : null;
+
   const handleAddToCompare = () => {
-    if (!currentCard || !checkerHasStats) return;
-    const stats: CardStats = {
-      visageId: currentCard.id,
-      ink: currentCard.ink_types.find((i) => normInk(i) === selectedInk) ?? selectedInk,
-      quality: cardQuality,
-      level: cardLevel,
-      base: baseRolls
-        .slice(0, MAX_BASE_SLOTS)
-        .filter((r) => r?.effect)
-        .map((r) => ({ effect: r.effect, tier: r.tier === '' ? null : r.tier })),
-      slots: resketchSlots
-        .slice(0, unlockedResketchCount)
-        .filter((sl) => sl.effect && sl.value !== '')
-        .map((sl) => ({ effect: sl.effect, value: sl.value as number })),
-    };
+    const stats = checkerHasStats ? buildCheckerStats() : null;
+    if (!stats) return;
     const res = addToCompare([{ source: 'checker', stats }]);
-    setCompareNote(res.added.length ? 'Added to your compare list' : res.duplicates ? 'Already in your compare list' : 'Your compare list is full');
-    if (compareNoteTimer.current !== null) window.clearTimeout(compareNoteTimer.current);
-    compareNoteTimer.current = window.setTimeout(() => setCompareNote(null), 2500);
+    showToolNote({
+      text: res.added.length ? 'Added to your compare list' : res.duplicates ? 'Already in your compare list' : 'Your compare list is full',
+      ok: res.added.length > 0 || res.duplicates > 0,
+      to: '/gallery/compare',
+      linkText: 'Open',
+    });
+  };
+
+  /** Save this card, as entered, to My Cards (signed in) */
+  const handleSaveToMyCards = async () => {
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
+    const stats = canSaveToMyCards ? buildCheckerStats() : null;
+    if (!stats) return;
+    if (myCards.some((row) => sameStats(rowToStats(row), stats))) {
+      showToolNote({ text: 'Already in My Cards with these rolls', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    if (myCards.length >= MY_CARDS_LIMIT) {
+      showToolNote({ text: `My Cards is full (${MY_CARDS_LIMIT})`, ok: false, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    try {
+      await saveCards.mutateAsync([stats]);
+      showToolNote({ text: `Saved to My Cards (${myCards.length + 1} / ${MY_CARDS_LIMIT})`, ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+    } catch (err) {
+      showToolNote({ text: err instanceof Error ? err.message : 'Couldn’t save this card', ok: false });
+    }
   };
 
   const handleSimApplyLevelAndSlots = (
@@ -1220,6 +1268,21 @@ export default function VisageCardChecker() {
         onClick: handleAddToCompare,
         disabled: !checkerHasStats,
       },
+      {
+        key: 'save',
+        icon: '/img/ui/Visage%20Icon.png',
+        label: 'Save',
+        aria: 'Save to My Cards',
+        title: !user
+          ? 'Sign in to save cards to My Cards'
+          : cardQuality !== 'Superior'
+            ? 'Only Superior cards are saved'
+            : baseComplete
+              ? 'Save this card, as entered, to My Cards'
+              : 'Pick both base effects and their tiers first',
+        onClick: () => void handleSaveToMyCards(),
+        disabled: saveCards.isPending || (Boolean(user) && !canSaveToMyCards),
+      },
     ];
     return (
       <div className={cn('relative flex shrink-0 gap-1', compact ? 'items-center' : 'items-stretch')} data-checker-tools="">
@@ -1240,15 +1303,24 @@ export default function VisageCardChecker() {
             {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
           </button>
         ))}
-        {compareNote && (
+        {toolNote && (
           <p
             role="status"
-            className="absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-lg border border-emerald-500/40 bg-mh-slate-900/95 px-2 py-1 text-[10px] font-semibold text-emerald-300 shadow-lg"
+            data-checker-note=""
+            className={cn(
+              'absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-lg border bg-mh-slate-900/95 px-2 py-1 text-[10px] font-semibold shadow-lg',
+              toolNote.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-red-500/40 text-red-300',
+            )}
           >
-            {compareNote} ·{' '}
-            <Link to="/gallery/compare" className="underline">
-              Open
-            </Link>
+            {toolNote.text}
+            {toolNote.to && (
+              <>
+                {' '}·{' '}
+                <Link to={toolNote.to} className="underline">
+                  {toolNote.linkText ?? 'Open'}
+                </Link>
+              </>
+            )}
           </p>
         )}
       </div>
@@ -3070,6 +3142,7 @@ export default function VisageCardChecker() {
         onOpenVideo={() => setShowVideoImport(true)}
       />
       <VisageVideoImport open={showVideoImport} onClose={() => setShowVideoImport(false)} visages={dbVisages} />
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
 
       <ExportVisageCardModal
         open={showExportModal}
