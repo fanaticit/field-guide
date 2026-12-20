@@ -11,6 +11,8 @@ import { COMPARE_QUALITY, type CardStats } from '../lib/visageCompare';
 
 export const MY_VISAGE_CARDS_KEY = 'user_visage_cards';
 export const MY_VISAGE_BUILDS_KEY = 'my_visage_builds';
+/** The Visage Collection's query (USER_COLLECTION_QUERY_KEY in useVisageSets; not imported, that file imports this one) */
+const USER_COLLECTION_QUERY_KEY = 'user-visage-collection';
 
 /** Most cards a hunter can save (matches the database trigger) */
 export const MY_CARDS_LIMIT = 150;
@@ -112,7 +114,11 @@ export function useSaveVisageCards() {
       }
       return (data ?? []).map((r) => (r as { id: string }).id);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] }),
+    // Saving also marks the card Superior in the Visage Collection (database trigger)
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [USER_COLLECTION_QUERY_KEY] });
+      return qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
+    },
   });
 }
 
@@ -189,6 +195,7 @@ export function useApplyInkUpdate() {
     },
     onSuccess: ({ removed }) => {
       forgetSaved(removed);
+      void qc.invalidateQueries({ queryKey: [USER_COLLECTION_QUERY_KEY] });
       return qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
     },
   });

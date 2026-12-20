@@ -5,6 +5,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Sparkles,
@@ -1347,12 +1348,13 @@ export default function VisageCardChecker() {
             {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
           </button>
         ))}
-        {savePrompt && editingRow && (
+        {/* Shown at the bottom middle of the screen (a portal), so it's never cut off at the edges */}
+        {savePrompt && editingRow && createPortal(
           <div
             role="dialog"
             aria-label="Update the saved card?"
             data-checker-save-prompt=""
-            className="absolute right-0 top-full z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-2.5 text-[11px] text-mh-slate-200 shadow-2xl"
+            className="fixed bottom-24 left-1/2 z-[140] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-3 text-[11px] text-mh-slate-200 shadow-2xl sm:bottom-6"
           >
             <p>
               This card came from <strong className="text-white">My Cards</strong>. Update it with your changes, or save a new copy?
@@ -1376,14 +1378,15 @@ export default function VisageCardChecker() {
                 Update card
               </button>
             </div>
-          </div>
+          </div>,
+          document.body,
         )}
-        {toolNote && !savePrompt && (
+        {toolNote && !savePrompt && createPortal(
           <p
             role="status"
             data-checker-note=""
             className={cn(
-              'absolute right-0 top-full z-40 mt-1 whitespace-nowrap rounded-lg border bg-mh-slate-900/95 px-2 py-1 text-[10px] font-semibold shadow-lg',
+              'fixed bottom-24 left-1/2 z-[140] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-mh-slate-900/95 px-3 py-1.5 text-center text-[11px] font-semibold shadow-2xl sm:bottom-6',
               toolNote.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-red-500/40 text-red-300',
             )}
           >
@@ -1396,7 +1399,8 @@ export default function VisageCardChecker() {
                 </Link>
               </>
             )}
-          </p>
+          </p>,
+          document.body,
         )}
       </div>
     );

@@ -48,6 +48,7 @@ import {
   UtensilsCrossed,
   ListChecks,
   WalletCards,
+  BookMarked,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
@@ -351,6 +352,7 @@ export default function MainNav() {
   const isArmourActive = pathname.startsWith('/armory/armour');
   const isCardCheckActive = pathname.startsWith('/gallery/check') || pathname.startsWith('/gallery/compare');
   const isMyCardsActive = pathname.startsWith('/gallery/my-cards');
+  const isVisageActive = pathname.startsWith('/gallery/collection');
   const isWeaponsActive = pathname.startsWith('/challenges/weapons');
   const isMonstersActive = pathname.startsWith('/challenges/monsters');
   const isBuddiesActive = pathname.startsWith('/challenges/buddies');
@@ -411,7 +413,7 @@ export default function MainNav() {
     id: 'gallery',
     path: '/gallery',
     label: 'Gallery',
-    description: 'Visage Sets & My Cards',
+    description: 'Visage Sets, Collection & My Cards',
     iconSrc: '/img/ui/Visage%20Icon.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
@@ -420,6 +422,7 @@ export default function MainNav() {
       { id: 'gallery-sets', label: 'Visage Sets', icon: Sparkles, iconSrc: '/img/ui/visage_sets.png', active: pathname === '/gallery' || pathname === '/gallery/sets', to: '/gallery' },
       { id: 'gallery-check', label: 'Check my Card', icon: ScanSearch, iconSrc: '/img/ui/study.png', active: isCardCheckActive, to: '/gallery/check' },
       { id: 'gallery-builder', label: 'Build Set', icon: Layers, iconSrc: '/img/ui/build_set.png', active: isBuildSetActive, to: visageSetPath },
+      { id: 'gallery-collection', label: 'Visage Collection', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' },
       { id: 'gallery-my-cards', label: 'My Cards', icon: WalletCards, iconSrc: '/img/ui/Visage%20Icon.png', iconZoom: 0.85, active: isMyCardsActive, to: '/gallery/my-cards' },
     ],
   };

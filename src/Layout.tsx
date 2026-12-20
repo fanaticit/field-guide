@@ -19,6 +19,7 @@ const SITE_LINKS = [
   { to: '/armory/armour/', label: 'Armour' },
   { to: '/gallery/', label: 'Visage Sets' },
   { to: '/gallery/set/', label: 'Build Set' },
+  { to: '/gallery/collection/', label: 'Visage Collection' },
   { to: '/gallery/my-cards/', label: 'My Cards' },
   { to: '/gallery/check/', label: 'Card Checker' },
   { to: '/challenges/', label: 'Challenges' },
