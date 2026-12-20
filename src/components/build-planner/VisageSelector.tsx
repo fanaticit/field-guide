@@ -460,8 +460,8 @@ export function VisageSelector() {
                     if (!matches) return false;
                   }
                   if (!useMine) return true;
-                  // If collection only, user must own AT LEAST ONE ink version of this card
-                  return isCardOwned(v);
+                  // If collection only, user must own this ink (when filtered) or at least one ink of this card
+                  return filterInk ? isCardOwnedForInk(v, filterInk) : isCardOwned(v);
                 }) || [];
 
                 if (filtered.length === 0) {

@@ -115,7 +115,7 @@ const SECTIONS: Section[] = [
   },
   {
     accent: 'fine',
-    icon: '/img/ui/Visage%20Icon.png',
+    icon: '/img/ui/TabIcon_Role_Amulet.png',
     title: 'Gallery',
     tagline: 'Visage Cards: manage your collection and build sets worth sharing.',
     features: [

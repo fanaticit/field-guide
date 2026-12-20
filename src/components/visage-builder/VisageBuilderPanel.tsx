@@ -262,42 +262,44 @@ export default function VisageBuilderPanel({
 
             {inkPickSlot === slot && multiInk && (
               <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 flex flex-col gap-1 p-1.5 bg-mh-slate-900 border border-mh-slate-700 rounded-lg shadow-xl z-40">
-                {visage.ink_types.map((raw: string) => {
-                  const i = normalizeInk(raw)!;
-                  const c = getInkConfig(i);
-                  const active = ink === i;
-                  const owned = ownsCardInk(collectionMap, visage.id, i);
-                  const disabled = mineOnly && !owned;
-                  return (
-                    <button
-                      key={raw}
-                      disabled={disabled}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSlotInk(slot, i);
-                        setInkPickSlot(null);
-                      }}
-                      title={disabled ? "You don't own this ink version" : undefined}
-                      className={cn(
-                        'flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-bold whitespace-nowrap transition-colors',
-                        active ? cn(c.dotColor, 'text-white') : 'hover:bg-mh-slate-800 text-mh-slate-300',
-                        disabled && 'opacity-40 cursor-not-allowed hover:bg-transparent',
-                      )}
-                    >
-                      <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                        <InkIconComponent iconName={c.iconName} size={10} />
-                      </div>
-                      {c.shortName}
-                      {!owned && (
-                        <img
-                          src="/img/ui/lock.png"
-                          alt="Not owned"
-                          className="w-3.5 h-3.5 object-contain ml-auto shrink-0"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+                {visage.ink_types
+                  .filter((raw: string) => {
+                    if (!mineOnly) return true;
+                    const i = normalizeInk(raw)!;
+                    return ink === i || ownsCardInk(collectionMap, visage.id, i);
+                  })
+                  .map((raw: string) => {
+                    const i = normalizeInk(raw)!;
+                    const c = getInkConfig(i);
+                    const active = ink === i;
+                    const owned = ownsCardInk(collectionMap, visage.id, i);
+                    return (
+                      <button
+                        key={raw}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSlotInk(slot, i);
+                          setInkPickSlot(null);
+                        }}
+                        className={cn(
+                          'flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-bold whitespace-nowrap transition-colors',
+                          active ? cn(c.dotColor, 'text-white') : 'hover:bg-mh-slate-800 text-mh-slate-300',
+                        )}
+                      >
+                        <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                          <InkIconComponent iconName={c.iconName} size={10} />
+                        </div>
+                        {c.shortName}
+                        {!owned && (
+                          <img
+                            src="/img/ui/lock.png"
+                            alt="Not owned"
+                            className="w-3.5 h-3.5 object-contain ml-auto shrink-0"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
               </div>
             )}
           </div>
@@ -312,6 +314,12 @@ export default function VisageBuilderPanel({
     const q = search.toLowerCase().trim();
     const list = visages.filter((v) => {
       if (filterInk && !v.ink_types.some((i) => normalizeInk(i) === filterInk)) return false;
+      if (mineOnly) {
+        const ownedForSelection = filterInk
+          ? ownsCardInk(collectionMap, v.id, filterInk)
+          : ownsAnyInk(v);
+        if (!ownedForSelection) return false;
+      }
       if (q && !v.name.toLowerCase().includes(q) && !(v.core_effect && v.core_effect.toLowerCase().includes(q))) return false;
       return true;
     });
@@ -399,7 +407,15 @@ export default function VisageBuilderPanel({
               </button>
             );
           })}
-          {list.length === 0 && <p className="col-span-5 text-center text-[11px] text-mh-slate-500 py-4">No cards match.</p>}
+          {list.length === 0 && (
+            <p className="col-span-5 text-center text-[11px] text-mh-slate-400 py-4">
+              {mineOnly
+                ? filterInk
+                  ? `No ${getInkConfig(filterInk).shortName} cards saved in My Cards.`
+                  : 'No cards saved in My Cards.'
+                : 'No cards match.'}
+            </p>
+          )}
         </div>
       </div>
     );

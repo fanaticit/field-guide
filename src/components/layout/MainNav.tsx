@@ -414,7 +414,7 @@ export default function MainNav() {
     path: '/gallery',
     label: 'Gallery',
     description: 'Visage Sets, Collection & My Cards',
-    iconSrc: '/img/ui/Visage%20Icon.png',
+    iconSrc: '/img/ui/TabIcon_Role_Amulet.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
     active: groupPathActive.gallery,

@@ -388,7 +388,7 @@ export default function VisageAutoMatchPanel({
             className="inline-flex items-center gap-1.5 rounded-lg bg-mh-gold-500 hover:bg-mh-gold-400 px-2.5 py-1 text-xs font-bold text-black shadow transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {assignedCount > 0 ? <RefreshCw size={12} /> : <Sparkles size={13} />}
-            <span>{assignedCount > 0 ? 'Re-Match' : 'Match My Cards'}</span>
+            <span>{assignedCount > 0 ? 'Re-Match' : 'Auto Match'}</span>
           </button>
 
           <button
@@ -465,7 +465,7 @@ export default function VisageAutoMatchPanel({
         </div>
       ) : filledCount === 0 ? (
         <div className="rounded-xl border border-dashed border-white/15 bg-black/25 p-3 text-xs text-mh-slate-300">
-          Add a <strong>Core</strong> card (and support Ink placeholders) to your set first, or open an existing Visage Set, then click <strong>Match My Cards</strong> to pick your best copies.
+          Add a <strong>Core</strong> card (and support Ink placeholders) to your set first, or open an existing Visage Set, then click <strong>Auto Match</strong> to pick your best copies.
         </div>
       ) : displayedResult ? (
         <div className="space-y-2.5">
@@ -543,7 +543,7 @@ export default function VisageAutoMatchPanel({
 
             {assignedCount === 0 && (
               <span className="text-[11px] text-amber-200/90 font-semibold">
-                Click <strong>Match My Cards</strong> above to link these cards
+                Click <strong>Auto Match</strong> above to link these cards
               </span>
             )}
           </div>
@@ -581,7 +581,7 @@ export default function VisageAutoMatchPanel({
                           key={item.slot}
                           className="rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 p-2 flex items-start gap-2.5"
                         >
-                          <div className="w-9 h-9 rounded-lg border border-amber-500/30 bg-black/50 flex items-center justify-center shrink-0">
+                          <div className="relative w-10 h-10 rounded-lg border border-amber-500/40 bg-black/50 flex items-center justify-center shrink-0">
                             {isCore ? (
                               <VisageIcon
                                 visage={placeholderCard}
@@ -589,8 +589,14 @@ export default function VisageAutoMatchPanel({
                                 className="opacity-55 grayscale"
                               />
                             ) : (
-                              <InkIconComponent iconName={inkCfg.iconName} size={18} />
+                              <InkIconComponent iconName={inkCfg.iconName} size={20} />
                             )}
+                            <span
+                              title={`Requires ${item.blueprintPoints} point${item.blueprintPoints === 1 ? '' : 's'}`}
+                              className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-amber-400 text-slate-950 border border-black/80 font-display text-[11px] font-black leading-none flex items-center justify-center shadow"
+                            >
+                              {item.blueprintPoints}
+                            </span>
                           </div>
                           <div className="min-w-0 flex-1 space-y-1.5">
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -602,18 +608,21 @@ export default function VisageAutoMatchPanel({
                               >
                                 {slotLabel(item.slot)}
                               </span>
-                              <span className="text-xs font-bold text-amber-200">Missing from My Cards</span>
                               <span
                                 className={cn(
-                                  'inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-bold border',
+                                  'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold border',
                                   inkCfg.bg,
                                   inkCfg.border,
                                   inkCfg.text,
                                 )}
                               >
-                                <InkIconComponent iconName={inkCfg.iconName} size={10} />
+                                <InkIconComponent iconName={inkCfg.iconName} size={11} />
                                 {inkCfg.shortName}
                               </span>
+                              <span className="inline-flex items-center rounded-md border border-amber-400/70 bg-amber-500/20 px-2 py-0.5 font-display text-xs font-black text-amber-200 tabular-nums shadow-sm">
+                                {item.blueprintPoints} {item.blueprintPoints === 1 ? 'pt' : 'pts'}
+                              </span>
+                              <span className="text-[11px] font-bold text-amber-200/90">Missing</span>
                             </div>
                             <p className="text-[11px] text-amber-100/85 leading-snug">{item.note}</p>
 
@@ -655,7 +664,10 @@ export default function VisageAutoMatchPanel({
                             rarity="superior"
                             className="rounded-lg border border-amber-400/40"
                           />
-                          <span className="absolute -top-1 -right-1 rounded bg-black/90 border border-amber-400/40 px-1 text-[9px] font-black text-amber-300">
+                          <span
+                            title={`${m.visage.points} point${m.visage.points === 1 ? '' : 's'}`}
+                            className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-amber-400 text-slate-950 border border-black/80 font-display text-[11px] font-black leading-none flex items-center justify-center shadow"
+                          >
                             {m.visage.points}
                           </span>
                         </div>
@@ -682,6 +694,9 @@ export default function VisageAutoMatchPanel({
                               )}
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
+                              <span className="inline-flex items-center rounded border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.2 font-display text-[11px] font-black text-amber-200 tabular-nums shrink-0">
+                                {m.visage.points}pt
+                              </span>
                               <span
                                 className={cn(
                                   'inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-bold border shrink-0',

@@ -898,21 +898,25 @@ export default function VisageSetBuilder() {
     return false;
   };
 
-  // Filter and sort sets (by search query)
+  // Filter and sort sets (by search query, and in My Cards mode ONLY show Inks you actually own cards in)
   const filteredSets = useMemo(() => {
     return sets.filter((s) => {
+      if (sourceMode === 'mine' && s.collectedCards === 0) return false;
       if (searchQuery.trim() !== '') {
         const q = searchQuery.toLowerCase().trim();
         const matchesName = s.name.toLowerCase().includes(q);
         const matchesShort = (s.shortName || '').toLowerCase().includes(q);
-        const matchesCard = s.cards.some((c) => cardMatchesSearch(c, q));
+        const matchesCard = s.cards.some((c) => {
+          if (sourceMode === 'mine' && !getCardCollection(c.id, s.id)) return false;
+          return cardMatchesSearch(c, q);
+        });
         if (!matchesName && !matchesShort && !matchesCard) return false;
       }
       return true;
     });
-  }, [sets, searchQuery]);
+  }, [sets, searchQuery, sourceMode, getCardCollection]);
 
-  // Keep selection synced when search changes
+  // Keep selection synced when search or My Cards mode changes
   useEffect(() => {
     if (filteredSets.length > 0) {
       const exists = filteredSets.some((s) => s.id === selectedSetId);
@@ -923,8 +927,11 @@ export default function VisageSetBuilder() {
   }, [filteredSets, selectedSetId]);
 
   const activeSet = useMemo(() => {
+    if (sourceMode === 'mine') {
+      return filteredSets.find((s) => s.id === selectedSetId) || filteredSets[0] || null;
+    }
     return sets.find((s) => s.id === selectedSetId) || filteredSets[0] || sets[0] || null;
-  }, [sets, filteredSets, selectedSetId]);
+  }, [sets, filteredSets, selectedSetId, sourceMode]);
 
   // Pick the best Ink tab that actually has cards in My Cards (prefer the set's Core Ink, then other loadout Inks, then first owned Ink)
   const pickBestOwnedSetId = useCallback(
@@ -1441,7 +1448,7 @@ export default function VisageSetBuilder() {
                     {visage ? (
                       <>
                         <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} />
-                        <span className="absolute top-0 right-0 bg-black/85 px-1 rounded-bl text-[9px] font-black text-amber-300 leading-tight">
+                        <span className="absolute top-0 right-0 bg-amber-400 text-slate-950 px-1 rounded-bl font-display text-[11px] font-black leading-tight shadow">
                           {visage.points}
                         </span>
                         {isCore && (
@@ -1702,7 +1709,15 @@ export default function VisageSetBuilder() {
 
             {/* Ink Tabs Strip (horizontal scroll on phones, clean tight wrap on PC) */}
             {filteredSets.length === 0 ? (
-              <p className="text-center text-xs text-mh-slate-500 py-2">No ink sets match your search criteria.</p>
+              <p className="text-center text-xs text-mh-slate-400 py-2">
+                {sourceMode === 'mine'
+                  ? !user
+                    ? 'Sign in to load your saved cards from My Cards.'
+                    : searchQuery.trim()
+                      ? `No saved cards in My Cards match "${searchQuery}".`
+                      : 'No cards saved in My Cards yet — switch to Any or import cards on My Cards.'
+                  : 'No ink sets match your search criteria.'}
+              </p>
             ) : (
               <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pb-0.5 scrollbar-none">
                 {filteredSets.map((s) => {
@@ -1710,17 +1725,23 @@ export default function VisageSetBuilder() {
                   const isSelected = activeSet?.id === s.id;
                   const isComplete = s.collectedCards === s.totalCards && s.totalCards > 0;
                   const matchCount = searchQuery.trim()
-                    ? s.cards.filter((c) => cardMatchesSearch(c, searchQuery.toLowerCase().trim())).length
+                    ? s.cards.filter((c) => {
+                        if (sourceMode === 'mine' && !getCardCollection(c.id, s.id)) return false;
+                        return cardMatchesSearch(c, searchQuery.toLowerCase().trim());
+                      }).length
                     : null;
                   const labelName = s.shortName || s.name;
-                  const emptyInMine = sourceMode === 'mine' && s.collectedCards === 0;
 
                   return (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => setSelectedSetId(s.id)}
-                      title={`${s.name} (${s.collectedCards}/${s.totalCards} in My Cards)`}
+                      title={
+                        sourceMode === 'mine'
+                          ? `${s.name} (${s.collectedCards} in My Cards)`
+                          : `${s.name} (${s.collectedCards}/${s.totalCards} in My Cards)`
+                      }
                       aria-label={labelName}
                       aria-pressed={isSelected}
                       className={cn(
@@ -1729,7 +1750,6 @@ export default function VisageSetBuilder() {
                         isSelected
                           ? 'bg-[var(--bg-superior)] border-[var(--border-active)] shadow-[0_0_10px_var(--accent-gold-glow)] text-white'
                           : 'bg-white/5 border-[var(--border-subtle)] hover:border-[#FFD700]/50 hover:bg-white/10 text-mh-slate-300',
-                        emptyInMine && !isSelected && 'opacity-50',
                       )}
                     >
                       <div
@@ -1769,15 +1789,15 @@ export default function VisageSetBuilder() {
                                     : 'text-mh-slate-500',
                               )}
                             >
-                              {s.collectedCards}/{s.totalCards}
+                              {sourceMode === 'mine' ? s.collectedCards : `${s.collectedCards}/${s.totalCards}`}
                             </span>
                           )}
                         </>
                       )}
 
-                      {!showCardDetails && matchCount !== null && (
+                      {!showCardDetails && (matchCount !== null || sourceMode === 'mine') && (
                         <span className="absolute -top-1 -right-1 rounded-full bg-amber-400 text-slate-950 font-mono text-[9px] font-black px-1 leading-tight shadow">
-                          {matchCount}
+                          {matchCount !== null ? matchCount : s.collectedCards}
                         </span>
                       )}
                     </button>
@@ -2130,6 +2150,32 @@ export default function VisageSetBuilder() {
                 )}
               </div>
             )
+          ) : sourceMode === 'mine' ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 py-10 px-6 text-center space-y-3">
+              <h3 className="font-display text-sm font-bold text-mh-slate-200">
+                {!user
+                  ? 'Sign in to load your cards from My Cards'
+                  : searchQuery.trim()
+                    ? `No cards in My Cards match "${searchQuery}"`
+                    : "You don't have any cards saved in My Cards yet"}
+              </h3>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Link
+                  to="/gallery/my-cards"
+                  className="btn-mho-gold !px-3 !py-1.5 !text-xs flex items-center gap-1.5"
+                >
+                  <span>Open My Cards</span>
+                  <ExternalLink size={12} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleSourceModeChange('any')}
+                  className="btn-mho-panel !px-3 !py-1.5 !text-xs cursor-pointer"
+                >
+                  Show Any Cards
+                </button>
+              </div>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center p-12 text-center text-mh-slate-500 min-h-[260px]">
               <Layers size={44} className="mb-3 opacity-30 text-mh-gold-400" />
