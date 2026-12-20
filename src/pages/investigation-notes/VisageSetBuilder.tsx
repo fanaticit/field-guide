@@ -52,6 +52,7 @@ import VisageTargetPicker from '../../components/visage-builder/VisageTargetPick
 import VisageTargetAttributesButton from '../../components/visage-builder/VisageTargetAttributesButton';
 import VisageInkSummaryIcon from '../../components/visage-builder/VisageInkSummaryIcon';
 import VisageAutoMatchPanel from '../../components/visage-builder/VisageAutoMatchPanel';
+import MyCardsCopyGrid from '../../components/visage-builder/MyCardsCopyGrid';
 import VisageIcon from '../../components/visage/VisageIcon';
 import { useMyVisageCards, type SavedVisageCardRow } from '../../hooks/useMyVisageCards';
 import { FLOATING_BAR_CLASS, useStickyFriendlyRoot } from '../../features/armour-lab/ui';
@@ -315,12 +316,11 @@ export default function VisageSetBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedBuild, visagesById]);
 
-  // When arriving from /gallery on a set that already had linked My Cards (so Match Mode starts open),
-  // switch card selection to My Cards automatically.
+  // Two modes only: "Plan the set" (Any cards, edits the planned set) and "Use My Cards"
+  // (the Match My Cards panel open: the hunter's own copies fill the set). Keep them in step.
   useEffect(() => {
-    if (autoMatchOpen && builder.sourceMode !== 'mine') {
-      builder.setSourceMode('mine');
-    }
+    const want = autoMatchOpen ? 'mine' : 'any';
+    if (builder.sourceMode !== want) builder.setSourceMode(want);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoMatchOpen]);
 
@@ -359,6 +359,20 @@ export default function VisageSetBuilder() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, myCardsFetched, myCards, isCommunityView, isOwner, builder.buildId, builder.matchedCardIds]);
+
+  /** The hunter's saved copies (My Cards) by ink */
+  const myCopiesByInk = useMemo(() => {
+    const m = new Map<string, SavedVisageCardRow[]>();
+    for (const c of myCards) {
+      const ink = normalizeInk(c.ink_type);
+      if (!ink) continue;
+      const list = m.get(ink) ?? [];
+      list.push(c);
+      m.set(ink, list);
+    }
+    return m;
+  }, [myCards]);
+  const myCopyCount = useCallback((ink: string) => myCopiesByInk.get(normalizeInk(ink) ?? ink)?.length ?? 0, [myCopiesByInk]);
 
   const getOwnedCopiesForCardInk = useCallback(
     (cardId: string, ink: string): SavedVisageCardRow[] => {
@@ -412,6 +426,46 @@ export default function VisageSetBuilder() {
     const assignedName = assignSlotModal?.card.name || 'Card';
     setAssignSlotModal(null);
     triggerFeedback(`Assigned ${assignedName} from My Cards to ${slotLabel(slot)}. Save to keep it!`);
+  };
+
+  /**
+   * "Use My Cards": tap a copy. Already in the set → take it out. Otherwise put it straight
+   * into the slot it fits (the Core if it's the planned Core card, or an open support slot of
+   * the same ink and cost); if none fits, ask which slot (no "which copy?" step: this copy).
+   */
+  const handleCopyClick = (card: DBVisage, copy: SavedVisageCardRow) => {
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
+    const ink = normalizeInk(copy.ink_type) ?? copy.ink_type;
+    const inSlot = VISAGE_BUILD_SLOTS.find((s) => builder.matchedCardIds[s] === copy.id);
+    if (inSlot) {
+      const next = { ...builder.matchedCardIds };
+      delete next[inSlot];
+      builder.setMatchedCardIds(next);
+      triggerFeedback(`Took ${card.name} (Lv.${copy.level}) out of ${slotLabel(inSlot)}.`);
+      return;
+    }
+    const coreFits =
+      loadout.core.visage?.id === card.id &&
+      normalizeInk(loadout.core.ink ?? loadout.core.visage.ink_types?.[0]) === ink &&
+      !builder.matchedCardIds.core;
+    const supportFits = ([2, 3, 4, 5] as const).find((s) => {
+      const bp = loadout[s];
+      if (!bp.visage || builder.matchedCardIds[s]) return false;
+      return normalizeInk(bp.ink ?? bp.visage.ink_types?.[0]) === ink && bp.visage.points === card.points;
+    });
+    const slot: VisageBuildSlot | undefined = coreFits ? 'core' : supportFits;
+    if (slot) {
+      builder.setMatchedCardIds({ ...builder.matchedCardIds, [slot]: copy.id });
+      setStaleCardsBanner(null);
+      setNotice(null);
+      triggerFeedback(`Using ${card.name} (Lv.${copy.level}) in ${slotLabel(slot)}. Save to keep it!`);
+      return;
+    }
+    setAssignSlotModal({ card, ink, copies: [copy] });
+    setNotice(null);
   };
 
   const handleBuildCardClick = (card: DBVisage, ink: string) => {
@@ -901,20 +955,20 @@ export default function VisageSetBuilder() {
   // Filter and sort sets (by search query, and in My Cards mode ONLY show Inks you actually own cards in)
   const filteredSets = useMemo(() => {
     return sets.filter((s) => {
-      if (sourceMode === 'mine' && s.collectedCards === 0) return false;
+      if (sourceMode === 'mine' && myCopyCount(s.id) === 0) return false;
       if (searchQuery.trim() !== '') {
         const q = searchQuery.toLowerCase().trim();
         const matchesName = s.name.toLowerCase().includes(q);
         const matchesShort = (s.shortName || '').toLowerCase().includes(q);
         const matchesCard = s.cards.some((c) => {
-          if (sourceMode === 'mine' && !getCardCollection(c.id, s.id)) return false;
+          if (sourceMode === 'mine' && getOwnedCopiesForCardInk(c.id, s.id).length === 0) return false;
           return cardMatchesSearch(c, q);
         });
         if (!matchesName && !matchesShort && !matchesCard) return false;
       }
       return true;
     });
-  }, [sets, searchQuery, sourceMode, getCardCollection]);
+  }, [sets, searchQuery, sourceMode, myCopyCount, getOwnedCopiesForCardInk]);
 
   // Keep selection synced when search or My Cards mode changes
   useEffect(() => {
@@ -942,13 +996,13 @@ export default function VisageSetBuilder() {
         if (ink && !preferredInks.includes(ink)) preferredInks.push(ink);
       }
       for (const ink of preferredInks) {
-        const match = candidates.find((s) => s.id === ink && s.collectedCards > 0);
+        const match = candidates.find((s) => s.id === ink && myCopyCount(s.id) > 0);
         if (match) return match.id;
       }
-      const firstOwned = candidates.find((s) => s.collectedCards > 0);
+      const firstOwned = candidates.find((s) => myCopyCount(s.id) > 0);
       return firstOwned ? firstOwned.id : null;
     },
-    [],
+    [myCopyCount],
   );
 
   // When opening the page directly in My Cards mode (e.g. a saved set with linked cards) or once My Cards finish loading,
@@ -962,18 +1016,19 @@ export default function VisageSetBuilder() {
     if (!myCardsFetched || filteredSets.length === 0) return;
 
     // Wait until sets have reflected the loaded My Cards counts
-    const hasAnyOwnedInSets = filteredSets.some((s) => s.collectedCards > 0);
+    const hasAnyOwnedInSets = filteredSets.some((s) => myCopyCount(s.id) > 0);
     if (myCards.length > 0 && !hasAnyOwnedInSets) return;
 
     const sessionKey = `${builder.buildId ?? 'draft'}:${loadout.core.ink ?? ''}:${myCards.length}`;
     if (autoSelectedMineKeyRef.current === sessionKey) return;
     autoSelectedMineKeyRef.current = sessionKey;
 
-    if (!activeSet || activeSet.collectedCards === 0) {
+    if (!activeSet || myCopyCount(activeSet.id) === 0) {
       const bestId = pickBestOwnedSetId(filteredSets, loadout);
       if (bestId) setSelectedSetId(bestId);
     }
   }, [
+    myCopyCount,
     sourceMode,
     myCardsFetched,
     myCards.length,
@@ -984,13 +1039,19 @@ export default function VisageSetBuilder() {
     pickBestOwnedSetId,
   ]);
 
+  /** "Plan the set" (any) ↔ "Use My Cards" (mine, with the Match My Cards panel) */
   const handleSourceModeChange = (mode: 'mine' | 'any') => {
+    if (mode === 'mine' && !user) {
+      setLoginModalOpen(true);
+      return;
+    }
     builder.setSourceMode(mode);
-    if (mode === 'mine' && (!activeSet || activeSet.collectedCards === 0)) {
-      const bestId = pickBestOwnedSetId(filteredSets, loadout);
+    setAutoMatchOpen(mode === 'mine');
+    if (mode === 'mine' && (!activeSet || myCopyCount(activeSet.id) === 0)) {
+      const bestId = pickBestOwnedSetId(sets.filter((s) => myCopyCount(s.id) > 0), loadout);
       if (bestId) setSelectedSetId(bestId);
     }
-    triggerFeedback(mode === 'mine' ? 'Showing your saved cards from My Cards' : 'Showing all Visage cards');
+    triggerFeedback(mode === 'mine' ? 'Using My Cards: tap a copy to put it in the set' : 'Planning the set: tap any card to add it');
   };
 
   // Columns for the active set, optionally filtered by My Cards mode and search query
@@ -1017,6 +1078,17 @@ export default function VisageSetBuilder() {
       })
       .filter((col) => col.cards.length > 0);
   }, [activeSet, searchQuery, sourceMode, getCardCollection]);
+
+  // "Use My Cards": does the active ink have saved copies matching the search?
+  const activeInkHasVisibleCopies = useMemo(() => {
+    if (!activeSet) return false;
+    const q = searchQuery.trim().toLowerCase();
+    return (myCopiesByInk.get(activeSet.id) ?? []).some((r) => {
+      const c = activeSet.cards.find((x) => x.id === r.visage_id);
+      return Boolean(c && (!q || cardMatchesSearch(c, q)));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSet, myCopiesByInk, searchQuery]);
 
   // Flat list for Hide Details table view (already ordered by Points descending)
   const displayedTableCards = useMemo(
@@ -1362,13 +1434,7 @@ export default function VisageSetBuilder() {
             />
             <button
               type="button"
-              onClick={() => {
-                const next = !autoMatchOpen;
-                setAutoMatchOpen(next);
-                if (next) {
-                  handleSourceModeChange('mine');
-                }
-              }}
+              onClick={() => handleSourceModeChange(autoMatchOpen ? 'any' : 'mine')}
               aria-expanded={autoMatchOpen}
               title={
                 assignedMyCardsCount > 0
@@ -1540,7 +1606,7 @@ export default function VisageSetBuilder() {
 
             <button
               type="button"
-              onClick={() => setAutoMatchOpen(false)}
+              onClick={() => handleSourceModeChange('any')}
               className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 px-2 py-1 text-[10px] font-bold text-mh-slate-200 hover:text-white cursor-pointer shrink-0"
               title="Close Match My Cards and show the full Core & 4-card builder panel"
             >
@@ -1601,7 +1667,7 @@ export default function VisageSetBuilder() {
           {/* Match My Cards Panel (only shown when opened via Match My Cards button or auto-opened when set has linked cards) */}
           <VisageAutoMatchPanel
             open={autoMatchOpen}
-            onClose={() => setAutoMatchOpen(false)}
+            onClose={() => handleSourceModeChange('any')}
             loadout={loadout}
             sets={sets}
             visages={dbVisages}
@@ -1661,28 +1727,49 @@ export default function VisageSetBuilder() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                {/* Card source toggle: Any (default) vs My Cards (/gallery/my-cards) */}
-                <div className="flex rounded-lg border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[11px] font-bold shrink-0">
-                  {(['any', 'mine'] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => handleSourceModeChange(m)}
-                      className={cn(
-                        'px-2.5 py-1 rounded-md transition-all cursor-pointer whitespace-nowrap',
-                        builder.sourceMode === m
-                          ? 'bg-gradient-to-b from-[#EAD17A] to-[#C9A042] text-[#1A1408] shadow-[0_0_10px_var(--accent-gold-glow)]'
-                          : 'text-[var(--text-secondary)] hover:text-white',
-                      )}
-                      title={
-                        m === 'mine'
-                          ? 'Load only the Visage cards saved in your My Cards collection'
-                          : 'Browse and select from all Visage cards'
-                      }
-                    >
-                      {m === 'mine' ? '📦 My Cards' : '🌐 Any'}
-                    </button>
-                  ))}
+                {/* Two modes: plan the set from any card, or fill it with your own copies from My Cards */}
+                <div className="flex rounded-xl border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[11px] font-bold shrink-0" role="tablist" aria-label="Cards to show">
+                  {(['any', 'mine'] as const).map((m) => {
+                    const on = builder.sourceMode === m;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        onClick={() => handleSourceModeChange(m)}
+                        data-source-mode={m}
+                        className={cn(
+                          'flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap',
+                          on
+                            ? m === 'mine'
+                              ? 'bg-emerald-500/25 text-emerald-100 ring-1 ring-emerald-400/60'
+                              : 'bg-gradient-to-b from-[#EAD17A] to-[#C9A042] text-[#1A1408] shadow-[0_0_10px_var(--accent-gold-glow)]'
+                            : 'text-[var(--text-secondary)] hover:text-white',
+                        )}
+                        title={
+                          m === 'mine'
+                            ? 'Only the cards saved in My Cards, every copy shown: tap a copy to use it and see the set’s real power and stats'
+                            : 'Every Visage card: tap a card to add it to the planned set'
+                        }
+                      >
+                        {m === 'mine' ? (
+                          <>
+                            <img src="/img/ui/Visage%20Icon.png" alt="" className="h-4 w-4 object-contain" />
+                            Use My Cards
+                            {user && (
+                              <span className={cn('rounded px-1 font-mono text-[10px]', on ? 'bg-black/30' : 'bg-white/10')}>{myCards.length}</span>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <Layers size={13} />
+                            Plan the set
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Show / Hide details toggle (Show = cards + core details box; Hide = compact table view) */}
@@ -1707,6 +1794,25 @@ export default function VisageSetBuilder() {
               </div>
             </div>
 
+            <p
+              className={cn(
+                'rounded-lg border px-2.5 py-1 text-[11px] leading-snug',
+                sourceMode === 'mine' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-100' : 'border-white/10 bg-black/25 text-mh-slate-300',
+              )}
+              data-source-hint={sourceMode}
+            >
+              {sourceMode === 'mine' ? (
+                <>
+                  <strong>Using My Cards:</strong> only cards you’ve saved, with every copy. Tap a copy to use it in the set (tap again to take it
+                  out). Your planned set stays as it is; the panel above shows the real power and stats.
+                </>
+              ) : (
+                <>
+                  <strong>Planning the set:</strong> every Visage card. Tap a card to add it to the planned set (tap again to remove it).
+                </>
+              )}
+            </p>
+
             {/* Ink Tabs Strip (horizontal scroll on phones, clean tight wrap on PC) */}
             {filteredSets.length === 0 ? (
               <p className="text-center text-xs text-mh-slate-400 py-2">
@@ -1719,17 +1825,18 @@ export default function VisageSetBuilder() {
                   : 'No ink sets match your search criteria.'}
               </p>
             ) : (
-              <div className="flex items-center gap-1.5 overflow-x-auto md:flex-wrap pb-0.5 scrollbar-none">
+              <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap pt-2 pb-1 pr-1.5 scrollbar-none">
                 {filteredSets.map((s) => {
                   const cfg = getInkConfig(s.id);
                   const isSelected = activeSet?.id === s.id;
                   const isComplete = s.collectedCards === s.totalCards && s.totalCards > 0;
                   const matchCount = searchQuery.trim()
                     ? s.cards.filter((c) => {
-                        if (sourceMode === 'mine' && !getCardCollection(c.id, s.id)) return false;
+                        if (sourceMode === 'mine' && getOwnedCopiesForCardInk(c.id, s.id).length === 0) return false;
                         return cardMatchesSearch(c, searchQuery.toLowerCase().trim());
                       }).length
                     : null;
+                  const copyCount = myCopyCount(s.id);
                   const labelName = s.shortName || s.name;
 
                   return (
@@ -1739,8 +1846,8 @@ export default function VisageSetBuilder() {
                       onClick={() => setSelectedSetId(s.id)}
                       title={
                         sourceMode === 'mine'
-                          ? `${s.name} (${s.collectedCards} in My Cards)`
-                          : `${s.name} (${s.collectedCards}/${s.totalCards} in My Cards)`
+                          ? `${s.name}: ${copyCount} cop${copyCount === 1 ? 'y' : 'ies'} in My Cards`
+                          : `${s.name} (${s.collectedCards}/${s.totalCards} collected)`
                       }
                       aria-label={labelName}
                       aria-pressed={isSelected}
@@ -1789,15 +1896,15 @@ export default function VisageSetBuilder() {
                                     : 'text-mh-slate-500',
                               )}
                             >
-                              {sourceMode === 'mine' ? s.collectedCards : `${s.collectedCards}/${s.totalCards}`}
+                              {sourceMode === 'mine' ? copyCount : `${s.collectedCards}/${s.totalCards}`}
                             </span>
                           )}
                         </>
                       )}
 
                       {!showCardDetails && (matchCount !== null || sourceMode === 'mine') && (
-                        <span className="absolute -top-1 -right-1 rounded-full bg-amber-400 text-slate-950 font-mono text-[9px] font-black px-1 leading-tight shadow">
-                          {matchCount !== null ? matchCount : s.collectedCards}
+                        <span className="absolute -top-1.5 -right-1.5 z-10 min-w-[16px] text-center rounded-full bg-amber-400 text-slate-950 font-mono text-[9px] font-black px-1 py-0.2 leading-tight shadow ring-1 ring-black/60">
+                          {matchCount !== null ? matchCount : copyCount}
                         </span>
                       )}
                     </button>
@@ -1836,7 +1943,19 @@ export default function VisageSetBuilder() {
               <p className="text-xs font-bold text-mh-slate-300">Loading Visage Sets…</p>
             </div>
           ) : activeSet ? (
-            displayedColumns.length > 0 ? (
+            sourceMode === 'mine' && activeInkHasVisibleCopies ? (
+              <MyCardsCopyGrid
+                ink={activeSet.id}
+                cards={activeSet.cards}
+                copies={myCopiesByInk.get(activeSet.id) ?? []}
+                loadout={loadout}
+                assignedCardIds={builder.matchedCardIds}
+                searchQuery={searchQuery}
+                matchesSearch={cardMatchesSearch}
+                onCopyClick={handleCopyClick}
+                onInspect={(card) => setInspectedCard(card)}
+              />
+            ) : sourceMode !== 'mine' && displayedColumns.length > 0 ? (
               showCardDetails ? (
                 /* ── SHOW DETAILS: Point-grouped horizontal strips with Core Details text box next to each card ── */
                 <div className="space-y-2.5">

@@ -173,7 +173,8 @@ export default function AssignMyCardSlotModal({
               <>
                 This card does not match the Ink or points cost of an open slot. Choose which slot you want to place it
                 in as a <strong>placeholder from My Cards</strong> — it will be saved with your linked cards without
-                changing the original set&apos;s placing.
+                changing the original set&apos;s placing. It stands in for the planned card: you can set a challenge to get the
+                planned one from the Match My Cards panel.
               </>
             )}
           </p>

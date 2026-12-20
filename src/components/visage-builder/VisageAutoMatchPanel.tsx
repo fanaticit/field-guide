@@ -737,7 +737,9 @@ export default function VisageAutoMatchPanel({
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300">
                               <ArrowRightLeft size={10} />
                               <span>
-                                Replaces {item.blueprintVisage.name} ({item.blueprintPoints}pt) for better stats
+                                {assignedSummary
+                                  ? `In place of ${item.blueprintVisage.name} (${item.blueprintPoints}pt)`
+                                  : `Replaces ${item.blueprintVisage.name} (${item.blueprintPoints}pt) for better stats`}
                               </span>
                             </div>
                           ) : !item.blueprintVisage ? (
@@ -746,6 +748,42 @@ export default function VisageAutoMatchPanel({
                               <span>Manual placeholder from My Cards</span>
                             </div>
                           ) : null}
+
+                          {/* A stand-in for the planned card: offer a challenge to get the real one
+                              (shows "Searching" when there already is one) */}
+                          {(() => {
+                            const bp = item.blueprintVisage;
+                            if (!bp || isCommunityView) return null;
+                            const bpInk = item.blueprintInk ?? bp.ink_types?.[0] ?? 'flames';
+                            const standIn = isCore ? item.swapped : Boolean(item.inkMismatch || item.pointsMismatch);
+                            if (!standIn) return null;
+                            const ownsPlanned = myCards.some((r) => r.visage_id === bp.id && (r.ink_type === bpInk || getInkConfig(r.ink_type).id === getInkConfig(bpInk).id));
+                            if (isCore && ownsPlanned) return null;
+                            const bpInkCfg = getInkConfig(bpInk);
+                            return (
+                              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-1.5 py-1" data-replacement-challenge="">
+                                <span className="text-[10px] text-amber-100/90">
+                                  Want the planned {isCore ? bp.name.replace(/^Visage:\s*/, '') : `${item.blueprintPoints}pt ${bpInkCfg.shortName} card`}?
+                                </span>
+                                <VisageChallengeButton
+                                  card={bp}
+                                  ink={bpInk}
+                                  challenge={getVisageChallenge(challenges, bp.id, bpInk)}
+                                  actions={challengeActions}
+                                  label="Challenge"
+                                />
+                                {!isCore && (
+                                  <VisageInkRollButton
+                                    ink={bpInk}
+                                    points={item.blueprintPoints}
+                                    variant="standard"
+                                    onRequireLogin={onRequireLogin}
+                                    label={`Roll ${item.blueprintPoints}pt ${bpInkCfg.shortName}`}
+                                  />
+                                )}
+                              </div>
+                            );
+                          })()}
 
                           {m.row.notes && (
                             <p className="text-[10px] italic text-mh-slate-400 truncate" title={m.row.notes}>
