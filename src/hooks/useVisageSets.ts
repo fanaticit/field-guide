@@ -9,11 +9,19 @@ import { GUEST_COLLECTIONS_CHANGED_EVENT, readGuestJson, isBetterVisage, forgetG
 import { useAuthStore } from '../store/authStore';
 import { useAdminVisages } from './useAdminVisages';
 import { useAdminSkills, type SetBonusTier, type DBSkill } from './useAdminSkills';
+import { useMyVisageCards } from './useMyVisageCards';
 import {
   type DBVisage,
   type VisageRarity,
   getInkConfig,
 } from '../data/schemas/visage';
+
+function normalizeCollectionInk(inkType?: string | null): string {
+  const lower = (inkType || 'flames').toLowerCase().trim().replace(/^ink[_\s]+of[_\s]+/, '');
+  if (lower === 'fire') return 'flames';
+  if (lower === 'ice') return 'frost';
+  return lower;
+}
 
 const STORAGE_KEY = 'mho_visage_user_collection_v2';
 export const USER_COLLECTION_QUERY_KEY = 'user-visage-collection';
@@ -84,54 +92,53 @@ export function useUserVisageCollection() {
     }
   };
 
-  // 1. Live Supabase Query (when signed in)
-  const { data: dbCollection = [], isLoading: isLoadingCollection } = useQuery({
+  // 1. The account's collection (when signed in): ticked by hand on Visage Collection…
+  const { data: dbCollection = [], isLoading: isLoadingDb } = useQuery({
     queryKey: [USER_COLLECTION_QUERY_KEY, user?.id],
     queryFn: async () => {
       if (!user) return [];
-      const { data, error } = await supabase
-        .from('user_visage_collection')
-        .select('*')
-        .eq('user_id', user.id);
+      const { data, error } = await supabase.from('user_visage_collection').select('*').eq('user_id', user.id);
       if (error) {
         console.warn('user_visage_collection query error:', error);
         return [];
       }
-      return (data ?? []) as Array<{
-        visage_id: string;
-        ink_type: string;
-        rarity: VisageRarity;
-        quantity: number;
-      }>;
+      return (data ?? []) as Array<{ visage_id: string; ink_type: string; rarity: VisageRarity; quantity: number }>;
     },
     enabled: Boolean(user),
     staleTime: 1000 * 60,
   });
+  // …and the cards saved in My Cards (always Superior; one per copy)
+  const { data: myVisageCards = [], isLoading: isLoadingMyCards } = useMyVisageCards();
+  const isLoadingCollection = Boolean(user) && (isLoadingDb || isLoadingMyCards);
 
-  // Combined collection map keyed by `${visageId}:${inkType}`
+  // Combined collection map keyed by `${visageId}:${inkType}`: the better of the two for each card
   const collectionMap = useMemo<Record<string, CardCollectionEntry>>(() => {
-    // Signed in: the account is the source of truth (browser copies are imported on login)
-    if (user) {
-      const map: Record<string, CardCollectionEntry> = {};
-      for (const item of dbCollection) {
-        const ink = item.ink_type || 'flames';
-        const key = `${item.visage_id}:${ink.toLowerCase()}`;
-        map[key] = {
-          rarity: item.rarity,
-          quantity: Math.min(5, Math.max(1, item.quantity || 1)),
-        };
-      }
-      // Cards saved in this browser that haven't reached the account yet (import pending or
-      // failed) are still shown, so nothing ever looks lost.
-      for (const [key, entry] of Object.entries(localMap)) {
-        if (!entry || !['fine', 'rare', 'epic', 'superior'].includes(entry.rarity)) continue;
-        const pending = { rarity: entry.rarity, quantity: Math.min(5, Math.max(1, Number(entry.quantity) || 1)) };
-        if (isBetterVisage(pending, map[key])) map[key] = pending;
-      }
-      return map;
+    // Guests: the copy kept in this browser
+    if (!user) return localMap;
+    const map: Record<string, CardCollectionEntry> = {};
+    for (const item of dbCollection) {
+      const key = `${item.visage_id}:${normalizeCollectionInk(item.ink_type)}`;
+      map[key] = { rarity: item.rarity, quantity: Math.min(5, Math.max(1, item.quantity || 1)) };
     }
-    return localMap;
-  }, [user, dbCollection, localMap]);
+    // A card saved in My Cards means Superior is unlocked, with at least that many copies
+    const counts = new Map<string, number>();
+    for (const item of myVisageCards) {
+      const key = `${item.visage_id}:${normalizeCollectionInk(item.ink_type)}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of counts.entries()) {
+      const prev = map[key];
+      map[key] = { rarity: 'superior', quantity: Math.min(5, Math.max(count, prev?.rarity === 'superior' ? prev.quantity : 1)) };
+    }
+    // Cards saved in this browser that haven't reached the account yet (import pending or
+    // failed) are still shown, so nothing ever looks lost.
+    for (const [key, entry] of Object.entries(localMap)) {
+      if (!entry || !['fine', 'rare', 'epic', 'superior'].includes(entry.rarity)) continue;
+      const pending = { rarity: entry.rarity, quantity: Math.min(5, Math.max(1, Number(entry.quantity) || 1)) };
+      if (isBetterVisage(pending, map[key])) map[key] = pending;
+    }
+    return map;
+  }, [user, dbCollection, myVisageCards, localMap]);
 
   // 2. Mutations
   const upsertMutation = useMutation({
@@ -310,12 +317,12 @@ export function useUserVisageCollection() {
 
   // Helper APIs for components
   const getCardCollection = (cardId: string, inkType: string): CardCollectionEntry | null => {
-    const key = `${cardId}:${(inkType || 'flames').toLowerCase()}`;
+    const key = `${cardId}:${normalizeCollectionInk(inkType)}`;
     return collectionMap[key] || null;
   };
 
   const isCollected = (cardId: string, inkType: string): boolean => {
-    const key = `${cardId}:${(inkType || 'flames').toLowerCase()}`;
+    const key = `${cardId}:${normalizeCollectionInk(inkType)}`;
     return Boolean(collectionMap[key]);
   };
 
@@ -415,7 +422,7 @@ export function useVisageSetsData(options?: { showSpoilers?: boolean }) {
 
       if (Array.isArray(visage.ink_types) && visage.ink_types.length > 0) {
         for (const ink of visage.ink_types) {
-          const normInk = ink === 'fire' ? 'flames' : ink;
+          const normInk = normalizeCollectionInk(ink);
           addCardToSet(normInk, visage);
           linkedAnySet = true;
         }

@@ -1,25 +1,26 @@
 // ─────────────────────────────────────────────────────────────
 // Scan a card — the visitor drops / pastes / picks screenshots of visage cards from the
 // game; each is read on their device (visageScanOcr) and matched to the real card data
-// (visageScan). One screenshot opens its details; several open a compare list where
-// copies of the same card (same ink) are sorted best first. Tap a card to see it in full
-// and fill the checker with it.
+// (visageScan). Every card read goes into the compare list (visageCompareStore).
+// One screenshot opens its details; several show the cards just read, with a link to
+// the Compare page where copies are compared side by side.
 //
-// The list is kept in this browser only (card data, never the screenshots), up to
-// SCAN_LIST_LIMIT cards, until the visitor clears it.
+// Card data only is kept (in this browser), never the screenshots.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, ArrowLeft, Check, Crown, Dices, ImageUp, Loader2, Plus, ScanLine, ShieldCheck, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Dices, Film, ImageUp, Loader2, Plus, ScanLine, ShieldCheck, X } from 'lucide-react';
 import type { DBVisage } from '../../data/schemas/visage';
 import { getInkConfig, VISAGE_RARITY_CONFIG, type VisageRarity } from '../../data/schemas/visage';
-import { useVisageBaseEffects, useVisageResketchPool } from '../../hooks/useVisageCalculatorData';
-import { useAdminSkills } from '../../hooks/useAdminSkills';
-import { parseVisageScan, mergeOcrLines, type ScanResult } from '../../lib/visageScan';
-import { readScreenshot, releaseScanReader } from '../../lib/visageScanOcr';
+import { useVisageBaseEffects } from '../../hooks/useVisageCalculatorData';
+import { useScanReader } from '../../hooks/useScanReader';
+import type { ScanResult } from '../../lib/visageScan';
+import { releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
-import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict, type BaseVerdictKind } from '../../lib/visageBaseVerdict';
+import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict } from '../../lib/visageBaseVerdict';
+import { normInk, scanToStats, COMPARE_QUALITY, type CardStats } from '../../lib/visageCompare';
+import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { InkIconComponent } from './VisageCard';
 import { cn } from '../../lib/utils';
 
@@ -45,51 +46,27 @@ export interface ScanResketchOdds {
   weightsLabel: string;
 }
 
-type Phase = 'pick' | 'reading' | 'list' | 'detail';
+type Phase = 'pick' | 'reading' | 'batch' | 'detail';
 
-/** One scanned card in the list */
-interface ScanEntry {
+/** A card read in this visit (kept here even when it isn't added to the compare list) */
+interface ReadCard {
   id: string;
-  createdAt: number;
-  result: ScanResult;
-  /** The screenshot, this visit only (never saved) */
-  thumb?: string;
+  scan: ScanResult;
+  stats: CardStats | null;
+  needsCheck: boolean;
+  /** Its entry in the compare list (null: not added) */
+  compareId: string | null;
+  /** Rare / Epic: read, but only Superior cards are compared and saved */
+  notSuperior: boolean;
 }
 
-/** Most cards kept in the list on this device */
-export const SCAN_LIST_LIMIT = 150;
-const SCAN_LIST_KEY = 'visage-scan-list-v1';
+const newReadId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
 
-function loadScanList(): ScanEntry[] {
-  try {
-    const raw = localStorage.getItem(SCAN_LIST_KEY);
-    const list = raw ? (JSON.parse(raw) as ScanEntry[]) : [];
-    return Array.isArray(list) ? list.filter((e) => e && e.id && e.result).slice(0, SCAN_LIST_LIMIT) : [];
-  } catch {
-    return [];
-  }
-}
+/** @deprecated the scan list is now the compare list; kept for older imports */
+export const SCAN_LIST_LIMIT = COMPARE_LIMIT;
 
-function saveScanList(list: ScanEntry[]) {
-  try {
-    // Card data only: the screenshots stay out of storage
-    localStorage.setItem(SCAN_LIST_KEY, JSON.stringify(list.map(({ thumb: _thumb, ...e }) => e)));
-  } catch {
-    /* storage full / blocked: the list still works for this visit */
-  }
-}
-
-const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
-
-/** Better base verdicts first (base effects can never change) */
-const VERDICT_RANK: Record<BaseVerdictKind, number> = { must_keep: 5, high: 4, fixed: 3, mid: 3, low: 2 };
-
-const normInk = (ink: string) => {
-  const k = ink.toLowerCase();
-  return k === 'fire' ? 'flames' : k === 'ice' ? 'frost' : k;
-};
-
-export function ScanCardButton({ onClick, className }: { onClick: () => void; className?: string }) {
+export function ScanCardButton({ onClick, className, label = 'Scan a card from a screenshot' }: { onClick: () => void; className?: string; label?: string }) {
   return (
     <button
       type="button"
@@ -101,7 +78,7 @@ export function ScanCardButton({ onClick, className }: { onClick: () => void; cl
       )}
     >
       <ScanLine size={15} />
-      Scan a card from a screenshot
+      {label}
     </button>
   );
 }
@@ -112,30 +89,37 @@ export default function VisageScanModal({
   visages,
   onApply,
   analyse,
+  onOpenCompare,
+  onOpenVideo,
 }: {
   open: boolean;
   onClose: () => void;
   visages: DBVisage[];
-  onApply: (scan: ScanApply) => void;
+  /** "Fill in the checker" (left out on pages without the checker) */
+  onApply?: (scan: ScanApply) => void;
   /** Resketch odds for the scanned card, when its slots were read */
   analyse?: (scan: ScanApply) => ScanResketchOdds | null;
+  /** "Compare" buttons: go to the Compare page (or just close when already on it) */
+  onOpenCompare?: () => void;
+  /** "Update from a video": open the video import */
+  onOpenVideo?: () => void;
 }) {
   const { data: baseEffects = [] } = useVisageBaseEffects();
-  const { data: resketchPool = [] } = useVisageResketchPool();
-  const { data: setSkills = [] } = useAdminSkills({ isSetBonus: true, isActive: true });
-  // Ink → its set bonus texts, so the ink can be told from "[ 2-Piece Set ] …" lines
-  const inkBonuses = useMemo(() => {
-    const out: Record<string, string> = {};
-    for (const sk of setSkills) {
-      const m = sk.name.match(/ink of\s+(\w+)/i);
-      const ink = m ? normInk(m[1]) : /tempest/i.test(sk.name) ? 'kushala_daoras_tempest' : null;
-      if (ink) out[ink] = (sk.set_thresholds ?? []).map((t) => t.description ?? '').join(' ');
-    }
-    return out;
-  }, [setSkills]);
-  const [entries, setEntries] = useState<ScanEntry[]>(() => loadScanList());
-  const [phase, setPhase] = useState<Phase>(() => (loadScanList().length ? 'list' : 'pick'));
+  const readImage = useScanReader(visages);
+
+  const entries = useCompareStore((s) => s.entries);
+  const addToCompare = useCompareStore((s) => s.add);
+  const removeFromCompare = useCompareStore((s) => s.remove);
+
+  // Cards from the scan window's old list move into the compare list
+  useEffect(() => adoptOldScanList(visages), [visages]);
+
+  const [phase, setPhase] = useState<Phase>('pick');
+  /** Cards read in the last batch */
+  const [readCards, setReadCards] = useState<ReadCard[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Screenshots, this visit only (never saved) */
+  const thumbs = useRef(new Map<string, string>());
   const [stage, setStage] = useState<'loading' | 'reading'>('loading');
   const [progress, setProgress] = useState(0);
   const [pass, setPass] = useState<1 | 2>(1);
@@ -144,36 +128,13 @@ export default function VisageScanModal({
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => saveScanList(entries), [entries]);
-
   const close = useCallback(() => {
     if (phase === 'reading') return;
     setError(null);
     setSelectedId(null);
-    setPhase(entries.length ? 'list' : 'pick');
+    setPhase(readCards.length > 1 ? 'batch' : 'pick');
     onClose();
-  }, [phase, entries.length, onClose]);
-
-  const removeEntry = (id: string) => {
-    setEntries((prev) => {
-      const gone = prev.find((e) => e.id === id);
-      if (gone?.thumb) URL.revokeObjectURL(gone.thumb);
-      const next = prev.filter((e) => e.id !== id);
-      if (next.length === 0) setPhase('pick');
-      return next;
-    });
-    if (selectedId === id) {
-      setSelectedId(null);
-      setPhase((p) => (p === 'detail' ? 'list' : p));
-    }
-  };
-
-  const clearAll = () => {
-    entries.forEach((e) => e.thumb && URL.revokeObjectURL(e.thumb));
-    setEntries([]);
-    setSelectedId(null);
-    setPhase('pick');
-  };
+  }, [phase, readCards.length, onClose]);
 
   // Free the reader when the window closes
   useEffect(() => {
@@ -182,34 +143,21 @@ export default function VisageScanModal({
 
   /** Read one screenshot */
   const readOne = useCallback(
-    async (file: File | Blob): Promise<ScanResult> => {
-      const onProgress = (st: 'loading' | 'reading', p: number) => {
-        setStage(st);
-        setProgress(p);
-      };
-      const data = {
-        visages: visages.map((v) => ({ id: v.id, name: v.name, ink_types: v.ink_types, base_effect_pools: v.base_effect_pools ?? null })),
-        baseEffects,
-        resketchPool,
-        inkBonuses,
-      };
-      setPass(1);
-      const first = await readScreenshot(file, onProgress, 'light');
-      let r = parseVisageScan(first.lines, first.width, data);
-      // Anything unsure: read again tuned for text on gold (e.g. the card popup's title) and combine
-      const unsure =
-        !r.card || !r.cardSure || !r.inkSure || r.base.length === 0 || r.base.some((b) => b.tier === null) || r.slots.some((sl) => !sl.valid);
-      if (unsure) {
-        setPass(2);
-        const second = await readScreenshot(file, onProgress, 'gold');
-        r = parseVisageScan(mergeOcrLines(first.lines, second.lines), first.width, data);
-      }
-      return r;
-    },
-    [visages, baseEffects, resketchPool, inkBonuses],
+    async (file: File | Blob): Promise<ScanResult> =>
+      (
+        await readImage(
+          file,
+          (st, p) => {
+            setStage(st);
+            setProgress(p);
+          },
+          setPass,
+        )
+      ).result,
+    [readImage],
   );
 
-  /** Read several screenshots, one after another, and add them to the list */
+  /** Read several screenshots, one after another, and add them to the compare list */
   const scanFiles = useCallback(
     async (files: Array<File | Blob>) => {
       const images = files.filter((f) => f.type.startsWith('image/'));
@@ -217,15 +165,17 @@ export default function VisageScanModal({
         setError('That isn’t an image. Use a screenshot (PNG or JPG).');
         return;
       }
-      const room = SCAN_LIST_LIMIT - entries.length;
+      const room = COMPARE_LIMIT - useCompareStore.getState().entries.length;
       if (room <= 0) {
-        setError(`Your list is full (${SCAN_LIST_LIMIT} cards). Remove some cards first.`);
+        setError(`Your compare list is full (${COMPARE_LIMIT} cards). Remove some cards first.`);
         return;
       }
       const todo = images.slice(0, room);
-      setError(images.length > room ? `Only ${room} more card${room === 1 ? '' : 's'} fit in your list (${SCAN_LIST_LIMIT} max).` : null);
+      setError(images.length > room ? `Only ${room} more card${room === 1 ? '' : 's'} fit in your compare list (${COMPARE_LIMIT} max).` : null);
       setPhase('reading');
-      const added: ScanEntry[] = [];
+      const read: ReadCard[] = [];
+      let duplicates = 0;
+      let notSuperior = 0;
       for (let i = 0; i < todo.length; i += 1) {
         const thumb = URL.createObjectURL(todo[i]);
         setBatch({ done: i, total: todo.length, preview: thumb });
@@ -233,29 +183,44 @@ export default function VisageScanModal({
         setProgress(0);
         try {
           const result = await readOne(todo[i]);
-          const entry: ScanEntry = { id: newId(), createdAt: Date.now(), result, thumb };
-          added.push(entry);
-          setEntries((prev) => [...prev, entry]);
+          const { stats, needsCheck } = scanToStats(result, visages);
+          const isSuperior = result.quality === COMPARE_QUALITY;
+          let compareId: string | null = null;
+          if (isSuperior) {
+            const res = addToCompare([{ source: 'scan', stats, needsCheck, scan: result }]);
+            compareId = res.added[0]?.id ?? null;
+            duplicates += res.duplicates;
+          } else {
+            notSuperior += 1;
+          }
+          const rc: ReadCard = { id: newReadId(), scan: result, stats, needsCheck, compareId, notSuperior: !isSuperior };
+          thumbs.current.set(rc.id, thumb);
+          read.push(rc);
         } catch (err) {
           URL.revokeObjectURL(thumb);
           setError(err instanceof Error ? err.message : 'Couldn’t read that screenshot.');
-          if (i === 0 && added.length === 0 && todo.length === 1) {
-            setPhase(entries.length ? 'list' : 'pick');
-            return;
-          }
         }
       }
+      const notes: string[] = [];
+      if (notSuperior > 0) {
+        notes.push(`${notSuperior} Rare / Epic card${notSuperior === 1 ? ' wasn’t' : 's weren’t'} added: only Superior cards are compared and saved.`);
+      }
+      if (duplicates > 0) {
+        notes.push(`${duplicates} card${duplicates === 1 ? ' was' : 's were'} already in your compare list with the same rolls.`);
+      }
+      if (notes.length) setError(notes.join(' '));
       setBatch({ done: todo.length, total: todo.length, preview: null });
-      // One screenshot: straight to its details; several: the compare list
-      if (added.length === 1 && todo.length === 1) {
-        setSelectedId(added[0].id);
+      setReadCards(read);
+      // One screenshot: straight to its details; several: the cards just read
+      if (read.length === 1 && todo.length === 1) {
+        setSelectedId(read[0].id);
         setPhase('detail');
       } else {
         setSelectedId(null);
-        setPhase(added.length || entries.length ? 'list' : 'pick');
+        setPhase(read.length > 0 ? 'batch' : 'pick');
       }
     },
-    [entries.length, readOne],
+    [readOne, visages, addToCompare],
   );
 
   // Paste a screenshot straight in (Ctrl/Cmd + V)
@@ -286,7 +251,7 @@ export default function VisageScanModal({
       if (!r.card) return null;
       const v = visages.find((x) => x.id === r.card!.id);
       if (!v) return null;
-      const ink = r.ink ? v.ink_types.find((i) => normInk(i) === r.ink) ?? r.ink : null;
+      const ink = r.ink ? v.ink_types.find((i) => normInk(i) === normInk(r.ink!)) ?? r.ink : null;
       return {
         card: v,
         ink,
@@ -299,86 +264,97 @@ export default function VisageScanModal({
     [visages],
   );
 
-  // Verdict, resketch odds and ranking for every card in the list
-  const rows = useMemo(() => {
-    const out = entries.map((e) => {
-      const r = e.result;
-      const card = r.card ? visages.find((v) => v.id === r.card!.id) ?? null : null;
-      const apply = toApply(r);
-      let verdict: BaseVerdict | null = null;
-      if (card && r.base.length > 0 && r.base.every((b) => b.tier !== null)) {
-        const poolId = card.base_effect_pools?.[r.quality.toLowerCase() as 'rare' | 'epic' | 'superior'];
-        if (poolId) {
-          verdict = getBaseVerdict(
-            r.base.map((b) => ({
-              effect: b.effect,
-              tier: b.tier!,
-              maxTier: Math.max(b.tier!, ...baseEffects.filter((x) => x.pool_id === poolId && x.effect === b.effect).map((x) => x.tier)),
-            })),
-            BRUSH_NAMES[r.quality],
-          );
-        }
-      }
-      let odds: ScanResketchOdds | null = null;
-      if (apply && analyse && r.slots.length > 0 && r.slots.every((sl) => sl.valid)) {
-        try {
-          odds = analyse(apply);
-        } catch {
-          odds = null;
-        }
-      }
-      const inkKey = apply?.ink ?? r.ink ?? '';
-      return { entry: e, card, apply, verdict, odds, group: card ? `${card.id}:${normInk(inkKey)}` : `?:${e.id}`, best: false };
-    });
-    // Best copy first within each card + ink; groups A–Z by card name
-    const score = (x: (typeof out)[number]) => [
-      x.verdict ? VERDICT_RANK[x.verdict.kind] : 0,
-      x.verdict?.matching ? 1 : 0,
-      x.entry.result.base.reduce((n, b) => n + (b.tier ?? 0), 0),
-      x.odds ? 1 - x.odds.chanceBetter : 0,
-      x.entry.result.level ?? 0,
-    ];
-    const cmp = (a: (typeof out)[number], b: (typeof out)[number]) => {
-      const sa = score(a);
-      const sb = score(b);
-      for (let i = 0; i < sa.length; i += 1) if (sb[i] !== sa[i]) return sb[i] - sa[i];
-      return a.entry.createdAt - b.entry.createdAt;
-    };
-    out.sort((a, b) => (a.card?.name ?? '~').localeCompare(b.card?.name ?? '~') || a.group.localeCompare(b.group) || cmp(a, b));
-    const sizes = new Map<string, number>();
-    for (const x of out) sizes.set(x.group, (sizes.get(x.group) ?? 0) + 1);
-    const seen = new Set<string>();
-    for (const x of out) {
-      if ((sizes.get(x.group) ?? 0) > 1 && x.card && !seen.has(x.group)) x.best = true;
-      seen.add(x.group);
-    }
-    return out;
-  }, [entries, visages, baseEffects, analyse, toApply]);
+  const verdictFor = useCallback(
+    (r: ScanResult, card: DBVisage | null): BaseVerdict | null => {
+      if (!card || r.base.length === 0 || r.base.some((b) => b.tier === null)) return null;
+      const poolId = card.base_effect_pools?.[r.quality.toLowerCase() as 'rare' | 'epic' | 'superior'];
+      if (!poolId) return null;
+      return getBaseVerdict(
+        r.base.map((b) => ({
+          effect: b.effect,
+          tier: b.tier!,
+          maxTier: Math.max(b.tier!, ...baseEffects.filter((x) => x.pool_id === poolId && x.effect === b.effect).map((x) => x.tier)),
+        })),
+        BRUSH_NAMES[r.quality],
+      );
+    },
+    [baseEffects],
+  );
 
-  const selected = rows.find((x) => x.entry.id === selectedId) ?? null;
-  const result = selected?.entry.result ?? null;
-  const verdict = selected?.verdict ?? null;
-  const odds = selected?.odds ?? null;
-  const scanApply = selected?.apply ?? null;
-  const preview = selected?.entry.thumb ?? null;
+  const batchRows = useMemo(
+    () =>
+      readCards.map((e) => {
+        const card = e.stats ? visages.find((v) => v.id === e.stats!.visageId) ?? null : null;
+        return { entry: e, card, verdict: verdictFor(e.scan, card) };
+      }),
+    [readCards, visages, verdictFor],
+  );
 
   if (!open) return null;
 
-  const card = selected?.card ?? null;
-  const cardInk = card && result?.ink ? card.ink_types.find((i) => normInk(i) === result.ink) ?? result.ink : result?.ink ?? null;
+  const selectedEntry = selectedId ? readCards.find((e) => e.id === selectedId) ?? null : null;
+  const result = selectedEntry?.scan ?? null;
+  const card = selectedEntry?.stats ? visages.find((v) => v.id === selectedEntry.stats!.visageId) ?? null : null;
+  const verdict = result ? verdictFor(result, card) : null;
+  const scanApply = result ? toApply(result) : null;
+  let odds: ScanResketchOdds | null = null;
+  if (scanApply && analyse && result && result.slots.length > 0 && result.slots.every((sl) => sl.valid)) {
+    try {
+      odds = analyse(scanApply);
+    } catch {
+      odds = null;
+    }
+  }
+  const preview = selectedId ? thumbs.current.get(selectedId) ?? null : null;
+  const cardInk = selectedEntry?.stats?.ink ?? result?.ink ?? null;
   const inkCfg = cardInk ? getInkConfig(cardInk) : null;
   const rarity = (result?.quality.toLowerCase() ?? 'superior') as VisageRarity;
 
   const apply = () => {
-    if (!scanApply) return;
+    if (!scanApply || !onApply) return;
     onApply(scanApply);
     setSelectedId(null);
-    setPhase('list');
+    setPhase(readCards.length > 1 ? 'batch' : 'pick');
     onClose();
+  };
+
+  const openCompare = () => {
+    setSelectedId(null);
+    setPhase('pick');
+    setReadCards([]);
+    onOpenCompare?.();
+    onClose();
+  };
+
+  const removeBatchCard = (id: string) => {
+    const rc = readCards.find((x) => x.id === id);
+    if (rc?.compareId) removeFromCompare([rc.compareId]);
+    const url = thumbs.current.get(id);
+    if (url) URL.revokeObjectURL(url);
+    thumbs.current.delete(id);
+    setReadCards((prev) => {
+      const next = prev.filter((x) => x.id !== id);
+      if (next.length === 0) setPhase('pick');
+      return next;
+    });
   };
 
   const pct = Math.round(progress * 100);
   const openPicker = () => fileRef.current?.click();
+  const compareCount = entries.length;
+
+  /** "Compare (N)" — on every screen that has cards to compare */
+  const compareButton = (className?: string) =>
+    onOpenCompare && compareCount > 0 ? (
+      <button
+        type="button"
+        onClick={openCompare}
+        data-open-compare=""
+        className={cn('btn-mho-gold flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold', className)}
+      >
+        Compare ({compareCount}) <ArrowRight size={13} />
+      </button>
+    ) : null;
 
   return createPortal(
     <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4">
@@ -403,7 +379,7 @@ export default function VisageScanModal({
         <div className="flex items-start gap-3">
           <ScanLine size={22} className="mt-0.5 shrink-0 text-mh-gold-400" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-base font-bold">{entries.length > 1 ? 'Scan & compare cards' : 'Scan a card'}</h2>
+            <h2 className="font-display text-base font-bold">{phase === 'batch' ? 'Cards read' : 'Scan a card'}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300/90">
               <ShieldCheck size={12} /> Read on your device: the screenshot is never uploaded.
             </p>
@@ -428,11 +404,6 @@ export default function VisageScanModal({
 
         {phase === 'pick' && (
           <>
-            {entries.length > 0 && (
-              <button type="button" onClick={() => setPhase('list')} className="flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-white">
-                <ArrowLeft size={13} /> Back to your cards ({entries.length})
-              </button>
-            )}
             <button
               type="button"
               onClick={openPicker}
@@ -454,6 +425,32 @@ export default function VisageScanModal({
               </p>
             )}
 
+            {onOpenVideo && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenVideo();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-left text-[11px] text-sky-100 hover:bg-sky-500/20"
+              >
+                <Film size={15} className="shrink-0 text-sky-300" />
+                <span className="flex-1">
+                  <strong>Got a screen recording?</strong> Read every card of an ink from one video.
+                </span>
+                <ArrowRight size={13} className="shrink-0" />
+              </button>
+            )}
+
+            {compareCount > 0 && onOpenCompare && (
+              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] text-mh-slate-300">
+                <span className="flex-1">
+                  <strong className="text-white">{compareCount}</strong> card{compareCount === 1 ? '' : 's'} in your compare list
+                </span>
+                {compareButton('!py-1.5')}
+              </div>
+            )}
+
             {/* How to get the best result */}
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2.5">
               <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">For the best result</p>
@@ -471,7 +468,7 @@ export default function VisageScanModal({
                   shop) work just as well.
                 </li>
                 <li>Take a normal full-screen screenshot: no need to crop it.</li>
-                <li>Choose one or more above. Several copies of the same card are sorted best first so you can see which to keep.</li>
+                <li>Choose one or more above. Every Superior card read goes into your compare list, where copies are compared side by side.</li>
               </ol>
               <p className="text-[10px] text-mh-slate-500">
                 The adventurer loadout screen only shows the big card’s base effects, not its resketch slots. The first
@@ -495,25 +492,18 @@ export default function VisageScanModal({
           </div>
         )}
 
-        {phase === 'list' && (
+        {phase === 'batch' && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs text-mh-slate-300">
-                <strong className="text-white">{entries.length}</strong> card{entries.length === 1 ? '' : 's'} · saved on this device only
+                <strong className="text-white">{batchRows.length}</strong> card{batchRows.length === 1 ? '' : 's'} read
+                {batchRows.some((x) => x.entry.notSuperior) && (
+                  <> · {batchRows.filter((x) => x.entry.compareId).length} added to your compare list</>
+                )}
               </p>
-              <div className="ml-auto flex gap-2">
-                <button type="button" onClick={openPicker} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                  <Plus size={13} /> Add screenshots
-                </button>
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  title="Remove every card from this list"
-                  className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
-                >
-                  <Trash2 size={12} /> Clear all
-                </button>
-              </div>
+              <button type="button" onClick={openPicker} className="ml-auto btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+                <Plus size={13} /> Add screenshots
+              </button>
             </div>
 
             {error && (
@@ -523,19 +513,13 @@ export default function VisageScanModal({
             )}
 
             <ul className="space-y-1.5" data-scan-list="">
-              {rows.map((x) => {
-                const r = x.entry.result;
+              {batchRows.map((x) => {
+                const r = x.entry.scan!;
                 const rar = r.quality.toLowerCase() as VisageRarity;
-                const ink = x.apply?.ink ? getInkConfig(x.apply.ink) : null;
-                const needsCheck = !x.card || r.base.some((b) => b.tier === null) || r.slots.some((sl) => !sl.valid);
+                const ink = x.entry.stats ? getInkConfig(x.entry.stats.ink) : null;
                 return (
-                  <li key={x.entry.id} data-scan-row={x.card?.name ?? ''} data-best-copy={x.best ? 'true' : undefined}>
-                    <div
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-xl border p-2 transition-colors',
-                        x.best ? 'border-amber-400/60 bg-amber-500/10' : 'border-white/10 bg-black/30 hover:border-white/25',
-                      )}
-                    >
+                  <li key={x.entry.id} data-scan-row={x.card?.name ?? ''}>
+                    <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-black/30 p-2 transition-colors hover:border-white/25">
                       <button
                         type="button"
                         onClick={() => {
@@ -555,12 +539,12 @@ export default function VisageScanModal({
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-xs font-bold text-white">{x.card?.name ?? 'Unknown card'}</span>
-                            {x.best && (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-amber-400 px-1.5 text-[9px] font-black uppercase text-slate-950">
-                                <Crown size={9} /> Best copy
+                            {x.entry.needsCheck && <span className="text-[9px] font-bold text-amber-300">check</span>}
+                            {x.entry.notSuperior && (
+                              <span className="rounded border border-white/15 px-1 text-[9px] font-bold text-mh-slate-400" title="Only Superior cards are compared and saved">
+                                Not added
                               </span>
                             )}
-                            {needsCheck && <span className="text-[9px] font-bold text-amber-300">check</span>}
                           </div>
                           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                             <span className={cn('rounded border px-1', VISAGE_RARITY_CONFIG[rar].badgeClass)}>{r.quality}</span>
@@ -571,22 +555,19 @@ export default function VisageScanModal({
                                 {ink.shortName}
                               </span>
                             )}
-                            {x.verdict && (
-                              <span className={cn('rounded border px-1 normal-case', x.verdict.badgeStyle)}>{x.verdict.shortLabel}</span>
-                            )}
+                            {x.verdict && <span className={cn('rounded border px-1 normal-case', x.verdict.badgeStyle)}>{x.verdict.shortLabel}</span>}
                           </div>
                           <p className="truncate text-[10px] text-mh-slate-400">
                             {r.base.map((b) => `${b.effect.replace('Ultimate Charge Rate', 'Ult. Charge').replace('Elemental damage', 'Element')} T${b.tier ?? '?'}`).join(' · ') || 'No base effects read'}
                             {r.slots.length > 0 && ` · ${r.slots.length} slot${r.slots.length === 1 ? '' : 's'}`}
-                            {x.odds && (x.odds.chanceBetter <= 0 ? ' · slots maxed' : ` · ${x.odds.chanceBetter >= 0.1 ? Math.round(x.odds.chanceBetter * 100) : (x.odds.chanceBetter * 100).toFixed(1)}% better/resketch`)}
                           </p>
                         </div>
                       </button>
                       <button
                         type="button"
-                        onClick={() => removeEntry(x.entry.id)}
+                        onClick={() => removeBatchCard(x.entry.id)}
                         className="shrink-0 rounded-md p-1.5 text-mh-slate-500 hover:bg-red-500/15 hover:text-red-300"
-                        title="Remove from the list"
+                        title="Remove from the compare list"
                         aria-label={`Remove ${x.card?.name ?? 'card'}`}
                       >
                         <X size={14} />
@@ -598,9 +579,10 @@ export default function VisageScanModal({
             </ul>
 
             <p className="text-[10px] text-mh-slate-500">
-              Copies of the same card and ink are sorted best first: base effects count most (they can never be resketched,
-              and a matching pair ranks highest), then the resketch slots. Tap a card to see it in full or fill in the checker.
+              Tap a card to check what was read. On the Compare page, copies of the same card, or cards of the same ink and cost,
+              are shown side by side.
             </p>
+            {compareButton('w-full')}
           </div>
         )}
 
@@ -704,7 +686,7 @@ export default function VisageScanModal({
             </div>
 
             {/* Resketch slots read: how likely a resketch beats them, and what the checker adds */}
-            {result.slots.length > 0 && (
+            {result.slots.length > 0 && (odds || onApply) && (
               <div className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-[11px] text-sky-100">
                 <Dices size={15} className="mt-0.5 shrink-0 text-sky-300" />
                 <div className="space-y-0.5">
@@ -715,10 +697,12 @@ export default function VisageScanModal({
                         : `About ${odds.chanceBetter >= 0.1 ? Math.round(odds.chanceBetter * 100) : (odds.chanceBetter * 100).toFixed(1)}% of resketches would beat these slots for a ${odds.weightsLabel} build (around ${Math.ceil(odds.attempts).toLocaleString()} ${odds.brush} attempt${Math.ceil(odds.attempts) === 1 ? '' : 's'} on average).`}
                     </p>
                   )}
-                  <p className="opacity-90">
-                    <strong>Fill in the checker</strong> to see more options, such as other stat weights and each slot’s roll, and pick which
-                    adventurer this card is for to find out its power level.
-                  </p>
+                  {onApply && (
+                    <p className="opacity-90">
+                      <strong>Fill in the checker</strong> to see more options, such as other stat weights and each slot’s roll, and pick which
+                      adventurer this card is for to find out its power level.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -736,25 +720,50 @@ export default function VisageScanModal({
               </ul>
             )}
 
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedId(null);
-                  setPhase('list');
-                }}
-                className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
-              >
-                <ArrowLeft size={13} /> {entries.length > 1 ? `All scanned cards (${entries.length})` : 'Scan & compare more'}
-              </button>
-              <button
-                type="button"
-                onClick={apply}
-                disabled={!card}
-                className="btn-mho-gold flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold disabled:opacity-50"
-              >
-                <Check size={13} /> Fill in the checker
-              </button>
+            <p className="text-[10px] text-mh-slate-500">
+              {selectedEntry?.notSuperior
+                ? `Not added to your compare list: only Superior cards are compared and saved.`
+                : selectedEntry?.compareId
+                  ? `Added to your compare list (${compareCount} card${compareCount === 1 ? '' : 's'}).`
+                  : 'Already in your compare list with the same rolls.'}
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {readCards.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(null);
+                    setPhase('batch');
+                  }}
+                  className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
+                >
+                  <ArrowLeft size={13} /> Cards read ({readCards.length})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(null);
+                    setPhase('pick');
+                    openPicker();
+                  }}
+                  className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
+                >
+                  <Plus size={13} /> Scan more
+                </button>
+              )}
+              {compareButton('flex-1')}
+              {onApply && (
+                <button
+                  type="button"
+                  onClick={apply}
+                  disabled={!card}
+                  className="btn-mho-gold flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold disabled:opacity-50"
+                >
+                  <Check size={13} /> Fill in the checker
+                </button>
+              )}
             </div>
           </div>
         )}

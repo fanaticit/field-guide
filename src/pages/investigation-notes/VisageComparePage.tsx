@@ -1,0 +1,765 @@
+// ─────────────────────────────────────────────────────────────
+// VisageComparePage — /gallery/compare
+// The compare list (scans, cards added from Check my Card and from My Cards) shown
+// side by side, only like with like:
+//   • Same card    — copies of one card in one ink: which copy to keep
+//   • Ink & cost   — every card of one ink and one point cost: they compete for
+//                    the same place in a set
+// Stats come first, with the rating under each card for the chosen adventurer and
+// stats. Tick cards to save them to My Cards (signed in) or remove them.
+// ─────────────────────────────────────────────────────────────
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { AlertTriangle, ArrowLeft, Check, Crown, ExternalLink, Layers, Loader2, Save, ScanLine, Sparkles, Trash2, X } from 'lucide-react';
+import { useAdminVisages } from '../../hooks/useAdminVisages';
+import { useVisageCalculatorEngine } from '../../hooks/useVisageCalculatorData';
+import { useUIStore } from '../../store/uiStore';
+import { DEFAULT_SECTION_THEMES } from '../../config/themes';
+import { useAuthStore } from '../../store/authStore';
+import { getInkConfig, VISAGE_RARITY_CONFIG, type DBVisage, type VisageRarity } from '../../data/schemas/visage';
+import VisageIcon from '../../components/visage/VisageIcon';
+import CompareLens from '../../components/visage/CompareLens';
+import { useCompareLens } from '../../hooks/useCompareLens';
+import LoginModal from '../../components/auth/LoginModal';
+import VisageScanModal from './VisageScanModal';
+import VisageVideoImport from './VisageVideoImport';
+import { InkIconComponent } from './VisageCard';
+import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
+import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import {
+  analyseCompareCard,
+  buildGroups,
+  compareRank,
+  rankKey,
+  shortEffect,
+  slotValueText,
+  type CardAnalysis,
+  type CompareEntry,
+  type CompareMode,
+} from '../../lib/visageCompare';
+import type { RollRarity } from '../../lib/visageCalc';
+import { cn } from '../../lib/utils';
+
+const MODE_KEY = 'visage-compare-mode';
+
+const rarityBadge = (r: RollRarity | null) =>
+  r ? VISAGE_RARITY_CONFIG[r.toLowerCase() as VisageRarity].badgeClass : 'border-white/15 bg-white/5 text-mh-slate-300';
+
+export default function VisageComparePage() {
+  const navigate = useNavigate();
+  const galleryTheme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
+  const user = useAuthStore((s) => s.user);
+
+  const { data: visages = [], isLoading: loadingVisages } = useAdminVisages({ isActive: true, showSpoilers: true });
+  const { calc, resketchDataset, isLoading: loadingCalc } = useVisageCalculatorEngine();
+  const lensApi = useCompareLens();
+
+  const entries = useCompareStore((s) => s.entries);
+  const removeEntries = useCompareStore((s) => s.remove);
+  const clearList = useCompareStore((s) => s.clear);
+  const setSaved = useCompareStore((s) => s.setSaved);
+
+  const { data: myCards = [] } = useMyVisageCards();
+  const saveCards = useSaveVisageCards();
+  const updateCard = useUpdateVisageCard();
+  const myCardsById = useMemo(() => new Map(myCards.map((r) => [r.id, r])), [myCards]);
+
+  useEffect(() => adoptOldScanList(visages), [visages]);
+
+  const [mode, setMode] = useState<CompareMode>(() => {
+    try {
+      return localStorage.getItem(MODE_KEY) === 'ink' ? 'ink' : 'card';
+    } catch {
+      return 'card';
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* ignore */
+    }
+  }, [mode]);
+
+  const [activeKey, setActiveKey] = useState<string | null>(null);
+
+  // Opened from My Cards on a group (router state: { focus: { mode, key } })
+  const location = useLocation();
+  useEffect(() => {
+    const focus = (location.state as { focus?: { mode?: CompareMode; key?: string } } | null)?.focus;
+    if (!focus) return;
+    if (focus.mode) setMode(focus.mode);
+    if (focus.key) setActiveKey(focus.key);
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.state]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  // Rate every card for the chosen adventurer and stats
+  const analyses = useMemo(() => {
+    const ctx = { visages, calc, resketch: resketchDataset, shares: lensApi.shares, wearerElement: lensApi.wearerElement };
+    const map = new Map<string, CardAnalysis>();
+    for (const e of entries) if (e.stats) map.set(e.id, analyseCompareCard(e.stats, ctx));
+    return map;
+  }, [entries, visages, calc, resketchDataset, lensApi.shares, lensApi.wearerElement]);
+
+  const groups = useMemo(() => buildGroups(entries, visages, mode), [entries, visages, mode]);
+  const otherModeCount = useMemo(() => buildGroups(entries, visages, mode === 'card' ? 'ink' : 'card').length, [entries, visages, mode]);
+  const active = groups.find((g) => g.key === activeKey) ?? groups[0] ?? null;
+
+  // Keep a valid group picked
+  useEffect(() => {
+    if (active && active.key !== activeKey) setActiveKey(active.key);
+  }, [active, activeKey]);
+
+  /** The active group's cards, best first */
+  const columns = useMemo(() => {
+    if (!active) return [];
+    return active.entryIds
+      .map((id) => entries.find((e) => e.id === id))
+      .filter((e): e is CompareEntry => Boolean(e?.stats && analyses.get(e.id)))
+      .map((e) => ({ entry: e, a: analyses.get(e.id)! }))
+      .sort((x, y) => compareRank(rankKey(x.entry.stats!, x.a), rankKey(y.entry.stats!, y.a)) || x.entry.addedAt - y.entry.addedAt);
+  }, [active, entries, analyses]);
+
+  /** Cards that have nothing to be compared with in this mode (or couldn't be read) */
+  const loose = useMemo(() => {
+    const grouped = new Set(groups.flatMap((g) => g.entryIds));
+    return entries.filter((e) => !grouped.has(e.id));
+  }, [groups, entries]);
+
+  const selectedEntries = entries.filter((e) => selected.has(e.id));
+  const toSave = selectedEntries.filter((e) => e.stats && !e.savedId);
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const remove = (ids: string[]) => {
+    removeEntries(ids);
+    setSelected((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
+  };
+
+  const openInChecker = (e: CompareEntry) => {
+    if (!e.stats) return;
+    navigate('/gallery/check', { state: { loadCard: e.stats, savedId: e.savedId ?? undefined } });
+  };
+
+  const saveSelected = async () => {
+    setMessage(null);
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
+    if (toSave.length === 0) return;
+    const room = MY_CARDS_LIMIT - myCards.length;
+    if (toSave.length > room) {
+      setMessage({ tone: 'error', text: `My Cards has room for ${Math.max(0, room)} more card${room === 1 ? '' : 's'} (${MY_CARDS_LIMIT} max). Untick some, or remove cards from My Cards.` });
+      return;
+    }
+    try {
+      const ids = await saveCards.mutateAsync(toSave.map((e) => e.stats!));
+      setSaved(toSave.map((e, i) => ({ id: e.id, savedId: ids[i] ?? null })));
+      setSelected(new Set());
+      setMessage({ tone: 'ok', text: `Saved ${ids.length} card${ids.length === 1 ? '' : 's'} to My Cards (${myCards.length + ids.length} / ${MY_CARDS_LIMIT}).` });
+    } catch (err) {
+      setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Couldn’t save those cards.' });
+    }
+  };
+
+  if (loadingVisages || loadingCalc) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 text-mh-slate-400 gap-3">
+        <Sparkles className="animate-spin text-amber-400" size={32} />
+        <p className="font-display text-sm tracking-wide">Loading cards…</p>
+      </div>
+    );
+  }
+
+  const maxSlots = Math.max(1, ...columns.map((c) => Math.max(c.a.unlocked, c.entry.stats!.slots.length)));
+  const bestLabel = mode === 'card' ? 'Best copy' : 'Top pick';
+
+  return (
+    <div data-rarity-theme={galleryTheme} className="section-theme space-y-4 max-w-7xl mx-auto pb-12 text-white">
+      {/* Header */}
+      <div className="mho-panel mho-card-rarity rounded-2xl p-3 sm:p-4 space-y-2 border border-white/10 bg-mh-slate-900/95">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Link
+            to="/gallery/check"
+            title="Back to Check my Card"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span className="hidden sm:inline">Check my Card</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <span className="text-[#FFD700] text-lg">❖</span>
+            <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase whitespace-nowrap">Compare Cards</h1>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setScanOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-mh-gold-500/50 bg-mh-gold-500/10 px-2.5 py-1.5 text-[11px] font-bold text-mh-gold-300 hover:bg-mh-gold-500/20"
+            >
+              <ScanLine size={13} /> <span className="hidden sm:inline">Scan screenshots</span><span className="sm:hidden">Scan</span>
+            </button>
+            <Link
+              to="/gallery/my-cards"
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-mh-slate-200 hover:text-white"
+            >
+              <Layers size={13} /> My Cards
+            </Link>
+            {entries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setConfirmClear((v) => !v)}
+                aria-expanded={confirmClear}
+                title="Remove every card from the compare list"
+                className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+              >
+                <Trash2 size={12} /> <span className="hidden sm:inline">Clear all</span>
+                <span className="sr-only sm:hidden">Clear all</span>
+              </button>
+            )}
+          </div>
+        </div>
+        {confirmClear && entries.length > 0 && (
+          <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px]" data-compare-clear="">
+            <span className="text-red-100">
+              Remove all {entries.length} card{entries.length === 1 ? '' : 's'} from the compare list? My Cards stays as it is.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                clearList();
+                setSelected(new Set());
+                setConfirmClear(false);
+              }}
+              className="rounded-lg border border-red-500/40 bg-red-500/20 px-2.5 py-1 font-bold text-red-100"
+            >
+              Clear list
+            </button>
+            <button type="button" onClick={() => setConfirmClear(false)} className="font-semibold text-mh-slate-300 hover:text-white">
+              Cancel
+            </button>
+          </div>
+        )}
+        <p className="text-[11px] leading-snug text-mh-slate-400">
+          Compare copies of the <span className="text-mh-slate-200 font-semibold">same card</span>, or every card of the{' '}
+          <span className="text-mh-slate-200 font-semibold">same ink and cost</span> (they compete for the same place in a set). Add
+          cards by scanning screenshots, from Check my Card, or from My Cards. Tick the ones you want and save them to My Cards.
+        </p>
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="mho-panel rounded-2xl border border-white/10 p-6 text-center space-y-3" data-compare-empty="">
+          <p className="font-display text-sm font-bold">Your compare list is empty</p>
+          <p className="text-xs text-mh-slate-400">Scan a few screenshots of the same card, or pick cards from My Cards to compare them.</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => setScanOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+              <ScanLine size={13} /> Scan screenshots
+            </button>
+            <Link to="/gallery/my-cards" className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+              <Layers size={13} /> Add from My Cards
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Who it's for and which stats count */}
+          <div className="mho-panel rounded-2xl border border-white/10 p-3">
+            <CompareLens api={lensApi} />
+          </div>
+
+          {/* Same card / Ink & cost, then the groups */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-0.5" role="tablist" aria-label="Compare by">
+                {(['card', 'ink'] as const).map((m) => {
+                  const count = m === mode ? groups.length : otherModeCount;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === m}
+                      onClick={() => setMode(m)}
+                      className={cn(
+                        'rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors',
+                        mode === m ? 'bg-amber-500/20 text-amber-200' : 'text-mh-slate-400 hover:text-white',
+                      )}
+                    >
+                      {m === 'card' ? 'Same card' : 'Same ink & cost'} <span className="opacity-70">({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="ml-auto text-[10px] text-mh-slate-500">
+                {entries.length} / {COMPARE_LIMIT} cards in the list · on this device
+              </span>
+            </div>
+
+            {groups.length > 0 && (
+              <div className="flex flex-wrap gap-1.5" data-compare-groups="">
+                {groups.map((g) => {
+                  const ink = getInkConfig(g.ink);
+                  const isActive = g.key === active?.key;
+                  return (
+                    <button
+                      key={g.key}
+                      type="button"
+                      onClick={() => setActiveKey(g.key)}
+                      data-compare-group={g.label}
+                      aria-pressed={isActive}
+                      className={cn(
+                        'flex items-center gap-1.5 rounded-xl border px-2 py-1 text-[11px] font-bold transition-colors',
+                        isActive ? cn(ink.bg, ink.border, ink.text) : 'border-white/10 bg-white/5 text-mh-slate-300 hover:text-white',
+                      )}
+                    >
+                      {g.visage ? (
+                        <VisageIcon visage={g.visage} rarity="superior" className="h-6 w-6" />
+                      ) : (
+                        <InkIconComponent iconName={ink.iconName} size={14} />
+                      )}
+                      <span>{mode === 'card' ? g.label : `${ink.shortName} · ${g.label}`}</span>
+                      <span className="rounded bg-black/30 px-1 text-[10px]">×{g.entryIds.length}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* The comparison */}
+          {active ? (
+            <div className="mho-panel rounded-2xl border border-white/10 p-2 sm:p-3 space-y-2" data-compare-table={active.label}>
+              <div className="overflow-x-auto">
+                <table className="w-full border-separate border-spacing-x-1.5 border-spacing-y-1 text-xs">
+                  <thead>
+                    <tr>
+                      <th className="sticky left-0 z-10 w-28 min-w-28 bg-mh-slate-900/95" />
+                      {columns.map(({ entry, a }, i) => {
+                        const st = entry.stats!;
+                        const rar: VisageRarity = 'superior';
+                        const ink = getInkConfig(st.ink);
+                        const isBest = i === 0;
+                        return (
+                          <th
+                            key={entry.id}
+                            className={cn(
+                              'min-w-[150px] rounded-xl border p-2 text-left align-top font-normal',
+                              isBest ? 'border-amber-400/60 bg-amber-500/10' : 'border-white/10 bg-black/30',
+                            )}
+                            data-compare-card={a.visage?.name ?? ''}
+                            data-best-copy={isBest ? 'true' : undefined}
+                          >
+                            <div className="flex items-start gap-2">
+                              {a.visage && <VisageIcon visage={a.visage} rarity={rar} className="h-10 w-10 shrink-0" />}
+                              <div className="min-w-0 space-y-0.5">
+                                <p className="truncate text-xs font-bold text-white" title={a.visage?.name}>
+                                  {a.visage?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card'}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
+                                  <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">Lv {st.level}</span>
+                                  {mode === 'ink' && (
+                                    <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
+                                      <InkIconComponent iconName={ink.iconName} size={9} />
+                                      {a.visage?.points}pt
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[9px] font-black uppercase">
+                              {isBest && (
+                                <span className="inline-flex items-center gap-0.5 rounded bg-amber-400 px-1.5 py-px text-slate-950">
+                                  <Crown size={9} /> {bestLabel}
+                                </span>
+                              )}
+                              {entry.savedId && (
+                                <span className="inline-flex items-center gap-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-px text-emerald-300">
+                                  <Check size={9} /> In My Cards
+                                </span>
+                              )}
+                              {entry.needsCheck && <span className="rounded border border-amber-500/40 px-1.5 py-px text-amber-300">Check</span>}
+                              {(() => {
+                                const row = entry.savedId ? myCardsById.get(entry.savedId) : undefined;
+                                const keeper = a.verdict?.kind === 'high' || a.verdict?.kind === 'must_keep';
+                                if (row?.is_locked) {
+                                  return (
+                                    <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 bg-amber-500/10 px-1.5 py-px text-amber-200" data-compare-locked="">
+                                      <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
+                                    </span>
+                                  );
+                                }
+                                if (!keeper) return null;
+                                return row ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCard.mutate({ id: row.id, patch: { is_locked: true } })}
+                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in My Cards (and in the game) so it isn't used up.`}
+                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400 bg-amber-500/25 px-1.5 py-px text-amber-100 hover:bg-amber-500/40"
+                                    data-compare-suggest-lock=""
+                                  >
+                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Lock it
+                                  </button>
+                                ) : (
+                                  <span
+                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in the game so it isn't used up, and save it to My Cards to keep track of it.`}
+                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400/60 px-1.5 py-px text-amber-200"
+                                    data-compare-suggest-lock=""
+                                  >
+                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Worth locking
+                                  </span>
+                                );
+                              })()}
+                            </div>
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[0, 1].map((bi) =>
+                      columns.some((c) => c.entry.stats!.base[bi]) ? (
+                        <tr key={`b${bi}`}>
+                          <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                            Base {bi + 1}
+                          </th>
+                          {columns.map(({ entry, a }) => {
+                            const b = entry.stats!.base[bi];
+                            return (
+                              <td key={entry.id} className="rounded-lg bg-black/20 px-2 py-1" data-compare-base={b ? `${b.effect}|${b.tier ?? '?'}` : ''}>
+                                {b ? (
+                                  <div className="space-y-0.5">
+                                    <div className="flex items-center justify-between gap-1.5">
+                                      <span className="truncate text-mh-slate-200">{shortEffect(b.effect)}</span>
+                                      <span className={cn('shrink-0 rounded border px-1 text-[10px] font-bold', rarityBadge(a.base[bi]?.rarity ?? null))}>
+                                        {b.tier === null ? 'T?' : `T${b.tier}${a.base[bi]?.maxTier ? `/${a.base[bi].maxTier}` : ''}`}
+                                      </span>
+                                    </div>
+                                    <BaseValue now={a.base[bi]?.atLevel ?? null} lv10={a.base[bi]?.level10 ?? null} level={entry.stats!.level} />
+                                  </div>
+                                ) : (
+                                  <span className="text-mh-slate-600">—</span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ) : null,
+                    )}
+                    {Array.from({ length: maxSlots }, (_, si) => (
+                      <tr key={`s${si}`}>
+                        <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                          Slot {si + 1}
+                        </th>
+                        {columns.map(({ entry, a }) => {
+                          const sl = entry.stats!.slots[si];
+                          const locked = si >= a.unlocked;
+                          return (
+                            <td key={entry.id} className="rounded-lg bg-black/20 px-2 py-1" data-compare-slot={sl ? `${sl.effect}|${sl.value}` : ''}>
+                              {sl && !locked ? (
+                                <div className="flex items-center justify-between gap-1.5">
+                                  <span className="truncate text-mh-slate-200">{shortEffect(sl.effect)}</span>
+                                  <span className={cn('shrink-0 rounded border px-1 font-mono text-[10px] font-bold', rarityBadge(a.slots[si]))}>
+                                    {slotValueText(sl.effect, sl.value)}
+                                  </span>
+                                </div>
+                              ) : locked ? (
+                                <span className="text-[10px] text-mh-slate-600">Unlocks at Lv {(si + 1) * 2}</span>
+                              ) : (
+                                <span className="text-mh-slate-600">—</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+
+                    {/* The rating under each card */}
+                    <tr>
+                      <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
+                        Base verdict
+                      </th>
+                      {columns.map(({ entry, a }) => (
+                        <td key={entry.id} className="px-1 pt-2">
+                          {a.verdict ? (
+                            <span className={cn('inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold', a.verdict.badgeStyle)} title={a.verdict.title}>
+                              {a.verdict.shortLabel}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-mh-slate-500">Needs both tiers</span>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
+                        Slot score
+                      </th>
+                      {columns.map(({ entry, a }) => (
+                        <td key={entry.id} className="px-1" data-compare-score={a.slotScore === null ? '' : a.slotScore.toFixed(1)}>
+                          {a.slotScore === null ? (
+                            <span className="text-[10px] text-mh-slate-500">{a.unlocked === 0 ? 'No slots yet' : '—'}</span>
+                          ) : (
+                            <div className="leading-tight">
+                              <span className="font-mono text-sm font-black text-white">{a.slotScore.toFixed(1)}</span>
+                              <span className="text-[10px] text-mh-slate-400"> / 100</span>
+                              {a.beats !== null && (
+                                <p className="text-[10px] text-mh-slate-400">
+                                  {a.chanceBetter !== null && a.chanceBetter <= 0 ? 'Best possible' : `Top ${Math.max(0.1, 100 - a.beats * 100).toFixed(1)}%`}
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
+                        Power
+                      </th>
+                      {columns.map(({ entry, a }) => (
+                        <td key={entry.id} className="px-1 font-mono text-sm font-black text-white">
+                          {a.power}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="sticky left-0 z-10 bg-mh-slate-900/95" />
+                      {columns.map(({ entry }) => (
+                        <td key={entry.id} className="px-1 pt-2">
+                          <div className="flex items-center gap-1">
+                            <label
+                              className={cn(
+                                'flex flex-1 cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors',
+                                selected.has(entry.id) ? 'border-amber-400/70 bg-amber-500/15 text-amber-200' : 'border-white/10 bg-white/5 text-mh-slate-300 hover:text-white',
+                              )}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selected.has(entry.id)}
+                                onChange={() => toggle(entry.id)}
+                                className="accent-amber-400"
+                                aria-label={`Select ${entry.stats ? analyses.get(entry.id)?.visage?.name ?? 'card' : 'card'}`}
+                              />
+                              Select
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => openInChecker(entry)}
+                              title="Open in Check my Card"
+                              aria-label="Open in Check my Card"
+                              className="rounded-md p-1.5 text-mh-slate-400 hover:bg-white/10 hover:text-white"
+                            >
+                              <ExternalLink size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => remove([entry.id])}
+                              title="Remove from the compare list"
+                              aria-label="Remove from the compare list"
+                              className="rounded-md p-1.5 text-mh-slate-500 hover:bg-red-500/15 hover:text-red-300"
+                            >
+                              <X size={13} />
+                            </button>
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="px-1 text-[10px] text-mh-slate-500">
+                Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then
+                the slot score for <span className="text-mh-slate-300">{lensApi.statsLabel}</span>, then the level. Power is for{' '}
+                <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
+                {mode === 'ink' && ' Different monsters give different base effects: check which suit the adventurer.'}
+              </p>
+            </div>
+          ) : (
+            <div className="mho-panel rounded-2xl border border-white/10 p-4 text-center text-xs text-mh-slate-400">
+              {mode === 'card'
+                ? 'No card has two copies in the list yet. Scan or add another copy of a card to compare them, or switch to Same ink & cost.'
+                : 'No two cards share an ink and cost yet. Add more cards of one ink to compare them.'}
+            </div>
+          )}
+
+          {/* Selected: save or remove */}
+          {selected.size > 0 && (
+            <div className="sticky bottom-20 sm:bottom-3 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-amber-400/40 bg-mh-slate-900/95 px-3 py-2 shadow-2xl backdrop-blur-md" data-compare-actions="">
+              <span className="text-xs font-bold">
+                {selected.size} selected
+                {toSave.length !== selected.size && <span className="font-normal text-mh-slate-400"> · {selected.size - toSave.length} already saved</span>}
+              </span>
+              <div className="ml-auto flex flex-wrap gap-2">
+                <button type="button" onClick={() => setSelected(new Set())} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
+                  Clear selection
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove([...selected])}
+                  className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+                >
+                  <Trash2 size={12} /> Remove from list
+                </button>
+                <button
+                  type="button"
+                  onClick={saveSelected}
+                  disabled={Boolean(user) && (toSave.length === 0 || saveCards.isPending)}
+                  className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-50"
+                >
+                  {saveCards.isPending ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                  {user ? `Save to My Cards${toSave.length ? ` (${toSave.length})` : ''}` : 'Sign in to save'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {message && (
+            <p
+              className={cn(
+                'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs',
+                message.tone === 'ok' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200' : 'border-red-500/30 bg-red-500/10 text-red-200',
+              )}
+              data-compare-message=""
+            >
+              {message.tone === 'ok' ? <Check size={14} className="mt-0.5 shrink-0" /> : <AlertTriangle size={14} className="mt-0.5 shrink-0" />}
+              <span className="flex-1">
+                {message.text}
+                {message.tone === 'ok' && (
+                  <>
+                    {' '}
+                    <Link to="/gallery/my-cards" className="font-bold underline">
+                      Open My Cards
+                    </Link>
+                  </>
+                )}
+              </span>
+              <button type="button" onClick={() => setMessage(null)} aria-label="Dismiss" className="opacity-60 hover:opacity-100">
+                <X size={13} />
+              </button>
+            </p>
+          )}
+
+          {/* Cards with nothing to compare with (in this mode) */}
+          {loose.length > 0 && (
+            <div className="mho-panel rounded-2xl border border-white/10 p-3 space-y-2" data-compare-loose="">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
+                Nothing to compare with yet ({loose.length})
+              </p>
+              <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                {loose.map((e) => (
+                  <LooseCard
+                    key={e.id}
+                    entry={e}
+                    visage={e.stats ? visages.find((v) => v.id === e.stats!.visageId) ?? null : null}
+                    selected={selected.has(e.id)}
+                    onToggle={() => toggle(e.id)}
+                    onOpen={() => openInChecker(e)}
+                    onRemove={() => remove([e.id])}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+
+        </>
+      )}
+
+      <VisageScanModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        visages={visages}
+        onOpenCompare={() => setScanOpen(false)}
+        onOpenVideo={() => setVideoOpen(true)}
+      />
+      <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+    </div>
+  );
+}
+
+/** A base effect's value now, and at Lv 10 when the card isn't there yet (the fair way to compare copies) */
+function BaseValue({ now, lv10, level }: { now: string | null; lv10: string | null; level: number }) {
+  if (!now) return null;
+  return (
+    <div className="flex items-baseline justify-between gap-1.5 font-mono text-[11px]" data-compare-base-value={now}>
+      <span className="font-bold text-white">+{now}</span>
+      {level < 10 && lv10 && <span className="text-[10px] text-mh-slate-400">Lv 10: +{lv10}</span>}
+    </div>
+  );
+}
+
+function LooseCard({
+  entry,
+  visage,
+  selected,
+  onToggle,
+  onOpen,
+  onRemove,
+}: {
+  entry: CompareEntry;
+  visage: DBVisage | null;
+  selected: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+  onRemove: () => void;
+}) {
+  const st = entry.stats;
+  const rar: VisageRarity = 'superior';
+  const ink = st ? getInkConfig(st.ink) : null;
+  return (
+    <li className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-2" data-compare-loose-card={visage?.name ?? ''}>
+      {st && (
+        <input type="checkbox" checked={selected} onChange={onToggle} className="accent-amber-400" aria-label={`Select ${visage?.name ?? 'card'}`} />
+      )}
+      {visage ? (
+        <VisageIcon visage={visage} rarity={rar} className="h-9 w-9 shrink-0" />
+      ) : (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-amber-400">
+          <AlertTriangle size={16} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-bold">{visage?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card (couldn’t read it)'}</p>
+        {st && (
+          <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
+            <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">Lv {st.level}</span>
+            {ink && (
+              <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
+                <InkIconComponent iconName={ink.iconName} size={9} />
+                {ink.shortName} · {visage?.points}pt
+              </span>
+            )}
+            {entry.savedId && (
+              <span className="inline-flex items-center gap-0.5 text-emerald-300">
+                <Check size={9} /> Saved
+              </span>
+            )}
+            {entry.needsCheck && <span className="text-amber-300">check</span>}
+          </div>
+        )}
+      </div>
+      {st && (
+        <button type="button" onClick={onOpen} title="Open in Check my Card" aria-label="Open in Check my Card" className="rounded-md p-1.5 text-mh-slate-400 hover:bg-white/10 hover:text-white">
+          <ExternalLink size={13} />
+        </button>
+      )}
+      <button type="button" onClick={onRemove} title="Remove from the compare list" aria-label="Remove from the compare list" className="rounded-md p-1.5 text-mh-slate-500 hover:bg-red-500/15 hover:text-red-300">
+        <X size={13} />
+      </button>
+    </li>
+  );
+}

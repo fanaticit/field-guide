@@ -31,6 +31,8 @@ export default [
     route('gallery/set/:buildId', 'routes/visage-set.tsx', { id: 'visage-set-build' }),
     route('gallery/collection', 'routes/visage-collection.tsx'),
     route('gallery/check', 'routes/visage-check.tsx'),
+    route('gallery/compare', 'routes/visage-compare.tsx'),
+    route('gallery/my-cards', 'routes/visage-my-cards.tsx'),
 
     // ── 3. Challenges ──
     route('challenges', 'routes/challenges.tsx'),

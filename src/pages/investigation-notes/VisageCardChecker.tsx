@@ -4,7 +4,8 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Sparkles,
@@ -59,11 +60,18 @@ import type {
   VisageExportArtMode,
 } from '../../lib/exportVisageCardImage';
 import { ExportVisageCardModal } from './ExportVisageCardModal';
-import VisageScanModal, { ScanCardButton, type ScanApply, type ScanResketchOdds } from './VisageScanModal';
+import VisageScanModal, { type ScanApply, type ScanResketchOdds } from './VisageScanModal';
 import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './VisageCheckerPickers';
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import VisageResketchSimulator from './VisageResketchSimulator';
+import VisageVideoImport from './VisageVideoImport';
+import { WEIGHT_PRESETS, elementPresetId, elementFromPresetId, elementWeights } from '../../lib/visageWeights';
+import CompareBar from '../../components/visage/CompareBar';
+import { useCompareStore } from '../../store/visageCompareStore';
+import { sameStats, type CardStats } from '../../lib/visageCompare';
+import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import LoginModal from '../../components/auth/LoginModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -93,78 +101,7 @@ const RARITY_ORDER: Record<RollRarity, number> = { Rare: 0, Epic: 1, Superior: 2
 /** Some visages store the flames ink as 'fire'. */
 const normInk = (raw: string) => (raw === 'fire' ? 'flames' : raw);
 
-/** Weights used when an adventurer is picked: their element's Attack 85%, Damage / Defense / Physical 5% each. */
-const elementPresetId = (el: ElementName) => `element:${el}`;
-const elementFromPresetId = (id: string): ElementName | null =>
-  id.startsWith('element:') ? toPowerElement(id.slice('element:'.length)) : null;
-const elementWeights = (el: ElementName): Record<string, number> => ({
-  [`${el} Attack`]: 85,
-  Damage: 5,
-  Defense: 5,
-  'Physical Attack': 5,
-});
-
 const ADVENTURER_RARITY_SORT: Record<string, number> = { superior: 0, epic: 1, rare: 2 };
-
-interface WeightPreset {
-  id: string;
-  label: string;
-  weights: Record<string, number>;
-}
-
-/**
- * Presets split 100% across the stats that matter for that playstyle.
- * Each slot is scored against the best possible roll of its stat, so the shares are
- * directly comparable between stats with different units (Attack vs Damage %).
- */
-const WEIGHT_PRESETS: WeightPreset[] = [
-  {
-    id: 'physical',
-    label: 'Physical Attack',
-    weights: {
-      'Physical Attack': 40,
-      Damage: 40,
-      'Elemental Critical Damage': 20,
-    },
-  },
-  {
-    id: 'elemental',
-    label: 'Elemental Attack',
-    weights: {
-      'Water Attack': 12,
-      'Fire Attack': 12,
-      'Ice Attack': 12,
-      'Thunder Attack': 12,
-      'Dragon Attack': 12,
-      Damage: 25,
-      'Elemental Critical Damage': 15,
-    },
-  },
-  {
-    id: 'all_attack',
-    label: 'All Offensive',
-    weights: {
-      'Physical Attack': 10,
-      'Water Attack': 10,
-      'Fire Attack': 10,
-      'Ice Attack': 10,
-      'Thunder Attack': 10,
-      'Dragon Attack': 10,
-      Damage: 25,
-      'Elemental Critical Damage': 15,
-    },
-  },
-  {
-    id: 'balanced',
-    label: 'Balanced (incl. Defense)',
-    weights: {
-      'Physical Attack': 35,
-      Damage: 30,
-      'Elemental Critical Damage': 20,
-      Defense: 15,
-    },
-  },
-];
 
 const totalShare = (w: Record<string, number>) => Object.values(w).reduce((a, b) => a + (b > 0 ? b : 0), 0);
 
@@ -378,6 +315,7 @@ export default function VisageCardChecker() {
   const [showAdventurerPicker, setShowAdventurerPicker] = useState<boolean>(false);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const [showScanModal, setShowScanModal] = useState<boolean>(false);
+  const [showVideoImport, setShowVideoImport] = useState<boolean>(false);
   const [simResetSignal, setSimResetSignal] = useState<number>(0);
   const [flashedSlots, setFlashedSlots] = useState<number[]>([]);
   const [isSimHighlighted, setIsSimHighlighted] = useState<boolean>(false);
@@ -962,6 +900,144 @@ export default function VisageCardChecker() {
     setSimResetSignal((n) => n + 1);
   };
 
+  // A card opened from the Compare page or My Cards (router state: { loadCard, savedId? }).
+  // With savedId it's a card from My Cards: Save then offers to update it instead of adding a copy.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [editingSaved, setEditingSaved] = useState<{ savedId: string; visageId: string; ink: string } | null>(null);
+  useEffect(() => {
+    const state = location.state as { loadCard?: CardStats; savedId?: string } | null;
+    const st = state?.loadCard;
+    if (!st || dbVisages.length === 0) return;
+    const card = dbVisages.find((v) => v.id === st.visageId);
+    setEditingSaved(card && state?.savedId ? { savedId: state.savedId, visageId: card.id, ink: normInk(st.ink) } : null);
+    if (card) {
+      setSelectionMode('monster');
+      applyScan({
+        card,
+        ink: st.ink,
+        quality: st.quality,
+        level: st.level,
+        base: st.base.map((b) => ({ effect: b.effect, tier: b.tier ?? '' })),
+        slots: st.slots,
+      });
+    }
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbVisages, location.state]);
+
+  // "Compare" / "Save": this card as entered, into the compare list or My Cards
+  const addToCompare = useCompareStore((st) => st.add);
+  const user = useAuthStore((st) => st.user);
+  const { data: myCards = [] } = useMyVisageCards();
+  const saveCards = useSaveVisageCards();
+  const [loginOpen, setLoginOpen] = useState(false);
+  /** The note that pops up under the title-bar buttons */
+  const [toolNote, setToolNote] = useState<{ text: string; ok: boolean; to?: string; linkText?: string } | null>(null);
+  const toolNoteTimer = useRef<number | null>(null);
+  const showToolNote = (note: { text: string; ok: boolean; to?: string; linkText?: string }) => {
+    setToolNote(note);
+    if (toolNoteTimer.current !== null) window.clearTimeout(toolNoteTimer.current);
+    toolNoteTimer.current = window.setTimeout(() => setToolNote(null), 3500);
+  };
+  const checkerHasStats =
+    cardQuality === 'Superior' &&
+    (baseRolls.slice(0, MAX_BASE_SLOTS).some((r) => r?.effect && r.tier !== '') ||
+    resketchSlots.slice(0, unlockedResketchCount).some((sl) => sl.effect && sl.value !== ''));
+  /** Both base effects picked, each with its tier: enough to save the card */
+  const baseComplete = baseRolls.slice(0, MAX_BASE_SLOTS).every((r) => r?.effect && r.tier !== '');
+  const canSaveToMyCards = Boolean(currentCard) && cardQuality === 'Superior' && baseComplete;
+
+  const buildCheckerStats = (): CardStats | null =>
+    currentCard
+      ? {
+          visageId: currentCard.id,
+          ink: currentCard.ink_types.find((i) => normInk(i) === selectedInk) ?? selectedInk,
+          quality: cardQuality,
+          level: cardLevel,
+          base: baseRolls
+            .slice(0, MAX_BASE_SLOTS)
+            .filter((r) => r?.effect)
+            .map((r) => ({ effect: r.effect, tier: r.tier === '' ? null : r.tier })),
+          slots: resketchSlots
+            .slice(0, unlockedResketchCount)
+            .filter((sl) => sl.effect && sl.value !== '')
+            .map((sl) => ({ effect: sl.effect, value: sl.value as number })),
+        }
+      : null;
+
+  const handleAddToCompare = () => {
+    const stats = checkerHasStats ? buildCheckerStats() : null;
+    if (!stats) return;
+    const res = addToCompare([{ source: 'checker', stats }]);
+    showToolNote({
+      text: res.added.length ? 'Added to your compare list' : res.duplicates ? 'Already in your compare list' : 'Your compare list is full',
+      ok: res.added.length > 0 || res.duplicates > 0,
+      to: '/gallery/compare',
+      linkText: 'Open',
+    });
+  };
+
+  /** The saved card being edited, while the same card and ink are still picked */
+  const editingRow =
+    editingSaved && currentCard?.id === editingSaved.visageId && selectedInk === editingSaved.ink
+      ? myCards.find((r) => r.id === editingSaved.savedId) ?? null
+      : null;
+  const updateCard = useUpdateVisageCard();
+  const updateCompareCopy = useCompareStore((st) => st.updateSavedStats);
+  /** "Update the saved card, or save a new copy?" */
+  const [savePrompt, setSavePrompt] = useState(false);
+
+  /** Put the changes into the saved card instead of adding a copy */
+  const handleUpdateSaved = async () => {
+    setSavePrompt(false);
+    const stats = canSaveToMyCards ? buildCheckerStats() : null;
+    if (!stats || !editingRow) return;
+    if (sameStats(rowToStats(editingRow), stats)) {
+      showToolNote({ text: 'No changes to save: it’s the same as in My Cards', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    try {
+      await updateCard.mutateAsync({
+        id: editingRow.id,
+        patch: { ink_type: stats.ink, level: stats.level, base: stats.base, slots: stats.slots },
+      });
+      updateCompareCopy(editingRow.id, stats);
+      showToolNote({ text: 'Updated in My Cards', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+    } catch (err) {
+      showToolNote({ text: err instanceof Error ? err.message : 'Couldn’t update the card', ok: false });
+    }
+  };
+
+  /** Save this card, as entered, to My Cards (signed in). `asNew`: skip the "update it?" question */
+  const handleSaveToMyCards = async (asNew = false) => {
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
+    const stats = canSaveToMyCards ? buildCheckerStats() : null;
+    if (!stats) return;
+    if (editingRow && !asNew) {
+      setSavePrompt(true);
+      return;
+    }
+    setSavePrompt(false);
+    if (myCards.some((row) => sameStats(rowToStats(row), stats))) {
+      showToolNote({ text: 'Already in My Cards with these rolls', ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    if (myCards.length >= MY_CARDS_LIMIT) {
+      showToolNote({ text: `My Cards is full (${MY_CARDS_LIMIT})`, ok: false, to: '/gallery/my-cards', linkText: 'Open' });
+      return;
+    }
+    try {
+      await saveCards.mutateAsync([stats]);
+      showToolNote({ text: `Saved to My Cards (${myCards.length + 1} / ${MY_CARDS_LIMIT})`, ok: true, to: '/gallery/my-cards', linkText: 'Open' });
+    } catch (err) {
+      showToolNote({ text: err instanceof Error ? err.message : 'Couldn’t save this card', ok: false });
+    }
+  };
+
   const handleSimApplyLevelAndSlots = (
     nextLevel: number,
     nextSlots: SlotRollInput[],
@@ -980,6 +1056,8 @@ export default function VisageCardChecker() {
   };
 
   const handleClearAll = () => {
+    setEditingSaved(null);
+    setSavePrompt(false);
     clearCheckerCookie();
     setBaseRolls(EMPTY_BASE_ROLLS());
     setResketchSlots(EMPTY_SLOTS());
@@ -1198,6 +1276,136 @@ export default function VisageCardChecker() {
     );
   }
 
+  /** Scan, Video and Compare: icon buttons in the title bar (`compact` once scrolled) */
+  const headerTools = (compact: boolean) => {
+    const tools = [
+      {
+        key: 'scan',
+        icon: '/img/ui/AggPageIcon_Side_TakePhotos.png',
+        label: 'Scan',
+        aria: 'Scan a card from a screenshot',
+        title: 'Scan a card from a game screenshot',
+        onClick: () => setShowScanModal(true),
+        disabled: false,
+      },
+      {
+        key: 'video',
+        icon: '/img/ui/BtnIcon_Player02.png',
+        label: 'Video',
+        aria: 'Update from a video',
+        title: 'Read every card of an ink from a screen recording',
+        onClick: () => setShowVideoImport(true),
+        disabled: false,
+      },
+      {
+        key: 'compare',
+        icon: '/img/ui/AggPageIcon_Amulet_Select.png',
+        label: 'Compare',
+        aria: 'Add this card to compare',
+        title:
+          cardQuality !== 'Superior'
+            ? 'Only Superior cards are compared and saved'
+            : checkerHasStats
+              ? 'Add this card, as entered, to your compare list'
+              : 'Enter base effects or resketch slots first',
+        onClick: handleAddToCompare,
+        disabled: !checkerHasStats,
+      },
+      {
+        key: 'save',
+        icon: '/img/ui/Visage%20Icon.png',
+        label: 'Save',
+        aria: 'Save to My Cards',
+        title: !user
+          ? 'Sign in to save cards to My Cards'
+          : cardQuality !== 'Superior'
+            ? 'Only Superior cards are saved'
+            : baseComplete
+              ? editingRow
+                ? 'Save your changes to this card in My Cards'
+                : 'Save this card, as entered, to My Cards'
+              : 'Pick both base effects and their tiers first',
+        onClick: () => void handleSaveToMyCards(),
+        disabled: saveCards.isPending || updateCard.isPending || (Boolean(user) && !canSaveToMyCards),
+      },
+    ];
+    return (
+      <div className={cn('relative flex shrink-0 gap-1', compact ? 'items-center' : 'items-stretch')} data-checker-tools="">
+        {tools.map((b) => (
+          <button
+            key={b.key}
+            type="button"
+            onClick={b.onClick}
+            disabled={b.disabled}
+            title={b.title}
+            aria-label={b.aria}
+            className={cn(
+              'flex flex-col items-center justify-center rounded-lg border border-white/15 bg-white/5 text-mh-slate-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40',
+              compact ? 'h-7 w-8' : 'w-9 gap-0.5 py-1 sm:w-12',
+            )}
+          >
+            <img src={b.icon} alt="" draggable={false} className={cn('object-contain', compact ? 'h-5 w-5' : 'h-6 w-6')} />
+            {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
+          </button>
+        ))}
+        {/* Shown at the bottom middle of the screen (a portal), so it's never cut off at the edges */}
+        {savePrompt && editingRow && createPortal(
+          <div
+            role="dialog"
+            aria-label="Update the saved card?"
+            data-checker-save-prompt=""
+            className="fixed bottom-24 left-1/2 z-[140] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-3 text-[11px] text-mh-slate-200 shadow-2xl sm:bottom-6"
+          >
+            <p>
+              This card came from <strong className="text-white">My Cards</strong>. Update it with your changes, or save a new copy?
+            </p>
+            <div className="flex flex-wrap justify-end gap-1.5">
+              <button type="button" onClick={() => setSavePrompt(false)} className="px-1.5 font-semibold text-mh-slate-400 hover:text-white">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSaveToMyCards(true)}
+                className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 font-bold text-mh-slate-200 hover:bg-white/10"
+              >
+                Save as new
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleUpdateSaved()}
+                className="rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2 py-1 font-bold text-black hover:brightness-110"
+              >
+                Update card
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+        {toolNote && !savePrompt && createPortal(
+          <p
+            role="status"
+            data-checker-note=""
+            className={cn(
+              'fixed bottom-24 left-1/2 z-[140] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-mh-slate-900/95 px-3 py-1.5 text-center text-[11px] font-semibold shadow-2xl sm:bottom-6',
+              toolNote.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-red-500/40 text-red-300',
+            )}
+          >
+            {toolNote.text}
+            {toolNote.to && (
+              <>
+                {' '}·{' '}
+                <Link to={toolNote.to} className="underline">
+                  {toolNote.linkText ?? 'Open'}
+                </Link>
+              </>
+            )}
+          </p>,
+          document.body,
+        )}
+      </div>
+    );
+  };
+
   return (
     <div data-rarity-theme={galleryTheme} className="section-theme space-y-6 max-w-7xl mx-auto pb-12 text-white">
       {/* ── Top Header Bar (Sticky floating on scroll) ── */}
@@ -1316,11 +1524,19 @@ export default function VisageCardChecker() {
               )}
               title={`Card Power: ${powerResult.power}${wearerLabel ? ` (${wearerLabel})` : ''}`}
             >
+              <img
+                src="/img/ui/Visage_Power.png"
+                alt=""
+                draggable={false}
+                className="w-4 h-4 object-contain shrink-0 drop-shadow"
+              />
               <span className={cn('text-[10px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
                 Power
               </span>
               <span className="font-black text-white text-sm">{powerResult.power}</span>
             </div>
+
+            {headerTools(true)}
 
             {/* Export Image Button (compact) */}
             <button
@@ -1350,7 +1566,9 @@ export default function VisageCardChecker() {
             </button>
           </div>
         ) : (
-          <div className="col-span-full row-start-2 flex items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
+          <div className="col-span-full row-start-2 flex flex-wrap sm:flex-nowrap items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
+            {headerTools(false)}
+
             {/* Export image + Clear: stacked; icons side by side on phones */}
             <div className="flex flex-row gap-1 sm:flex-col">
             {/* Export Image Button */}
@@ -1386,7 +1604,7 @@ export default function VisageCardChecker() {
             {/* Card Roll Rating */}
             <div
               className={cn(
-                'flex min-w-0 flex-1 sm:flex-none items-center gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
+                'flex min-w-[9rem] sm:min-w-0 flex-1 sm:flex-none items-center gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl border transition-all duration-300',
                 cardRating.theme.bg,
                 cardRating.theme.border,
                 cardRating.theme.glow,
@@ -1424,6 +1642,12 @@ export default function VisageCardChecker() {
               )}
               title={`Card Power: ${powerResult.power} (${wearerLabel})`}
             >
+              <img
+                src="/img/ui/Visage_Power.png"
+                alt=""
+                draggable={false}
+                className="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0 drop-shadow"
+              />
               <div className="flex flex-col">
                 <span className={cn('text-[9px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
                   Card Power
@@ -1462,6 +1686,9 @@ export default function VisageCardChecker() {
         )}
       </div>
 
+      {/* The compare list, when it has cards */}
+      <CompareBar visages={dbVisages} />
+
       {/* ── Main Layout Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ── Left Column: Card Selection & Artwork Preview ── */}
@@ -1482,8 +1709,27 @@ export default function VisageCardChecker() {
               </span>
             </h2>
 
-            {/* Read the card from a game screenshot instead of picking everything by hand */}
-            <ScanCardButton onClick={() => setShowScanModal(true)} />
+
+            {/* Editing a card from My Cards (Save asks to update it) */}
+            {editingRow && (
+              <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-100" data-checker-editing="">
+                <img src="/img/ui/Visage%20Icon.png" alt="" className="h-4 w-4 object-contain" />
+                <span className="flex-1">
+                  Editing your saved copy from <strong>My Cards</strong>. Save updates it.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSaved(null);
+                    setSavePrompt(false);
+                  }}
+                  className="shrink-0 font-semibold text-amber-300 hover:text-white"
+                  title="Saving will add a new copy instead"
+                >
+                  Stop editing
+                </button>
+              </div>
+            )}
 
             {/* Selection order: Monster → Ink or Ink → Monster */}
             <SelectionModeToggle value={selectionMode} onChange={setSelectionMode} showText={showDetails} />
@@ -2737,7 +2983,12 @@ export default function VisageCardChecker() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
           <div className="flex items-center gap-2">
-            <span className="text-[#FFD700] text-sm">❖</span>
+            <img
+              src="/img/ui/Visage_Power.png"
+              alt=""
+              draggable={false}
+              className="w-5 h-5 object-contain shrink-0 drop-shadow"
+            />
             <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
               Card Power: how it's calculated
             </h2>
@@ -2857,7 +3108,15 @@ export default function VisageCardChecker() {
                 );
               })}
               <div className="flex items-center gap-2 px-3 py-2 border-t border-amber-500/30 bg-amber-500/10">
-                <span className="flex-1 font-bold text-amber-200">Power (rounded down)</span>
+                <span className="flex-1 inline-flex items-center gap-1.5 font-bold text-amber-200">
+                  <img
+                    src="/img/ui/Visage_Power.png"
+                    alt=""
+                    draggable={false}
+                    className="w-4 h-4 object-contain shrink-0"
+                  />
+                  Power (rounded down)
+                </span>
                 <span className="font-mono font-black text-amber-300 text-sm">{powerResult.power}</span>
               </div>
             </div>
@@ -3004,7 +3263,11 @@ export default function VisageCardChecker() {
         visages={dbVisages}
         onApply={applyScan}
         analyse={analyseScan}
+        onOpenCompare={() => navigate('/gallery/compare')}
+        onOpenVideo={() => setShowVideoImport(true)}
       />
+      <VisageVideoImport open={showVideoImport} onClose={() => setShowVideoImport(false)} visages={dbVisages} />
+      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
 
       <ExportVisageCardModal
         open={showExportModal}

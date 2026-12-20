@@ -105,7 +105,7 @@ export async function releaseScanReader() {
 }
 
 /** Light text of any colour → dark text on light, contrast stretched; small images enlarged. */
-async function prepare(file: Blob, pass: ScanPass): Promise<HTMLCanvasElement> {
+async function prepare(file: Blob | HTMLCanvasElement, pass: ScanPass): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(file);
   const scale = bmp.width < 2000 ? 2400 / bmp.width : bmp.width > 3200 ? 2600 / bmp.width : 1;
   const W = Math.round(bmp.width * scale);
@@ -151,9 +151,9 @@ async function prepare(file: Blob, pass: ScanPass): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
-/** Read every line of text on a screenshot, with where it sits. */
+/** Read every line of text on a screenshot (or a video frame drawn on a canvas), with where it sits. */
 export async function readScreenshot(
-  file: Blob,
+  file: Blob | HTMLCanvasElement,
   progress?: ScanProgress,
   pass: ScanPass = 'light',
 ): Promise<{ lines: OcrLine[]; width: number }> {

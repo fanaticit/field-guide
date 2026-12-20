@@ -3,7 +3,7 @@
 // hunter doesn't own, offers to add them to their Personal Hunter's Challenge.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
-import { FolderKanban, Loader2, X } from 'lucide-react';
+import { CheckCircle2, FolderKanban, Loader2, X } from 'lucide-react';
 import type { ChallengeProject } from '../../hooks/useChallengeProjects';
 import { getInkConfig } from '../../data/schemas/visage';
 import type { MissingCard } from '../../lib/visageBuild';
@@ -61,9 +61,14 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
           </button>
         </div>
 
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
+          <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+          <span>Your Visage set has been saved!</span>
+        </div>
+
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-          Your set uses {missing.length === 1 ? 'a card' : `${missing.length} cards`} you don't own yet. Shall we add{' '}
-          {missing.length === 1 ? 'it' : 'them'} to your Personal Hunter's Challenge so you can hunt{' '}
+          This set uses {missing.length === 1 ? 'a card' : `${missing.length} cards`} not in your My Cards yet. Would you
+          like to add {missing.length === 1 ? 'it' : 'them'} to your Personal Hunter's Challenge so you can hunt{' '}
           {missing.length === 1 ? 'it' : 'them'} down?
         </p>
 
@@ -122,7 +127,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
             type="button"
             onClick={onDecline}
             disabled={adding}
-            className="rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-white disabled:opacity-40"
+            className="rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-white disabled:opacity-40 cursor-pointer"
           >
             No thanks
           </button>

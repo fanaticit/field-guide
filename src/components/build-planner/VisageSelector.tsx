@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router';
 import { Plus, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { useAuthStore } from '../../store/authStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import type { Visage, VisageSlot } from '../../store/buildPlannerStore';
 import { getInkConfig, DEFAULT_VISAGE_RARITY, VISAGE_SELECT, normalizeVisageRow } from '../../data/schemas/visage';
@@ -58,7 +57,6 @@ function highlightMatch(text: string, terms: string[]) {
 }
 
 export function VisageSelector() {
-  const { user } = useAuthStore();
   const navigate = useNavigate();
   const {
     coreVisage, visage2, visage3, visage4, visage5,
@@ -73,6 +71,10 @@ export function VisageSelector() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showCardSlots, setShowCardSlots] = useState(true);
   const { isCollected } = useUserVisageCollection();
+
+  const isCardOwned = (v: Visage) => {
+    return v.ink_types.some(ink => isCollected(v.id, ink));
+  };
   const { data: setBonusSkills = [], isLoading: isLoadingSetBonuses } = useAdminSkills({
     isSetBonus: true,
     isActive: true,
@@ -92,28 +94,6 @@ export function VisageSelector() {
       return (data ?? []).map((row) => normalizeVisageRow(row as Record<string, unknown>)) as Visage[];
     }
   });
-
-  // Fetch the user's owned visage collection — each row is (visage_id, ink_type)
-  const { data: ownedCollection } = useQuery({
-    queryKey: ['user_visage_collection', user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_visage_collection')
-        .select('visage_id, ink_type')
-        .eq('user_id', user!.id);
-      if (error) throw error;
-      // Build a Set of "visageId::inkType" strings for fast lookup
-      return new Set(data.map((r: { visage_id: string; ink_type: string }) => `${r.visage_id}::${r.ink_type}`));
-    },
-    enabled: !!user,
-  });
-
-  const isCardOwned = (v: Visage) => {
-    if (user && ownedCollection) {
-      return v.ink_types.some(ink => ownedCollection.has(`${v.id}::${ink}`));
-    }
-    return v.ink_types.some(ink => isCollected(v.id, ink));
-  };
 
   const totalPoints = getTotalVisagePoints();
 
@@ -179,9 +159,8 @@ export function VisageSelector() {
     return v.ink_types.find(it => getInkConfig(it).id === target) ?? null;
   };
 
-  /** Owned for this specific ink (rarity does not matter) */
+  /** Owned for this specific ink (read from My Cards) */
   const isCardOwnedForInk = (v: Visage, cardInk: string) => {
-    if (user && ownedCollection) return ownedCollection.has(`${v.id}::${cardInk}`);
     return isCollected(v.id, cardInk);
   };
 
@@ -481,8 +460,8 @@ export function VisageSelector() {
                     if (!matches) return false;
                   }
                   if (!useMine) return true;
-                  // If collection only, user must own AT LEAST ONE ink version of this card
-                  return isCardOwned(v);
+                  // If collection only, user must own this ink (when filtered) or at least one ink of this card
+                  return filterInk ? isCardOwnedForInk(v, filterInk) : isCardOwned(v);
                 }) || [];
 
                 if (filtered.length === 0) {
@@ -679,9 +658,9 @@ export function VisageSelector() {
         <h2 className="font-display text-base font-bold uppercase tracking-wide text-white mr-auto flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>Visage Cards</h2>
         <button
           type="button"
-          onClick={() => navigate('/gallery')}
+          onClick={() => navigate('/gallery?from=planner')}
           className="btn-mho-panel !px-3 !py-1 !text-[10px] !border-[var(--theme-accent)] !text-[var(--theme-accent)] !bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] hover:!text-white cursor-pointer"
-          title="Browse Visage Sets and load one into this build"
+          title="Browse your Visage Sets (or Community Sets) and load one into this build"
         >
           Load a Visage Set
         </button>
@@ -845,7 +824,7 @@ export function VisageSelector() {
           or{' '}
           <button
             type="button"
-            onClick={() => navigate('/gallery')}
+            onClick={() => navigate('/gallery?from=planner')}
             className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
           >
             Load a Visage Set

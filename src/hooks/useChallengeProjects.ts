@@ -272,7 +272,7 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
       ? supabase.from('user_buddy_collection').select('buddy_id,tier_level').eq('user_id', userId).eq('buddy_id', input.buddyId)
       : Promise.resolve({ data: [], error: null }),
     visageIds.length
-      ? supabase.from('user_visage_collection').select('visage_id,ink_type,rarity').eq('user_id', userId).in('visage_id', visageIds)
+      ? supabase.from('user_visage_cards').select('visage_id,ink_type').eq('user_id', userId).in('visage_id', visageIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (existingRes.error) throw existingRes.error;
@@ -361,15 +361,18 @@ export async function createProjectFromBuild(input: BuildProjectInput): Promise<
     });
   }
 
-  // Visage cards
+  // Visage cards (from My Cards — all saved cards are Superior)
   const vCol = (visageCol.data ?? []) as Row[];
   for (const v of input.visages) {
     const card = visages.find((x) => x.id === v.visageId);
     if (!card) continue;
-    const ink = (v.inkType || 'flames').toLowerCase();
-    const owned = vCol
-      .filter((r) => r.visage_id === v.visageId && String(r.ink_type).toLowerCase() === ink)
-      .reduce((best, r) => Math.max(best, VISAGE_RARITY_INDEX[String(r.rarity)] ?? 0), 0);
+    const ink = (v.inkType || 'flames').toLowerCase() === 'fire' ? 'flames' : (v.inkType || 'flames').toLowerCase();
+    const owned = vCol.some((r) => {
+      const rInk = String(r.ink_type || 'flames').toLowerCase();
+      return r.visage_id === v.visageId && (rInk === 'fire' ? 'flames' : rInk) === ink;
+    })
+      ? VISAGE_RARITY_INDEX.superior
+      : 0;
     const monster = card.monster as { name?: string; icon?: string } | null;
     planned.push({
       slot: v.slot, target: clamp(input.visageTarget, 1, 4), owned,

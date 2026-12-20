@@ -6,11 +6,15 @@
 import { create } from 'zustand';
 import type { DBVisage } from '../data/schemas/visage';
 import {
+  HUNTING_MASTER_EXCEPTION,
   emptyLoadout,
   firstEmptySlot,
   normalizeInk,
+  normalizeMatchedCardIds,
   type VisageBuildSlot,
   type VisageLoadout,
+  type VisageMatchedCardIds,
+  type VisageTargetWeights,
 } from '../lib/visageBuild';
 
 export type CardSourceMode = 'mine' | 'any';
@@ -21,6 +25,12 @@ interface VisageBuilderState {
   title: string;
   description: string;
   isPublished: boolean;
+  targetAdventurerId: string | null;
+  targetElement: string | null;
+  /** Custom or explicit "What stats are you aiming for?" weights saved with the set (null = derive from targetElement) */
+  targetWeights: VisageTargetWeights | null;
+  /** Assigned My Cards row IDs per slot (personal sets only) */
+  matchedCardIds: VisageMatchedCardIds;
   loadout: VisageLoadout;
   buildExceptions: string[];
   sourceMode: CardSourceMode;
@@ -32,7 +42,16 @@ interface VisageBuilderState {
   /** Adds to first empty slot (non-core first unless core empty). Returns slot used or null. */
   addCard: (visage: DBVisage, ink: string | null) => VisageBuildSlot | null;
   removeCard: (visageId: string, ink: string | null) => void;
-  setMeta: (meta: Partial<Pick<VisageBuilderState, 'title' | 'description' | 'isPublished'>>) => void;
+  setMeta: (
+    meta: Partial<
+      Pick<
+        VisageBuilderState,
+        'title' | 'description' | 'isPublished' | 'targetAdventurerId' | 'targetElement' | 'targetWeights'
+      >
+    >,
+  ) => void;
+  setMatchedCardIds: (ids: VisageMatchedCardIds, opts?: { markDirty?: boolean }) => void;
+  applyMatchedLoadout: (loadout: VisageLoadout, matchedCardIds: VisageMatchedCardIds) => void;
   setBuildExceptions: (exceptions: string[]) => void;
   toggleBuildException: (exceptionId: string) => void;
   setSourceMode: (m: CardSourceMode) => void;
@@ -42,6 +61,10 @@ interface VisageBuilderState {
     title: string;
     description: string;
     isPublished: boolean;
+    targetAdventurerId?: string | null;
+    targetElement?: string | null;
+    targetWeights?: VisageTargetWeights | null;
+    matchedCardIds?: VisageMatchedCardIds | null;
     loadout: VisageLoadout;
     buildExceptions?: string[];
   }) => void;
@@ -56,31 +79,48 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   authorId: null,
   title: '',
   description: '',
-  isPublished: true,
+  isPublished: false,
+  targetAdventurerId: null,
+  targetElement: null,
+  targetWeights: null,
+  matchedCardIds: {},
   loadout: emptyLoadout(),
-  buildExceptions: [],
-  sourceMode: 'mine',
+  buildExceptions: [HUNTING_MASTER_EXCEPTION],
+  sourceMode: 'any',
   dirty: false,
 
   setSlot: (slot, visage, ink) => {
     if (visage && (visage.is_spoiler || visage.status === 'not_in_game')) return;
-    set((s) => ({
-      dirty: true,
-      loadout: {
-        ...s.loadout,
-        [slot]: {
-          visage,
-          ink: visage ? normalizeInk(ink ?? visage.ink_types?.[0]) : null,
+    set((s) => {
+      const nextInk = visage ? normalizeInk(ink ?? visage.ink_types?.[0]) : null;
+      const changed = s.loadout[slot].visage?.id !== visage?.id || s.loadout[slot].ink !== nextInk;
+      const nextMatched = changed ? { ...s.matchedCardIds } : s.matchedCardIds;
+      if (changed) delete nextMatched[slot];
+      return {
+        dirty: true,
+        matchedCardIds: nextMatched,
+        loadout: {
+          ...s.loadout,
+          [slot]: {
+            visage,
+            ink: nextInk,
+          },
         },
-      },
-    }));
+      };
+    });
   },
 
   setSlotInk: (slot, ink) =>
-    set((s) => ({
-      dirty: true,
-      loadout: { ...s.loadout, [slot]: { ...s.loadout[slot], ink: normalizeInk(ink) } },
-    })),
+    set((s) => {
+      const nextInk = normalizeInk(ink);
+      const nextMatched = { ...s.matchedCardIds };
+      if (s.loadout[slot].ink !== nextInk) delete nextMatched[slot];
+      return {
+        dirty: true,
+        matchedCardIds: nextMatched,
+        loadout: { ...s.loadout, [slot]: { ...s.loadout[slot], ink: nextInk } },
+      };
+    }),
 
   addCard: (visage, ink) => {
     if (visage.is_spoiler || visage.status === 'not_in_game') return null;
@@ -100,6 +140,17 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   },
 
   setMeta: (meta) => set({ ...meta, dirty: true }),
+  setMatchedCardIds: (ids, opts) =>
+    set((s) => ({
+      matchedCardIds: normalizeMatchedCardIds(ids),
+      dirty: opts?.markDirty === false ? s.dirty : true,
+    })),
+  applyMatchedLoadout: (loadout, matchedCardIds) =>
+    set({
+      loadout,
+      matchedCardIds: normalizeMatchedCardIds(matchedCardIds),
+      dirty: true,
+    }),
   setBuildExceptions: (buildExceptions) => set({ buildExceptions, dirty: true }),
   toggleBuildException: (exceptionId) =>
     set((s) => ({
@@ -110,7 +161,16 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
     })),
   setSourceMode: (sourceMode) => set({ sourceMode }),
 
-  load: (b) => set({ ...b, buildExceptions: b.buildExceptions ?? [], dirty: false }),
+  load: (b) =>
+    set({
+      ...b,
+      targetAdventurerId: b.targetAdventurerId ?? null,
+      targetElement: b.targetElement ?? null,
+      targetWeights: b.targetWeights ?? null,
+      matchedCardIds: normalizeMatchedCardIds(b.matchedCardIds),
+      buildExceptions: b.buildExceptions ?? [],
+      dirty: false,
+    }),
   markSaved: (buildId, authorId) => set({ buildId, authorId, dirty: false }),
   detach: () => set({ buildId: null, authorId: null, dirty: true }),
   reset: () =>
@@ -119,9 +179,14 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
       authorId: null,
       title: '',
       description: '',
-      isPublished: true,
+      isPublished: false,
+      targetAdventurerId: null,
+      targetElement: null,
+      targetWeights: null,
+      matchedCardIds: {},
       loadout: emptyLoadout(),
-      buildExceptions: [],
+      buildExceptions: [HUNTING_MASTER_EXCEPTION],
+      sourceMode: 'any',
       dirty: false,
     }),
 }));

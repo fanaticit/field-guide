@@ -20,7 +20,7 @@ import {
   Sparkles,
   BookOpen,
   Sword,
-  BookMarked,
+  WalletCards,
   Layers,
   LayoutGrid,
   Target,
@@ -67,7 +67,7 @@ const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
   { id: 'gallery', title: 'Visage Sets', desc: 'Community Visage sets you can build with your cards', icon: Sparkles },
   { id: 'visage-check', title: 'Check my Card', desc: 'Rate Visage Card base tiers, resketch rolls and upgrade odds', icon: ScanSearch },
   { id: 'visage-set', title: 'Build Set', desc: 'Create and configure 5-card Visage sets', icon: Layers },
-  { id: 'visage-collection', title: 'Visage Collection', desc: 'Manage the Visage Cards you own', icon: BookMarked },
+  { id: 'visage-my-cards', title: 'My Cards', desc: 'Manage the Visage Cards you own', icon: WalletCards },
   { id: 'challenges', title: 'My Challenges', desc: 'Your hunting targets and personal goals', icon: Target },
   { id: 'adventurers', title: 'Adventurers', desc: 'Browse and track your adventurers', icon: UserCheck },
   { id: 'buddies', title: 'Buddies', desc: 'Track which buddies you have collected', icon: Cat },
@@ -88,6 +88,7 @@ const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
 const LEGACY_PAGES: Partial<Record<string, Page>> = {
   'community-hub': 'armory',
   'investigation-notes': 'armour',
+  'visage-collection': 'visage-my-cards',
   settings: 'field-guide',
   profile: 'field-guide',
 };
