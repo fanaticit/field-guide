@@ -25,11 +25,13 @@ import VisageScanModal from './VisageScanModal';
 import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
-import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, useMyVisageBuilds, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { cleanupAdvice, CLEANUP_LABEL, CLEANUP_STYLE, type CleanupAdvice } from '../../lib/visageCleanup';
 import {
   analyseCompareCard,
   buildGroups,
   compareRank,
+  normInk,
   rankKey,
   shortEffect,
   slotValueText,
@@ -63,6 +65,20 @@ export default function VisageComparePage() {
   const saveCards = useSaveVisageCards();
   const updateCard = useUpdateVisageCard();
   const myCardsById = useMemo(() => new Map(myCards.map((r) => [r.id, r])), [myCards]);
+  const { data: myBuilds = [] } = useMyVisageBuilds();
+  /** Saved copy → the set it's used in (a set's linked My Cards, or the set noted on the card) */
+  const setOfRow = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const b of myBuilds) {
+      for (const id of Object.values(b.matched_card_ids ?? {})) if (typeof id === 'string' && id) m.set(id, b.title);
+    }
+    for (const r of myCards) {
+      if (m.has(r.id) || !r.build_id) continue;
+      const b = myBuilds.find((x) => x.id === r.build_id);
+      if (b) m.set(r.id, b.title);
+    }
+    return m;
+  }, [myBuilds, myCards]);
 
   useEffect(() => adoptOldScanList(visages), [visages]);
 
@@ -132,6 +148,37 @@ export default function VisageComparePage() {
     const grouped = new Set(groups.flatMap((g) => g.entryIds));
     return entries.filter((e) => !grouped.has(e.id));
   }, [groups, entries]);
+
+  /** Lock / keep / meld for every card in the list */
+  const adviceByEntry = useMemo(() => {
+    // The best copy of each card (same ink) in the whole list
+    const best = new Map<string, { id: string; key: number[] }>();
+    for (const e of entries) {
+      const a = analyses.get(e.id);
+      if (!e.stats || !a) continue;
+      const k = `${e.stats.visageId}:${normInk(e.stats.ink)}`;
+      const key = rankKey(e.stats, a);
+      const cur = best.get(k);
+      if (!cur || compareRank(key, cur.key) < 0) best.set(k, { id: e.id, key });
+    }
+    const out = new Map<string, CleanupAdvice>();
+    for (const e of entries) {
+      const a = analyses.get(e.id);
+      if (!e.stats || !a) continue;
+      const row = e.savedId ? myCardsById.get(e.savedId) : undefined;
+      out.set(
+        e.id,
+        cleanupAdvice({
+          stats: e.stats,
+          analysis: a,
+          locked: row ? row.is_locked : null,
+          inSet: row ? setOfRow.get(row.id) ?? null : null,
+          bestCopy: best.get(`${e.stats.visageId}:${normInk(e.stats.ink)}`)?.id === e.id,
+        }),
+      );
+    }
+    return out;
+  }, [entries, analyses, myCardsById, setOfRow]);
 
   const selectedEntries = entries.filter((e) => selected.has(e.id));
   const toSave = selectedEntries.filter((e) => e.stats && !e.savedId);
@@ -392,37 +439,11 @@ export default function VisageComparePage() {
                                 </span>
                               )}
                               {entry.needsCheck && <span className="rounded border border-amber-500/40 px-1.5 py-px text-amber-300">Check</span>}
-                              {(() => {
-                                const row = entry.savedId ? myCardsById.get(entry.savedId) : undefined;
-                                const keeper = a.verdict?.kind === 'high' || a.verdict?.kind === 'must_keep';
-                                if (row?.is_locked) {
-                                  return (
-                                    <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 bg-amber-500/10 px-1.5 py-px text-amber-200" data-compare-locked="">
-                                      <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
-                                    </span>
-                                  );
-                                }
-                                if (!keeper) return null;
-                                return row ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => updateCard.mutate({ id: row.id, patch: { is_locked: true } })}
-                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in My Cards (and in the game) so it isn't used up.`}
-                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400 bg-amber-500/25 px-1.5 py-px text-amber-100 hover:bg-amber-500/40"
-                                    data-compare-suggest-lock=""
-                                  >
-                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Lock it
-                                  </button>
-                                ) : (
-                                  <span
-                                    title={`${a.verdict!.shortLabel}: worth keeping. Lock it in the game so it isn't used up, and save it to My Cards to keep track of it.`}
-                                    className="inline-flex items-center gap-0.5 rounded border border-amber-400/60 px-1.5 py-px text-amber-200"
-                                    data-compare-suggest-lock=""
-                                  >
-                                    <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Worth locking
-                                  </span>
-                                );
-                              })()}
+                              {entry.savedId && myCardsById.get(entry.savedId)?.is_locked && (
+                                <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 px-1.5 py-px text-amber-200" data-compare-locked="">
+                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
+                                </span>
+                              )}
                             </div>
                           </th>
                         );
@@ -537,6 +558,43 @@ export default function VisageComparePage() {
                       ))}
                     </tr>
                     <tr>
+                      <th
+                        className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left align-top text-[10px] font-bold uppercase tracking-wider text-mh-gold-400"
+                        title="What to do with it in the game. Visage Meld’s Quick Add takes every card that isn’t locked or assigned to an adventurer."
+                      >
+                        In game
+                      </th>
+                      {columns.map(({ entry }) => {
+                        const adv = adviceByEntry.get(entry.id);
+                        const row = entry.savedId ? myCardsById.get(entry.savedId) : undefined;
+                        return (
+                          <td key={entry.id} className="px-1 pt-2 align-top" data-cleanup-action={adv?.action}>
+                            {adv && (
+                              <div className="space-y-1 leading-tight">
+                                <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-black uppercase', CLEANUP_STYLE[adv.action])}>
+                                  {adv.action === 'lock' && <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" />}
+                                  {CLEANUP_LABEL[adv.action]}
+                                </span>
+                                <p className="text-[10px] text-mh-slate-400">{adv.reason}</p>
+                                {adv.warning && <p className="text-[10px] text-amber-300">{adv.warning}</p>}
+                                {adv.action === 'lock' && row && !row.is_locked && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCard.mutate({ id: row.id, patch: { is_locked: true } })}
+                                    title="Mark it locked in My Cards (lock it in the game too)"
+                                    className="rounded border border-amber-400 bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-100 hover:bg-amber-500/40"
+                                    data-compare-suggest-lock=""
+                                  >
+                                    Mark locked in My Cards
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    <tr>
                       <th className="sticky left-0 z-10 bg-mh-slate-900/95" />
                       {columns.map(({ entry }) => (
                         <td key={entry.id} className="px-1 pt-2">
@@ -585,7 +643,10 @@ export default function VisageComparePage() {
                 Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then
                 the slot score for <span className="text-mh-slate-300">{lensApi.statsLabel}</span>, then the level. Power is for{' '}
                 <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
-                {mode === 'ink' && ' Different monsters give different base effects: check which suit the adventurer.'}
+                {mode === 'ink' && ' Different monsters give different base effects: check which suit the adventurer.'} In game:{' '}
+                <span className="text-mh-slate-300">Lock</span> the cards worth levelling,{' '}
+                <span className="text-mh-slate-300">assign</span> the ones your sets use and leave them at Lv 1, and Visage Meld’s Quick Add
+                takes the rest.
               </p>
             </div>
           ) : (
@@ -669,6 +730,7 @@ export default function VisageComparePage() {
                     onToggle={() => toggle(e.id)}
                     onOpen={() => openInChecker(e)}
                     onRemove={() => remove([e.id])}
+                    advice={adviceByEntry.get(e.id) ?? null}
                   />
                 ))}
               </ul>
@@ -709,6 +771,7 @@ function LooseCard({
   onToggle,
   onOpen,
   onRemove,
+  advice,
 }: {
   entry: CompareEntry;
   visage: DBVisage | null;
@@ -716,6 +779,7 @@ function LooseCard({
   onToggle: () => void;
   onOpen: () => void;
   onRemove: () => void;
+  advice: CleanupAdvice | null;
 }) {
   const st = entry.stats;
   const rar: VisageRarity = 'superior';
@@ -749,6 +813,15 @@ function LooseCard({
               </span>
             )}
             {entry.needsCheck && <span className="text-amber-300">check</span>}
+            {advice && (
+              <span
+                className={cn('rounded border px-1', CLEANUP_STYLE[advice.action])}
+                title={[advice.reason, advice.warning].filter(Boolean).join(' · ')}
+                data-cleanup-action={advice.action}
+              >
+                {CLEANUP_LABEL[advice.action]}
+              </span>
+            )}
           </div>
         )}
       </div>

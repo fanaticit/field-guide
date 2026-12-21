@@ -20,6 +20,7 @@ import VisageScanModal from './VisageScanModal';
 import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore } from '../../store/visageCompareStore';
+import { useCompareInkGuard } from '../../components/visage/CompareInkGuard';
 import {
   useMyVisageCards,
   useMyVisageBuilds,
@@ -107,16 +108,22 @@ export default function MyVisageCardsPage() {
   const inCompare = (id: string) => compareEntries.find((e) => e.savedId === id) ?? null;
 
   /** Add cards to the compare list; `open`: then go to the Compare page (on this group) */
+  const inkGuard = useCompareInkGuard();
   const sendToCompare = (list: SavedVisageCardRow[], open?: { mode?: 'card' | 'ink'; key?: string }) => {
-    const res = addToCompare(list.map((c) => ({ source: 'saved' as const, savedId: c.id, stats: rowToStats(c) })));
-    if (open) {
-      navigate('/gallery/compare', { state: { focus: open } });
-      return;
-    }
-    const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
-    if (res.duplicates) parts.push(`${res.duplicates} already there`);
-    if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
-    setNotice(parts.join(' · '));
+    const items = list.map((c) => ({ source: 'saved' as const, savedId: c.id, stats: rowToStats(c) }));
+    const done = (res: ReturnType<typeof addToCompare>) => {
+      if (open) {
+        navigate('/gallery/compare', { state: { focus: open } });
+        return;
+      }
+      const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
+      if (res.duplicates) parts.push(`${res.duplicates} already there`);
+      if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
+      setNotice(parts.join(' · '));
+    };
+    // A set of cards: ask first if another ink is already in the compare list
+    if (list.length > 1) inkGuard.add(items, done);
+    else done(addToCompare(items));
   };
 
   const toggleCompare = (c: SavedVisageCardRow) => {
@@ -125,7 +132,8 @@ export default function MyVisageCardsPage() {
     else sendToCompare([c]);
   };
 
-  const unlockedInInk = ink === 'all' ? [] : cards.filter((c) => normInk(c.ink_type) === ink && !c.is_locked);
+  const inkCards = ink === 'all' ? [] : cards.filter((c) => normInk(c.ink_type) === ink);
+  const unlockedInInk = inkCards.filter((c) => !c.is_locked);
 
   const loading = loadingVisages || (Boolean(user) && loadingCards) || authLoading;
   const missingTable = isMissingTable(error);
@@ -177,8 +185,9 @@ export default function MyVisageCardsPage() {
           </div>
         </div>
         <p className="text-[11px] leading-snug text-mh-slate-400">
-          Every copy you own, saved to your account. <span className="text-mh-slate-200 font-semibold">Lock</span> the ones to keep,
-          note which <span className="text-mh-slate-200 font-semibold">set</span> each is in, and send cards to the compare list. Cards
+          Every copy you own, saved to your account. Pick an ink and press{' '}
+          <span className="text-mh-slate-200 font-semibold">Lock, keep or meld</span> to see which cards to lock in the game, which to
+          assign to an adventurer at Lv 1, and which to leave for Visage Meld’s Quick Add. Cards
           get here from a video, from scanned screenshots (saved on the Compare page), or from Check my Card’s Save button. When a card changes in game, scan it again, save
           the new copy and remove the old one.
         </p>
@@ -282,6 +291,22 @@ export default function MyVisageCardsPage() {
                 Locked only
               </label>
               <div className="ml-auto flex flex-wrap items-center gap-2">
+                {ink !== 'all' && inkCards.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      sendToCompare(inkCards, {
+                        mode: 'ink',
+                        key: `ink:${ink}:${Math.max(0, ...inkCards.map((c) => visageOf(c)?.points ?? 0))}`,
+                      })
+                    }
+                    title="Open Compare with advice on what to lock, keep at Lv 1 (assigned) or send to Visage Meld"
+                    className="btn-mho-gold flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
+                    data-my-cards-cleanup=""
+                  >
+                    Lock, keep or meld {getInkConfig(ink).shortName} <ArrowRight size={12} />
+                  </button>
+                )}
                 {shown.length > 1 && (
                   <button
                     type="button"
@@ -394,6 +419,7 @@ export default function MyVisageCardsPage() {
       />
       <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      {inkGuard.dialog}
     </div>
   );
 }

@@ -9,7 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { AlertTriangle, ArrowRight, Check, Film, Layers, Loader2, LogIn, ShieldCheck, Upload, X } from 'lucide-react';
 import { getInkConfig, type DBVisage } from '../../data/schemas/visage';
 import VisageIcon from '../../components/visage/VisageIcon';
@@ -18,7 +18,7 @@ import { InkIconComponent } from './VisageCard';
 import { useScanReader } from '../../hooks/useScanReader';
 import { releaseScanReader } from '../../lib/visageScanOcr';
 import { useAuthStore } from '../../store/authStore';
-import { useCompareStore } from '../../store/visageCompareStore';
+import { useCompareInkGuard } from '../../components/visage/CompareInkGuard';
 import { useMyVisageCards, useApplyInkUpdate, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import { COMPARE_QUALITY, normInk, sameStats, scanToStats, shortEffect, type CardStats } from '../../lib/visageCompare';
 import type { ScanResult } from '../../lib/visageScan';
@@ -74,7 +74,6 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const readImage = useScanReader(visages);
   const { data: myCards = [] } = useMyVisageCards();
   const applyUpdate = useApplyInkUpdate();
-  const addToCompare = useCompareStore((s) => s.add);
 
   const [phase, setPhase] = useState<Phase>('intro');
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +87,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const [lockOverride, setLockOverride] = useState<Record<string, boolean>>({});
   const [mode, setMode] = useState<InkUpdateMode>('replace_all');
   const [result, setResult] = useState<string | null>(null);
+  /** The ink My Cards was just updated for (offers the lock / keep / meld advice) */
+  const [savedInk, setSavedInk] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [loginOpen, setLoginOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -102,6 +104,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
     setInclude({});
     setLockOverride({});
     setResult(null);
+    setSavedInk(null);
     setVideoInfo(null);
     setEmptyFrames(0);
   };
@@ -264,19 +267,39 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       if (plan.remove.length) parts.push(`${plan.remove.length} removed`);
       if (plan.untouched.length) parts.push(`${plan.untouched.length} not in the video left as they were`);
       setResult(`${inkCfg?.name ?? 'Ink'} updated: ${parts.join(', ')}.`);
+      setSavedInk(ink);
       setPhase('done');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Couldn’t update My Cards.');
     }
   };
 
+  const inkGuard = useCompareInkGuard();
   const sendToCompare = () => {
-    const res = addToCompare(chosen.map((c) => ({ source: 'scan' as const, stats: c.stats, needsCheck: c.needsCheck, scan: c.scan })));
-    const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
-    if (res.duplicates) parts.push(`${res.duplicates} already there`);
-    if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
-    setResult(`${parts.join(' · ')}.`);
-    setPhase('done');
+    inkGuard.add(
+      chosen.map((c) => ({ source: 'scan' as const, stats: c.stats, needsCheck: c.needsCheck, scan: c.scan })),
+      (res) => {
+        const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added to the compare list`];
+        if (res.duplicates) parts.push(`${res.duplicates} already there`);
+        if (res.overLimit) parts.push(`${res.overLimit} didn’t fit`);
+        setResult(`${parts.join(' · ')}.`);
+        setPhase('done');
+      },
+    );
+  };
+
+  /** Put this ink's saved cards in the compare list and open the lock / keep / meld advice */
+  const openCleanup = () => {
+    if (!savedInk) return;
+    const rows = myCards.filter((r) => normInk(r.ink_type) === savedInk);
+    const points = Math.max(0, ...rows.map((r) => visages.find((v) => v.id === r.visage_id)?.points ?? 0));
+    inkGuard.add(
+      rows.map((r) => ({ source: 'saved' as const, savedId: r.id, stats: rowToStats(r) })),
+      () => {
+        close();
+        navigate('/gallery/compare', { state: { focus: { mode: 'ink', key: `ink:${savedInk}:${points}` } } });
+      },
+    );
   };
 
   if (!open) return null;
@@ -640,6 +663,22 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-200">
               <Check size={16} /> {result}
             </p>
+            {savedInk && (
+              <div className="mx-auto max-w-md rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-xs text-amber-100/90">
+                <p className="mb-2">
+                  Next: see which {inkCfg?.name ?? ''} cards to <strong>lock</strong>, which to <strong>assign</strong> to an adventurer and
+                  leave at Lv 1, and which to send to <strong>Visage Meld → Quick Add</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={openCleanup}
+                  className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold"
+                  data-video-cleanup=""
+                >
+                  Lock, keep or meld these <ArrowRight size={13} />
+                </button>
+              </div>
+            )}
             <div className="flex flex-wrap justify-center gap-2">
               <Link to="/gallery/my-cards" onClick={close} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
                 My Cards
@@ -652,6 +691,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
         )}
       </div>
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      {inkGuard.dialog}
     </div>,
     document.body,
   );

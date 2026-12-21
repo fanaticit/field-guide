@@ -70,7 +70,7 @@ export function useMyVisageCards() {
   });
 }
 
-/** The hunter's own personal Visage Sets (to note which set a card is in) */
+/** The hunter's own personal Visage Sets (to note which set a card is in, and which saved copies each set uses) */
 export function useMyVisageBuilds() {
   const user = useAuthStore((s) => s.user);
   return useQuery({
@@ -79,12 +79,12 @@ export function useMyVisageBuilds() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('mho_visage_builds')
-        .select('id, title')
+        .select('id, title, matched_card_ids')
         .eq('author_id', user!.id)
         .eq('is_published', false)
         .order('updated_at', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Array<{ id: string; title: string }>;
+      return (data ?? []) as Array<{ id: string; title: string; is_published?: boolean; matched_card_ids?: Record<string, string> | null }>;
     },
     staleTime: 1000 * 60,
   });

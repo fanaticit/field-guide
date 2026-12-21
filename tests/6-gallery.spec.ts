@@ -208,8 +208,25 @@ test.describe('Gallery', () => {
   test.describe('Visage Card Checker — scan & compare several cards', () => {
     test('two Gastodon copies and a Girros: compare bar, Same card group with one Best copy, kept on this device', async ({ page }) => {
       test.setTimeout(150_000);
-      await openChecker(page);
       const dialog = page.getByRole('dialog');
+
+      await test.step('A Gastodon entered by hand goes in with Compare', async () => {
+        // A different copy from the one in the screenshots: Lv 1, two Tier 1 base effects
+        await loadCard(page, {
+          visageId: '10212200', // Gastodon
+          ink: 'might',
+          quality: 'Superior',
+          level: 1,
+          slots: [],
+          baseRolls: [
+            ['Elemental damage', 1],
+            ['Elemental damage', 1],
+          ],
+        });
+        await page.getByRole('button', { name: 'Add this card to compare' }).click();
+        await expect(page.locator('[data-checker-note]')).toContainText('Added to your compare list');
+        await expect(page.locator('[data-compare-bar]')).toContainText('Compare (1)');
+      });
 
       await test.step('Scan three screenshots at once', async () => {
         await page.getByRole('button', { name: 'Scan a card from a screenshot' }).click();
@@ -219,10 +236,11 @@ test.describe('Gallery', () => {
       });
 
       const rows = dialog.locator('[data-scan-row]');
-      await test.step('Cards read', async () => {
+      await test.step('Cards read: the two Gastodon screens are the same card, so it goes in once', async () => {
         await expect(rows).toHaveCount(3, { timeout: 120_000 });
         await expect(dialog.locator('[data-scan-row="Gastodon"]')).toHaveCount(2);
         await expect(dialog.locator('[data-scan-row="Girros"]')).toHaveCount(1);
+        await expect(dialog).toContainText('1 card was already in your compare list with the same rolls');
       });
 
       await test.step('Tap a card for its details', async () => {
@@ -248,6 +266,12 @@ test.describe('Gallery', () => {
         await expect(table.locator('[data-compare-card]')).toHaveCount(2);
         await expect(table.locator('[data-best-copy="true"]')).toHaveCount(1);
         await expect(page.locator('[data-compare-loose-card="Girros"]')).toHaveCount(1);
+      });
+
+      await test.step('In game: each Gastodon has a lock / keep / meld recommendation under its stats, Girros too', async () => {
+        await expect(table.locator('td[data-cleanup-action]')).toHaveCount(2);
+        await expect(table.locator('td[data-cleanup-action="keep"]')).toHaveCount(0); // guests have no sets
+        await expect(page.locator('[data-compare-loose-card="Girros"] [data-cleanup-action]')).toHaveCount(1);
       });
 
       await test.step('Still there after a reload (this device only)', async () => {
@@ -405,11 +429,12 @@ test.describe('Gallery', () => {
     });
 
     test('Visage Set Builder: Tempest renders 2 pips (1pc/2pc) and Might renders 4 pips (2pc/4pc)', async ({ page }) => {
+      // New sets start with Proof of Mastery — Hunting Master I on, so the Core card counts as 2
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto('/gallery/set');
 
-      // Switch from "My Cards" (default) to "Any" so unowned cards can be added
-      await page.getByRole('button', { name: /Any/ }).click();
+      // "Plan the set" (every card), so cards you don't own can be added
+      await page.getByRole('tab', { name: /Plan the set/ }).click();
 
       // Select Tempest set tab and add Kushala Daora
       const tempestTab = page.getByRole('button', { name: /^Tempest\b/ }).first();
@@ -424,9 +449,9 @@ test.describe('Gallery', () => {
       await expect(tempestEffects).toBeVisible();
       await expect(tempestEffects.locator('[data-ink-pip]')).toHaveCount(2);
       await expect(tempestEffects.locator('[data-ink-pip="1"]')).toHaveAttribute('data-filled', 'true');
-      await expect(tempestEffects.locator('[data-ink-pip="2"]')).toHaveAttribute('data-filled', 'false');
+      await expect(tempestEffects.locator('[data-ink-pip="2"]')).toHaveAttribute('data-filled', 'true');
       await expect(tempestEffects.locator('[data-threshold-pieces="1"]')).toHaveAttribute('data-achieved', 'true');
-      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
+      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
 
       // Select Might set tab and add two Might cards
       const mightTab = page.getByRole('button', { name: /^Might\b/ }).first();
@@ -504,26 +529,28 @@ test.describe('Gallery', () => {
     test('Visage Set Builder: Hunting Master I counts Core as 2 and Auto-fill populates slots 2–5', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto('/gallery/set');
-      await page.getByRole('button', { name: /Any/ }).click();
+      await page.getByRole('tab', { name: /Plan the set/ }).click();
 
-      const masteryCheckbox = page.locator('input[type="checkbox"]:visible').first();
-      await expect(page.getByRole('checkbox', { name: /Proof of Mastery.*Hunting Master I/i })).toHaveCount(0);
+      // New sets start with Proof of Mastery — Hunting Master I on (most hunters have it)
+      const masteryCheckbox = page.getByRole('checkbox', { name: /Proof of Mastery.*Hunting Master I/i }).first();
+      await expect(masteryCheckbox).toBeVisible();
+      await expect(masteryCheckbox).toBeChecked();
 
-      // 1) Tempest in Core + Hunting Master I → counts as 2 → BOTH 1pc & 2pc active
+      // 1) Tempest in Core + Hunting Master I → counts as 2 → BOTH 1pc & 2pc active; off → only 1pc
       await page.getByRole('button', { name: /^Tempest\b/ }).first().click();
       await page.locator('#page-main').getByRole('button', { name: /^Kushala Daora\b/ }).first().click();
-      await expect(masteryCheckbox).toBeVisible();
-      await expect(masteryCheckbox).not.toBeChecked();
 
       const tempestEffects = page.locator('[data-ink-set="kushala_daoras_tempest"]:visible').first();
-      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
-
-      await masteryCheckbox.check();
       await expect(tempestEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
       await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'true');
 
-      // 2) Clear, put Radiant Anjanath (Might) in Core → counts as 2 with Mastery I → 2pc active immediately
+      await masteryCheckbox.uncheck();
+      await expect(tempestEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+      await expect(tempestEffects.locator('[data-threshold-pieces="2"]')).toHaveAttribute('data-achieved', 'false');
+
+      // 2) Clear (back to a new set: Mastery I on again), put Radiant Anjanath (Might) in Core → counts as 2 → 2pc active
       await page.getByRole('button', { name: 'Clear', exact: true }).click();
+      await expect(masteryCheckbox).toBeChecked();
       await page.getByRole('button', { name: /^Might\b/ }).first().click();
       await page.locator('#page-main').getByRole('button', { name: /^Radiant Anjanath\b/ }).first().click();
 
@@ -531,10 +558,6 @@ test.describe('Gallery', () => {
       const might2 = mightEffects.locator('[data-threshold-pieces="2"]');
       const might4 = mightEffects.locator('[data-threshold-pieces="4"]');
 
-      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
-      await expect(might2).toHaveAttribute('data-achieved', 'false');
-
-      await masteryCheckbox.check();
       await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
       await expect(might2).toHaveAttribute('data-achieved', 'true');
       await expect(might4).toHaveAttribute('data-achieved', 'false');

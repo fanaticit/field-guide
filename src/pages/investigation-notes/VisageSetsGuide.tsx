@@ -75,7 +75,23 @@ export default function VisageSetsGuide() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'complete' | 'incomplete'>('all');
   const [monsterSearchQuery, setMonsterSearchQuery] = useState('');
-  const [monsterRarityFilter, setMonsterRarityFilter] = useState<'all' | 'fine' | 'rare' | 'epic' | 'superior'>('all');
+  // "Not yet at…" filter on By Monster, remembered in this browser
+  const [monsterRarityFilter, setMonsterRarityFilterState] = useState<'all' | 'fine' | 'rare' | 'epic' | 'superior'>(() => {
+    try {
+      const saved = localStorage.getItem('visage-album-road-filter');
+      return saved === 'fine' || saved === 'rare' || saved === 'epic' || saved === 'superior' ? saved : 'all';
+    } catch {
+      return 'all';
+    }
+  });
+  const setMonsterRarityFilter = (f: 'all' | 'fine' | 'rare' | 'epic' | 'superior') => {
+    setMonsterRarityFilterState(f);
+    try {
+      localStorage.setItem('visage-album-road-filter', f);
+    } catch {
+      /* ignore */
+    }
+  };
   const [inspectedCard, setInspectedCard] = useState<DBVisage | null>(null);
   const [inspectedInk, setInspectedInk] = useState<string | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -362,20 +378,20 @@ export default function VisageSetsGuide() {
             </Link>
           }
           icon="/img/ui/Visage%20Icon.png"
-          title="Visage Collection"
+          title="Road to Visage Album Lv25"
           hidden={introHidden}
           onToggleHidden={toggleIntro}
           description={
             <>
-              Track the Visage cards you own. Browse <span className="text-mh-slate-200 font-semibold">By Monster</span> or{' '}
-              <span className="text-mh-slate-200 font-semibold">By Set</span>, search by monster, set name or core
-              effect, and filter by rarity or set completion. Record the rarity and quantity of each card you collect,
-              or send missing cards to your challenges. Reached level 25 of the Visage Album? Use{' '}
-              <span className="text-mh-slate-200 font-semibold">Album Lv 25</span> to add a Superior copy of every card. On a
-              Superior card, <span className="text-mh-slate-200 font-semibold">Hunt a better roll</span> tracks a new copy with the
-              base effects you want. The badge shows your overall progress and rarity breakdown. Use{' '}
-              <span className="text-mh-slate-200 font-semibold">New Visage Build</span> to assemble a 5-card set from
-              your collection.
+              <span className="text-mh-slate-200 font-semibold">Your first goal with Visage cards.</span> The Visage Album
+              levels up each time you get a monster’s card at a rarity you didn’t have, and higher Album levels bring rarer
+              drops. Level 25 comes when every monster’s card is Superior. Tick off each card as you get it (rarity and how
+              many), then on <span className="text-mh-slate-200 font-semibold">By Monster</span> use{' '}
+              <span className="text-mh-slate-200 font-semibold">Not yet at</span> to see which monsters still need Superior,
+              or any rarity you pick, and hunt those next. Send a missing card to your challenges to keep track of it. Cards
+              you save in <span className="text-mh-slate-200 font-semibold">My Cards</span> count as Superior here
+              automatically. Reached level 25 in the game? Use <span className="text-mh-slate-200 font-semibold">Album Lv 25</span>{' '}
+              to add a Superior copy of every card, then carry on with My Cards and Build Set.
             </>
           }
         >
@@ -957,6 +973,72 @@ export default function VisageSetsGuide() {
                 {/* ── View Mode: By Monster ── */}
                 {viewMode === 'monster' && (
                   <div className="space-y-4">
+                    {/* Road to Album Lv 25: how many monsters are Superior (the game tracks the Album level itself) */}
+                    {(() => {
+                      const total = rarityFilterCounts.all;
+                      const steps = [
+                        { key: 'fine' as const, label: 'Any card', done: total - rarityFilterCounts.fine, bar: 'bg-emerald-400' },
+                        { key: 'rare' as const, label: 'Rare+', done: total - rarityFilterCounts.rare, bar: 'bg-sky-400' },
+                        { key: 'epic' as const, label: 'Epic+', done: total - rarityFilterCounts.epic, bar: 'bg-purple-400' },
+                        { key: 'superior' as const, label: 'Superior', done: total - rarityFilterCounts.superior, bar: 'bg-amber-400' },
+                      ];
+                      const superiorDone = steps[3].done;
+                      const complete = total > 0 && superiorDone === total;
+                      return (
+                        <div className="mho-panel p-2.5 sm:p-3 space-y-2" data-album-road="" data-album-superior={superiorDone} data-album-total={total}>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-[#FFD700]">Road to Album Lv 25</span>
+                            <span className="text-[11px] text-mh-slate-300">
+                              <strong className="text-white">{superiorDone}</strong> of {total} monsters at Superior
+                            </span>
+                            {!complete && rarityFilterCounts.superior > 0 && monsterRarityFilter !== 'superior' && (
+                              <button
+                                type="button"
+                                onClick={() => setMonsterRarityFilter('superior')}
+                                className="ml-auto rounded-lg border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
+                              >
+                                Show the {rarityFilterCounts.superior} still to go
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
+                            {steps.map((st) => (
+                              <button
+                                key={st.key}
+                                type="button"
+                                onClick={() => setMonsterRarityFilter(st.key)}
+                                title={`Show the monsters with no ${st.key === 'fine' ? '' : `${st.label.replace('+', '')} `}card yet`}
+                                className="space-y-0.5 text-left"
+                              >
+                                <div className="flex items-baseline justify-between text-[10px]">
+                                  <span className="font-semibold text-mh-slate-300">{st.label}</span>
+                                  <span className="font-mono text-mh-slate-400">
+                                    {st.done}/{total}
+                                  </span>
+                                </div>
+                                <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                                  <div className={cn('h-full rounded-full transition-all', st.bar)} style={{ width: `${total ? (100 * st.done) / total : 0}%` }} />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                          {complete && (
+                            <p className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-100">
+                              <strong>Every monster is Superior: that’s the road to Album Lv 25 done.</strong> Next, keep your best copies in{' '}
+                              <Link to="/gallery/my-cards" className="font-bold underline">
+                                My Cards
+                              </Link>{' '}
+                              and fill a set for each adventurer in{' '}
+                              <Link to="/gallery/set" className="font-bold underline">
+                                Build Set
+                              </Link>
+                              .
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                     {/* Monster View Toolbar: Search & Rarity Filters */}
                     <div className="mho-panel p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
@@ -982,8 +1064,9 @@ export default function VisageSetsGuide() {
                           )}
                         </div>
 
-                        {/* Rarity Filter Pills */}
-                        <div className="flex rounded-md border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[10px] shrink-0 flex-wrap gap-0.5">
+                        {/* Rarity Filter Pills: show the monsters that haven't reached a rarity yet */}
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 shrink-0">Not yet at</span>
+                        <div className="flex rounded-md border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[10px] shrink-0 flex-wrap gap-0.5" data-album-filter={monsterRarityFilter}>
                           <button
                             type="button"
                             onClick={() => setMonsterRarityFilter('all')}
@@ -992,7 +1075,7 @@ export default function VisageSetsGuide() {
                               monsterRarityFilter === 'all' ? ACTIVE_PILL : 'text-mh-slate-300 hover:text-white',
                             )}
                           >
-                            All ({rarityFilterCounts.all})
+                            Show all ({rarityFilterCounts.all})
                           </button>
                           <button
                             type="button"
@@ -1003,7 +1086,7 @@ export default function VisageSetsGuide() {
                                 ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/60 shadow-[0_0_8px_rgba(16,185,129,0.3)]'
                                 : 'border-transparent text-emerald-400/80 hover:text-emerald-300',
                             )}
-                            title="Shows monsters that still need Fine (missing cards)"
+                            title="Monsters you don't have any card of yet"
                           >
                             Fine ({rarityFilterCounts.fine})
                           </button>
@@ -1016,7 +1099,7 @@ export default function VisageSetsGuide() {
                                 ? 'bg-sky-500/25 text-sky-300 border-sky-500/60 shadow-[0_0_8px_rgba(14,165,233,0.3)]'
                                 : 'border-transparent text-sky-400/80 hover:text-sky-300',
                             )}
-                            title="Shows monsters that still need Rare cards"
+                            title="Monsters with no Rare (or better) card yet"
                           >
                             Rare ({rarityFilterCounts.rare})
                           </button>
@@ -1029,7 +1112,7 @@ export default function VisageSetsGuide() {
                                 ? 'bg-purple-500/25 text-purple-300 border-purple-500/60 shadow-[0_0_8px_rgba(168,85,247,0.3)]'
                                 : 'border-transparent text-purple-400/80 hover:text-purple-300',
                             )}
-                            title="Shows monsters that still need Epic cards"
+                            title="Monsters with no Epic (or better) card yet"
                           >
                             Epic ({rarityFilterCounts.epic})
                           </button>
@@ -1042,7 +1125,7 @@ export default function VisageSetsGuide() {
                                 ? 'bg-amber-500/25 text-amber-300 border-amber-500/60 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
                                 : 'border-transparent text-amber-400/80 hover:text-amber-300',
                             )}
-                            title="Shows monsters that still need Superior cards"
+                            title="Monsters with no Superior card yet: what stands between you and Album Lv 25"
                           >
                             Superior ({rarityFilterCounts.superior})
                           </button>
@@ -1052,7 +1135,7 @@ export default function VisageSetsGuide() {
                       <div className="text-[11px] text-[var(--text-secondary)] shrink-0 hidden sm:block">
                         {monsterRarityFilter === 'all'
                           ? 'Showing all monsters'
-                          : `Hiding monsters with any card at ${monsterRarityFilter.toUpperCase()} or higher`}
+                          : `Showing monsters with no ${monsterRarityFilter.charAt(0).toUpperCase()}${monsterRarityFilter.slice(1)} card yet`}
                       </div>
                     </div>
 

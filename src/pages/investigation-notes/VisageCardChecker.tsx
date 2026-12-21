@@ -1468,7 +1468,11 @@ export default function VisageCardChecker() {
                 <span className="text-mh-slate-200 font-semibold">keep-or-wait verdict</span> (two matching base effects rank
                 highest), the chance a resketch beats your slots and roughly how many brushes that takes, and the{' '}
                 <span className="text-mh-slate-200 font-semibold">card power</span> for the adventurer who wears it. Export an
-                image to share, and if the card fills one of your roll challenges you’ll be asked to close it.
+                image to share, and if the card fills one of your roll challenges you’ll be asked to close it.{' '}
+                <span className="text-mh-slate-300">Tidying your cards?</span> Use{' '}
+                <span className="text-mh-slate-200 font-semibold">Video</span> to read a whole ink at once into My Cards, then{' '}
+                <span className="text-mh-slate-200 font-semibold">Lock, keep or meld</span> shows what to lock, what to assign at Lv 1
+                and what to leave for Visage Meld’s Quick Add.
               </p>
               <button
                 type="button"

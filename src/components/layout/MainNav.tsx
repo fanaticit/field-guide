@@ -413,16 +413,16 @@ export default function MainNav() {
     id: 'gallery',
     path: '/gallery',
     label: 'Gallery',
-    description: 'Visage Sets, Collection & My Cards',
+    description: 'Album Lv25, Visage Sets & My Cards',
     iconSrc: '/img/ui/TabIcon_Role_Amulet.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
     active: groupPathActive.gallery,
     subItems: [
+      { id: 'gallery-collection', label: 'Road to Visage Album Lv25', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' },
       { id: 'gallery-sets', label: 'Visage Sets', icon: Sparkles, iconSrc: '/img/ui/visage_sets.png', active: pathname === '/gallery' || pathname === '/gallery/sets', to: '/gallery' },
       { id: 'gallery-check', label: 'Check my Card', icon: ScanSearch, iconSrc: '/img/ui/study.png', active: isCardCheckActive, to: '/gallery/check' },
       { id: 'gallery-builder', label: 'Build Set', icon: Layers, iconSrc: '/img/ui/build_set.png', active: isBuildSetActive, to: visageSetPath },
-      { id: 'gallery-collection', label: 'Visage Collection', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' },
       { id: 'gallery-my-cards', label: 'My Cards', icon: WalletCards, iconSrc: '/img/ui/Visage%20Icon.png', iconZoom: 0.85, active: isMyCardsActive, to: '/gallery/my-cards' },
     ],
   };

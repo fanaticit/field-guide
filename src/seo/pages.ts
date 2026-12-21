@@ -104,10 +104,10 @@ export const PAGES = {
   },
   visageCollection: {
     path: '/gallery/collection',
-    title: 'Visage Card Collection Tracker – Monster Hunter Outlanders',
-    heading: 'Visage Collection',
+    title: 'Road to Visage Album Lv25 – Visage Collection Tracker | Monster Hunter Outlanders',
+    heading: 'Road to Visage Album Lv25',
     description:
-      'Track your Monster Hunter Outlanders Visage Card collection, see which monsters to hunt for the cards you are missing, and search every card skill.',
+      'Get your Monster Hunter Outlanders Visage Album to level 25: tick off every monster’s Visage card, see which monsters still need Superior (or any rarity), and know what to hunt next.',
     related: [REFERENCE_LINKS.visages, REFERENCE_LINKS.monsters],
     section: 'Gallery',
   },
