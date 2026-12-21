@@ -79,7 +79,7 @@ export interface SectionDefinition {
 export const SITE_SECTIONS: SectionDefinition[] = [
   { path: '/', label: 'Home', description: 'Landing portal, overview, and quick links', live: true },
   { path: '/armory', label: 'Armory', description: 'Community builds, build planner, and armour archives', live: true },
-  { path: '/gallery', label: 'Gallery', description: 'Visage sets and visage collection', live: true },
+  { path: '/gallery', label: 'Gallery', description: 'Your Visage card toolkit: check, compare, sets', live: true },
   { path: '/challenges', label: 'Challenges', description: 'Hunter goals, adventurers, buddies, and weapons', live: true },
   { path: '/seasonal', label: 'Seasonal', description: 'This season\'s tools: Anonymous Request objectives', live: true },
 ];

@@ -2,12 +2,11 @@
 
 # ── Legacy URLs (permanent redirects, so search engines update their links) ──
 /armory/builds                      /armory                    301
-/armory/visages                     /gallery                   301
+/armory/visages                     /gallery/sets              301
 /armory/build-planner               /armory/planner            301
 /armory/build-planner/:buildId      /armory/planner/:buildId   301
 /build-planner                      /armory/planner            301
 /build-planner/:buildId             /armory/planner/:buildId   301
-/gallery/sets                       /gallery/set               301
 /investigation-notes/armour         /armory/armour             301
 /investigation-notes/visages        /gallery/collection        301
 /investigation-notes/adventurers    /challenges/adventurers    301

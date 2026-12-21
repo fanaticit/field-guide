@@ -27,6 +27,7 @@ export default [
 
     // ── 2. Gallery ──
     route('gallery', 'routes/gallery.tsx'),
+    route('gallery/sets', 'routes/visage-sets.tsx'),
     route('gallery/set', 'routes/visage-set.tsx', { id: 'visage-set' }),
     route('gallery/set/:buildId', 'routes/visage-set.tsx', { id: 'visage-set-build' }),
     route('gallery/collection', 'routes/visage-collection.tsx'),
@@ -76,7 +77,6 @@ export default [
       'armory/build-planner/:buildId',
       'build-planner',
       'build-planner/:buildId',
-      'gallery/sets',
       'investigation-notes',
       'investigation-notes/:subPage',
       'community-hub',

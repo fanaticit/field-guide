@@ -6,6 +6,7 @@
 import { Outlet, Link, useLocation } from 'react-router';
 import { useUIStore } from './store/uiStore';
 import MainNav from './components/layout/MainNav';
+import GalleryPageBar from './components/layout/GalleryPageBar';
 import GuestCollectionSync from './components/auth/GuestCollectionSync';
 import SiteRating from './components/rating/SiteRating';
 import { cn } from './lib/utils';
@@ -17,7 +18,8 @@ const SITE_LINKS = [
   { to: '/armory/', label: 'Community Builds' },
   { to: '/armory/planner/', label: 'Build Planner' },
   { to: '/armory/armour/', label: 'Armour' },
-  { to: '/gallery/', label: 'Visage Sets' },
+  { to: '/gallery/', label: 'Gallery guide' },
+  { to: '/gallery/sets/', label: 'Visage Sets' },
   { to: '/gallery/set/', label: 'Build Set' },
   { to: '/gallery/collection/', label: 'Road to Visage Album Lv25' },
   { to: '/gallery/my-cards/', label: 'My Cards' },
@@ -67,7 +69,12 @@ export default function Layout() {
         {/* Page content — active route renders here */}
         <main id="page-main" className="flex-1">
           <Outlet />
+          {/* Gallery pages: room for the floating Gallery bar */}
+          {pathname.startsWith('/gallery') && <div aria-hidden="true" className="h-20" />}
         </main>
+
+        {/* The Gallery's pages, floating over every Gallery page */}
+        {pathname.startsWith('/gallery') && <GalleryPageBar />}
 
         {/* Footer */}
         <footer className="border-t border-mh-slate-800 px-6 py-5 flex flex-col items-center justify-center gap-3">

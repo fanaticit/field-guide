@@ -5,7 +5,8 @@
 //   • Desktop / mobile landscape → floating rail on the LEFT
 //   • Mobile portrait            → floating bar at the BOTTOM
 // The active item is lifted out of the bar in a notched bubble.
-// Click any item to open its sub-menu.
+// Click any item to open its sub-menu (Gallery goes straight to its guide,
+// whose floating bar lists the Gallery's pages).
 //
 // Every icon wears its group's colour (Home, Armory, Gallery, Challenges, Seasonal),
 // so a page that sits on the bar by itself still shows which group it is
@@ -38,17 +39,13 @@ import {
   LogIn,
   LogOut,
   LayoutGrid,
-  Layers,
   ChevronUp,
   Pin,
   X,
   ScrollText,
   Eye,
-  ScanSearch,
   UtensilsCrossed,
   ListChecks,
-  WalletCards,
-  BookMarked,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
@@ -63,6 +60,8 @@ import { linkPath } from '../../seo/site';
 import LoginModal from '../auth/LoginModal';
 import FeedbackModal from '../feedback/FeedbackModal';
 import { useAdminFeedbackCount, useUserFeedbackCount } from '../../hooks/useAdminFeedback';
+import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
+import { ALBUM_PAGE_ID, GALLERY_PAGES } from '../../lib/galleryPages';
 
 interface SubNavItem {
   id: string;
@@ -92,6 +91,8 @@ interface NavSection {
   accent: 'superior' | 'epic' | 'fine' | 'rare';
   active: boolean;
   subItems: SubNavItem[];
+  /** The icon goes straight to `path` (no pop-up list); its pages can still be pinned */
+  direct?: boolean;
 }
 
 interface BarNavItem {
@@ -265,6 +266,7 @@ export default function MainNav() {
   const pinsFirst = useUIStore((s) => s.pinsFirst);
   const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
   const setPinsFirst = useUIStore((s) => s.setPinsFirst);
+  const { claimedAt: albumLv25At } = useAlbumRewardClaim();
 
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
@@ -350,13 +352,9 @@ export default function MainNav() {
   ];
 
   const isArmourActive = pathname.startsWith('/armory/armour');
-  const isCardCheckActive = pathname.startsWith('/gallery/check') || pathname.startsWith('/gallery/compare');
-  const isMyCardsActive = pathname.startsWith('/gallery/my-cards');
-  const isVisageActive = pathname.startsWith('/gallery/collection');
   const isWeaponsActive = pathname.startsWith('/challenges/weapons');
   const isMonstersActive = pathname.startsWith('/challenges/monsters');
   const isBuddiesActive = pathname.startsWith('/challenges/buddies');
-  const isBuildSetActive = pathname.startsWith('/gallery/set');
   const isBuildPlannerActive = pathname.startsWith('/armory/planner') || pathname.startsWith('/build-planner');
   const isAdventurerActive = pathname.startsWith('/challenges/adventurers');
   const isUpdatesActive = pathname === '/updates';
@@ -409,22 +407,29 @@ export default function MainNav() {
     ],
   };
 
+  // The Gallery icon goes straight to the Gallery guide; its pages sit on the
+  // guide's floating bar (GalleryPageBar) and can still be pinned to this bar.
+  // The Road to Album Lv25 page leaves once Album Lv 25 is confirmed.
+  const galleryPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   const gallerySection: NavSection = {
     id: 'gallery',
     path: '/gallery',
     label: 'Gallery',
-    description: 'Album Lv25, Visage Sets & My Cards',
+    description: 'Guide, Check my Card, My Cards & Sets',
     iconSrc: '/img/ui/TabIcon_Role_Amulet.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
     active: groupPathActive.gallery,
-    subItems: [
-      { id: 'gallery-collection', label: 'Road to Visage Album Lv25', icon: BookMarked, iconSrc: '/img/ui/visage_collection.png', iconZoom: 1.275, active: isVisageActive, to: '/gallery/collection' },
-      { id: 'gallery-sets', label: 'Visage Sets', icon: Sparkles, iconSrc: '/img/ui/visage_sets.png', active: pathname === '/gallery' || pathname === '/gallery/sets', to: '/gallery' },
-      { id: 'gallery-check', label: 'Check my Card', icon: ScanSearch, iconSrc: '/img/ui/study.png', active: isCardCheckActive, to: '/gallery/check' },
-      { id: 'gallery-builder', label: 'Build Set', icon: Layers, iconSrc: '/img/ui/build_set.png', active: isBuildSetActive, to: visageSetPath },
-      { id: 'gallery-my-cards', label: 'My Cards', icon: WalletCards, iconSrc: '/img/ui/Visage%20Icon.png', iconZoom: 0.85, active: isMyCardsActive, to: '/gallery/my-cards' },
-    ],
+    direct: true,
+    subItems: GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !albumLv25At).map((p) => ({
+      id: p.id,
+      label: p.label,
+      icon: Sparkles,
+      iconSrc: p.icon,
+      iconZoom: p.iconZoom,
+      active: p.isActive(galleryPath),
+      to: p.id === 'gallery-builder' ? visageSetPath : p.to,
+    })),
   };
 
   const challengesSection: NavSection = {
@@ -615,9 +620,10 @@ export default function MainNav() {
           >
           <ul className="main-nav__group-items">
           {g.items.map((item) => {
-            const hasSubmenu = Boolean(item.section && item.section.subItems.length > 1);
-            const single = item.section && item.section.subItems.length === 1 ? item.section.subItems[0] : null;
-            const href = hasSubmenu ? item.section!.path : single ? single.to : item.to;
+            const direct = Boolean(item.section?.direct);
+            const hasSubmenu = Boolean(item.section && item.section.subItems.length > 1 && !direct);
+            const single = item.section && !direct && item.section.subItems.length === 1 ? item.section.subItems[0] : null;
+            const href = hasSubmenu || direct ? item.section!.path : single ? single.to : item.to;
             const content = (
               <>
                 <span className="main-nav__bubble">

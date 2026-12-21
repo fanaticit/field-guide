@@ -4,23 +4,19 @@
 // it, one Superior copy of every card (each ink version) is added to their collection:
 // cards not owned or below Superior become Superior ×1, Superior cards get +1 copy.
 //
-// The claim is remembered (profiles.visage_album_lv25_at, or this browser for guests)
-// so the copies are not added twice.
+// The claim is remembered (useAlbumRewardClaim: profiles.visage_album_lv25_at, or this
+// browser for guests) so the copies are not added twice, and the Road to Album Lv25
+// page then leaves the Gallery bar and menus.
 // ─────────────────────────────────────────────────────────────
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpenCheck, CheckCircle2, Loader2, X } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { useAuthStore } from '../../store/authStore';
+import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
 import type { DBVisage } from '../../data/schemas/visage';
 import type { CardCollectionEntry, SuperiorCopiesResult } from '../../hooks/useVisageSets';
 import { cn } from '../../lib/utils';
 
 export const VISAGE_ALBUM_REWARD_LEVEL = 25;
-const GUEST_KEY = 'visage-album-lv25-at';
-const CLAIM_QUERY_KEY = 'visage-album-lv25';
-
 const normInk = (ink: string) => (ink === 'fire' ? 'flames' : ink).toLowerCase();
 
 /** Every card + ink version the reward covers: active, in-game cards. */
@@ -34,61 +30,15 @@ export function albumRewardSlots(cards: DBVisage[]) {
   return slots;
 }
 
-function readGuestClaim(): string | null {
-  try {
-    return localStorage.getItem(GUEST_KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** When the hunter claimed the Lv 25 reward (null = not yet). */
-function useAlbumRewardClaim() {
-  const user = useAuthStore((s) => s.user);
-  const qc = useQueryClient();
-  const { data: claimedAt = null, isLoading } = useQuery({
-    queryKey: [CLAIM_QUERY_KEY, user?.id ?? 'guest'],
-    queryFn: async () => {
-      if (!user) return readGuestClaim();
-      // Read on its own so the profile still loads if this column isn't there yet
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('visage_album_lv25_at')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (error) {
-        console.warn('visage_album_lv25_at query error:', error);
-        return null;
-      }
-      return (data?.visage_album_lv25_at as string | null) ?? null;
-    },
-    staleTime: 1000 * 60 * 5,
-  });
-
-  const markClaimed = async () => {
-    const now = new Date().toISOString();
-    if (!user) {
-      try {
-        localStorage.setItem(GUEST_KEY, now);
-      } catch {
-        /* storage full / blocked: the cards are still added */
-      }
-    } else {
-      const { error } = await supabase.from('profiles').update({ visage_album_lv25_at: now }).eq('id', user.id);
-      if (error) console.warn('Could not save the Visage Album reward claim:', error);
-    }
-    qc.setQueryData([CLAIM_QUERY_KEY, user?.id ?? 'guest'], now);
-  };
-
-  return { claimedAt, isLoading, markClaimed };
-}
-
 export default function VisageAlbumReward({
   cards,
   collectionMap,
   addSuperiorCopies,
   className,
+  trigger,
 }: {
+  /** Draw your own button in place of the "Album Lv 25" one */
+  trigger?: (args: { open: () => void; claimed: boolean; claimedDate: string | null; isLoading: boolean }) => ReactNode;
   /** The cards shown in the collection */
   cards: DBVisage[];
   collectionMap: Record<string, CardCollectionEntry>;
@@ -141,6 +91,7 @@ export default function VisageAlbumReward({
 
   return (
     <>
+      {trigger ? trigger({ open: () => setOpen(true), claimed, claimedDate, isLoading }) : (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -156,6 +107,7 @@ export default function VisageAlbumReward({
         {claimed ? <CheckCircle2 size={14} className="text-emerald-400" /> : <BookOpenCheck size={14} className="text-[#FFD700]" />}
         <span className="hidden sm:inline">Album Lv {VISAGE_ALBUM_REWARD_LEVEL}</span>
       </button>
+      )}
 
       {open && createPortal(
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">

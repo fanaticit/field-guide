@@ -66,7 +66,7 @@ export function cleanupAdvice({ stats, analysis, locked, inSet, bestCopy }: Clea
   return {
     action: 'meld',
     reason: kind === null ? 'Base effects not known' : `${analysis.verdict?.shortLabel ?? 'Low base'}, not in a set`,
-    warning: locked ? 'Locked: unlock it in the game first, or Quick Add skips it' : null,
+    warning: null,
   };
 }
 

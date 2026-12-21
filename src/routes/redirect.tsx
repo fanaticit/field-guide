@@ -11,12 +11,11 @@ import { loaderPath } from '../seo/reference';
 const LEGACY_REDIRECTS: [RegExp, string][] = [
   [/^\/admin\/?$/, '/admin/feedback'],
   [/^\/armory\/builds\/?$/, '/armory'],
-  [/^\/armory\/visages\/?$/, '/gallery'],
+  [/^\/armory\/visages\/?$/, '/gallery/sets'],
   [/^\/armory\/build-planner\/?$/, '/armory/planner'],
   [/^\/armory\/build-planner\/([^/]+)\/?$/, '/armory/planner/$1'],
   [/^\/build-planner\/?$/, '/armory/planner'],
   [/^\/build-planner\/([^/]+)\/?$/, '/armory/planner/$1'],
-  [/^\/gallery\/sets\/?$/, '/gallery/set'],
   [/^\/investigation-notes\/armour\/?$/, '/armory/armour'],
   [/^\/investigation-notes\/visages\/?$/, '/gallery/collection'],
   [/^\/investigation-notes\/adventurers\/?$/, '/challenges/adventurers'],

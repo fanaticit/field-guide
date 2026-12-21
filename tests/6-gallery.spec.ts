@@ -36,6 +36,43 @@ async function pickAdventurer(page: Page, name: 'none' | 'Fated Adventurer' | st
 }
 
 test.describe('Gallery', () => {
+  test.describe('Gallery guide (/gallery) and the floating Gallery bar', () => {
+    test('the Gallery icon opens the guide; the bar lists the pages and pins them', async ({ page }) => {
+      await page.goto('/');
+      await page.locator('#nav-gallery').click();
+      await expect(page).toHaveURL(/\/gallery\/?$/);
+      const guide = page.locator('[data-gallery-guide]');
+      await expect(guide).toBeVisible({ timeout: 30_000 });
+
+      await test.step('Five steps, starting with Album Lv 25 (a guest has not confirmed it)', async () => {
+        await expect(guide.locator('[data-guide-step]')).toHaveCount(5);
+        await expect(page.locator('[data-album-lv25="not-yet"]')).toBeVisible();
+        await expect(page.locator('[data-guide-page="gallery-collection"]')).toBeVisible();
+      });
+
+      const bar = page.locator('[data-gallery-bar]');
+      await test.step('The floating bar has the guide and every page', async () => {
+        await expect(bar).toBeVisible();
+        for (const id of ['guide', 'gallery-collection', 'gallery-check', 'gallery-my-cards', 'gallery-compare', 'gallery-sets', 'gallery-builder']) {
+          await expect(bar.locator(`[data-gallery-bar-item="${id}"]`)).toHaveCount(1);
+        }
+      });
+
+      await test.step('Pin Compare from the bar: it shows on the main bar', async () => {
+        await bar.locator('[data-gallery-bar-pin]').click();
+        await bar.locator('[data-gallery-bar-item="gallery-compare"]').click();
+        await bar.locator('[data-gallery-bar-pin]').click();
+        await expect(page.locator('#nav-gallery-compare-spill')).toBeVisible();
+      });
+
+      await test.step('The bar goes to a page, and stays there', async () => {
+        await bar.locator('[data-gallery-bar-item="gallery-sets"]').click();
+        await expect(page).toHaveURL(/\/gallery\/sets\/?$/);
+        await expect(bar.locator('[data-gallery-bar-item="gallery-sets"]')).toHaveAttribute('aria-current', 'page');
+      });
+    });
+  });
+
   test.describe('Visage Card Checker — one card per ink', () => {
     for (const card of INK_CARDS) {
       test(`${card.inkName}: ${card.monster} ${card.quality} Lv ${card.level}`, async ({ page }) => {
@@ -223,6 +260,10 @@ test.describe('Gallery', () => {
             ['Elemental damage', 1],
           ],
         });
+        // Before you invest: a verdict for the base, and the exact Lv 1 → 10 cost for a Superior
+        const invest = page.locator('[data-before-invest]');
+        await expect(invest).not.toHaveAttribute('data-before-invest', 'none');
+        await expect(invest).toContainText('Lv 1 → 10: 215,300 Zenny · 80,000 EXP');
         await page.getByRole('button', { name: 'Add this card to compare' }).click();
         await expect(page.locator('[data-checker-note]')).toContainText('Added to your compare list');
         await expect(page.locator('[data-compare-bar]')).toContainText('Compare (1)');

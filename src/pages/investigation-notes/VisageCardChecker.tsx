@@ -63,6 +63,7 @@ import { ExportVisageCardModal } from './ExportVisageCardModal';
 import VisageScanModal, { type ScanApply, type ScanResketchOdds } from './VisageScanModal';
 import { QualityIconPicker, SelectionModeToggle, MonsterIconPicker } from './VisageCheckerPickers';
 import { getBaseVerdict } from '../../lib/visageBaseVerdict';
+import BeforeYouInvest from '../../components/visage/BeforeYouInvest';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import VisageResketchSimulator from './VisageResketchSimulator';
 import VisageVideoImport from './VisageVideoImport';
@@ -1354,7 +1355,7 @@ export default function VisageCardChecker() {
             role="dialog"
             aria-label="Update the saved card?"
             data-checker-save-prompt=""
-            className="fixed bottom-24 left-1/2 z-[140] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-3 text-[11px] text-mh-slate-200 shadow-2xl sm:bottom-6"
+            className="fixed bottom-44 left-1/2 z-[140] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-3 text-[11px] text-mh-slate-200 shadow-2xl sm:bottom-24"
           >
             <p>
               This card came from <strong className="text-white">My Cards</strong>. Update it with your changes, or save a new copy?
@@ -1386,7 +1387,7 @@ export default function VisageCardChecker() {
             role="status"
             data-checker-note=""
             className={cn(
-              'fixed bottom-24 left-1/2 z-[140] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-mh-slate-900/95 px-3 py-1.5 text-center text-[11px] font-semibold shadow-2xl sm:bottom-6',
+              'fixed bottom-44 left-1/2 z-[140] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border bg-mh-slate-900/95 px-3 py-1.5 text-center text-[11px] font-semibold shadow-2xl sm:bottom-24',
               toolNote.ok ? 'border-emerald-500/40 text-emerald-300' : 'border-red-500/40 text-red-300',
             )}
           >
@@ -1945,6 +1946,26 @@ export default function VisageCardChecker() {
 
         {/* ── Right Column: Evaluations & Calculations ── */}
         <div className="lg:col-span-8 space-y-6">
+          {/* Before you invest: the base verdict next to what levelling and resketching would cost */}
+          {currentCard && (
+            <BeforeYouInvest
+              quality={cardQuality}
+              level={cardLevel}
+              verdict={areBaseSlotsLoaded && baseVerdict ? { kind: baseVerdict.kind, shortLabel: baseVerdict.shortLabel } : null}
+              resketch={
+                resketchAnalysis && allSlotsFilled
+                  ? {
+                      chanceBetter: resketchAnalysis.chanceBetterPerResketch,
+                      attempts: resketchAnalysis.expectedResketches,
+                      brushes: resketchAnalysis.expectedCost?.items ?? null,
+                    }
+                  : null
+              }
+              resketchAtMax={calc ? calc.costPerResketch(cardQuality, 5) : null}
+              brushIcon={BRUSH_CONFIG[cardQuality].icon}
+            />
+          )}
+
           {/* ══════════════════════════════════════════════════════
               SECTION 1: BASE EFFECTS EVALUATOR
              ══════════════════════════════════════════════════════ */}

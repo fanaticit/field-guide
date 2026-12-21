@@ -1,8 +1,8 @@
-// Route module for an interactive tool page.
+// Route module for the Gallery's front page: how the Visage tools fit together.
 // The tool itself needs the visitor's own data, so it only renders in the
 // browser. At build time the page's summary (ToolFallback) is pre-rendered
 // instead, so search engines and AI crawlers can read what the page is.
-import VisageBuilds from '../pages/VisageBuilds';
+import GalleryGuidePage from '../pages/GalleryGuidePage';
 import ToolFallback from '../components/seo/ToolFallback';
 import { PAGES } from '../seo/pages';
 import { buildMeta } from '../seo/meta';
@@ -24,5 +24,5 @@ export function HydrateFallback() {
 }
 
 export default function Route() {
-  return <VisageBuilds />;
+  return <GalleryGuidePage />;
 }

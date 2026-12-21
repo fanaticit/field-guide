@@ -152,7 +152,7 @@ const SECTIONS: Section[] = [
           'Publish your sets for the community to browse. Everyone can see the core effect and active bonuses, and signed in hunters see at a glance which sets they can build with their own cards.',
         image: 'visage-sets',
         imageAlt: 'Community Visage sets with core effects and Send to Planner buttons',
-        to: '/gallery',
+        to: '/gallery/sets',
         linkLabel: 'Browse Visage sets',
       },
     ],

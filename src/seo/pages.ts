@@ -23,6 +23,9 @@ export interface PageInfo {
 /** YouTube video for the Investigation Journey guide — paste the link here when it is live. */
 export const INVESTIGATION_JOURNEY_VIDEO_URL: string | null = null;
 
+/** YouTube video for the Gallery guide (/gallery) — paste the link here when it is live. */
+export const GALLERY_GUIDE_VIDEO_URL: string | null = null;
+
 const REFERENCE_LINKS = {
   monsters: { label: 'Monster list', path: '/monsters/' },
   weapons: { label: 'Weapon list', path: '/weapons/' },
@@ -86,6 +89,19 @@ export const PAGES = {
   },
   gallery: {
     path: '/gallery',
+    title: 'Gallery – Get Better Visage Cards in Monster Hunter Outlanders',
+    heading: 'Gallery: your Visage card toolkit',
+    description:
+      'How to use the Field Guide’s Visage tools for Monster Hunter Outlanders: read your cards in from a screenshot or video, decide what to lock or meld, build a set for each adventurer, then hunt and repeat.',
+    intro: [
+      'Start with the Road to Visage Album Lv25 until every monster’s card is Superior. Then check your cards with Check my Card, read a whole ink at once from a screen recording into My Cards, and compare copies to see which to lock, which to assign at Lv 1 and which to leave for Visage Meld’s Quick Add.',
+      'Build a Visage set for each adventurer, assign your own cards to it, and set challenges for the cards you still need. Go and hunt, then record your cards again and repeat.',
+    ],
+    related: [REFERENCE_LINKS.visages],
+    section: 'Gallery',
+  },
+  visageSets: {
+    path: '/gallery/sets',
     title: 'Visage Sets – Community Visage Card Builds for Monster Hunter Outlanders',
     heading: 'Visage Sets',
     description:

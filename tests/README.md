@@ -130,7 +130,7 @@ test.describe('Visage sets (writes)', () => {
     // …or, for rows you insert directly:
     // await testData.insert('mho_visage_builds', { title, … });
 
-    await page.goto('/gallery');
+    await page.goto('/gallery/sets');
     await expect(page.getByText(title)).toBeVisible();
   }); // ← rows are deleted here, even if the expect above failed
 });

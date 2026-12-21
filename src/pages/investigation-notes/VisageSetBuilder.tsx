@@ -603,7 +603,7 @@ export default function VisageSetBuilder() {
       await deleteBuild.mutateAsync(builder.buildId);
       setDeleteModalOpen(false);
       builder.reset();
-      navigate('/gallery', { replace: true });
+      navigate('/gallery/sets', { replace: true });
     } catch (err: any) {
       setDeleteError(err?.message || 'Failed to delete visage set');
     }
@@ -1142,7 +1142,7 @@ export default function VisageSetBuilder() {
         <PageTitlePanel
           backButton={
             <Link
-              to="/gallery"
+              to="/gallery/sets"
               className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
               title="Back to Visage Sets"
             >
@@ -2518,7 +2518,7 @@ export default function VisageSetBuilder() {
 
       {/* ── Selection & Save Feedback Notification Toast ── */}
       {selectionFeedback && (
-        <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 flex items-center gap-2 mho-panel-deep !border-[var(--border-active)] text-white text-xs font-semibold px-4 py-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="fixed bottom-44 lg:bottom-24 right-6 z-50 flex items-center gap-2 mho-panel-deep !border-[var(--border-active)] text-white text-xs font-semibold px-4 py-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
           <span>{selectionFeedback}</span>
         </div>
