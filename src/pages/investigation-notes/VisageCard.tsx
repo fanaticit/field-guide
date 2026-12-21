@@ -208,6 +208,10 @@ export default function VisageCard({
       role="button"
       tabIndex={0}
       title={cardTitle}
+      data-visage-card={card.id}
+      data-ink={currentInk || undefined}
+      data-rarity={isOwned && currentRarity ? currentRarity : 'none'}
+      data-qty={isOwned ? currentQty : 0}
       className={cn(
         'group relative flex flex-col justify-between cursor-pointer select-none transition-all duration-200',
         'w-[84px] sm:w-[96px] rounded-xl',

@@ -10,13 +10,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
-import { AlertTriangle, ArrowRight, Check, Film, Layers, Loader2, LogIn, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, Film, Layers, Loader2, LogIn, RefreshCw, ShieldCheck, Upload, X } from 'lucide-react';
 import { getInkConfig, type DBVisage } from '../../data/schemas/visage';
 import VisageIcon from '../../components/visage/VisageIcon';
 import LoginModal from '../../components/auth/LoginModal';
 import { InkIconComponent } from './VisageCard';
 import { useScanReader } from '../../hooks/useScanReader';
-import { releaseScanReader } from '../../lib/visageScanOcr';
+import { isScanReaderReady, loadScanReader, releaseScanReader, type ReaderLoad } from '../../lib/visageScanOcr';
 import { useAuthStore } from '../../store/authStore';
 import { useCompareInkGuard } from '../../components/visage/CompareInkGuard';
 import { useMyVisageCards, useApplyInkUpdate, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
@@ -25,6 +25,7 @@ import type { ScanResult } from '../../lib/visageScan';
 import {
   MAX_VIDEO_SECONDS,
   VideoFormatError,
+  VideoSlowError,
   detailsThumb,
   detectLocked,
   drawFrame,
@@ -37,7 +38,10 @@ import {
 } from '../../lib/visageVideo';
 import { cn } from '../../lib/utils';
 
-type Phase = 'intro' | 'finding' | 'reading' | 'review' | 'done';
+type Phase = 'intro' | 'opening' | 'preparing' | 'finding' | 'reading' | 'review' | 'done';
+
+/** How long to wait for a video to open: the first go, then one automatic retry */
+const OPEN_TIMEOUTS = [25_000, 45_000];
 
 /** Why a card is left out by default */
 type Skip = 'not-superior' | 'other-ink' | 'seen' | 'repeat' | null;
@@ -72,6 +76,11 @@ const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? c
 export default function VisageVideoImport({ open, onClose, visages }: { open: boolean; onClose: () => void; visages: DBVisage[] }) {
   const user = useAuthStore((s) => s.user);
   const readImage = useScanReader(visages);
+  // The card list as it is now (a video chosen while the page loads is read once it's there)
+  const visagesRef = useRef(visages);
+  useEffect(() => {
+    visagesRef.current = visages;
+  }, [visages]);
   const { data: myCards = [] } = useMyVisageCards();
   const applyUpdate = useApplyInkUpdate();
 
@@ -87,6 +96,25 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const [lockOverride, setLockOverride] = useState<Record<string, boolean>>({});
   const [mode, setMode] = useState<InkUpdateMode>('replace_all');
   const [result, setResult] = useState<string | null>(null);
+  /** Opening the video: which go (1, or 2 after an automatic retry), the file, and seconds waited */
+  const [opening, setOpening] = useState<{ attempt: number; name: string; mb: number; since: number } | null>(null);
+  const [openSeconds, setOpenSeconds] = useState(0);
+  /** The last video chosen, so a failed read can be tried again without choosing it again */
+  const lastFileRef = useRef<File | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
+  /** The text reader that reads each card: loaded when this window opens (the first time on a device it downloads about 9 MB) */
+  const [reader, setReader] = useState<{ status: 'idle' | 'loading' | 'ready' | 'error' } & ReaderLoad>({
+    status: isScanReaderReady() ? 'ready' : 'idle',
+    progress: isScanReaderReady() ? 1 : 0,
+    label: '',
+  });
+  /** What happened when, for the last video (shown with an error so it can be sent to us) */
+  const logRef = useRef<string[]>([]);
+  const logStart = useRef(0);
+  const log = (msg: string) => {
+    logRef.current.push(`${((performance.now() - logStart.current) / 1000).toFixed(1)}s ${msg}`);
+  };
+  const [copiedLog, setCopiedLog] = useState(false);
   /** The ink My Cards was just updated for (offers the lock / keep / meld advice) */
   const [savedInk, setSavedInk] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -95,7 +123,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const abortRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const busy = phase === 'finding' || phase === 'reading';
+  const busy = phase === 'opening' || phase === 'preparing' || phase === 'finding' || phase === 'reading';
 
   const reset = () => {
     setPhase('intro');
@@ -104,6 +132,8 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
     setInclude({});
     setLockOverride({});
     setResult(null);
+    setCanRetry(false);
+    setOpening(null);
     setSavedInk(null);
     setVideoInfo(null);
     setEmptyFrames(0);
@@ -111,10 +141,35 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
 
   const close = () => {
     abortRef.current?.abort();
-    void releaseScanReader();
     if (phase === 'done') reset();
     onClose();
   };
+
+  /** Load the text reader (reports progress); true when it's ready */
+  const ensureReader = async () => {
+    if (isScanReaderReady()) {
+      setReader({ status: 'ready', progress: 1, label: 'Card reader ready' });
+      return true;
+    }
+    setReader((r) => ({ ...r, status: 'loading', label: r.label || 'Getting the card reader ready' }));
+    try {
+      await loadScanReader((p) => setReader({ status: p.progress >= 1 ? 'ready' : 'loading', ...p }));
+      setReader({ status: 'ready', progress: 1, label: 'Card reader ready' });
+      return true;
+    } catch {
+      setReader({ status: 'error', progress: 0, label: 'The card reader didn’t load' });
+      return false;
+    }
+  };
+
+  // Start loading the text reader as soon as the window opens, while the video is being chosen
+  useEffect(() => {
+    if (open) void ensureReader();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Keep the reader while the page is open (loading it again is slow on a phone); free it when leaving
+  useEffect(() => () => void releaseScanReader(), []);
 
   // Escape closes (not while reading: use Stop)
   useEffect(() => {
@@ -127,18 +182,53 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, busy, phase]);
 
+  // Seconds spent opening the video (shown so it doesn't look stuck)
+  useEffect(() => {
+    if (phase !== 'opening' || !opening) return;
+    setOpenSeconds(0);
+    const t = window.setInterval(() => setOpenSeconds(Math.floor((Date.now() - opening.since) / 1000)), 500);
+    return () => window.clearInterval(t);
+  }, [phase, opening]);
+
   /** Find every card in the video and read it */
   const readVideo = async (file: File) => {
     if (!file.type.startsWith('video/') && !/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name)) {
       setError('That isn’t a video. Choose a screen recording (MP4 or MOV).');
+      setCanRetry(false);
       return;
     }
     reset();
+    lastFileRef.current = file;
+    logRef.current = [];
+    logStart.current = performance.now();
+    setCopiedLog(false);
+    log(`chose ${file.name} (${file.type || 'no type'}, ${(file.size / 1_048_576).toFixed(1)} MB) · reader ${isScanReaderReady() ? 'ready' : 'not ready'} · ${navigator.userAgent}`);
     const abort = new AbortController();
     abortRef.current = abort;
+    setPhase('opening');
     let v: Awaited<ReturnType<typeof openVideo>> | null = null;
     try {
-      v = await openVideo(file);
+      // iPhones are often slow with a video the first time; a second go usually works, so try once more by itself
+      for (let attempt = 1; !v; attempt += 1) {
+        setOpening({ attempt, name: file.name, mb: file.size / 1_048_576, since: Date.now() });
+        try {
+          v = await openVideo(file, { signal: abort.signal, timeoutMs: OPEN_TIMEOUTS[attempt - 1] });
+        } catch (err) {
+          log(`open attempt ${attempt} failed: ${err instanceof Error ? err.message : String(err)}`);
+          if (err instanceof VideoSlowError && attempt < OPEN_TIMEOUTS.length && !abort.signal.aborted) continue;
+          throw err;
+        }
+      }
+      log(`video open: ${v.width}×${v.height}, ${v.duration.toFixed(1)}s, turned ${v.rotate}°`);
+      setOpening(null);
+      // The reader must be ready before any card is read (the first time it's still downloading)
+      if (!isScanReaderReady()) {
+        setPhase('preparing');
+        log('waiting for the card reader');
+        if (!(await ensureReader())) throw new Error('The card reader didn’t load. Check your connection and press Try again.');
+        if (abort.signal.aborted) throw new DOMException('Stopped', 'AbortError');
+      }
+      log('card reader ready');
       setVideoInfo({ name: file.name, seconds: Math.round(v.duration), cut: v.duration > MAX_VIDEO_SECONDS });
       const canvas = document.createElement('canvas');
       // A turned recording: check which way round from a frame in the middle
@@ -157,6 +247,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       setPhase('finding');
       setProgress(0);
       const times = await findCardTimes(v, setProgress, abort.signal);
+      log(`found ${times.length} card stops`);
       if (times.length === 0) throw new Error('No cards found. Stay on each card for about a second while recording.');
 
       setPhase('reading');
@@ -173,7 +264,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           empty += 1; // e.g. the phone's Control Centre when stopping the recording
           continue;
         }
-        const { stats, needsCheck } = scanToStats(read.result, visages);
+        const { stats, needsCheck } = scanToStats(read.result, visagesRef.current);
         found.push({
           id: newId(),
           t: times[i],
@@ -203,22 +294,28 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       const votes = new Map<string, number>();
       for (const c of found) if (c.stats && c.stats.quality === COMPARE_QUALITY) votes.set(normInk(c.stats.ink), (votes.get(normInk(c.stats.ink)) ?? 0) + 1);
       setInk([...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '');
+      log(`read ${found.length} cards, ${empty} stops without a card`);
       setCards(found);
       setEmptyFrames(empty);
       setPhase('review');
       if (found.length === 0) setError('No cards could be read. Record the Visage screen with a card’s details on the right.');
     } catch (err) {
+      log(`stopped: ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`);
       if (err instanceof DOMException && err.name === 'AbortError') {
         setPhase('intro');
         setError(null);
+        setCanRetry(Boolean(lastFileRef.current));
       } else {
         setPhase('intro');
+        setCanRetry(true);
         setError(
-          err instanceof VideoFormatError
-            ? `${err.message} If it’s an iPhone recording, open this page on that iPhone (Safari plays it), or set Settings → Camera → Formats → Most Compatible and record again.`
-            : err instanceof Error
-              ? err.message
-              : 'Couldn’t read that video.',
+          err instanceof VideoSlowError
+            ? `${err.message} Phones are sometimes slow with a video the first time: press Try again, it usually works the second time. If it still won’t open, open this page on the phone that recorded it, or set Settings → Camera → Formats → Most Compatible and record again.`
+            : err instanceof VideoFormatError
+              ? `${err.message} If it’s an iPhone recording, open this page on that iPhone (Safari plays it), or set Settings → Camera → Formats → Most Compatible and record again.`
+              : err instanceof Error
+                ? err.message
+                : 'Couldn’t read that video.',
         );
       }
     } finally {
@@ -366,10 +463,56 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               <span className="text-[11px] text-[var(--text-secondary)]">MP4 or MOV, up to {MAX_VIDEO_SECONDS / 60} minutes. You can also drop it here.</span>
             </button>
 
-            {error && (
-              <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200" data-video-error="">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
-              </p>
+            {/* The text reader: loading while the video is chosen */}
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-mh-slate-400" data-video-reader={reader.status}>
+              {reader.status === 'ready' ? (
+                <>
+                  <Check size={12} className="text-emerald-400" /> Card reader ready
+                </>
+              ) : reader.status === 'error' ? (
+                <>
+                  <AlertTriangle size={12} className="text-amber-400" /> The card reader didn’t load: it’s tried again when you choose a video.
+                </>
+              ) : (
+                <>
+                  <Loader2 size={12} className="animate-spin text-mh-gold-400" /> {reader.label || 'Getting the card reader ready'}…{' '}
+                  {Math.round(reader.progress * 100)}% <span className="text-mh-slate-500">(first time only, about 9 MB)</span>
+                </>
+              )}
+            </p>
+
+            {(error || (canRetry && lastFileRef.current)) && (
+              <div className={cn('flex flex-wrap items-start gap-2 rounded-lg border px-3 py-2 text-xs', error ? 'border-red-500/30 bg-red-500/10 text-red-200' : 'border-white/10 bg-black/30 text-mh-slate-300')} data-video-error={error ? '' : undefined}>
+                {error && <AlertTriangle size={14} className="mt-0.5 shrink-0" />}
+                <p className="min-w-0 flex-1">{error ?? `Stopped reading ${lastFileRef.current?.name ?? 'the video'}.`}</p>
+                {canRetry && lastFileRef.current && (
+                  <button
+                    type="button"
+                    onClick={() => lastFileRef.current && void readVideo(lastFileRef.current)}
+                    className="btn-mho-gold flex shrink-0 items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold"
+                    data-video-retry=""
+                  >
+                    <RefreshCw size={13} /> Try again
+                  </button>
+                )}
+                {error && logRef.current.length > 0 && (
+                  <details className="w-full text-[10px] text-red-200/80" data-video-log="">
+                    <summary className="cursor-pointer select-none">What happened (to send us if it keeps failing)</summary>
+                    <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-black/40 p-2 font-mono text-[10px] text-mh-slate-300">
+                      {logRef.current.join('\n')}
+                    </pre>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(logRef.current.join('\n')).then(() => setCopiedLog(true));
+                      }}
+                      className="mt-1 font-semibold text-red-100 underline"
+                    >
+                      {copiedLog ? 'Copied' : 'Copy'}
+                    </button>
+                  </details>
+                )}
+              </div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-[1fr_1.1fr]">
@@ -417,6 +560,47 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               </div>
             </div>
           </>
+        )}
+
+        {phase === 'opening' && opening && (
+          <div className="flex flex-col items-center gap-3 py-6 text-center" data-video-opening={opening.attempt}>
+            <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
+              <Loader2 size={16} className="animate-spin text-mh-gold-400" />
+              {opening.attempt === 1 ? 'Opening your video…' : 'Still opening: trying again…'}
+              <span className="font-mono text-xs text-mh-slate-400">{openSeconds}s</span>
+            </p>
+            <p className="text-[10px] text-mh-slate-500">
+              {opening.name} · {opening.mb >= 10 ? Math.round(opening.mb) : opening.mb.toFixed(1)} MB
+            </p>
+            {(opening.attempt > 1 || openSeconds >= 8) && (
+              <p className="max-w-sm text-[11px] leading-relaxed text-mh-slate-400">
+                {opening.attempt === 1
+                  ? 'Phones can take a while to open a video the first time. Keep this page open; if it doesn’t open, it’s tried again by itself.'
+                  : 'The second go usually works. Keep this page open and the screen on.'}
+              </p>
+            )}
+            <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
+              Stop
+            </button>
+          </div>
+        )}
+
+        {phase === 'preparing' && (
+          <div className="flex flex-col items-center gap-3 py-6 text-center" data-video-preparing="">
+            <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
+              <Loader2 size={16} className="animate-spin text-mh-gold-400" />
+              {reader.label || 'Getting the card reader ready'}… {Math.round(reader.progress * 100)}%
+            </p>
+            <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-mh-gold-400 transition-all" style={{ width: `${Math.round(reader.progress * 100)}%` }} />
+            </div>
+            <p className="max-w-sm text-[11px] leading-relaxed text-mh-slate-400">
+              The first time on this device the card reader downloads (about 9 MB). After that it’s ready straight away.
+            </p>
+            <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
+              Stop
+            </button>
+          </div>
         )}
 
         {(phase === 'finding' || phase === 'reading') && (

@@ -402,7 +402,15 @@ export default function VisageSetsGuide() {
             {/* Collected Info */}
             <div className="relative shrink-0">
               {/* Desktop breakdown (md+) */}
-              <div className="hidden md:flex flex-wrap items-center gap-2 bg-black/30 rounded-xl p-1.5 sm:p-2 border border-[var(--border-subtle)]">
+              <div
+                className="hidden md:flex flex-wrap items-center gap-2 bg-black/30 rounded-xl p-1.5 sm:p-2 border border-[var(--border-subtle)]"
+                data-collection-stats=""
+                data-collected={collectionStats.totalCollected}
+                data-total={collectionStats.totalSlots}
+                data-ssr={collectionStats.ssrCount}
+                data-sr={collectionStats.srCount}
+                data-rare={collectionStats.rCount}
+              >
                 {/* Total Collected */}
                 <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
                   <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[#FFD700]">

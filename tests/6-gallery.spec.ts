@@ -309,7 +309,7 @@ test.describe('Gallery', () => {
         await expect(page.locator('[data-compare-loose-card="Girros"]')).toHaveCount(1);
       });
 
-      await test.step('In game: each Gastodon has a lock / keep / meld recommendation under its stats, Girros too', async () => {
+      await test.step('Suggested action: each Gastodon has a lock / assign / meld suggestion under its stats, Girros too', async () => {
         await expect(table.locator('td[data-cleanup-action]')).toHaveCount(2);
         await expect(table.locator('td[data-cleanup-action="keep"]')).toHaveCount(0); // guests have no sets
         await expect(page.locator('[data-compare-loose-card="Girros"] [data-cleanup-action]')).toHaveCount(1);

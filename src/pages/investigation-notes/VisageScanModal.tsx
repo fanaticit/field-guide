@@ -15,7 +15,7 @@ import { getInkConfig, VISAGE_RARITY_CONFIG, type VisageRarity } from '../../dat
 import { useVisageBaseEffects } from '../../hooks/useVisageCalculatorData';
 import { useScanReader } from '../../hooks/useScanReader';
 import type { ScanResult } from '../../lib/visageScan';
-import { releaseScanReader } from '../../lib/visageScanOcr';
+import { loadScanReader, releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict } from '../../lib/visageBaseVerdict';
@@ -136,10 +136,14 @@ export default function VisageScanModal({
     onClose();
   }, [phase, readCards.length, onClose]);
 
-  // Free the reader when the window closes
+  // Start loading the reader when the window opens; keep it while the page is open
+  // (loading it again is slow on a phone) and free it when leaving the page
   useEffect(() => {
-    if (!open) void releaseScanReader();
+    if (open) void loadScanReader().catch(() => {
+      /* tried again, with its error shown, on the first read */
+    });
   }, [open]);
+  useEffect(() => () => void releaseScanReader(), []);
 
   /** Read one screenshot */
   const readOne = useCallback(

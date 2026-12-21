@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { expect, type Locator, type Page } from '@playwright/test';
 import { testClient } from './test-data';
+import { expectInDatabase, userRows } from './test-user';
 
 export const MONSTER_PAGE = '/challenges/monsters';
 
@@ -71,9 +72,65 @@ export function taskRow(modal: Locator, task: StudyTask): Locator {
   return modal.locator(`[data-study-task="${task}"]`);
 }
 
-/** Tick / untick a study task (the checkbox button on the left of the row). */
+/** A study task's checkbox (the button on the left of the row, named by the task). */
+export function taskToggle(modal: Locator, task: StudyTask): Locator {
+  return taskRow(modal, task).getByRole('button', { name: new RegExp(`^${escapeRegExp(TASK_LABEL[task])}`) });
+}
+
+/** Click a study task's checkbox. */
 export async function toggleTask(modal: Locator, task: StudyTask): Promise<void> {
-  await taskRow(modal, task).getByRole('button', { name: new RegExp(`^${escapeRegExp(TASK_LABEL[task])}`) }).click();
+  await taskToggle(modal, task).click();
+}
+
+/**
+ * The tick in the task's checkbox (count 1 = ticked, 0 = not). Only inside the checkbox:
+ * the Unlocked row can also show a green ✓ in its "5/5 studies" journey note.
+ */
+export function taskTick(modal: Locator, task: StudyTask): Locator {
+  return taskToggle(modal, task).locator('svg.lucide-check');
+}
+
+export interface StudyRow {
+  monster_id: string;
+  unlocked: boolean;
+  first_field_hunt: boolean;
+  photo_taken: boolean;
+  witnessed_behavior: boolean;
+  hunted_10_plus: boolean;
+  miniature_crown: boolean;
+  giant_crown: boolean;
+  finished: boolean;
+  free_hunt_studies: number;
+}
+
+/** The test user's saved study of one monster (undefined = nothing saved). */
+export async function readStudy(monsterId: string): Promise<StudyRow | undefined> {
+  return (await userRows<StudyRow>('user_monster_study', { monster_id: monsterId }))[0];
+}
+
+/**
+ * Do something that saves a study, and wait until the save has reached the database
+ * AND the page has read it back (its refetch after the save). Until then the page can
+ * show an older saved copy, and a click built on that would lose the change.
+ */
+export async function settledSave(page: Page, action: () => Promise<void>): Promise<void> {
+  const isStudy = (url: string) => url.includes('/rest/v1/user_monster_study');
+  const saved = page.waitForResponse((r) => isStudy(r.url()) && r.request().method() === 'POST');
+  await action();
+  await saved;
+  await page.waitForResponse((r) => isStudy(r.url()) && r.request().method() === 'GET');
+}
+
+/**
+ * Tick or untick a study task and wait until the page AND the database show it,
+ * the way a hunter waits to see the tick before clicking the next one.
+ * (Clicking the next task before the save comes back can lose a tick — see README.)
+ */
+export async function setTask(modal: Locator, monsterId: string, task: StudyTask, ticked: boolean): Promise<void> {
+  const tick = taskTick(modal, task);
+  if (((await tick.count()) > 0) !== ticked) await settledSave(modal.page(), () => toggleTask(modal, task));
+  await expect(tick, `${TASK_LABEL[task]} ${ticked ? 'ticked' : 'not ticked'}`).toHaveCount(ticked ? 1 : 0);
+  await expectInDatabase(async () => Boolean((await readStudy(monsterId))?.[task]), ticked, `${TASK_LABEL[task]} saved`);
 }
 
 /** The row's "Send to Challenges" / "In Challenges ✓" button. */
@@ -86,12 +143,16 @@ export function sendPopup(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Send to Challenges' });
 }
 
-/** Add one Free Hunt Study (the + on the counter) and wait until the page shows it. */
-export async function addFreeHuntStudy(modal: Locator, expectedCount: number): Promise<void> {
+/**
+ * Add one Free Hunt Study (the + on the counter), wait for it to save and be read back,
+ * and check the page shows it — only then is the next click safe.
+ */
+export async function addFreeHuntStudy(modal: Locator, monsterId: string, expectedCount: number): Promise<void> {
   const plus = modal.getByTitle('One more study finished');
-  await plus.click();
-  // The count sits between − and +; wait for it before the next click so no click is lost
+  await settledSave(modal.page(), () => plus.click());
+  // The count sits between − and +
   await expect(plus.locator('xpath=preceding-sibling::span[1]'), 'Free Hunt Study count').toHaveText(String(expectedCount));
+  await expectInDatabase(async () => (await readStudy(monsterId))?.free_hunt_studies ?? 0, expectedCount, 'Free Hunt Study saved');
 }
 
 /** The "Investigation Journey  n/total" toggle. */
@@ -109,31 +170,45 @@ export function inChallengesCount(page: Page): Locator {
 export interface JourneyStop {
   monsterId: string;
   name: string;
-  /** Studies of this monster that the journey needs (to unlock the next one / grand prize) */
+  journey: number;
+  /**
+   * Unlocked by hand (ticking "Unlocked"): a journey's starting monster, or a step that
+   * needs no studies of another monster (e.g. it opens on a server day). Otherwise
+   * the page unlocks it when the previous monster has enough studies.
+   */
+  manualUnlock: boolean;
+  /** Studies of this monster the journey needs (to unlock the next one / the grand prize) */
   studiesNeeded: number;
 }
 
 /**
- * The journey as the page draws it: each journey's starting monster, then every
- * monster a step unlocks, in order (same rules as buildJourneyPath in the app).
+ * The journey as the page draws it (same rules as buildJourneyPath in the app):
+ * each journey's starting monster, then every monster a step unlocks, in order.
+ * Spoiler steps are left out when the hunter's spoilers are off, as on the page.
  */
-export async function loadJourney(): Promise<JourneyStop[]> {
+export async function loadJourney(showSpoilers: boolean): Promise<JourneyStop[]> {
   const client = await testClient();
   const { data, error } = await client
     .from('investigation_journey_steps')
-    .select('journey, step, unlocks_monster_id, unlocks_name, is_grand_prize, monster_studies, studies_monster_id, studies_monster_name')
+    .select('journey, step, unlocks_monster_id, unlocks_name, is_grand_prize, is_spoiler, monster_studies, studies_monster_id, studies_monster_name')
     .order('journey')
     .order('step');
   if (error) throw new Error(`Reading investigation_journey_steps failed: ${error.message}`);
-  const steps = data ?? [];
+  const steps = (data ?? []).filter((s) => showSpoilers || !s.is_spoiler);
   const stops: JourneyStop[] = [];
   const has = (id: string) => stops.some((s) => s.monsterId === id);
   for (const s of steps) {
     if (s.step === 1 && s.studies_monster_id && !has(s.studies_monster_id)) {
-      stops.push({ monsterId: s.studies_monster_id, name: s.studies_monster_name ?? '', studiesNeeded: 0 });
+      stops.push({ monsterId: s.studies_monster_id, name: s.studies_monster_name ?? '', journey: s.journey, manualUnlock: true, studiesNeeded: 0 });
     }
     if (!s.is_grand_prize && s.unlocks_monster_id && !has(s.unlocks_monster_id)) {
-      stops.push({ monsterId: s.unlocks_monster_id, name: s.unlocks_name, studiesNeeded: 0 });
+      stops.push({
+        monsterId: s.unlocks_monster_id,
+        name: s.unlocks_name,
+        journey: s.journey,
+        manualUnlock: !s.studies_monster_id || !s.monster_studies,
+        studiesNeeded: 0,
+      });
     }
   }
   for (const stop of stops) {
@@ -143,6 +218,13 @@ export async function loadJourney(): Promise<JourneyStop[]> {
     );
   }
   return stops;
+}
+
+/** Monsters on spoiler journey steps (hidden from the page while spoilers are off). */
+export async function spoilerJourneyMonsters(): Promise<string[]> {
+  const client = await testClient();
+  const { data } = await client.from('investigation_journey_steps').select('unlocks_monster_id').eq('is_spoiler', true);
+  return (data ?? []).map((r) => r.unlocks_monster_id).filter((id): id is string => Boolean(id));
 }
 
 function escapeRegExp(text: string): string {

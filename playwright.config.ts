@@ -51,14 +51,29 @@ export default defineConfig({
       // PW_CHANNEL=chrome uses an installed Google Chrome instead of Playwright's Chromium.
       use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
     },
+    // ── Collections: signed in as the test user, writing (then removing) its data ──
+    // Shown as three groups in the report:
+    //   collections-setup    Before: the test user can sign in
+    //   collections          the tests (one at a time — they share one account)
+    //   collections-cleanup  After: cleanup check. Runs even when tests fail.
+    //                        Passed = nothing left in the live database.
+    // All skipped when TEST_USER_EMAIL / TEST_USER_PASSWORD aren't set.
     {
-      // Collections tests sign in as the one test user and write (then remove) its data,
-      // so they run one at a time. Skipped when TEST_USER_EMAIL / TEST_USER_PASSWORD aren't set.
+      name: 'collections-setup',
+      testMatch: 'collections/test-user.setup.ts',
+      teardown: 'collections-cleanup',
+    },
+    {
       name: 'collections',
       testMatch: 'collections/**/*.spec.ts',
+      dependencies: ['collections-setup'],
       fullyParallel: false,
       workers: 1,
       use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
+    },
+    {
+      name: 'collections-cleanup',
+      testMatch: 'collections/cleanup.teardown.ts',
     },
   ],
   webServer:

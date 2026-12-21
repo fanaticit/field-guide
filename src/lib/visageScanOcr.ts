@@ -64,6 +64,23 @@ function loadTesseract(): Promise<TesseractGlobal> {
 
 let workerPromise: Promise<TesseractWorker> | null = null;
 let onProgress: ScanProgress | null = null;
+/** Set while loadScanReader is waiting: how far the reader has got */
+let onLoad: ((progress: ReaderLoad) => void) | null = null;
+let workerReady = false;
+
+/** Loading the text reader (the first time on a device it downloads about 9 MB) */
+export interface ReaderLoad {
+  /** 0–1 over the whole load */
+  progress: number;
+  label: string;
+}
+
+/** Tesseract's loading steps → one bar: the engine (≈4 MB), the English data (≈5 MB), then setting up */
+const LOAD_STEPS: Array<{ match: RegExp; from: number; to: number; label: string }> = [
+  { match: /core/i, from: 0, to: 0.45, label: 'Downloading the card reader' },
+  { match: /traineddata|language/i, from: 0.45, to: 0.9, label: 'Downloading the text data' },
+  { match: /initiali[sz]/i, from: 0.9, to: 1, label: 'Starting the card reader' },
+];
 
 async function getWorker(): Promise<TesseractWorker> {
   if (!workerPromise) {
@@ -76,12 +93,18 @@ async function getWorker(): Promise<TesseractWorker> {
         gzip: false,
         logger: (m: { status?: string; progress?: number }) => {
           const p = typeof m.progress === 'number' ? m.progress : 0;
-          if (m.status === 'recognizing text') onProgress?.('reading', p);
-          else onProgress?.('loading', p);
+          if (m.status === 'recognizing text') {
+            onProgress?.('reading', p);
+            return;
+          }
+          onProgress?.('loading', p);
+          const step = LOAD_STEPS.find((st) => st.match.test(m.status ?? ''));
+          if (step) onLoad?.({ progress: step.from + (step.to - step.from) * Math.min(1, Math.max(0, p)), label: step.label });
         },
       });
       // Sparse text: the game screen is many separate labels, not a page of prose
       await worker.setParameters({ tessedit_pageseg_mode: '11' });
+      workerReady = true;
       return worker;
     })().catch((err) => {
       workerPromise = null;
@@ -91,10 +114,37 @@ async function getWorker(): Promise<TesseractWorker> {
   return workerPromise;
 }
 
+/** The text reader is loaded and ready to read */
+export const isScanReaderReady = () => workerReady;
+
+/**
+ * Load the text reader now (when a scan or video window opens), reporting how far it has
+ * got. Tries once more if the first load fails (a dropped connection, or a phone that ran
+ * short of memory). Resolves when it's ready; throws if it still can't load.
+ */
+export async function loadScanReader(progress?: (p: ReaderLoad) => void): Promise<void> {
+  if (workerReady) {
+    progress?.({ progress: 1, label: 'Card reader ready' });
+    return;
+  }
+  onLoad = progress ?? null;
+  try {
+    try {
+      await getWorker();
+    } catch {
+      await getWorker();
+    }
+    progress?.({ progress: 1, label: 'Card reader ready' });
+  } finally {
+    if (onLoad === progress) onLoad = null;
+  }
+}
+
 /** Free the reader's memory (it loads again on the next scan, from the browser cache). */
 export async function releaseScanReader() {
   const p = workerPromise;
   workerPromise = null;
+  workerReady = false;
   if (p) {
     try {
       await (await p).terminate();

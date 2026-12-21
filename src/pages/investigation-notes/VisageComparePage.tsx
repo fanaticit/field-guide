@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { AlertTriangle, ArrowLeft, Check, Crown, ExternalLink, Layers, Loader2, Save, ScanLine, Sparkles, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Crown, ExternalLink, Layers, Loader2, Save, ScanLine, Sparkles, Trash2, X } from 'lucide-react';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
 import { useVisageCalculatorEngine } from '../../hooks/useVisageCalculatorData';
 import { useUIStore } from '../../store/uiStore';
@@ -26,7 +26,7 @@ import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { useMyVisageCards, useMyVisageBuilds, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
-import { cleanupAdvice, CLEANUP_LABEL, CLEANUP_STYLE, type CleanupAdvice } from '../../lib/visageCleanup';
+import { cleanupAdvice, cleanupLabel, CLEANUP_STYLE, type CleanupAdvice } from '../../lib/visageCleanup';
 import {
   analyseCompareCard,
   buildGroups,
@@ -394,7 +394,7 @@ export default function VisageComparePage() {
                 <table className="w-full border-separate border-spacing-x-1.5 border-spacing-y-1 text-xs">
                   <thead>
                     <tr>
-                      <th className="sticky left-0 z-10 w-28 min-w-28 bg-mh-slate-900/95" />
+                      <th className="sticky left-0 z-10 w-px bg-mh-slate-900/95" />
                       {columns.map(({ entry, a }, i) => {
                         const st = entry.stats!;
                         const rar: VisageRarity = 'superior';
@@ -440,8 +440,12 @@ export default function VisageComparePage() {
                               )}
                               {entry.needsCheck && <span className="rounded border border-amber-500/40 px-1.5 py-px text-amber-300">Check</span>}
                               {entry.savedId && myCardsById.get(entry.savedId)?.is_locked && (
-                                <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 px-1.5 py-px text-amber-200" data-compare-locked="">
-                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
+                                <span
+                                  className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 px-1.5 py-px text-amber-200"
+                                  title="This card is locked in the game (as saved in My Cards)"
+                                  data-compare-locked=""
+                                >
+                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked in game
                                 </span>
                               )}
                             </div>
@@ -510,7 +514,7 @@ export default function VisageComparePage() {
 
                     {/* The rating under each card */}
                     <tr>
-                      <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
+                      <th className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left text-[10px] font-bold uppercase tracking-wider whitespace-nowrap text-mh-gold-400">
                         Base verdict
                       </th>
                       {columns.map(({ entry, a }) => (
@@ -559,10 +563,10 @@ export default function VisageComparePage() {
                     </tr>
                     <tr>
                       <th
-                        className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left align-top text-[10px] font-bold uppercase tracking-wider text-mh-gold-400"
-                        title="What to do with it in the game. Visage Meld’s Quick Add takes every card that isn’t locked or assigned to an adventurer."
+                        className="sticky left-0 z-10 bg-mh-slate-900/95 px-2 pt-2 text-left align-top text-[10px] font-bold uppercase leading-tight tracking-wider text-mh-gold-400"
+                        title="What we suggest you do with it in the game. Visage Meld’s Quick Add takes every card that isn’t locked or assigned to an adventurer."
                       >
-                        In game
+                        Suggested action
                       </th>
                       {columns.map(({ entry }) => {
                         const adv = adviceByEntry.get(entry.id);
@@ -572,8 +576,8 @@ export default function VisageComparePage() {
                             {adv && (
                               <div className="space-y-1 leading-tight">
                                 <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-black uppercase', CLEANUP_STYLE[adv.action])}>
-                                  {adv.action === 'lock' && <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" />}
-                                  {CLEANUP_LABEL[adv.action]}
+                                  <ArrowRight size={10} strokeWidth={3} aria-hidden="true" />
+                                  {cleanupLabel(adv.action, row ? row.is_locked : null)}
                                 </span>
                                 <p className="text-[10px] text-mh-slate-400">{adv.reason}</p>
                                 {adv.warning && <p className="text-[10px] text-amber-300">{adv.warning}</p>}
@@ -581,11 +585,11 @@ export default function VisageComparePage() {
                                   <button
                                     type="button"
                                     onClick={() => updateCard.mutate({ id: row.id, patch: { is_locked: true } })}
-                                    title="Mark it locked in My Cards (lock it in the game too)"
-                                    className="rounded border border-amber-400 bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-100 hover:bg-amber-500/40"
+                                    title="Done it? Mark it locked in My Cards too"
+                                    className="rounded border border-amber-400 bg-amber-500/25 px-1.5 py-0.5 text-left text-[10px] font-bold text-amber-100 hover:bg-amber-500/40"
                                     data-compare-suggest-lock=""
                                   >
-                                    Mark locked in My Cards
+                                    I’ve locked it in game
                                   </button>
                                 )}
                               </div>
@@ -643,7 +647,7 @@ export default function VisageComparePage() {
                 Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then
                 the slot score for <span className="text-mh-slate-300">{lensApi.statsLabel}</span>, then the level. Power is for{' '}
                 <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
-                {mode === 'ink' && ' Different monsters give different base effects: check which suit the adventurer.'} In game:{' '}
+                {mode === 'ink' && ' Different monsters give different base effects: check which suit the adventurer.'} Suggested action:{' '}
                 <span className="text-mh-slate-300">Lock</span> the cards worth levelling,{' '}
                 <span className="text-mh-slate-300">assign</span> the ones your sets use and leave them at Lv 1, and Visage Meld’s Quick Add
                 takes the rest.
@@ -819,7 +823,7 @@ function LooseCard({
                 title={[advice.reason, advice.warning].filter(Boolean).join(' · ')}
                 data-cleanup-action={advice.action}
               >
-                {CLEANUP_LABEL[advice.action]}
+                {cleanupLabel(advice.action, null)}
               </span>
             )}
           </div>

@@ -164,6 +164,20 @@ export class TestData {
   }
 }
 
+/** Rows still recorded in the ledger (tests/.test-data/), i.e. not yet confirmed deleted. */
+export function pendingLedgerEntries(): LedgerEntry[] {
+  if (!existsSync(LEDGER_DIR)) return [];
+  return readdirSync(LEDGER_DIR)
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => {
+      try {
+        return JSON.parse(readFileSync(path.join(LEDGER_DIR, f), 'utf8')) as LedgerEntry[];
+      } catch {
+        return [];
+      }
+    });
+}
+
 /** Removes rows left behind by an earlier run that was interrupted. */
 export async function sweepLeftovers(when: string): Promise<void> {
   if (!existsSync(LEDGER_DIR)) return;

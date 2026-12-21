@@ -70,7 +70,11 @@ export function cleanupAdvice({ stats, analysis, locked, inSet, bestCopy }: Clea
   };
 }
 
-export const CLEANUP_LABEL: Record<CleanupAction, string> = { lock: 'Lock', keep: 'Keep (assigned)', meld: 'Meld' };
+/** The suggested action, as an instruction (a card that is already locked: "Keep it locked") */
+export const CLEANUP_LABEL: Record<CleanupAction, string> = { lock: 'Lock it', keep: 'Assign it', meld: 'Meld it' };
+
+export const cleanupLabel = (action: CleanupAction, locked: boolean | null) =>
+  action === 'lock' && locked ? 'Keep it locked' : CLEANUP_LABEL[action];
 
 export const CLEANUP_STYLE: Record<CleanupAction, string> = {
   lock: 'border-amber-400/70 bg-amber-500/20 text-amber-100',

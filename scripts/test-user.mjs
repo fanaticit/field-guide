@@ -20,7 +20,10 @@ const env = { ...loadEnv('test', process.cwd(), ['VITE_', 'TEST_']), ...process.
 const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key, TEST_USER_EMAIL: email, TEST_USER_PASSWORD: password } = env;
 
 // Same list as COLLECTION_TABLES in tests/support/test-user.ts (children last)
-const TABLES = ['challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study'];
+const TABLES = [
+  'challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study',
+  'user_visage_collection', 'user_visage_cards',
+];
 
 function fail(msg) {
   console.error(`\n✖ ${msg}\n`);
@@ -33,6 +36,13 @@ if (!email || !password) {
     'Set the test login in .env.test.local first:\n' +
       '    TEST_USER_EMAIL=you+fieldguide-tests@example.com\n' +
       '    TEST_USER_PASSWORD=<a password only used for this account>',
+  );
+}
+
+if (/^you\+|@example\.(com|org|net)$/i.test(email.trim())) {
+  fail(
+    `TEST_USER_EMAIL is still the example address (${email}).\n` +
+      '  Use an address you can receive, e.g. a + alias of your own: yourname+fieldguide-tests@gmail.com',
   );
 }
 
@@ -61,20 +71,23 @@ if (error && /invalid login credentials/i.test(error.message)) {
 }
 
 const user = data.user;
-const { data: profile } = await client.from('profiles').select('role, username, show_spoilers').eq('id', user.id).maybeSingle();
+const { data: profile } = await client.from('profiles').select('role, username, show_spoilers, visage_album_lv25_at').eq('id', user.id).maybeSingle();
 
 if (process.argv.includes('--reset')) {
   for (const table of [...TABLES].reverse()) {
     const { error: delError } = await client.from(table).delete().eq('user_id', user.id);
     if (delError) fail(`Could not clear ${table}: ${delError.message}`);
   }
-  console.log('✔ Removed all of the test user’s collection rows.');
+  const { error: claimError } = await client.from('profiles').update({ visage_album_lv25_at: null }).eq('id', user.id);
+  if (claimError) fail(`Could not reset the Album Lv 25 claim: ${claimError.message}`);
+  console.log('✔ Removed all of the test user’s collection rows and reset the Album Lv 25 claim.');
 }
 
 console.log(`\nTest user: ${email}`);
 console.log(`  id:       ${user.id}`);
 console.log(`  role:     ${profile?.role ?? '(no profile row)'}`);
 console.log(`  spoilers: ${profile?.show_spoilers ? 'on' : 'off'}`);
+console.log(`  album25:  ${profile?.visage_album_lv25_at && !process.argv.includes('--reset') ? `confirmed ${profile.visage_album_lv25_at}` : 'not confirmed'}`);
 for (const table of TABLES) {
   const { count } = await client.from(table).select('*', { count: 'exact', head: true }).eq('user_id', user.id);
   console.log(`  ${table.padEnd(24)} ${count ?? '?'} row(s)`);

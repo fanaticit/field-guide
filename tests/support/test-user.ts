@@ -20,13 +20,28 @@ import { testClient, type TestData } from './test-data';
  */
 export const COLLECTION_TABLES = {
   monsters: ['challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study'],
+  gallery: ['user_visage_collection', 'user_visage_cards'],
 } as const;
+
+/** Every table any Collections page uses (for the cleanup check). */
+export const ALL_COLLECTION_TABLES = [...new Set(Object.values(COLLECTION_TABLES).flat())];
+
+/** The README's example login, which must never be used (the mail would go to a stranger). */
+export function isPlaceholderLogin(email = process.env.TEST_USER_EMAIL ?? ''): boolean {
+  return /^you\+|@example\.(com|org|net)$/i.test(email.trim());
+}
 
 let idPromise: Promise<string> | null = null;
 
 /** The test user's id. Fails if the account is an admin — tests must run as a normal member. */
 export function testUserId(): Promise<string> {
   idPromise ??= (async () => {
+    if (isPlaceholderLogin()) {
+      throw new Error(
+        `TEST_USER_EMAIL is still the example address (${process.env.TEST_USER_EMAIL}). ` +
+          'Use an address you can receive, e.g. a + alias of your own email.',
+      );
+    }
     const client = await testClient();
     const { data } = await client.auth.getUser();
     const id = data.user?.id;
@@ -80,6 +95,20 @@ export async function signInBrowser(page: Page): Promise<void> {
     },
     [key, JSON.stringify(data.session)] as const,
   );
+}
+
+/**
+ * Turn the test user's spoilers on or off (profiles.show_spoilers). Returns the
+ * previous setting so the test can put it back. Set it before opening a page.
+ */
+export async function setSpoilers(on: boolean): Promise<boolean> {
+  const client = await testClient();
+  const id = await testUserId();
+  const { data, error: readError } = await client.from('profiles').select('show_spoilers').eq('id', id).single();
+  if (readError) throw new Error(`Reading the test user's profile failed: ${readError.message}`);
+  const { error } = await client.from('profiles').update({ show_spoilers: on }).eq('id', id);
+  if (error) throw new Error(`Changing the test user's spoilers setting failed: ${error.message}`);
+  return Boolean((data as { show_spoilers?: boolean }).show_spoilers);
 }
 
 /** Read the test user's rows in a table (optionally filtered). */

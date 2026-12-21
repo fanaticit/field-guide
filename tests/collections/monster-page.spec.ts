@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────
 import { expect, test } from '../support/fixtures';
 import { testClient } from '../support/test-data';
-import { COLLECTION_TABLES, expectInDatabase, ownUserTables, signInBrowser, testUserId, userRows } from '../support/test-user';
+import { COLLECTION_TABLES, expectInDatabase, ownUserTables, setSpoilers, signInBrowser, testUserId, userRows } from '../support/test-user';
 import {
   MONSTER_PAGE,
   TASK_LABEL,
@@ -29,30 +29,22 @@ import {
   monsterCard,
   openMonster,
   openMonsterPage,
+  readStudy,
   sendButton,
   sendPopup,
-  taskRow,
-  toggleTask,
+  setTask,
+  spoilerJourneyMonsters,
+  taskTick,
+  type StudyRow,
   type StudyTask,
 } from '../support/monster-page';
 
 /** A plain large monster that is not on the Investigation Journey. */
 const MONSTER_ID = '110101'; // Great Jagras
 
-interface StudyRow {
-  unlocked: boolean;
-  photo_taken: boolean;
-  witnessed_behavior: boolean;
-  hunted_10_plus: boolean;
-  miniature_crown: boolean;
-  giant_crown: boolean;
-  finished: boolean;
-  free_hunt_studies: number;
-}
 interface ChallengeRow { id: string; notes: string | null; status: string }
 interface ItemRow { project_id: string; challenge_id: string }
 
-const study = async (monsterId: string) => (await userRows<StudyRow>('user_monster_study', { monster_id: monsterId }))[0];
 const monsterChallenges = () =>
   userRows<ChallengeRow>('hunter_challenges', { challenge_type: 'monster', monster_id: MONSTER_ID });
 const trackedTasks = async () => (await monsterChallenges()).map((c) => c.notes).sort();
@@ -80,16 +72,13 @@ test.describe('Collections', () => {
       let modal = await openMonster(page, MONSTER_ID);
 
       await test.step('Tick Unlocked and Photo Taken', async () => {
-        await toggleTask(modal, 'unlocked');
-        await toggleTask(modal, 'photo_taken');
-        await expectInDatabase(
-          async () => {
-            const s = await study(MONSTER_ID);
-            return s && { unlocked: s.unlocked, photo_taken: s.photo_taken, witnessed_behavior: s.witnessed_behavior, finished: s.finished };
-          },
-          { unlocked: true, photo_taken: true, witnessed_behavior: false, finished: false },
+        await setTask(modal, MONSTER_ID, 'unlocked', true);
+        await setTask(modal, MONSTER_ID, 'photo_taken', true);
+        const s = await readStudy(MONSTER_ID);
+        expect(
+          { unlocked: s?.unlocked, photo_taken: s?.photo_taken, witnessed_behavior: s?.witnessed_behavior, finished: s?.finished },
           'Saved study for the monster',
-        );
+        ).toEqual({ unlocked: true, photo_taken: true, witnessed_behavior: false, finished: false });
       });
 
       await test.step('Still ticked after a reload (read back from the database)', async () => {
@@ -99,22 +88,16 @@ test.describe('Collections', () => {
         await openMonsterPage(page);
         modal = await openMonster(page, MONSTER_ID);
         for (const task of ['unlocked', 'photo_taken'] as StudyTask[]) {
-          await expect(taskRow(modal, task).locator('svg.lucide-check'), `${TASK_LABEL[task]} ticked`).toBeVisible();
+          await expect(taskTick(modal, task), `${TASK_LABEL[task]} ticked`).toHaveCount(1);
         }
-        await expect(taskRow(modal, 'witnessed_behavior').locator('svg.lucide-check')).toHaveCount(0);
+        await expect(taskTick(modal, 'witnessed_behavior'), 'Witness ecological behavior not ticked').toHaveCount(0);
       });
 
       await test.step('Untick them again', async () => {
-        await toggleTask(modal, 'photo_taken');
-        await toggleTask(modal, 'unlocked');
-        await expectInDatabase(
-          async () => {
-            const s = await study(MONSTER_ID);
-            return s && { unlocked: s.unlocked, photo_taken: s.photo_taken };
-          },
-          { unlocked: false, photo_taken: false },
-          'Study after unticking',
-        );
+        await setTask(modal, MONSTER_ID, 'photo_taken', false);
+        await setTask(modal, MONSTER_ID, 'unlocked', false);
+        const s = await readStudy(MONSTER_ID);
+        expect({ unlocked: s?.unlocked, photo_taken: s?.photo_taken }, 'Study after unticking').toEqual({ unlocked: false, photo_taken: false });
       });
     });
 
@@ -134,7 +117,7 @@ test.describe('Collections', () => {
 
       await openMonsterPage(page);
       const modal = await openMonster(page, MONSTER_ID);
-      await toggleTask(modal, 'unlocked');
+      await setTask(modal, MONSTER_ID, 'unlocked', true);
 
       await test.step('“Witness ecological behavior” → Challenges, no project', async () => {
         await sendButton(modal, 'witnessed_behavior').click();
@@ -215,7 +198,7 @@ test.describe('Collections', () => {
       const again = await openMonster(page, MONSTER_ID);
 
       await test.step('Ticking a tracked task completes its challenge', async () => {
-        await toggleTask(again, 'hunted_10_plus');
+        await setTask(again, MONSTER_ID, 'hunted_10_plus', true);
         await expectInDatabase(
           async () => (await monsterChallenges()).find((c) => c.notes === TASK_LABEL.hunted_10_plus)?.status,
           'completed',
@@ -261,70 +244,103 @@ test.describe('Collections', () => {
       });
     });
 
-    test('Investigation Journey — every monster in order, to the end', async ({ page }) => {
-      test.setTimeout(300_000);
-      const stops = await loadJourney();
-      const total = stops.length;
-      expect(total, 'Monsters on the Investigation Journey').toBeGreaterThan(1);
-      const count = (n: number) => expect(journeyButton(page), `Journey count ${n}/${total}`).toHaveText(new RegExp(`(^|\\D)${n}/${total}(\\D|$)`));
+    for (const spoilers of [false, true]) {
+      test(`Investigation Journey — every monster in order, to the end (spoilers ${spoilers ? 'on' : 'off'})`, async ({ page }) => {
+        test.setTimeout(420_000);
+        // The page hides spoiler journeys (and their monsters) unless the hunter turns spoilers on
+        const spoilersBefore = await setSpoilers(spoilers);
+        try {
+          const stops = await loadJourney(spoilers);
+          const total = stops.length;
+          expect(total, 'Monsters on the Investigation Journey').toBeGreaterThan(1);
+          const count = (n: number) =>
+            expect(journeyButton(page), `Journey count ${n}/${total}`).toHaveText(new RegExp(`(^|\\D)${n}/${total}(\\D|$)`));
+          const state = (stopIndex: number, value: string) =>
+            expect(monsterCard(page, stops[stopIndex].monsterId), `${stops[stopIndex].name}: ${value}`).toHaveAttribute('data-journey-state', value);
 
-      await openMonsterPage(page, { journey: true });
-      await count(0);
+          await openMonsterPage(page, { journey: true });
+          await count(0);
 
-      await test.step(`Unlock the starting monster (${stops[0].name})`, async () => {
-        const modal = await openMonster(page, stops[0].monsterId);
-        await toggleTask(modal, 'unlocked');
-        await closeMonster(page);
-        await count(1);
-        await expect(monsterCard(page, stops[0].monsterId)).toHaveAttribute('data-journey-state', 'current');
-      });
-
-      for (let i = 0; i < total; i += 1) {
-        const stop = stops[i];
-        const next = stops[i + 1];
-        const label = next ? `${stop.studiesNeeded} studies of ${stop.name} unlock ${next.name}` : `${stop.studiesNeeded} studies of ${stop.name} finish the journey`;
-        await test.step(label, async () => {
-          const modal = await openMonster(page, stop.monsterId);
-          for (let k = 1; k <= stop.studiesNeeded; k += 1) await addFreeHuntStudy(modal, k);
-          await closeMonster(page);
-          await expect(monsterCard(page, stop.monsterId), `${stop.name} on the journey`).toHaveAttribute('data-journey-state', 'unlocked');
-          if (next) {
-            await count(i + 2);
-            await expect(monsterCard(page, next.monsterId), `${next.name} unlocked (current)`).toHaveAttribute('data-journey-state', 'current');
-          }
-        });
-      }
-
-      await test.step('The end of the journey', async () => {
-        await count(total);
-        await expect(page.getByText('Every journey monster is unlocked')).toBeVisible();
-        for (const stop of stops) {
-          await expect.soft(monsterCard(page, stop.monsterId), `${stop.name}: unlocked, not still in progress`).toHaveAttribute('data-journey-state', 'unlocked');
-        }
-        await expect(page.locator('[data-journey-state="current"], [data-journey-state="next"], [data-journey-state="locked"]')).toHaveCount(0);
-      });
-
-      await test.step('Saved: every journey monster unlocked with its studies', async () => {
-        await expectInDatabase(
-          async () => {
-            const rows = await userRows<StudyRow & { monster_id: string }>('user_monster_study');
-            return stops.map((s) => {
-              const r = rows.find((x) => x.monster_id === s.monsterId);
-              return [s.name, Boolean(r?.unlocked), r?.free_hunt_studies ?? 0];
+          if (!spoilers) {
+            await test.step('Spoiler journey monsters are not shown', async () => {
+              for (const id of await spoilerJourneyMonsters()) {
+                await expect(monsterCard(page, id), `Spoiler monster ${id} hidden`).toHaveCount(0);
+              }
             });
-          },
-          stops.map((s) => [s.name, true, s.studiesNeeded]),
-          'Journey monsters in user_monster_study',
-        );
-      });
+          }
 
-      await test.step('Still at the end after a reload', async () => {
-        await page.evaluate(() => localStorage.removeItem('field-guide-user-monster-study-v1'));
-        await openMonsterPage(page, { journey: true });
-        await count(total);
-        await expect(page.getByText('Every journey monster is unlocked')).toBeVisible();
-        await expect(monsterCard(page, stops[total - 1].monsterId)).toHaveAttribute('data-journey-state', 'unlocked');
+          for (let i = 0; i < total; i += 1) {
+            const stop = stops[i];
+            const next = stops[i + 1];
+            const how = stop.manualUnlock ? 'unlock by hand' : 'already unlocked by studies';
+            const then = next ? (next.manualUnlock ? `(${next.name} is unlocked by hand)` : `unlock ${next.name}`) : 'finish the journey';
+            await test.step(`${stop.name}: ${how}, ${stop.studiesNeeded} studies ${then}`, async () => {
+              const modal = await openMonster(page, stop.monsterId);
+              if (stop.manualUnlock) await setTask(modal, stop.monsterId, 'unlocked', true);
+              await expect(taskTick(modal, 'unlocked'), `${stop.name} unlocked`).toHaveCount(1);
+
+              for (let k = 1; k <= stop.studiesNeeded; k += 1) await addFreeHuntStudy(modal, stop.monsterId, k);
+              await expectInDatabase(
+                async () => (await readStudy(stop.monsterId))?.free_hunt_studies ?? 0,
+                stop.studiesNeeded,
+                `${stop.name} studies saved`,
+              );
+              await closeMonster(page);
+
+              if (i > 0) await state(i - 1, 'unlocked');
+              if (!next) {
+                await state(i, 'unlocked');
+                await count(total);
+              } else if (!next.manualUnlock) {
+                // The studies unlock the next monster
+                await state(i, 'unlocked');
+                await state(i + 1, 'current');
+                await count(i + 2);
+                await expectInDatabase(async () => Boolean((await readStudy(next.monsterId))?.unlocked), true, `${next.name} unlocked (saved)`);
+              } else {
+                // The next monster is unlocked by hand, so this one is still the latest
+                await state(i, 'current');
+                await count(i + 1);
+                if (spoilers) await state(i + 1, 'next');
+              }
+            });
+          }
+
+          await test.step('The end of the journey', async () => {
+            await count(total);
+            await expect(page.getByText('Every journey monster is unlocked')).toBeVisible();
+            for (let i = 0; i < total; i += 1) await state(i, 'unlocked');
+            await expect(
+              page.locator('[data-journey-state="current"], [data-journey-state="next"], [data-journey-state="locked"]'),
+              'No journey monster still in progress or locked',
+            ).toHaveCount(0);
+          });
+
+          await test.step('Saved: every journey monster unlocked with its studies', async () => {
+            await expectInDatabase(
+              async () => {
+                const rows = await userRows<StudyRow>('user_monster_study');
+                return stops.map((s) => {
+                  const r = rows.find((x) => x.monster_id === s.monsterId);
+                  return [s.name, Boolean(r?.unlocked), r?.free_hunt_studies ?? 0];
+                });
+              },
+              stops.map((s) => [s.name, true, s.studiesNeeded]),
+              'Journey monsters in user_monster_study',
+            );
+          });
+
+          await test.step('Still at the end after a reload', async () => {
+            await page.evaluate(() => localStorage.removeItem('field-guide-user-monster-study-v1'));
+            await openMonsterPage(page, { journey: true });
+            await count(total);
+            await expect(page.getByText('Every journey monster is unlocked')).toBeVisible();
+            await state(total - 1, 'unlocked');
+          });
+        } finally {
+          await setSpoilers(spoilersBefore);
+        }
       });
-    });
+    }
   });
 });

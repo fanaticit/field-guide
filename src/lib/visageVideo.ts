@@ -34,6 +34,8 @@ const REGIONS: Array<{ x0: number; x1: number; y0: number; y1: number; gw: numbe
 ];
 
 export class VideoFormatError extends Error {}
+/** The video (or a frame of it) took too long: opening it again usually works */
+export class VideoSlowError extends VideoFormatError {}
 
 export interface FrameSample {
   t: number;
@@ -113,11 +115,13 @@ export interface OpenedVideo {
   close: () => void;
 }
 
+const STOPPED = () => new DOMException('Stopped', 'AbortError');
+
 const once = (el: HTMLMediaElement, ok: string, ms: number) =>
   new Promise<void>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       cleanup();
-      reject(new VideoFormatError('The video took too long to load.'));
+      reject(new VideoSlowError('The video took too long to load.'));
     }, ms);
     const onOk = () => {
       cleanup();
@@ -136,23 +140,100 @@ const once = (el: HTMLMediaElement, ok: string, ms: number) =>
     el.addEventListener('error', onErr);
   });
 
-/** Load a video file for frame-by-frame reading (throws VideoFormatError if it can't play) */
-export async function openVideo(file: File | Blob): Promise<OpenedVideo> {
+const MEDIA_EVENTS = ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'seeked', 'progress', 'durationchange'];
+
+/** Wait until `ready()` holds: checked on every media event and every 100 ms */
+const waitFor = (el: HTMLMediaElement, ready: () => boolean, ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(STOPPED());
+    if (ready()) return resolve();
+    const check = () => {
+      if (!ready()) return;
+      cleanup();
+      resolve();
+    };
+    const onErr = () => {
+      cleanup();
+      reject(new VideoFormatError('This browser can’t play this video.'));
+    };
+    const onAbort = () => {
+      cleanup();
+      reject(STOPPED());
+    };
+    const timer = window.setTimeout(() => {
+      cleanup();
+      reject(new VideoSlowError('The video took too long to open.'));
+    }, ms);
+    const poll = window.setInterval(check, 100);
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      window.clearInterval(poll);
+      MEDIA_EVENTS.forEach((e) => el.removeEventListener(e, check));
+      el.removeEventListener('error', onErr);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    MEDIA_EVENTS.forEach((e) => el.addEventListener(e, check));
+    el.addEventListener('error', onErr);
+    signal?.addEventListener('abort', onAbort);
+  });
+
+/**
+ * Load a video file for frame-by-frame reading. Throws VideoFormatError if it can't
+ * play, VideoSlowError if it doesn't open within `timeoutMs` (opening it again
+ * usually works: iPhones are often slow with a video the first time).
+ *
+ * iPhone Safari loads little more than the header of a video until it is played or
+ * seeked, whatever `preload` says, so once the header is in we play it for a moment
+ * (muted) or seek, to get the first frame decoded.
+ */
+export async function openVideo(
+  file: File | Blob,
+  { signal, timeoutMs = 30_000 }: { signal?: AbortSignal; timeoutMs?: number } = {},
+): Promise<OpenedVideo> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.muted = true;
+  video.defaultMuted = true;
   video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('muted', '');
   video.preload = 'auto';
   video.crossOrigin = 'anonymous';
   const close = () => {
+    video.pause();
     video.removeAttribute('src');
     video.load();
     URL.revokeObjectURL(url);
   };
   try {
-    const loaded = once(video, 'loadeddata', 20_000);
     video.src = url;
-    await loaded;
+    video.load();
+    await waitFor(video, () => video.readyState >= 1, timeoutMs, signal);
+    if (video.readyState < 2) {
+      try {
+        await Promise.race([video.play(), new Promise((r) => window.setTimeout(r, 1500))]);
+      } catch {
+        /* not allowed to play: seeking below still loads a frame */
+      }
+      video.pause();
+      if (video.readyState < 2) {
+        try {
+          video.currentTime = Math.min(0.05, (video.duration || 0.1) / 2);
+        } catch {
+          /* not seekable yet */
+        }
+      }
+      await waitFor(video, () => video.readyState >= 2, timeoutMs, signal);
+    }
+    // Loaded but no picture: the browser can only decode the sound (e.g. an iPhone's HEVC video in Chrome)
+    if (!video.videoWidth) {
+      try {
+        await waitFor(video, () => video.videoWidth > 0, 1500, signal);
+      } catch (err) {
+        if (err instanceof VideoSlowError) throw new VideoFormatError('This browser can’t show this video’s picture.');
+        throw err;
+      }
+    }
     if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration) || video.duration <= 0) {
       throw new VideoFormatError('This browser can’t play this video.');
     }
@@ -168,6 +249,7 @@ export async function openVideo(file: File | Blob): Promise<OpenedVideo> {
     };
   } catch (err) {
     close();
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw err instanceof VideoFormatError ? err : new VideoFormatError('This browser can’t play this video.');
   }
 }
@@ -176,7 +258,7 @@ export async function openVideo(file: File | Blob): Promise<OpenedVideo> {
 export async function seekTo(v: OpenedVideo, t: number): Promise<void> {
   const target = Math.max(0, Math.min(v.duration - 0.01, t));
   if (Math.abs(v.video.currentTime - target) < 1e-3 && v.video.readyState >= 2) return;
-  const done = once(v.video, 'seeked', 8_000);
+  const done = once(v.video, 'seeked', 15_000);
   v.video.currentTime = target;
   await done;
 }

@@ -14,9 +14,9 @@
 // Screenshots live in public/img/gallery-guide/<name>.jpg (1348×860). Until one
 // is there, a placeholder with the page's icon is shown instead.
 // ─────────────────────────────────────────────────────────────
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronRight, Pin, RefreshCw } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronRight, Pause, Pin, Play, RefreshCw } from 'lucide-react';
 import { ALBUM_PAGE_ID, GALLERY_PAGES, type GalleryPage } from '../lib/galleryPages';
 import { useAlbumRewardClaim } from '../hooks/useAlbumRewardClaim';
 import { useVisageSetsData } from '../hooks/useVisageSets';
@@ -94,6 +94,148 @@ function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: strin
         </div>
       )}
     </Link>
+  );
+}
+
+/**
+ * Looping example screen recording that strictly lazy-loads LAST:
+ * attaches `src` only after `window` load + idle AND once scrolled near the viewport.
+ */
+function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [pageSettled, setPageSettled] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [everNearView, setEverNearView] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [pausedByUser, setPausedByUser] = useState(false);
+
+  // 1. Wait until the rest of the page has finished loading + browser is idle
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleIdle = () => {
+      const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number })
+        .requestIdleCallback;
+      if (ric) {
+        idleId = ric(() => setPageSettled(true), { timeout: 2000 });
+      } else {
+        timerId = setTimeout(() => setPageSettled(true), 400);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('load', scheduleIdle);
+      const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      if (idleId !== null && cic) cic(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
+  }, []);
+
+  // 2. Observe proximity to viewport (only fetch once scrolled near; auto-pause when offscreen)
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setEverNearView(true);
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setEverNearView(true);
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldAttachSrc = pageSettled && everNearView;
+
+  // 3. Play/pause cleanly based on visibility and user toggle
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !shouldAttachSrc) return;
+    if (inView && !pausedByUser) {
+      v.play().catch(() => {
+        /* autoplay policy fallback */
+      });
+    } else {
+      v.pause();
+    }
+  }, [inView, pausedByUser, shouldAttachSrc, loaded]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      setPausedByUser(false);
+      v.play().catch(() => {});
+    } else {
+      setPausedByUser(true);
+      v.pause();
+    }
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      className="group relative aspect-[960/444] w-full overflow-hidden rounded-xl border border-[var(--theme-accent)]/30 bg-black/50 shadow-xl"
+      data-guide-video="video-import"
+    >
+      {!loaded && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,rgba(222,194,103,0.12),transparent_65%)] p-4 text-center">
+          <img src={icon} alt="" draggable={false} className="h-12 w-12 object-contain opacity-90" />
+          <p className="max-w-xs text-xs text-mh-slate-300">{alt}</p>
+          <span className="text-[10px] font-semibold text-mh-slate-400">
+            {shouldAttachSrc ? 'Loading example video…' : 'Example video loads when in view'}
+          </span>
+        </div>
+      )}
+
+      {shouldAttachSrc && (
+        <video
+          ref={videoRef}
+          src={src}
+          aria-label={alt}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="none"
+          onLoadedData={() => setLoaded(true)}
+          onClick={togglePlay}
+          className={cn(
+            'block h-full w-full cursor-pointer object-contain transition-opacity duration-300',
+            loaded ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      )}
+
+      {loaded && (
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={pausedByUser ? 'Play example video' : 'Pause example video'}
+          title={pausedByUser ? 'Play' : 'Pause'}
+          className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg border border-white/20 bg-black/75 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:border-[var(--theme-accent)]/70 hover:text-[var(--theme-accent)] cursor-pointer"
+        >
+          {pausedByUser ? <Play size={11} className="fill-current" /> : <Pause size={11} className="fill-current" />}
+          <span>{pausedByUser ? 'Play' : 'Looping'}</span>
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -225,8 +367,11 @@ export default function GalleryGuidePage() {
   const pinnedNav = useUIStore((s) => s.pinnedNav);
   const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
   const { claimedAt } = useAlbumRewardClaim();
+  const claimedDate = claimedAt
+    ? new Date(claimedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
   const video = getYouTubeEmbedUrl(GALLERY_GUIDE_VIDEO_URL);
-  const pages = GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !claimedAt);
+  const pages = GALLERY_PAGES;
 
   const check = page('gallery-check');
   const myCards = page('gallery-my-cards');
@@ -280,13 +425,47 @@ export default function GalleryGuidePage() {
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {pages.map((p) => {
             const pinned = pinnedNav.includes(p.id);
+            const isAlbumDone = p.id === ALBUM_PAGE_ID && Boolean(claimedAt);
             return (
-              <li key={p.id} className="flex items-stretch gap-1 rounded-xl border border-white/10 bg-black/30 transition-colors hover:border-[var(--theme-accent)]/50" data-guide-page={p.id}>
+              <li
+                key={p.id}
+                className={cn(
+                  'flex items-stretch gap-1 rounded-xl border transition-colors',
+                  isAlbumDone
+                    ? 'border-emerald-500/40 bg-emerald-500/10 hover:border-emerald-400/70'
+                    : 'border-white/10 bg-black/30 hover:border-[var(--theme-accent)]/50',
+                )}
+                data-guide-page={p.id}
+                data-album-lv25={isAlbumDone ? 'done' : undefined}
+              >
                 <Link to={linkPath(p.to)} className="flex min-w-0 flex-1 items-center gap-3 p-2.5">
-                  <img src={p.icon} alt="" draggable={false} className="h-10 w-10 shrink-0 object-contain" style={p.iconZoom ? { transform: `scale(${p.iconZoom})` } : undefined} />
+                  <img
+                    src={p.icon}
+                    alt=""
+                    draggable={false}
+                    className="h-10 w-10 shrink-0 object-contain"
+                    style={p.iconZoom ? { transform: `scale(${p.iconZoom})` } : undefined}
+                  />
                   <span className="min-w-0">
-                    <span className="block font-display text-sm font-bold text-white">{p.label}</span>
-                    <span className="block text-[11px] leading-snug text-mh-slate-400">{p.blurb}</span>
+                    <span className="flex items-center gap-1.5 font-display text-sm font-bold text-white">
+                      {isAlbumDone && (
+                        <span
+                          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-400/80 bg-emerald-500/20 text-[11px] font-black text-emerald-300"
+                          title="Step 1 complete"
+                        >
+                          1
+                        </span>
+                      )}
+                      <span className={cn('truncate', isAlbumDone && 'text-emerald-100')}>{p.label}</span>
+                      {isAlbumDone && <CheckCircle2 size={14} className="shrink-0 text-emerald-400" aria-hidden="true" />}
+                    </span>
+                    {isAlbumDone ? (
+                      <span className="block text-[11px] font-medium leading-snug text-emerald-200/85">
+                        Album Lv 25{claimedDate ? ` since ${claimedDate}` : ' complete'} · Open Road anyway
+                      </span>
+                    ) : (
+                      <span className="block text-[11px] leading-snug text-mh-slate-400">{p.blurb}</span>
+                    )}
                   </span>
                 </Link>
                 <button
@@ -295,7 +474,14 @@ export default function GalleryGuidePage() {
                   aria-pressed={pinned}
                   aria-label={pinned ? `Unpin ${p.label} from the main bar` : `Pin ${p.label} to the main bar`}
                   title={pinned ? 'Unpin from the main bar' : 'Pin to the main bar'}
-                  className={cn('shrink-0 rounded-r-xl px-2.5 transition-colors', pinned ? 'text-[var(--theme-accent)]' : 'text-mh-slate-500 hover:text-white')}
+                  className={cn(
+                    'shrink-0 rounded-r-xl px-2.5 transition-colors cursor-pointer',
+                    pinned
+                      ? 'text-[var(--theme-accent)]'
+                      : isAlbumDone
+                        ? 'text-emerald-300/70 hover:text-emerald-100'
+                        : 'text-mh-slate-500 hover:text-white',
+                  )}
                 >
                   <Pin size={14} className={cn(pinned ? 'fill-current' : 'rotate-45')} />
                 </button>
@@ -305,8 +491,8 @@ export default function GalleryGuidePage() {
         </ul>
       </section>
 
-      {/* ── 1. Album Lv 25 ── */}
-      <AlbumStep />
+      {/* ── 1. Album Lv 25 (hidden once confirmed so Step 2 moves straight up) ── */}
+      {!claimedAt && <AlbumStep />}
 
       {/* ── 2. Read your cards in ── */}
       <Step
@@ -341,7 +527,13 @@ export default function GalleryGuidePage() {
                 <>On My Cards (or Check my Card) press <B>Video</B> and choose the recording. It’s read on your device, never uploaded. Every card is read, with its in-game <B>lock</B>.</>,
                 <>Check the list and press save. <B>Replace all</B> makes My Cards match the video exactly, so cards you melded since last time are removed.</>,
               ]}
-              shot={<GuideShot name="video-import" alt="Update from a video: the cards read from a screen recording of one ink" to={myCards.to} icon="/img/ui/BtnIcon_Player02.png" />}
+              shot={
+                <GuideVideo
+                  src="/img/gallery-guide/video-import.mp4"
+                  alt="Example screen recording of one ink to import into My Cards"
+                  icon="/img/ui/BtnIcon_Player02.png"
+                />
+              }
             />
             <div className="flex flex-wrap gap-2">
               <PageButton p={myCards}>Open My Cards</PageButton>
@@ -365,11 +557,11 @@ export default function GalleryGuidePage() {
         <HowTo
           items={[
             <>On My Cards pick an ink and press <B>Lock, keep or meld</B>. Your copies open side by side on Compare, best first.</>,
-            <>Under each card’s stats the <B>In game</B> row says what to do: <span className="text-amber-200">Lock</span> (worth levelling, or already levelled), <span className="text-sky-200">Keep (assigned)</span> (in one of your sets) or <span className="text-mh-slate-200">Meld</span>.</>,
-            <>In the game, lock the Lock cards and assign the Keep cards to their adventurer. Tap <B>Mark locked in My Cards</B> so the site knows too.</>,
+            <>Under each card’s stats the <B>Suggested action</B> row says what to do: <span className="text-amber-200">Lock it</span> (worth levelling, or already levelled), <span className="text-sky-200">Assign it</span> (in one of your sets) or <span className="text-mh-slate-200">Meld it</span>. <B>Locked in game</B> by the card’s name shows it’s already locked.</>,
+            <>In the game, lock the “Lock it” cards and assign the “Assign it” cards to their adventurer. Tap <B>I’ve locked it in game</B> so the site knows too.</>,
             <>Go to <B>Visage Meld → Quick Add</B> and roll everything else.</>,
           ]}
-          shot={<GuideShot name="compare" alt="Compare: copies of a card side by side with the In game advice under each one" to={compare.to} icon={compare.icon} />}
+          shot={<GuideShot name="compare" alt="Compare: copies of a card side by side with the suggested action under each one" to={compare.to} icon={compare.icon} />}
         />
         <div className="flex flex-wrap gap-2">
           <PageButton p={myCards}>Pick an ink in My Cards</PageButton>

@@ -34,7 +34,8 @@ The report opens in your browser when the run finishes. Press Ctrl+C in the term
 | **Unknown URLs** | An unknown address shows "Page not found" (with a real 404 in the build). |
 | **Machine-readable files** | `robots.txt`, `sitemap.xml`, `llms.txt`. |
 | **Armory** (`7-armory.spec.ts`) | Armour page (`/armory/armour`). Opens 16 example builds through the page's share link and checks the build panel: pieces, rarity, defence, every skill and level (including wasted levels), set bonuses, the next skill change and pieces above your rarity. Nine builds together show all 88 skills armour can give. Seven more each test a rule: lowest rarity, 3-piece bonus, skill over its cap, locked pieces, fixed rarity, an unfinished bonus. Two of them also check the skills-at-every-rarity table. Two more tests use the page itself: changing rarity, and adding pieces one by one. Builds and expected results are in `support/armour-builds.ts`. |
-| **Collections › Monster Page** (`collections/monster-page.spec.ts`) | Signed in as the test user on `/challenges/monsters`: unlocks a monster and ticks studies (and checks they load back from the database); sends study tasks to Hunter's Challenges with no project, into a new project and into an existing one, and checks `/challenges` shows them under *All challenges* and under each project; ticking a tracked task completes its challenge; takes a task out of a project, removes every task from Challenges and checks a cancelled send adds nothing; walks the whole Investigation Journey (studies on each monster unlock the next) and checks the end: every journey monster unlocked, none still in progress, saved, and still there after a reload. All its data is removed again. |
+| **Collections › Monster Page** (`collections/monster-page.spec.ts`) | Signed in as the test user on `/challenges/monsters`: unlocks a monster and ticks studies (and checks they load back from the database); sends study tasks to Hunter's Challenges with no project, into a new project and into an existing one, and checks `/challenges` shows them under *All challenges* and under each project; ticking a tracked task completes its challenge; takes a task out of a project, removes every task from Challenges and checks a cancelled send adds nothing; walks the whole Investigation Journey twice, with spoilers off (spoiler journeys hidden) and on (every journey) — unlocking by hand where a journey starts, studies unlocking the rest — and checks the end: every journey monster unlocked, none still in progress, saved, and still there after a reload. All its data is removed again. |
+| **Collections › Gallery — Road to Visage Album Lv25** (`collections/road-to-album.spec.ts`) | Signed in as the test user on `/gallery/collection`: marks a card Fine → Rare → Epic, another Superior ×3, one Rare then removes it, and after each change checks Collected / SSR / SR / Rare and their percentages, the Road panel (*n of N monsters at Superior*, Any card / Rare+ / Epic+ / Superior) and the *Not yet at* counts; the Superior filter lists only monsters still to go and is remembered after a reload. Then gets close to the end (every card saved Superior but two monsters) and checks *Show the 2 still to go*. On `/gallery` clicks **Yes, I’m Lv 25**, checks the pop-up’s numbers, confirms, and checks one Superior copy of every card + ink was added (+1 copy for cards already Superior), the claim is saved, step 1 is hidden, the Road page leaves the Gallery bar, and the Road page says every monster is Superior. Finally resets the claim and checks the button is back. |
 | **Gallery** (`6-gallery.spec.ts`) | Visage Card Checker (`/gallery/check`) — one card per ink (12 cards), adventurer switching, in-game Power readings, and manual entry (`support/visage-cases.ts`), **Scan a card** from 12 real game screenshots — details, Upgrade, card popup and loadout screens (`support/visage-scan-cases.ts`, images in `fixtures/visage-scan/`), **scan & compare** (several screenshots → compare bar → Compare page with one Best copy per card, kept after a reload; the empty Compare page and signed-out My Cards), **update from a video** (an 11-card Ink of Frost screen recording, `fixtures/visage-video/frost-sample.webm`: every card read with its in-game lock) — plus Ink set bonus verification (including Ink of Might and Kushala Daora's Tempest) across the Build Planner, Visage Set Builder, and Armory ink filter. |
 
 For each page opened in the browser, the test **fails** if any of these happen:
@@ -101,13 +102,30 @@ The **Collections** tests (`tests/collections/`) use the site the way a hunter d
 
 You can sign in to the site with the same login to look around as the test user. Anything you add by hand is wiped the next time the tests run.
 
+**Did a failed run leave data behind?**
+
+In the report, Collections runs as three groups:
+
+| Group | What it means |
+| --- | --- |
+| `collections-setup` · *Before: the test user can sign in* | Fails if the login is wrong, still the example address, or an admin account. Nothing runs and nothing is written. |
+| `collections` | The tests. A failure here is a problem with the **site** (or the test), not with cleanup: each test removes its own data whether it passes or fails. |
+| `collections-cleanup` · *After: cleanup check* | Runs after the tests, **even when they fail**. It removes anything left over, then checks the test user owns nothing in the collection tables. |
+
+So **only the cleanup check tells you whether you need to clean up**:
+
+- **Passed:** nothing is left in the live database, even if Collections tests failed.
+- **Failed:** its message lists what is still there. Run `npm run test:user -- --reset`, which removes it and shows the counts.
+
 **How the data stays private and gets removed**
 
 - Row-level security limits the test user to its own rows, and it must be a normal **member** (the tests refuse to run as an admin or moderator).
-- Before each test, the test user's rows in the tables that test uses are deleted, so every test starts empty. After the test (passed, failed or timed out) they are deleted again. The tables are listed in `COLLECTION_TABLES` in `support/test-user.ts`.
+- Before each test, the test user's rows in the tables that test uses are deleted (and the Album Lv 25 claim is cleared), so every test starts empty. After the test (passed, failed or timed out) they are deleted again. The tables are listed in `COLLECTION_TABLES` in `support/test-user.ts`.
 - The cleanup is recorded in the ledger (`tests/.test-data/`), so a run that is killed is cleaned up at the start of the next one.
-- Collections tests run one at a time (the `collections` project in `playwright.config.ts`) because they share one account. Page tests still run in parallel beside them.
+- Collections tests run one at a time (the `collections` project in `playwright.config.ts`, with `collections-setup` before it and `collections-cleanup` after it) because they share one account. Page tests still run in parallel beside them.
 - Without `TEST_USER_EMAIL` / `TEST_USER_PASSWORD`, the Collections tests are skipped.
+
+**Known site issue the tests work around:** on the Monster page, ticking a second study task before the first has finished saving can lose the first tick (the page briefly shows the older saved copy and builds on it). The tests wait for each tick to show and save, as a hunter would, before the next click (`setTask` in `support/monster-page.ts`).
 
 **Adding a Collections page**
 
@@ -151,7 +169,10 @@ tests/
   6-gallery.spec.ts           Visage Card Checker
   7-armory.spec.ts            Armour page builds
   collections/
+    test-user.setup.ts        Before: the test user can sign in
     monster-page.spec.ts      Collections › Monster Page (signed in as the test user)
+    road-to-album.spec.ts     Collections › Gallery — Road to Visage Album Lv25 and “Yes, I’m Lv 25”
+    cleanup.teardown.ts       After: cleanup check (runs even when tests fail)
   support/
     armour-builds.ts          armour test builds and their expected results
     armour-page.ts            opens a build on the armour page and reads the build panel
@@ -162,6 +183,7 @@ tests/
     test-data.ts              create-and-always-clean-up test rows
     test-user.ts              the test user: sign in, wipe its rows before/after each test
     monster-page.ts           drives the Monster page (studies, Send to Challenges, journey)
+    gallery-page.ts           drives the Road page and the Gallery guide; works out the expected numbers
     fixtures.ts               the `test` every spec imports
     site.ts                   page lists read from the site's own config
     global-setup.ts / global-teardown.ts   sweep leftover test rows

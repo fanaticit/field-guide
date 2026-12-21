@@ -29,7 +29,7 @@ export default function GalleryPageBar() {
   const pages = GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !claimedAt || p.isActive(path));
   const onGuide = path === GALLERY_GUIDE_PATH;
 
-  const item = 'relative flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-colors';
+  const item = 'relative flex items-center gap-2 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-colors';
 
   return (
     <div className="gallery-bar" data-gallery-bar="">
@@ -45,11 +45,17 @@ export default function GalleryPageBar() {
         <Link
           to={linkPath(GALLERY_GUIDE_PATH)}
           aria-current={onGuide ? 'page' : undefined}
-          title="Gallery guide: what each page is for and where to start"
+          title="Gallery Guide"
           className={cn(item, onGuide ? 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]' : 'text-mh-slate-300 hover:bg-white/5 hover:text-white')}
           data-gallery-bar-item="guide"
         >
-          <img src="/img/ui/TabIcon_Role_Amulet.png" alt="" draggable={false} className="h-6 w-6 object-contain" />
+          <img
+            src="/img/ui/TabIcon_Role_Amulet.png"
+            alt=""
+            draggable={false}
+            className="h-6 w-6 object-contain"
+            style={{ transform: 'scale(1.25)' }}
+          />
           <span className={cn(!onGuide && 'hidden xl:inline')}>Guide</span>
         </Link>
         <span className="mx-0.5 h-6 w-px shrink-0 bg-white/10" aria-hidden="true" />
@@ -65,7 +71,7 @@ export default function GalleryPageBar() {
                 alt=""
                 draggable={false}
                 className="h-6 w-6 object-contain"
-                style={p.iconZoom ? { transform: `scale(${p.iconZoom})` } : undefined}
+                style={{ transform: `scale(${(p.iconZoom ?? 1) * 1.25})` }}
               />
               <span className={cn(!active && !pinMode && 'hidden xl:inline', pinMode && 'hidden sm:inline')}>{p.short}</span>
               {(pinMode || pinned) && (
@@ -99,7 +105,7 @@ export default function GalleryPageBar() {
               key={p.id}
               to={linkPath(to)}
               aria-current={active ? 'page' : undefined}
-              title={`${p.label}: ${p.blurb}`}
+              title={p.label}
               className={cn(item, active ? 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]' : 'text-mh-slate-300 hover:bg-white/5 hover:text-white')}
               data-gallery-bar-item={p.id}
             >
@@ -113,7 +119,7 @@ export default function GalleryPageBar() {
           type="button"
           onClick={() => setPinMode((v) => !v)}
           aria-pressed={pinMode}
-          title={pinMode ? 'Done pinning' : 'Pin pages you use often to the main bar'}
+          title={pinMode ? 'Done' : 'Pin'}
           aria-label={pinMode ? 'Done pinning' : 'Pin pages to the main bar'}
           className={cn(
             item,
@@ -121,7 +127,7 @@ export default function GalleryPageBar() {
           )}
           data-gallery-bar-pin=""
         >
-          {pinMode ? <Check size={14} strokeWidth={3} /> : <Pin size={14} className="rotate-45" />}
+          {pinMode ? <Check size={17} strokeWidth={3} /> : <Pin size={17} className="rotate-45" />}
           <span className={cn(!pinMode && 'hidden xl:inline')}>{pinMode ? 'Done' : 'Pin'}</span>
         </button>
       </nav>
