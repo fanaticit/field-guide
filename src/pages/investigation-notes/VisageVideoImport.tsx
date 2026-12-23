@@ -19,7 +19,7 @@ import { useScanReader } from '../../hooks/useScanReader';
 import { isScanReaderReady, loadScanReader, releaseScanReader, type ReaderLoad } from '../../lib/visageScanOcr';
 import { useAuthStore } from '../../store/authStore';
 import { useCompareInkGuard } from '../../components/visage/CompareInkGuard';
-import { useMyVisageCards, useApplyInkUpdate, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, useMyVisageBuilds, useApplyInkUpdate, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import { COMPARE_QUALITY, normInk, sameStats, scanToStats, shortEffect, type CardStats } from '../../lib/visageCompare';
 import type { ScanResult } from '../../lib/visageScan';
 import {
@@ -342,10 +342,17 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   }, [cards]);
 
   const existing = useMemo(() => myCards.map((r) => ({ id: r.id, stats: rowToStats(r), locked: r.is_locked })), [myCards]);
+  // Copies used in a set: when a card changed in the game, the copy in a set is updated first
+  const { data: myBuilds = [] } = useMyVisageBuilds();
+  const cardsInSets = useMemo(() => {
+    const ids = new Set<string>();
+    for (const b of myBuilds) for (const id of Object.values(b.matched_card_ids ?? {})) if (typeof id === 'string') ids.add(id);
+    return ids;
+  }, [myBuilds]);
   const plan = useMemo(
-    () => (ink ? planInkUpdate(existing, chosen.map((c) => ({ stats: c.stats!, locked: lockOf(c) })), ink, mode) : null),
+    () => (ink ? planInkUpdate(existing, chosen.map((c) => ({ stats: c.stats!, locked: lockOf(c) })), ink, mode, cardsInSets) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [existing, chosen.map((c) => `${c.id}:${lockOf(c)}`).join(','), ink, mode],
+    [existing, chosen.map((c) => `${c.id}:${lockOf(c)}`).join(','), ink, mode, cardsInSets],
   );
   const finalCount = plan ? myCards.length - plan.remove.length + plan.add.length : myCards.length;
   const inkCfg = ink ? getInkConfig(ink) : null;
@@ -360,6 +367,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
     try {
       const { added } = await applyUpdate.mutateAsync(plan);
       const parts = [`${added} added`];
+      if (plan.update.length) parts.push(`${plan.update.length} updated (new level or slots, still in their sets)`);
       if (plan.kept.length) parts.push(`${plan.kept.length} already saved and kept`);
       if (plan.remove.length) parts.push(`${plan.remove.length} removed`);
       if (plan.untouched.length) parts.push(`${plan.untouched.length} not in the video left as they were`);
@@ -801,7 +809,13 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                 {plan && (
                   <p className="text-[11px] text-mh-slate-300" data-video-plan="">
                     Adds <strong className="text-white">{plan.add.length}</strong> · keeps <strong className="text-white">{plan.kept.length}</strong> already
-                    saved (notes and set stay) · removes <strong className={plan.remove.length ? 'text-red-300' : 'text-white'}>{plan.remove.length}</strong>
+                    saved (notes and set stay)
+                    {plan.update.length > 0 && (
+                      <>
+                        {' '}· updates <strong className="text-emerald-300">{plan.update.length}</strong> that changed in the game (they stay in their sets)
+                      </>
+                    )}{' '}
+                    · removes <strong className={plan.remove.length ? 'text-red-300' : 'text-white'}>{plan.remove.length}</strong>
                     {plan.untouched.length > 0 && (
                       <>
                         {' '}· leaves <strong className="text-white">{plan.untouched.length}</strong> not in the video
@@ -817,7 +831,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                   <button
                     type="button"
                     onClick={save}
-                    disabled={!plan || applyUpdate.isPending || (plan.add.length + plan.remove.length + plan.lock.length + plan.unlock.length === 0)}
+                    disabled={!plan || applyUpdate.isPending || (plan.add.length + plan.remove.length + plan.update.length + plan.lock.length + plan.unlock.length === 0)}
                     className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40"
                   >
                     {applyUpdate.isPending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Update My Cards
@@ -867,7 +881,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               <Link to="/gallery/my-cards" onClick={close} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
                 My Cards
               </Link>
-              <Link to="/gallery/compare" onClick={close} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+              <Link to="/gallery/compare" state={{ focus: { mode: 'ink' } }} onClick={close} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
                 Compare <ArrowRight size={13} />
               </Link>
             </div>

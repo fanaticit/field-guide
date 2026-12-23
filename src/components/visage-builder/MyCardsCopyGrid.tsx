@@ -15,8 +15,10 @@ import { WEIGHT_PRESETS } from '../../lib/visageWeights';
 import type { RollRarity } from '../../lib/visageCalc';
 import {
   VISAGE_BUILD_SLOTS,
-  normalizeInk,
+  isSlotFilled,
+  slotInk,
   slotLabel,
+  slotPoints,
   type VisageBuildSlot,
   type VisageLoadout,
   type VisageMatchedCardIds,
@@ -41,9 +43,14 @@ interface Props {
   matchesSearch: (card: DBVisage, q: string) => boolean;
   onCopyClick: (card: DBVisage, copy: SavedVisageCardRow) => void;
   onInspect: (card: DBVisage) => void;
+  /** Copies in another adventurer's active set → "Nia’s set" */
+  elsewhere?: Map<string, string>;
+  /** The empty slot the hunter is filling: its point cost is shown first and highlighted (the Core: its card) */
+  focus?: { slotLabel: string; points: number; cardId: string | null } | null;
+  onClearFocus?: () => void;
 }
 
-export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedCardIds, searchQuery, matchesSearch, onCopyClick, onInspect }: Props) {
+export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedCardIds, searchQuery, matchesSearch, onCopyClick, onInspect, elsewhere, focus, onClearFocus }: Props) {
   const { calc, resketchDataset } = useVisageCalculatorEngine();
   const inkCfg = getInkConfig(ink);
 
@@ -59,7 +66,11 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
 
   /** Slots in the planned set that hold this card (same ink) */
   const plannedSlots = (card: DBVisage) =>
-    VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage?.id === card.id && normalizeInk(loadout[s].ink ?? loadout[s].visage?.ink_types?.[0]) === ink);
+    VISAGE_BUILD_SLOTS.filter((s) =>
+      s === 'core'
+        ? loadout.core.visage?.id === card.id && slotInk(loadout.core) === ink
+        : isSlotFilled(loadout[s]) && slotInk(loadout[s]) === ink && slotPoints(loadout[s]) === card.points,
+    );
 
   /** Cards with copies, grouped by points (highest first), copies best first */
   const groups = useMemo(() => {
@@ -86,12 +97,40 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
 
   if (groups.length === 0) return null;
 
+  // Filling a slot: its point cost first
+  const ordered = focus ? [...groups].sort((a, b) => Number(b.points === focus.points) - Number(a.points === focus.points)) : groups;
+  const hasFocusGroup = focus ? groups.some((g) => g.points === focus.points) : false;
+
   return (
     <div className="space-y-2.5" data-my-cards-grid={ink}>
-      {groups.map((g) => {
+      {focus && (
+        <div className="flex items-center gap-2 rounded-xl border border-mh-gold-400/50 bg-mh-gold-500/10 px-3 py-1.5 text-xs text-mh-gold-100" data-match-focus={focus.slotLabel}>
+          <span className="font-bold">Filling {focus.slotLabel}:</span>
+          <span>
+            {hasFocusGroup
+              ? `a ${focus.points}-pt ${inkCfg.shortName} card. Tap a copy below.`
+              : `you have no ${focus.points}-pt ${inkCfg.shortName} cards in My Cards.`}
+          </span>
+          {onClearFocus && (
+            <button type="button" onClick={onClearFocus} className="ml-auto text-[11px] font-bold text-mh-slate-300 hover:text-white">
+              Show all
+            </button>
+          )}
+        </div>
+      )}
+      {ordered.map((g) => {
         const copyCount = g.items.reduce((n, it) => n + it.copies.length, 0);
+        const isFocus = focus?.points === g.points;
         return (
-          <section key={g.points} className="mho-panel p-2.5 sm:p-3 shadow-md border border-emerald-500/25">
+          <section
+            key={g.points}
+            data-points-group={g.points}
+            className={cn(
+              'mho-panel p-2.5 sm:p-3 shadow-md border border-emerald-500/25 transition-opacity',
+              isFocus && 'ring-2 ring-mh-gold-400/70',
+              focus && hasFocusGroup && !isFocus && 'opacity-60 hover:opacity-100',
+            )}
+          >
             <div className="mb-2 flex items-center gap-1.5 border-b border-white/10 pb-1.5">
               <span className="text-xs text-emerald-300">❖</span>
               <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">Points: {g.points}</span>
@@ -104,7 +143,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
               {g.items.map(({ card, copies: list }) => {
                 const planned = plannedSlots(card);
                 return (
-                  <div key={card.id} className="rounded-xl border border-white/10 bg-black/25 p-2 space-y-1.5" data-my-card={card.name}>
+                  <div key={card.id} className={cn('rounded-xl border border-white/10 bg-black/25 p-2 space-y-1.5', focus?.cardId === card.id && 'ring-2 ring-mh-gold-400')} data-my-card={card.name}>
                     {/* The card */}
                     <div className="flex items-center gap-2">
                       <div className="relative h-10 w-10 shrink-0">
@@ -141,6 +180,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                     <div className="space-y-1">
                       {list.map(({ row, a }, i) => {
                         const inSlot = slotOfCopy.get(row.id);
+                        const other = elsewhere?.get(row.id) ?? null;
                         const st = rowToStats(row);
                         return (
                           <button
@@ -149,7 +189,14 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                             onClick={() => onCopyClick(card, row)}
                             data-copy={row.id}
                             data-in-slot={inSlot ?? ''}
-                            title={inSlot ? `In ${slotLabel(inSlot)}: tap to take it out of the set` : 'Tap to use this copy in the set'}
+                            data-in-other-set={other ?? undefined}
+                            title={
+                              inSlot
+                                ? `In ${slotLabel(inSlot)}: tap to take it out of the set`
+                                : other
+                                  ? `In ${other} (active). Tap to use it here too`
+                                  : 'Tap to use this copy in the set'
+                            }
                             className={cn(
                               'w-full rounded-lg border px-2 py-1.5 text-left transition-colors',
                               inSlot ? 'border-emerald-400/70 bg-emerald-500/15' : 'border-white/10 bg-black/30 hover:border-amber-400/60 hover:bg-white/5',
@@ -164,6 +211,11 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                                 </span>
                               )}
                               {a.verdict && <span className={cn('truncate rounded border px-1 font-semibold', a.verdict.badgeStyle)}>{a.verdict.shortLabel}</span>}
+                              {other && (
+                                <span className="truncate rounded border border-sky-400/50 bg-sky-500/15 px-1 font-semibold text-sky-200" title={`This copy is in ${other}, an active set`}>
+                                  In {other}
+                                </span>
+                              )}
                               <span className="ml-auto shrink-0">
                                 {inSlot ? (
                                   <span className="rounded bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase text-slate-950">In {slotLabel(inSlot)}</span>

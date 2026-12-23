@@ -26,7 +26,7 @@ export default function GalleryPageBar() {
   const buildId = useVisageBuilderStore((s) => s.buildId);
   const [pinMode, setPinMode] = useState(false);
 
-  const pages = GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !claimedAt || p.isActive(path));
+  const pages = GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !claimedAt || pinnedNav.includes(p.id) || p.isActive(path));
   const onGuide = path === GALLERY_GUIDE_PATH;
 
   const item = 'relative flex items-center gap-2 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-colors';

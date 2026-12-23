@@ -13,6 +13,7 @@ import {
   Share2,
   CopyPlus,
   Loader2,
+  Star,
   User,
 } from 'lucide-react';
 import {
@@ -20,7 +21,12 @@ import {
   type VisageLoadout,
   type ActiveSetBonus,
   VISAGE_BUILD_SLOTS,
+  isSlotFilled,
+  slotInk,
+  slotMissingKey,
+  slotPoints,
 } from '../../lib/visageBuild';
+import SupportSlotTile from './SupportSlotTile';
 import { getInkConfig, DEFAULT_VISAGE_RARITY } from '../../data/schemas/visage';
 import type { DBAdventurer } from '../../data/schemas/adventurer';
 import VisageIcon from '../visage/VisageIcon';
@@ -78,6 +84,7 @@ export default function VisageBuildRow({
     <div
       onClick={onOpenInBuilder}
       className="mho-panel mho-panel-interactive flex flex-col md:flex-row md:items-center justify-between gap-2.5 px-3 py-2 sm:px-3.5 sm:py-2.5 group cursor-pointer"
+      data-visage-set={row.id}
     >
       {/* ── Left: Ring Icon, Set Name, Target Adventurer & Element Icons ── */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -107,6 +114,16 @@ export default function VisageBuildRow({
         >
           {row.title}
         </h3>
+
+        {row.is_active && isAuthor && (
+          <span
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-400/60 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200"
+            title={`${targetAdventurer?.name ?? 'This adventurer'}’s active set: its My Cards copies can’t be used in another active set`}
+            data-active-set-badge=""
+          >
+            <Star size={10} className="fill-current" /> Active{targetAdventurer ? ` for ${targetAdventurer.name}` : ''}
+          </span>
+        )}
 
         {/* Optional Target Adventurer icon & Element icon */}
         {(targetAdventurer || targetElement) && (
@@ -145,10 +162,15 @@ export default function VisageBuildRow({
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="flex items-center gap-1 shrink-0">
             {VISAGE_BUILD_SLOTS.map((slot) => {
-              const { visage, ink } = loadout[slot];
+              const entry = loadout[slot];
+              const { visage } = entry;
+              const ink = slotInk(entry);
+              const pts = slotPoints(entry);
               const isCore = slot === 'core';
               const cfg = getInkConfig(ink);
-              const isMissing = visage && ink && missingKeys.has(`${visage.id}:${ink}`);
+              const mKey = slotMissingKey(entry);
+              const isMissing = Boolean(mKey && missingKeys.has(mKey));
+              const planned = !visage && isSlotFilled(entry) && ink;
 
               return (
                 <div
@@ -156,7 +178,9 @@ export default function VisageBuildRow({
                   title={
                     visage
                       ? `${visage.name}${ink ? ` · ${cfg.shortName}` : ''}${isMissing ? ' (not owned)' : ''}`
-                      : 'Empty'
+                      : planned
+                        ? `Any ${pts}-point ${cfg.name} card${isMissing ? ' (none owned)' : ''}`
+                        : 'Empty'
                   }
                   className={cn(
                     'relative w-8 h-10 sm:w-9 sm:h-11 rounded border bg-mh-slate-800 flex items-center justify-center overflow-hidden shrink-0',
@@ -166,6 +190,8 @@ export default function VisageBuildRow({
                 >
                   {visage ? (
                     <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} />
+                  ) : planned ? (
+                    <SupportSlotTile ink={ink!} points={pts} size="sm" className="rounded" />
                   ) : (
                     <span className="text-mh-slate-600 text-xs">—</span>
                   )}

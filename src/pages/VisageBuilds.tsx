@@ -54,6 +54,8 @@ import { useVisageBuilderStore } from '../store/visageBuilderStore';
 import {
   rowToLoadout,
   getBuildability,
+  missingKeyOf,
+  missingLabel,
   getActiveSetBonuses,
   getDuplicateIds,
   getRowBuildExceptions,
@@ -239,11 +241,11 @@ export default function VisageBuilds() {
   const processedBuilds = useMemo(() => {
     return rawBuilds.map((row) => {
       const loadout = rowToLoadout(row, visagesById);
-      const buildability = getBuildability(loadout, collectionMap);
+      const buildability = getBuildability(loadout, collectionMap, visagesById);
       const hasHuntingMaster = getRowBuildExceptions(row).includes(HUNTING_MASTER_EXCEPTION);
       const activeBonuses = getActiveSetBonuses(loadout, sets, { hasHuntingMaster });
       const duplicateIds = getDuplicateIds(loadout);
-      const missingKeys = new Set(buildability.missing.map((m) => `${m.visage.id}:${m.ink}`));
+      const missingKeys = new Set(buildability.missing.map(missingKeyOf));
       const targetAdventurer = row.target_adventurer_id ? adventurersById.get(row.target_adventurer_id) ?? null : null;
       const targetElement = normalizeTargetElement(row.target_element);
 
@@ -333,9 +335,17 @@ export default function VisageBuilds() {
       },
     );
 
-    if (scope === 'mine' || sortMode === 'new') return matches;
+    // Your adventurers' active sets first (by adventurer), then the rest as before
+    const activeFirst = (a: (typeof matches)[number], b: (typeof matches)[number]) => {
+      const aa = Boolean(a.row.is_active && user && a.row.author_id === user.id);
+      const ba = Boolean(b.row.is_active && user && b.row.author_id === user.id);
+      if (aa !== ba) return aa ? -1 : 1;
+      if (aa && ba) return (a.targetAdventurer?.name ?? '').localeCompare(b.targetAdventurer?.name ?? '');
+      return 0;
+    };
+    if (scope === 'mine' || sortMode === 'new') return [...matches].sort(activeFirst);
     // Top rated first; ties stay newest-first
-    return [...matches].sort((a, b) => b.row.upvotes - a.row.upvotes);
+    return [...matches].sort((a, b) => activeFirst(a, b) || b.row.upvotes - a.row.upvotes);
   }, [
     processedBuilds,
     scope,
@@ -1040,6 +1050,8 @@ export default function VisageBuilds() {
                     key={row.id}
                     onClick={() => handleOpenInBuilder(row)}
                     className="mho-panel mho-panel-interactive flex flex-col justify-between p-4 space-y-3 group cursor-pointer"
+                    data-visage-set={row.id}
+                    data-active-set={row.is_active && isAuthor ? 'true' : undefined}
                   >
                     {/* Card Header: Ring Icon + Title ONLY on the top row (no points pill in corner) */}
                     <div className="space-y-1.5">
@@ -1265,7 +1277,7 @@ export default function VisageBuilds() {
                             ) : (
                               <div
                                 className="flex items-center gap-1 text-[11px] font-semibold text-amber-400"
-                                title={`Missing: ${buildability.missing.map((m) => `${m.visage.name} (${getInkConfig(m.ink).shortName})`).join(', ')}`}
+                                title={`Missing: ${buildability.missing.map((m) => (m.visage ? `${missingLabel(m)} (${getInkConfig(m.ink).shortName})` : missingLabel(m))).join(', ')}`}
                               >
                                 <AlertCircle size={12} className="shrink-0" />
                                 <span>

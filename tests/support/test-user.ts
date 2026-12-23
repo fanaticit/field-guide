@@ -21,7 +21,16 @@ import { testClient, type TestData } from './test-data';
 export const COLLECTION_TABLES = {
   monsters: ['challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study'],
   gallery: ['user_visage_collection', 'user_visage_cards'],
+  /** Visage Sets (personal and shared) and Build Planner builds */
+  sets: ['mho_builds', 'mho_visage_builds', 'user_visage_build_favorites'],
 } as const;
+
+/** The column that says who owns a row (user_id unless listed here). */
+export const OWNER_COLUMN: Record<string, string> = {
+  mho_visage_builds: 'author_id',
+  mho_builds: 'author_id',
+};
+export const ownerColumn = (table: string) => OWNER_COLUMN[table] ?? 'user_id';
 
 /** Every table any Collections page uses (for the cleanup check). */
 export const ALL_COLLECTION_TABLES = [...new Set(Object.values(COLLECTION_TABLES).flat())];
@@ -66,10 +75,10 @@ export async function ownUserTables(testData: TestData, tables: readonly string[
   const id = await testUserId();
   const client = await testClient();
   for (const table of [...tables].reverse()) {
-    const { error } = await client.from(table).delete().eq('user_id', id);
+    const { error } = await client.from(table).delete().eq(ownerColumn(table), id);
     if (error) throw new Error(`Could not clear the test user's rows in ${table}: ${error.message}`);
   }
-  for (const table of tables) testData.track(table, id, 'user_id');
+  for (const table of tables) testData.track(table, id, ownerColumn(table));
   return id;
 }
 
@@ -117,7 +126,7 @@ export async function userRows<T = Record<string, unknown>>(
   filter: Record<string, string | number | boolean> = {},
 ): Promise<T[]> {
   const client = await testClient();
-  let q = client.from(table).select('*').eq('user_id', await testUserId());
+  let q = client.from(table).select('*').eq(ownerColumn(table), await testUserId());
   for (const [col, val] of Object.entries(filter)) q = q.eq(col, val);
   const { data, error } = await q;
   if (error) throw new Error(`Reading ${table} failed: ${error.message}`);

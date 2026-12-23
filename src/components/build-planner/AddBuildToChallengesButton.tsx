@@ -21,12 +21,10 @@ import {
 import LoginModal from '../auth/LoginModal';
 
 const ARMOUR_SLOTS = ['helm', 'chest', 'gloves', 'waist', 'greaves'] as const;
+// Only the Core is a specific card. Slots 2–5 are any card of an ink and points,
+// so they are not added as card challenges (roll them from a Visage Set instead).
 const VISAGE_SLOTS: { slot: VisageSlot; key: ProjectSlot }[] = [
   { slot: 'core', key: 'core_visage' },
-  { slot: 2, key: 'visage_2' },
-  { slot: 3, key: 'visage_3' },
-  { slot: 4, key: 'visage_4' },
-  { slot: 5, key: 'visage_5' },
 ];
 const VISAGE_TARGETS = [
   { value: 1, label: 'Fine (own the card)' },
@@ -65,7 +63,7 @@ export function AddBuildToChallengesButton() {
 
   const armour = ARMOUR_SLOTS.map((s) => [s, store[s]] as const).filter(([, p]) => p);
   const visages = VISAGE_SLOTS.flatMap(({ slot, key }) => {
-    const v = slot === 'core' ? store.coreVisage : store[`visage${slot}` as 'visage2'];
+    const v = slot === 'core' ? store.coreVisage : null;
     if (!v) return [];
     const ink = store.selectedInkTypes[String(slot)] || v.ink_types?.[0] || null;
     return [{ slot: key, visage: v, ink }];

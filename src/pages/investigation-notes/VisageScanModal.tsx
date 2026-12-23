@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 // Scan a card — the visitor drops / pastes / picks screenshots of visage cards from the
 // game; each is read on their device (visageScanOcr) and matched to the real card data
-// (visageScan). Every card read goes into the compare list (visageCompareStore).
-// One screenshot opens its details; several show the cards just read, with a link to
-// the Compare page where copies are compared side by side.
+// (visageScan). One screenshot goes into the compare list (visageCompareStore) and opens
+// its details; several show the cards just read, then the hunter adds them to the compare
+// list (or clears it first) and Compare opens on them (focusForCards).
 //
 // Card data only is kept (in this browser), never the screenshots.
 // ─────────────────────────────────────────────────────────────
@@ -19,7 +19,7 @@ import { loadScanReader, releaseScanReader } from '../../lib/visageScanOcr';
 import VisageIcon from '../../components/visage/VisageIcon';
 import BaseVerdictBanner from '../../components/visage/BaseVerdictBanner';
 import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict } from '../../lib/visageBaseVerdict';
-import { normInk, scanToStats, COMPARE_QUALITY, type CardStats } from '../../lib/visageCompare';
+import { focusForCards, normInk, scanToStats, COMPARE_QUALITY, type CardStats, type CompareFocus } from '../../lib/visageCompare';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { InkIconComponent } from './VisageCard';
 import { cn } from '../../lib/utils';
@@ -99,8 +99,8 @@ export default function VisageScanModal({
   onApply?: (scan: ScanApply) => void;
   /** Resketch odds for the scanned card, when its slots were read */
   analyse?: (scan: ScanApply) => ScanResketchOdds | null;
-  /** "Compare" buttons: go to the Compare page (or just close when already on it) */
-  onOpenCompare?: () => void;
+  /** "Compare" buttons: go to the Compare page (or just close when already on it), opened on `focus` when given */
+  onOpenCompare?: (focus?: CompareFocus) => void;
   /** "Update from a video": open the video import */
   onOpenVideo?: () => void;
 }) {
@@ -115,6 +115,11 @@ export default function VisageScanModal({
   useEffect(() => adoptOldScanList(visages), [visages]);
 
   const [phase, setPhase] = useState<Phase>('pick');
+  // Screenshots added while the cards read are showing join them (read in the callback below)
+  const phaseRef = useRef<Phase>('pick');
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
   /** Cards read in the last batch */
   const [readCards, setReadCards] = useState<ReadCard[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -169,7 +174,11 @@ export default function VisageScanModal({
         setError('That isn’t an image. Use a screenshot (PNG or JPG).');
         return;
       }
-      const room = COMPARE_LIMIT - useCompareStore.getState().entries.length;
+      // Several screenshots (or more added to them): read them all first, then the hunter
+      // chooses to add them to the compare list or clear it first. One screenshot goes straight in.
+      const appending = phaseRef.current === 'batch';
+      const asBatch = appending || images.length > 1;
+      const room = asBatch ? COMPARE_LIMIT : COMPARE_LIMIT - useCompareStore.getState().entries.length;
       if (room <= 0) {
         setError(`Your compare list is full (${COMPARE_LIMIT} cards). Remove some cards first.`);
         return;
@@ -190,11 +199,11 @@ export default function VisageScanModal({
           const { stats, needsCheck } = scanToStats(result, visages);
           const isSuperior = result.quality === COMPARE_QUALITY;
           let compareId: string | null = null;
-          if (isSuperior) {
+          if (isSuperior && !asBatch) {
             const res = addToCompare([{ source: 'scan', stats, needsCheck, scan: result }]);
             compareId = res.added[0]?.id ?? null;
             duplicates += res.duplicates;
-          } else {
+          } else if (!isSuperior) {
             notSuperior += 1;
           }
           const rc: ReadCard = { id: newReadId(), scan: result, stats, needsCheck, compareId, notSuperior: !isSuperior };
@@ -214,9 +223,12 @@ export default function VisageScanModal({
       }
       if (notes.length) setError(notes.join(' '));
       setBatch({ done: todo.length, total: todo.length, preview: null });
-      setReadCards(read);
+      setReadCards((prev) => (appending ? [...prev, ...read] : read));
       // One screenshot: straight to its details; several: the cards just read
-      if (read.length === 1 && todo.length === 1) {
+      if (appending) {
+        setSelectedId(null);
+        setPhase('batch');
+      } else if (read.length === 1 && todo.length === 1) {
         setSelectedId(read[0].id);
         setPhase('detail');
       } else {
@@ -327,6 +339,35 @@ export default function VisageScanModal({
     setPhase('pick');
     setReadCards([]);
     onOpenCompare?.();
+    onClose();
+  };
+  const batchToSend = readCards.filter((rc) => !rc.notSuperior && rc.stats).length;
+
+  /** The cards read, into the compare list (optionally cleared first), then open Compare on them */
+  const sendBatch = (clearFirst: boolean) => {
+    const items = readCards
+      .filter((rc) => !rc.notSuperior && rc.stats && !rc.compareId)
+      .map((rc) => ({ source: 'scan' as const, stats: rc.stats, needsCheck: rc.needsCheck, scan: rc.scan }));
+    const store = useCompareStore.getState();
+    if (clearFirst) store.clear();
+    const res = useCompareStore.getState().add(items);
+    const ids = [...res.ids, ...readCards.map((rc) => rc.compareId).filter((id): id is string => Boolean(id))];
+    const inList = useCompareStore.getState().entries.filter((e) => ids.includes(e.id));
+    const focus = focusForCards(inList, visages);
+    if (focus.scan) useCompareStore.getState().setLastScan(focus.scan);
+    const parts = [`${res.added.length} card${res.added.length === 1 ? '' : 's'} added${clearFirst ? ' to a fresh compare list' : ''}`];
+    if (res.duplicates) parts.push(`${res.duplicates} already in the list with the same rolls`);
+    if (res.overLimit) parts.push(`${res.overLimit} didn’t fit (${COMPARE_LIMIT} max)`);
+    const notSup = readCards.filter((rc) => rc.notSuperior).length;
+    if (notSup) parts.push(`${notSup} Rare / Epic not added`);
+    focus.notice = `${parts.join(' · ')}.`;
+    for (const url of thumbs.current.values()) URL.revokeObjectURL(url);
+    thumbs.current.clear();
+    setSelectedId(null);
+    setReadCards([]);
+    setPhase('pick');
+    setError(null);
+    onOpenCompare?.(focus);
     onClose();
   };
 
@@ -502,7 +543,7 @@ export default function VisageScanModal({
               <p className="text-xs text-mh-slate-300">
                 <strong className="text-white">{batchRows.length}</strong> card{batchRows.length === 1 ? '' : 's'} read
                 {batchRows.some((x) => x.entry.notSuperior) && (
-                  <> · {batchRows.filter((x) => x.entry.compareId).length} added to your compare list</>
+                  <> · {batchRows.filter((x) => x.entry.notSuperior).length} Rare / Epic won’t be compared</>
                 )}
               </p>
               <button type="button" onClick={openPicker} className="ml-auto btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
@@ -583,10 +624,54 @@ export default function VisageScanModal({
             </ul>
 
             <p className="text-[10px] text-mh-slate-500">
-              Tap a card to check what was read. On the Compare page, copies of the same card, or cards of the same ink and cost,
-              are shown side by side.
+              Tap a card to check what was read. On Compare each card gets a suggested action (lock, assign or meld); copies of the
+              same card, or cards of one ink and cost, are shown side by side.
             </p>
-            {compareButton('w-full')}
+            {onOpenCompare && batchToSend > 0 ? (
+              <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3" data-scan-send="">
+                <p className="text-xs text-amber-100">
+                  Compare these <strong>{batchToSend}</strong> card{batchToSend === 1 ? '' : 's'}
+                  {compareCount > 0 ? (
+                    <>
+                      : your compare list already has <strong>{compareCount}</strong> card{compareCount === 1 ? '' : 's'}.
+                    </>
+                  ) : (
+                    '.'
+                  )}
+                </p>
+                {compareCount > 0 ? (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => sendBatch(true)}
+                      className="btn-mho-gold flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
+                      data-scan-send-clear=""
+                    >
+                      Clear the list, then compare
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => sendBatch(false)}
+                      className="btn-mho-panel flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
+                      data-scan-send-add=""
+                    >
+                      <Plus size={13} /> Add to the list and compare
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => sendBatch(false)}
+                    className="btn-mho-gold flex w-full items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
+                    data-scan-send-add=""
+                  >
+                    Compare these {batchToSend} <ArrowRight size={13} />
+                  </button>
+                )}
+              </div>
+            ) : (
+              compareButton('w-full')
+            )}
           </div>
         )}
 

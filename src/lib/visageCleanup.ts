@@ -25,7 +25,7 @@ export interface CleanupInput {
   analysis: CardAnalysis;
   /** Locked in My Cards / the game (null: not known, e.g. a scan not saved yet) */
   locked: boolean | null;
-  /** Title of the hunter's set this exact copy is used in (null: none) */
+  /** The adventurer's active set this exact copy is in, e.g. "Mina’s set" (null: none) */
   inSet: string | null;
   /** The best copy of this card among those being compared */
   bestCopy: boolean;
@@ -59,7 +59,7 @@ export function cleanupAdvice({ stats, analysis, locked, inSet, bestCopy }: Clea
   if (inSet) {
     return {
       action: 'keep',
-      reason: `In your set “${inSet}”`,
+      reason: `In ${inSet}`,
       warning: 'Assign it to that adventurer in the game so Quick Add skips it',
     };
   }

@@ -4,12 +4,13 @@
 import { getInkConfig, DEFAULT_VISAGE_RARITY } from '../../data/schemas/visage';
 import VisageIcon from '../visage/VisageIcon';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
-import { VISAGE_BUILD_SLOTS, type VisageLoadout } from '../../lib/visageBuild';
+import { VISAGE_BUILD_SLOTS, isSlotFilled, slotInk, slotMissingKey, slotPoints, type VisageLoadout } from '../../lib/visageBuild';
+import SupportSlotTile from './SupportSlotTile';
 import { cn } from '../../lib/utils';
 
 interface Props {
   loadout: VisageLoadout;
-  /** keys `${visageId}:${ink}` the user is missing — rendered with a lock */
+  /** keys (missingKeyOf) the user is missing — rendered with a lock */
   missingKeys?: Set<string>;
 }
 
@@ -17,14 +18,25 @@ export default function VisageLoadoutStrip({ loadout, missingKeys }: Props) {
   return (
     <div className="grid grid-cols-5 gap-1.5">
       {VISAGE_BUILD_SLOTS.map((slot) => {
-        const { visage, ink } = loadout[slot];
+        const entry = loadout[slot];
+        const { visage } = entry;
+        const ink = slotInk(entry);
+        const pts = slotPoints(entry);
         const core = slot === 'core';
         const cfg = getInkConfig(ink);
-        const missing = visage && ink && missingKeys?.has(`${visage.id}:${ink}`);
+        const key = slotMissingKey(entry);
+        const missing = Boolean(key && missingKeys?.has(key));
+        const planned = !visage && isSlotFilled(entry) && ink;
         return (
           <div key={slot} className="flex flex-col items-center gap-1">
             <div
-              title={visage ? `${visage.name}${ink ? ` · ${cfg.shortName}` : ''}${missing ? ' (not owned)' : ''}` : 'Empty'}
+              title={
+                visage
+                  ? `${visage.name}${ink ? ` · ${cfg.shortName}` : ''}${missing ? ' (not owned)' : ''}`
+                  : planned
+                    ? `Any ${pts}-point ${cfg.name} card${missing ? ' (none owned)' : ''}`
+                    : 'Empty'
+              }
               className={cn(
                 'relative w-full aspect-[4/5] rounded-md overflow-hidden border bg-mh-slate-800 flex items-center justify-center',
                 core ? 'border-rarity-5/70' : 'border-mh-slate-700',
@@ -33,6 +45,8 @@ export default function VisageLoadoutStrip({ loadout, missingKeys }: Props) {
             >
               {visage ? (
                 <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} />
+              ) : planned ? (
+                <SupportSlotTile ink={ink!} points={pts} className="rounded-md" />
               ) : (
                 <span className="text-mh-slate-700 text-sm">—</span>
               )}

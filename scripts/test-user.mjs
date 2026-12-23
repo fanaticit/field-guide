@@ -23,7 +23,11 @@ const { VITE_SUPABASE_URL: url, VITE_SUPABASE_ANON_KEY: key, TEST_USER_EMAIL: em
 const TABLES = [
   'challenge_projects', 'hunter_challenges', 'challenge_project_items', 'user_monster_study',
   'user_visage_collection', 'user_visage_cards',
+  'mho_builds', 'mho_visage_builds', 'user_visage_build_favorites',
 ];
+// Who owns a row (user_id unless listed) — same as OWNER_COLUMN in tests/support/test-user.ts
+const OWNER = { mho_visage_builds: 'author_id', mho_builds: 'author_id' };
+const owner = (table) => OWNER[table] ?? 'user_id';
 
 function fail(msg) {
   console.error(`\n✖ ${msg}\n`);
@@ -75,7 +79,7 @@ const { data: profile } = await client.from('profiles').select('role, username, 
 
 if (process.argv.includes('--reset')) {
   for (const table of [...TABLES].reverse()) {
-    const { error: delError } = await client.from(table).delete().eq('user_id', user.id);
+    const { error: delError } = await client.from(table).delete().eq(owner(table), user.id);
     if (delError) fail(`Could not clear ${table}: ${delError.message}`);
   }
   const { error: claimError } = await client.from('profiles').update({ visage_album_lv25_at: null }).eq('id', user.id);
@@ -89,8 +93,8 @@ console.log(`  role:     ${profile?.role ?? '(no profile row)'}`);
 console.log(`  spoilers: ${profile?.show_spoilers ? 'on' : 'off'}`);
 console.log(`  album25:  ${profile?.visage_album_lv25_at && !process.argv.includes('--reset') ? `confirmed ${profile.visage_album_lv25_at}` : 'not confirmed'}`);
 for (const table of TABLES) {
-  const { count } = await client.from(table).select('*', { count: 'exact', head: true }).eq('user_id', user.id);
-  console.log(`  ${table.padEnd(24)} ${count ?? '?'} row(s)`);
+  const { count } = await client.from(table).select('*', { count: 'exact', head: true }).eq(owner(table), user.id);
+  console.log(`  ${table.padEnd(28)} ${count ?? '?'} row(s)`);
 }
 if (profile?.role && profile.role !== 'member') {
   fail(`This account has the "${profile.role}" role. Use a normal member account for tests — the tests refuse to run as ${profile.role}.`);

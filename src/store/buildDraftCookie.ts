@@ -8,7 +8,8 @@ const MAX_COOKIE_CHARS = 3800;
 
 type ArmourSlot = 'helm' | 'chest' | 'gloves' | 'waist' | 'greaves';
 const ARMOUR_SLOTS: ArmourSlot[] = ['helm', 'chest', 'gloves', 'waist', 'greaves'];
-const VISAGE_KEYS = ['coreVisage', 'visage2', 'visage3', 'visage4', 'visage5'] as const;
+// Only the Core is a card; slots 2–5 are saved as ink + points (`s`)
+const VISAGE_KEYS = ['coreVisage'] as const;
 
 // Only ids are stored so the cookie stays far below the ~4KB browser limit.
 interface DraftCookie {
@@ -23,6 +24,8 @@ interface DraftCookie {
   b?: string;
   v?: Partial<Record<(typeof VISAGE_KEYS)[number], string>>;
   i?: Record<string, string>;
+  /** Slots 2–5: "ink:points" */
+  s?: Record<string, string>;
 }
 
 function readCookie(): DraftCookie | null {
@@ -71,6 +74,9 @@ function saveDraft() {
   if (Object.keys(visages).length) draft.v = visages;
 
   if (Object.keys(s.selectedInkTypes).length) draft.i = s.selectedInkTypes;
+  const support: Record<string, string> = {};
+  for (const [k, e] of Object.entries(s.supportSlots)) if (e) support[k] = `${e.ink}:${e.points}`;
+  if (Object.keys(support).length) draft.s = support;
 
   if (Object.keys(draft).length === 0) {
     clearBuildDraft();
@@ -147,6 +153,15 @@ async function hydrateFromCookie(): Promise<boolean> {
       if (!current[key] && id && visages.get(id)) patch[key] = visages.get(id);
     });
     if (draft.i && Object.keys(current.selectedInkTypes).length === 0) patch.selectedInkTypes = draft.i;
+    if (draft.s && Object.keys(current.supportSlots).length === 0) {
+      const supportSlots: typeof current.supportSlots = {};
+      for (const [k, v] of Object.entries(draft.s)) {
+        const [ink, pts] = v.split(':');
+        const points = Number(pts);
+        if ((k === '2' || k === '3' || k === '4' || k === '5') && ink && points > 0) supportSlots[k] = { ink, points };
+      }
+      patch.supportSlots = supportSlots;
+    }
 
     useBuildPlannerStore.setState(patch);
     return true;

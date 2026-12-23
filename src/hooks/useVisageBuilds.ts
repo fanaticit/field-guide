@@ -16,7 +16,7 @@ import {
   type VisageMatchedCardIds,
   type VisageTargetWeights,
 } from '../lib/visageBuild';
-import { MY_VISAGE_BUILDS_KEY } from './useMyVisageCards';
+import { MY_VISAGE_BUILDS_KEY, MY_VISAGE_CARDS_KEY } from './useMyVisageCards';
 
 export const VISAGE_BUILDS_KEY = 'mho_visage_builds';
 
@@ -150,6 +150,8 @@ export function useSaveVisageBuild() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] });
       qc.invalidateQueries({ queryKey: [MY_VISAGE_BUILDS_KEY] });
+      // An active set's cards may have moved between sets
+      qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
     },
   });
 }
@@ -237,6 +239,10 @@ export function useCopyVisageBuildToPersonal() {
         visage_3_ink_type: sourceRow.visage_3_ink_type,
         visage_4_ink_type: sourceRow.visage_4_ink_type,
         visage_5_ink_type: sourceRow.visage_5_ink_type,
+        visage_2_points: sourceRow.visage_2_points ?? null,
+        visage_3_points: sourceRow.visage_3_points ?? null,
+        visage_4_points: sourceRow.visage_4_points ?? null,
+        visage_5_points: sourceRow.visage_5_points ?? null,
         total_points: sourceRow.total_points,
         build_exceptions: getRowBuildExceptions(sourceRow),
       };
@@ -245,6 +251,8 @@ export function useCopyVisageBuildToPersonal() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] });
       qc.invalidateQueries({ queryKey: [MY_VISAGE_BUILDS_KEY] });
+      // An active set's cards may have moved between sets
+      qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
     },
   });
 }
@@ -278,6 +286,8 @@ export function useDeleteVisageBuild() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: [VISAGE_BUILDS_KEY] });
       qc.invalidateQueries({ queryKey: [MY_VISAGE_BUILDS_KEY] });
+      // An active set's cards may have moved between sets
+      qc.invalidateQueries({ queryKey: [MY_VISAGE_CARDS_KEY] });
     },
   });
 }

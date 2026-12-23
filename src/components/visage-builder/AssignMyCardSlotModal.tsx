@@ -17,12 +17,16 @@ import { shortEffect } from '../../lib/visageCompare';
 import { unlockedSlotsAt } from '../../lib/visageWeights';
 import {
   VISAGE_BUILD_SLOTS,
+  isSlotFilled,
   normalizeInk,
+  slotInk,
   slotLabel,
+  slotPoints,
   type VisageBuildSlot,
   type VisageLoadout,
   type VisageMatchedCardIds,
 } from '../../lib/visageBuild';
+import SupportSlotTile from './SupportSlotTile';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageIcon from '../visage/VisageIcon';
 import VisageStatIcon from './VisageStatIcon';
@@ -83,10 +87,10 @@ export default function AssignMyCardSlotModal({
 
   const matchesAnySlotCleanly = VISAGE_BUILD_SLOTS.some((slot) => {
     const bp = loadout[slot];
-    if (!bp.visage) return false;
-    const bpInk = normalizeInk(bp.ink ?? bp.visage.ink_types?.[0]);
-    if (slot === 'core') return bp.visage.id === card.id && bpInk === normInk;
-    return bpInk === normInk && bp.visage.points === card.points;
+    if (!isSlotFilled(bp)) return false;
+    const bpInk = slotInk(bp);
+    if (slot === 'core') return bp.visage?.id === card.id && bpInk === normInk;
+    return bpInk === normInk && slotPoints(bp) === card.points;
   });
 
   return (
@@ -272,7 +276,9 @@ export default function AssignMyCardSlotModal({
             {VISAGE_BUILD_SLOTS.map((slot) => {
               const bp = loadout[slot];
               const bpVisage = bp.visage;
-              const bpInk = bpVisage ? normalizeInk(bp.ink ?? bpVisage.ink_types?.[0]) : null;
+              const bpFilled = isSlotFilled(bp);
+              const bpPts = slotPoints(bp);
+              const bpInk = bpFilled ? slotInk(bp) : null;
               const bpInkCfg = bpInk ? getInkConfig(bpInk) : null;
               const isCore = slot === 'core';
 
@@ -281,14 +287,14 @@ export default function AssignMyCardSlotModal({
               const curAssignedVisage = curAssignedRow ? visagesById.get(curAssignedRow.visage_id) : undefined;
 
               const sameInk = Boolean(bpInk && bpInk === normInk);
-              const samePts = Boolean(bpVisage && bpVisage.points === card.points);
+              const samePts = Boolean(bpFilled && bpPts === card.points);
               const isExactMatch = isCore
                 ? Boolean(bpVisage && bpVisage.id === card.id && sameInk)
-                : Boolean(bpVisage && sameInk && samePts);
+                : Boolean(bpFilled && sameInk && samePts);
 
               let statusText = 'Empty slot · Placeholder';
               let statusClass = 'border-white/15 bg-white/5 text-mh-slate-300';
-              if (bpVisage) {
+              if (bpFilled) {
                 if (isExactMatch) {
                   statusText = isCore ? 'Exact Core match' : 'Matches Ink & pts';
                   statusClass = 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300';
@@ -296,7 +302,7 @@ export default function AssignMyCardSlotModal({
                   statusText = 'Core placeholder (different card)';
                   statusClass = 'border-amber-400/40 bg-amber-500/15 text-amber-200';
                 } else if (sameInk && !samePts) {
-                  statusText = `Same Ink · ${card.points}pt vs ${bpVisage.points}pt`;
+                  statusText = `Same Ink · ${card.points}pt vs ${bpPts}pt`;
                   statusClass = 'border-sky-400/40 bg-sky-500/15 text-sky-200';
                 } else if (!sameInk && samePts) {
                   statusText = `Placeholder · Different Ink`;
@@ -328,6 +334,8 @@ export default function AssignMyCardSlotModal({
                           {bpVisage.points}
                         </span>
                       </>
+                    ) : bpFilled && bpInk ? (
+                      <SupportSlotTile ink={bpInk} points={bpPts} size="sm" className="rounded-lg" />
                     ) : (
                       <span className="text-[10px] text-mh-slate-600">—</span>
                     )}
@@ -345,7 +353,7 @@ export default function AssignMyCardSlotModal({
                         {slotLabel(slot)}
                       </span>
                       <span className="text-xs font-bold text-white truncate">
-                        {bpVisage ? bpVisage.name : 'Empty blueprint slot'}
+                        {bpVisage ? bpVisage.name : bpFilled && bpInkCfg ? `Any ${bpPts}pt ${bpInkCfg.shortName} card` : 'Empty blueprint slot'}
                       </span>
                       {bpInkCfg && (
                         <span className={cn('inline-flex items-center gap-0.5 text-[10px] font-semibold', bpInkCfg.text)}>

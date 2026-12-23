@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { CheckCircle2, FolderKanban, Loader2, X } from 'lucide-react';
 import type { ChallengeProject } from '../../hooks/useChallengeProjects';
 import { getInkConfig } from '../../data/schemas/visage';
-import type { MissingCard } from '../../lib/visageBuild';
+import { missingKeyOf, missingLabel, type MissingCard } from '../../lib/visageBuild';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { cn } from '../../lib/utils';
 
@@ -77,13 +77,13 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
             const cfg = getInkConfig(m.ink);
             return (
               <li
-                key={`${m.visage.id}:${m.ink}`}
+                key={missingKeyOf(m)}
                 className="flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-white/5 px-2.5 py-1.5"
               >
                 <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md border', cfg.bg, cfg.border, cfg.text)}>
                   <InkIconComponent iconName={cfg.iconName} size={13} />
                 </div>
-                <span className="flex-1 truncate text-xs font-bold text-white">{m.visage.name}</span>
+                <span className="flex-1 truncate text-xs font-bold text-white">{missingLabel(m)}</span>
                 <span className="text-[10px] font-mono text-[var(--text-secondary)]">
                   {m.owned}/{m.needed} owned
                 </span>

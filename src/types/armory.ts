@@ -62,10 +62,16 @@ export interface ArmoryBuild {
   waist?: BuildPiece | null;
   greaves?: BuildPiece | null;
   core_visage?: BuildVisage | null;
-  visage_2?: BuildVisage | null;
-  visage_3?: BuildVisage | null;
-  visage_4?: BuildVisage | null;
-  visage_5?: BuildVisage | null;
+  /** Slots 2–5 hold only an ink and points (any card of that ink and cost) */
+  core_ink_type?: string | null;
+  visage_2_ink_type?: string | null;
+  visage_3_ink_type?: string | null;
+  visage_4_ink_type?: string | null;
+  visage_5_ink_type?: string | null;
+  visage_2_points?: number | null;
+  visage_3_points?: number | null;
+  visage_4_points?: number | null;
+  visage_5_points?: number | null;
   build_exceptions?: string[] | null;
   tactical_role?: 'Assault' | 'Disrupter' | 'Support' | null;
 }
@@ -90,22 +96,17 @@ export function getBuildInkCounts(build: ArmoryBuild): Record<string, number> {
   }
 
   const inkCounts: Record<string, number> = {};
-  const visageSlots: { slot: string; v?: BuildVisage | null }[] = [
-    { slot: 'core', v: build.core_visage },
-    { slot: '2', v: build.visage_2 },
-    { slot: '3', v: build.visage_3 },
-    { slot: '4', v: build.visage_4 },
-    { slot: '5', v: build.visage_5 },
-  ];
-
-  visageSlots.forEach(({ slot, v }) => {
-    if (!v) return;
-    const rawInk = savedInks[slot] || chooseBestInk(v.ink_types, build.weapon?.element_type);
-    if (rawInk) {
-      const ink = rawInk.toLowerCase().replace(/^ink_of_/, '');
-      inkCounts[ink] = (inkCounts[ink] || 0) + 1;
-    }
-  });
+  const add = (rawInk: string | null | undefined) => {
+    if (!rawInk) return;
+    const ink = rawInk.toLowerCase().replace(/^ink_of_/, '');
+    inkCounts[ink] = (inkCounts[ink] || 0) + 1;
+  };
+  const core = build.core_visage;
+  if (core) add(build.core_ink_type || savedInks.core || chooseBestInk(core.ink_types, build.weapon?.element_type));
+  add(build.visage_2_ink_type);
+  add(build.visage_3_ink_type);
+  add(build.visage_4_ink_type);
+  add(build.visage_5_ink_type);
 
   return inkCounts;
 }

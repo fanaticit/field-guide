@@ -13,7 +13,7 @@
 //     combined card attributes (base effects at current level + unlocked rolls),
 //     total Visage Power, and an actionable list of missing cards.
 // ─────────────────────────────────────────────────────────────
-import type { DBVisage } from '../data/schemas/visage';
+import { getInkConfig, type DBVisage } from '../data/schemas/visage';
 import type { SavedVisageCardRow } from '../hooks/useMyVisageCards';
 import type { VisageSet } from '../hooks/useVisageSets';
 import {
@@ -29,9 +29,13 @@ import { statMaxFor, unlockedSlotsAt } from './visageWeights';
 import {
   VISAGE_BUILD_SLOTS,
   VISAGE_POINT_CAP,
+  emptyLoadout,
   getActiveSetBonuses,
   getTotalPoints,
+  isSlotFilled,
   normalizeInk,
+  slotInk,
+  slotPoints,
   type ActiveSetBonus,
   type VisageBuildSlot,
   type VisageLoadout,
@@ -562,22 +566,16 @@ export function autoMatchVisageSet(params: {
   // 3. Collect filled support slots (Slots 2–5)
   interface SupportReq {
     slot: 2 | 3 | 4 | 5;
-    blueprintVisage: DBVisage;
     requiredInk: string;
     requiredPoints: number;
   }
   const supportReqs: SupportReq[] = [];
   for (const slot of [2, 3, 4, 5] as const) {
     const entry = blueprint[slot];
-    if (!entry.visage) continue;
-    const ink = normalizeInk(entry.ink ?? entry.visage.ink_types?.[0]);
+    if (!isSlotFilled(entry)) continue;
+    const ink = slotInk(entry);
     if (!ink) continue;
-    supportReqs.push({
-      slot,
-      blueprintVisage: entry.visage,
-      requiredInk: ink,
-      requiredPoints: entry.visage.points,
-    });
+    supportReqs.push({ slot, requiredInk: ink, requiredPoints: slotPoints(entry) });
   }
 
   // 4. Deduplicate support candidates by (monsterKey, ink), keeping only the single best copy
@@ -610,8 +608,8 @@ export function autoMatchVisageSet(params: {
           b.matchScore - a.matchScore ||
           b.power - a.power ||
           b.row.level - a.row.level ||
-          // Small preference for keeping the same monster on exact ties
-          Number(b.visage.id === req.blueprintVisage.id) - Number(a.visage.id === req.blueprintVisage.id),
+          // Small preference for the planned point cost on exact ties
+          Number(b.visage.points === req.requiredPoints) - Number(a.visage.points === req.requiredPoints),
       ),
   );
 
@@ -694,7 +692,7 @@ export function autoMatchVisageSet(params: {
         matchedCount + 1,
         scoreSum + c.matchScore,
         powerSum + c.power,
-        sameMonsterCount + (c.visage.id === req.blueprintVisage.id ? 1 : 0),
+        sameMonsterCount + (c.visage.points === req.requiredPoints ? 1 : 0),
       );
       currentAssignment[idx] = null;
       usedMonsters.delete(c.monsterKey);
@@ -714,13 +712,7 @@ export function autoMatchVisageSet(params: {
   const reqIndexBySlot = new Map<VisageBuildSlot, number>();
   supportReqs.forEach((req, idx) => reqIndexBySlot.set(req.slot, idx));
 
-  const resultingLoadout: VisageLoadout = {
-    core: { visage: null, ink: null },
-    2: { visage: null, ink: null },
-    3: { visage: null, ink: null },
-    4: { visage: null, ink: null },
-    5: { visage: null, ink: null },
-  };
+  const resultingLoadout: VisageLoadout = emptyLoadout();
 
   const slots: MatchedSlotResult[] = [];
   const matchedCards: EvaluatedSavedCard[] = [];
@@ -737,10 +729,10 @@ export function autoMatchVisageSet(params: {
   for (const slot of VISAGE_BUILD_SLOTS) {
     const bp = blueprint[slot];
     const bpVisage = bp.visage;
-    const bpInk = bpVisage ? normalizeInk(bp.ink ?? bpVisage.ink_types?.[0]) : null;
-    const bpPoints = bpVisage?.points ?? 0;
+    const bpInk = isSlotFilled(bp) ? slotInk(bp) : null;
+    const bpPoints = slotPoints(bp);
 
-    if (!bpVisage || !bpInk) {
+    if (!isSlotFilled(bp) || !bpInk) {
       slots.push({
         slot,
         blueprintVisage: null,
@@ -754,7 +746,7 @@ export function autoMatchVisageSet(params: {
       continue;
     }
 
-    if (slot === 'core') {
+    if (slot === 'core' && bpVisage) {
       resultingLoadout.core = { visage: bpVisage, ink: bpInk };
       if (matchedCore) {
         matchedCards.push(matchedCore);
@@ -788,22 +780,23 @@ export function autoMatchVisageSet(params: {
     if (pick) {
       matchedCards.push(pick);
       resultingLoadout[slot] = { visage: pick.visage, ink: pick.ink };
-      const swapped = pick.visage.id !== bpVisage.id;
+      const pointsMismatch = pick.visage.points !== bpPoints;
       slots.push({
         slot,
-        blueprintVisage: bpVisage,
+        blueprintVisage: null,
         blueprintInk: bpInk,
         blueprintPoints: bpPoints,
         matched: pick,
         missing: false,
-        swapped,
-        note: swapped
-          ? `Swapped ${bpVisage.name} (${bpPoints}pt) → ${pick.visage.name} (${pick.visage.points}pt)`
-          : 'Same card from My Cards',
+        swapped: false,
+        pointsMismatch,
+        note: pointsMismatch
+          ? `A ${pick.visage.points}pt card in a ${bpPoints}pt slot`
+          : `A ${bpPoints}pt ${getInkConfig(bpInk).shortName} card from My Cards`,
       });
     } else {
-      // Keep the blueprint placeholder on missing slots so Ink bonuses show what completing the set grants
-      resultingLoadout[slot] = { visage: bpVisage, ink: bpInk };
+      // Keep the planned ink + points on missing slots so Ink bonuses show what completing the set grants
+      resultingLoadout[slot] = { visage: null, ink: bpInk, points: bpPoints };
       const maxPtsHint = options.exactPoints
         ? `${bpPoints} pts`
         : missingSupportCount <= 1
@@ -811,7 +804,7 @@ export function autoMatchVisageSet(params: {
           : `≤${bpPoints} pts`;
       slots.push({
         slot,
-        blueprintVisage: bpVisage,
+        blueprintVisage: null,
         blueprintInk: bpInk,
         blueprintPoints: bpPoints,
         matched: null,
@@ -910,14 +903,14 @@ export function summarizeAssignedCards(params: {
   for (const slot of VISAGE_BUILD_SLOTS) {
     const bp = loadout[slot];
     const bpVisage = bp.visage;
-    const bpInk = bpVisage ? normalizeInk(bp.ink ?? bpVisage.ink_types?.[0]) : null;
-    const bpPoints = bpVisage?.points ?? 0;
+    const bpInk = isSlotFilled(bp) ? slotInk(bp) : null;
+    const bpPoints = slotPoints(bp);
 
     const assignedId = assignedCardIds[slot];
     const row = assignedId ? myCardsById.get(assignedId) : undefined;
     const assignedVisage = row ? visagesById.get(row.visage_id) : undefined;
 
-    if (!bpVisage || !bpInk) {
+    if (!isSlotFilled(bp) || !bpInk) {
       if (row && assignedVisage) {
         const evaluated = evaluateSavedCard(row, assignedVisage, {
           calc,
@@ -975,7 +968,8 @@ export function summarizeAssignedCards(params: {
       });
       matchedCards.push(evaluated);
       effectiveLoadout[slot] = { visage: assignedVisage, ink: evaluated.ink };
-      const swapped = assignedVisage.id !== bpVisage.id;
+      // Slots 2–5 need any card of the ink and points; the Core needs its card
+      const swapped = bpVisage ? assignedVisage.id !== bpVisage.id : false;
       const inkMismatch = evaluated.ink !== bpInk;
       const pointsMismatch = assignedVisage.points !== bpPoints;
       slots.push({
@@ -990,8 +984,8 @@ export function summarizeAssignedCards(params: {
         pointsMismatch,
         note:
           inkMismatch || pointsMismatch
-            ? `Placeholder for ${bpVisage.name} (${bpPoints}pt)`
-            : swapped
+            ? `Placeholder for ${bpVisage ? bpVisage.name : `a ${bpPoints}pt ${getInkConfig(bpInk).shortName} card`} (${bpPoints}pt)`
+            : swapped && bpVisage
               ? `Replaces ${bpVisage.name} (${bpPoints}pt)`
               : 'Assigned from My Cards',
       });
@@ -1005,7 +999,7 @@ export function summarizeAssignedCards(params: {
         missing: true,
         swapped: false,
         note:
-          slot === 'core'
+          slot === 'core' && bpVisage
             ? `Need exact Core card: ${bpVisage.name} (${bpPoints} pts)`
             : `No card assigned yet for this ${bpPoints}pt Ink slot`,
       });

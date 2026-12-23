@@ -53,7 +53,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
-import { useUIStore } from '../../store/uiStore';
+import { ensureUIStoreHydrated, useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES, themeToNavAccent } from '../../config/themes';
 import { cn } from '../../lib/utils';
 import { linkPath } from '../../seo/site';
@@ -268,6 +268,10 @@ export default function MainNav() {
   const setPinsFirst = useUIStore((s) => s.setPinsFirst);
   const { claimedAt: albumLv25At } = useAlbumRewardClaim();
 
+  useEffect(() => {
+    ensureUIStoreHydrated();
+  }, []);
+
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [showFeedbackPrompt, setShowFeedbackPrompt] = useState(false);
@@ -421,7 +425,7 @@ export default function MainNav() {
     accent: themeToNavAccent(galleryTheme),
     active: groupPathActive.gallery,
     direct: true,
-    subItems: GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !albumLv25At).map((p) => ({
+    subItems: GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !albumLv25At || pinnedNav.includes(p.id)).map((p) => ({
       id: p.id,
       label: p.label,
       icon: Sparkles,

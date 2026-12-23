@@ -8,7 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 import { initAuth } from '../store/authStore';
 import { initBuildDraftPersistence } from '../store/buildDraftCookie';
-import { useUIStore } from '../store/uiStore';
+import { ensureUIStoreHydrated, useUIStore } from '../store/uiStore';
 
 let started = false;
 
@@ -16,8 +16,13 @@ export function startClientApp() {
   if (started || typeof window === 'undefined') return;
   started = true;
 
-  // Restore saved UI preferences (section themes) from localStorage.
-  void useUIStore.persist.rehydrate();
+  // Restore saved UI preferences (section themes, pinned nav pages) from localStorage / cookie.
+  ensureUIStoreHydrated();
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'field-guide-ui' || e.key === 'fg_pinned_nav') {
+      void useUIStore.persist.rehydrate();
+    }
+  });
 
   // Load any persisted Supabase session and subscribe to auth changes.
   initAuth();

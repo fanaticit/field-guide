@@ -104,10 +104,9 @@ export default function Armory() {
           waist:armour_pieces!mho_builds_waist_piece_id_fkey(id, slot, monster_id),
           greaves:armour_pieces!mho_builds_greaves_piece_id_fkey(id, slot, monster_id),
           core_visage:visages!mho_builds_core_visage_id_fkey(id, name, ink_types),
-          visage_2:visages!mho_builds_visage_2_id_fkey(id, name, ink_types),
-          visage_3:visages!mho_builds_visage_3_id_fkey(id, name, ink_types),
-          visage_4:visages!mho_builds_visage_4_id_fkey(id, name, ink_types),
-          visage_5:visages!mho_builds_visage_5_id_fkey(id, name, ink_types)
+          core_ink_type,
+          visage_2_ink_type, visage_3_ink_type, visage_4_ink_type, visage_5_ink_type,
+          visage_2_points, visage_3_points, visage_4_points, visage_5_points
         `)
         .eq('is_published', true)
         .order('upvotes', { ascending: false })

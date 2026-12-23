@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowRightLeft,
   CheckCircle2,
   ExternalLink,
@@ -116,6 +117,8 @@ interface Props {
   challenges: HunterChallenge[];
   challengeActions: VisageChallengeActions;
   onRequireLogin: () => void;
+  /** Tap an empty slot: show its ink in the cards below and scroll there */
+  onFocusSlot?: (slot: VisageBuildSlot) => void;
 }
 
 export default function VisageAutoMatchPanel({
@@ -140,6 +143,7 @@ export default function VisageAutoMatchPanel({
   challenges,
   challengeActions,
   onRequireLogin,
+  onFocusSlot,
 }: Props) {
   const { calc, resketchDataset } = useVisageCalculatorEngine();
 
@@ -567,22 +571,33 @@ export default function VisageAutoMatchPanel({
 
               <div className="space-y-1.5">
                 {displayedResult.slots
-                  .filter((s) => s.blueprintVisage !== null || s.matched !== null)
+                  .filter((s) => s.blueprintInk !== null || s.matched !== null)
                   .map((item) => {
                     const ink = item.matched?.ink ?? item.blueprintInk ?? 'flames';
                     const inkCfg = getInkConfig(ink);
                     const isCore = item.slot === 'core';
 
                     if (item.missing || !item.matched) {
-                      const placeholderCard = item.blueprintVisage!;
-                      const existingChallenge = getVisageChallenge(challenges, placeholderCard.id, ink);
+                      // The Core needs its card; slots 2–5 any card of the ink and points
+                      const placeholderCard = item.blueprintVisage;
+                      const existingChallenge = placeholderCard ? getVisageChallenge(challenges, placeholderCard.id, ink) : undefined;
                       return (
                         <div
                           key={item.slot}
-                          className="rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 p-2 flex items-start gap-2.5"
+                          data-missing-slot={String(item.slot)}
+                          onClick={(e) => {
+                            // Tapping the slot (not one of its buttons) finds a card for it below
+                            if (!onFocusSlot || (e.target as HTMLElement).closest('button, a')) return;
+                            onFocusSlot(item.slot);
+                          }}
+                          title={onFocusSlot ? `Find a card for ${slotLabel(item.slot)} in My Cards below` : undefined}
+                          className={cn(
+                            'rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 p-2 flex items-start gap-2.5',
+                            onFocusSlot && 'cursor-pointer hover:border-amber-400 hover:bg-amber-500/10 transition-colors',
+                          )}
                         >
                           <div className="relative w-10 h-10 rounded-lg border border-amber-500/40 bg-black/50 flex items-center justify-center shrink-0">
-                            {isCore ? (
+                            {isCore && placeholderCard ? (
                               <VisageIcon
                                 visage={placeholderCard}
                                 rarity={DEFAULT_VISAGE_RARITY}
@@ -627,13 +642,25 @@ export default function VisageAutoMatchPanel({
                             <p className="text-[11px] text-amber-100/85 leading-snug">{item.note}</p>
 
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                              <VisageChallengeButton
-                                card={placeholderCard}
-                                ink={ink}
-                                challenge={existingChallenge}
-                                actions={challengeActions}
-                                label="Challenge"
-                              />
+                              {onFocusSlot && (
+                                <button
+                                  type="button"
+                                  onClick={() => onFocusSlot(item.slot)}
+                                  data-find-below=""
+                                  className="inline-flex items-center gap-1 rounded-md border border-mh-gold-400/60 bg-mh-gold-500/15 px-2 py-0.5 text-[11px] font-bold text-mh-gold-200 hover:bg-mh-gold-500/25"
+                                >
+                                  <ArrowDown size={11} /> Find in My Cards
+                                </button>
+                              )}
+                              {placeholderCard && (
+                                <VisageChallengeButton
+                                  card={placeholderCard}
+                                  ink={ink}
+                                  challenge={existingChallenge}
+                                  actions={challengeActions}
+                                  label="Challenge"
+                                />
+                              )}
                               {!isCore && (
                                 <VisageInkRollButton
                                   ink={ink}
@@ -725,12 +752,12 @@ export default function VisageAutoMatchPanel({
                             </div>
                           </div>
 
-                          {(item.inkMismatch || item.pointsMismatch) && item.blueprintVisage ? (
+                          {(item.inkMismatch || item.pointsMismatch) && item.blueprintInk ? (
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300 flex-wrap">
                               <AlertTriangle size={10} className="shrink-0" />
                               <span>
-                                Placeholder for {item.blueprintVisage.name} ({item.blueprintPoints}pt{' '}
-                                {getInkConfig(item.blueprintInk).shortName})
+                                Placeholder for {item.blueprintVisage ? `${item.blueprintVisage.name} ` : 'a '}({item.blueprintPoints}pt{' '}
+                                {getInkConfig(item.blueprintInk).shortName}{item.blueprintVisage ? '' : ' card'})
                               </span>
                             </div>
                           ) : item.swapped && item.blueprintVisage ? (
@@ -742,7 +769,7 @@ export default function VisageAutoMatchPanel({
                                   : `Replaces ${item.blueprintVisage.name} (${item.blueprintPoints}pt) for better stats`}
                               </span>
                             </div>
-                          ) : !item.blueprintVisage ? (
+                          ) : !item.blueprintInk ? (
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300">
                               <AlertTriangle size={10} className="shrink-0" />
                               <span>Manual placeholder from My Cards</span>
@@ -752,27 +779,31 @@ export default function VisageAutoMatchPanel({
                           {/* A stand-in for the planned card: offer a challenge to get the real one
                               (shows "Searching" when there already is one) */}
                           {(() => {
+                            if (isCommunityView || !item.blueprintInk) return null;
                             const bp = item.blueprintVisage;
-                            if (!bp || isCommunityView) return null;
-                            const bpInk = item.blueprintInk ?? bp.ink_types?.[0] ?? 'flames';
+                            const bpInk = item.blueprintInk;
                             const standIn = isCore ? item.swapped : Boolean(item.inkMismatch || item.pointsMismatch);
                             if (!standIn) return null;
-                            const ownsPlanned = myCards.some((r) => r.visage_id === bp.id && (r.ink_type === bpInk || getInkConfig(r.ink_type).id === getInkConfig(bpInk).id));
-                            if (isCore && ownsPlanned) return null;
+                            if (isCore && bp) {
+                              const ownsPlanned = myCards.some((r) => r.visage_id === bp.id && (r.ink_type === bpInk || getInkConfig(r.ink_type).id === getInkConfig(bpInk).id));
+                              if (ownsPlanned) return null;
+                            }
                             const bpInkCfg = getInkConfig(bpInk);
                             return (
                               <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-1.5 py-1" data-replacement-challenge="">
                                 <span className="text-[10px] text-amber-100/90">
-                                  Want the planned {isCore ? bp.name.replace(/^Visage:\s*/, '') : `${item.blueprintPoints}pt ${bpInkCfg.shortName} card`}?
+                                  Want the planned {isCore && bp ? bp.name.replace(/^Visage:\s*/, '') : `${item.blueprintPoints}pt ${bpInkCfg.shortName} card`}?
                                 </span>
-                                <VisageChallengeButton
-                                  card={bp}
-                                  ink={bpInk}
-                                  challenge={getVisageChallenge(challenges, bp.id, bpInk)}
-                                  actions={challengeActions}
-                                  label="Challenge"
-                                />
-                                {!isCore && (
+                                {/* The Core: a challenge for that card. Slots 2–5: any card of the ink and points */}
+                                {isCore && bp ? (
+                                  <VisageChallengeButton
+                                    card={bp}
+                                    ink={bpInk}
+                                    challenge={getVisageChallenge(challenges, bp.id, bpInk)}
+                                    actions={challengeActions}
+                                    label="Challenge"
+                                  />
+                                ) : (
                                   <VisageInkRollButton
                                     ink={bpInk}
                                     points={item.blueprintPoints}

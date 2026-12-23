@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────
 import { expect, test } from '@playwright/test';
 import { hasTestUser, pendingLedgerEntries, sweepLeftovers, testClient } from '../support/test-data';
-import { ALL_COLLECTION_TABLES, testUserId } from '../support/test-user';
+import { ALL_COLLECTION_TABLES, ownerColumn, testUserId } from '../support/test-user';
 
 test('After: cleanup check — nothing left in the live database', async () => {
   test.skip(!hasTestUser(), 'No test user — the Collections tests did not run');
@@ -29,7 +29,7 @@ test('After: cleanup check — nothing left in the live database', async () => {
   const client = await testClient();
   const userId = await testUserId();
   for (const table of ALL_COLLECTION_TABLES) {
-    const { count, error } = await client.from(table).select('*', { count: 'exact', head: true }).eq('user_id', userId);
+    const { count, error } = await client.from(table).select('*', { count: 'exact', head: true }).eq(ownerColumn(table), userId);
     if (error) leftovers.push(`${table}: could not check (${error.message})`);
     else if (count) leftovers.push(`${table}: ${count} row(s) still owned by the test user`);
   }

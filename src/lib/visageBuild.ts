@@ -164,20 +164,63 @@ export function countAssignedMyCards(
   return n;
 }
 
+/**
+ * One slot of a set. The Core slot holds a card (its core effect matters); slots 2–5 of a
+ * planned set only need a card of the right ink and point cost, so they hold `ink` + `points`
+ * with no card (`visage` null). A loadout of actual cards (e.g. matched from My Cards, or a
+ * planner build) can still have a card in any slot.
+ */
 export interface VisageSlotEntry {
   visage: DBVisage | null;
   ink: string | null;
+  /** Point cost when the slot holds no card (slots 2–5 of a planned set) */
+  points?: number | null;
 }
 
 export type VisageLoadout = Record<VisageBuildSlot, VisageSlotEntry>;
 
 export function emptyLoadout(): VisageLoadout {
   return {
-    core: { visage: null, ink: null },
-    2: { visage: null, ink: null },
-    3: { visage: null, ink: null },
-    4: { visage: null, ink: null },
-    5: { visage: null, ink: null },
+    core: { visage: null, ink: null, points: null },
+    2: { visage: null, ink: null, points: null },
+    3: { visage: null, ink: null, points: null },
+    4: { visage: null, ink: null, points: null },
+    5: { visage: null, ink: null, points: null },
+  };
+}
+
+/** The point costs a card can have */
+export const VISAGE_POINT_VALUES = [1, 3, 4] as const;
+
+/** The slot's ink (its own, or its card's first ink) */
+export function slotInk(e: VisageSlotEntry): string | null {
+  return normalizeInk(e.ink ?? e.visage?.ink_types?.[0]);
+}
+
+/** The slot's point cost (its card's, or the planned points) */
+export function slotPoints(e: VisageSlotEntry): number {
+  return e.visage?.points ?? e.points ?? 0;
+}
+
+/** The slot holds a card, or a planned ink + points */
+export function isSlotFilled(e: VisageSlotEntry): boolean {
+  return Boolean(e.visage) || Boolean(e.ink && e.points);
+}
+
+/** A support slot (2–5) as planned: just the ink and points of a card */
+export function supportEntry(ink: string | null | undefined, points: number | null | undefined): VisageSlotEntry {
+  const n = normalizeInk(ink);
+  return n && points ? { visage: null, ink: n, points } : { visage: null, ink: null, points: null };
+}
+
+/** A planned set: the Core keeps its card, slots 2–5 keep only ink + points */
+export function toPlannedLoadout(l: VisageLoadout): VisageLoadout {
+  return {
+    core: l.core.visage ? { visage: l.core.visage, ink: slotInk(l.core), points: null } : { visage: null, ink: null, points: null },
+    2: supportEntry(slotInk(l[2]), slotPoints(l[2]) || null),
+    3: supportEntry(slotInk(l[3]), slotPoints(l[3]) || null),
+    4: supportEntry(slotInk(l[4]), slotPoints(l[4]) || null),
+    5: supportEntry(slotInk(l[5]), slotPoints(l[5]) || null),
   };
 }
 
@@ -228,11 +271,11 @@ export function slotLabel(slot: VisageBuildSlot): string {
 }
 
 export function getTotalPoints(loadout: VisageLoadout): number {
-  return VISAGE_BUILD_SLOTS.reduce((sum, s) => sum + (loadout[s].visage?.points ?? 0), 0);
+  return VISAGE_BUILD_SLOTS.reduce((sum, s) => sum + slotPoints(loadout[s]), 0);
 }
 
 export function getFilledCount(loadout: VisageLoadout): number {
-  return VISAGE_BUILD_SLOTS.filter((s) => loadout[s].visage).length;
+  return VISAGE_BUILD_SLOTS.filter((s) => isSlotFilled(loadout[s])).length;
 }
 
 /** Count of equipped cards per (normalised) ink. With Hunting Master I, the Core card counts as 2. */
@@ -243,9 +286,8 @@ export function getInkCounts(
   const hasHuntingMaster = Boolean(options?.hasHuntingMaster);
   const counts: Record<string, number> = {};
   for (const s of VISAGE_BUILD_SLOTS) {
-    const { visage, ink } = loadout[s];
-    const n = normalizeInk(ink);
-    if (visage && n) {
+    const n = slotInk(loadout[s]);
+    if (isSlotFilled(loadout[s]) && n) {
       const weight = s === 'core' && hasHuntingMaster ? 2 : 1;
       counts[n] = (counts[n] || 0) + weight;
     }
@@ -266,14 +308,101 @@ export function getDuplicateIds(loadout: VisageLoadout): string[] {
 /** Would putting `card` into `slot` stay within the point cap? */
 export function canPlaceCard(loadout: VisageLoadout, card: DBVisage, slot: VisageBuildSlot): boolean {
   if (card.is_spoiler || card.status === 'not_in_game') return false;
-  const current = loadout[slot].visage?.points ?? 0;
-  return getTotalPoints(loadout) - current + card.points <= VISAGE_POINT_CAP;
+  return canPlacePoints(loadout, slot, card.points);
+}
+
+/** Would `points` in `slot` stay within the point cap? */
+export function canPlacePoints(loadout: VisageLoadout, slot: VisageBuildSlot, points: number): boolean {
+  return getTotalPoints(loadout) - slotPoints(loadout[slot]) + points <= VISAGE_POINT_CAP;
+}
+
+type SupportSlotNo = 2 | 3 | 4 | 5;
+interface StockCard {
+  id: string;
+  monster_id?: string | null;
+  name: string;
+  points: number;
+  ink_types: string[];
+  is_spoiler?: boolean | null;
+  status?: string | null;
+}
+
+/** The point costs each ink has cards for in the game (normalised ink → points, low to high) */
+export function pointsByInk(cards: StockCard[]): Map<string, number[]> {
+  const out = new Map<string, Set<number>>();
+  for (const v of cards) {
+    if (v.is_spoiler || v.status === 'not_in_game') continue;
+    for (const it of v.ink_types) {
+      const ink = normalizeInk(it);
+      if (!ink) continue;
+      if (!out.has(ink)) out.set(ink, new Set());
+      out.get(ink)!.add(v.points);
+    }
+  }
+  return new Map([...out].map(([ink, pts]) => [ink, [...pts].sort((a, b) => a - b)]));
+}
+
+/**
+ * How many different cards of `ink` there are at each point cost, for the slots 2–5 auto-fill:
+ * from the whole game, or only cards the hunter owns (`owns`). The Core card's monster is left out,
+ * and so is one card per support slot already holding that ink and point cost.
+ */
+export function supportStock(
+  cards: StockCard[],
+  ink: string,
+  opts: { core?: StockCard | null; usedPoints?: number[]; owns?: (card: StockCard, cardInk: string) => boolean },
+): Map<number, number> {
+  const target = normalizeInk(ink);
+  const monsterKey = (v: StockCard) => v.monster_id || v.name.toLowerCase();
+  const coreKey = opts.core ? monsterKey(opts.core) : null;
+  const seen = new Map<number, Set<string>>();
+  for (const v of cards) {
+    if (v.is_spoiler || v.status === 'not_in_game') continue;
+    if (coreKey && monsterKey(v) === coreKey) continue;
+    const cardInk = v.ink_types.find((it) => normalizeInk(it) === target);
+    if (!cardInk) continue;
+    if (opts.owns && !opts.owns(v, cardInk)) continue;
+    if (!seen.has(v.points)) seen.set(v.points, new Set());
+    seen.get(v.points)!.add(monsterKey(v));
+  }
+  const stock = new Map([...seen].map(([p, set]) => [p, set.size]));
+  for (const p of opts.usedPoints ?? []) stock.set(p, Math.max(0, (stock.get(p) ?? 0) - 1));
+  return stock;
+}
+
+/**
+ * Auto-fill for slots 2–5: only the EMPTY slots get filled, each with the highest point cost
+ * that still leaves room for the empty slots after it (within the 12-point cap), limited to the
+ * cards in `stock` (point cost → how many cards).
+ */
+export function autoFillSupport(
+  emptySlots: SupportSlotNo[],
+  budget: number,
+  stock: Map<number, number>,
+): { slot: SupportSlotNo; points: number }[] {
+  const left = new Map(stock);
+  const picks: { slot: SupportSlotNo; points: number }[] = [];
+  let room = budget;
+  emptySlots.forEach((slot, i) => {
+    const options = [...left].filter(([, n]) => n > 0).map(([p]) => p).sort((a, b) => b - a);
+    if (options.length === 0) return;
+    const cheapest = options[options.length - 1];
+    const remainingAfter = emptySlots.length - 1 - i;
+    const pick =
+      options.find((p) => p <= room - remainingAfter * cheapest) ??
+      options.find((p) => p <= room);
+    if (pick === undefined) return;
+    picks.push({ slot, points: pick });
+    left.set(pick, (left.get(pick) ?? 0) - 1);
+    room -= pick;
+  });
+  return picks;
 }
 
 export function firstEmptySlot(loadout: VisageLoadout, includeCore = true): VisageBuildSlot | null {
   for (const s of VISAGE_BUILD_SLOTS) {
     if (!includeCore && s === 'core') continue;
-    if (!loadout[s].visage) return s;
+    if (!isSlotFilled(loadout[s])) return s;
   }
   return null;
 }
@@ -318,8 +447,10 @@ export function getActiveSetBonuses(
 }
 
 export interface MissingCard {
-  visage: DBVisage;
+  /** The Core card (null: a support slot that needs any card of `ink` and `points`) */
+  visage: DBVisage | null;
   ink: string;
+  points: number;
   needed: number;
   owned: number;
 }
@@ -330,30 +461,75 @@ export interface Buildability {
 }
 
 /**
- * Check whether a user can assemble the loadout from their collection.
+ * Check whether a user can assemble the loadout from their collection. The Core needs that
+ * exact card; slots 2–5 need any card of their ink and points (a different monster each).
  * Using the same card+ink twice requires quantity >= 2. Any rarity counts.
  */
 export function getBuildability(
   loadout: VisageLoadout,
   collectionMap: Record<string, CardCollectionEntry>,
+  visagesById?: Map<string, DBVisage>,
 ): Buildability {
-  const need = new Map<string, { visage: DBVisage; ink: string; needed: number }>();
-  for (const s of VISAGE_BUILD_SLOTS) {
-    const { visage, ink } = loadout[s];
-    const n = normalizeInk(ink);
-    if (!visage || !n) continue;
-    const key = `${visage.id}:${n}`;
-    const e = need.get(key);
-    if (e) e.needed++;
-    else need.set(key, { visage, ink: n, needed: 1 });
+  const missing: MissingCard[] = [];
+  const core = loadout.core;
+  const coreInk = slotInk(core);
+  if (core.visage && coreInk) {
+    const owned = collectionMap[`${core.visage.id}:${coreInk}`]?.quantity ?? 0;
+    if (owned < 1) missing.push({ visage: core.visage, ink: coreInk, points: core.visage.points, needed: 1, owned });
   }
 
-  const missing: MissingCard[] = [];
-  for (const [key, req] of need) {
-    const owned = collectionMap[key]?.quantity ?? 0;
-    if (owned < req.needed) missing.push({ ...req, owned });
+  // Support slots: count the owned cards (other than the Core card) of each ink + points
+  const need = new Map<string, { ink: string; points: number; needed: number }>();
+  for (const s of [2, 3, 4, 5] as const) {
+    const e = loadout[s];
+    const ink = slotInk(e);
+    const pts = slotPoints(e);
+    if (!isSlotFilled(e) || !ink || !pts) continue;
+    if (e.visage) {
+      // An actual card in a support slot (e.g. a planner build): that card is needed
+      const owned = collectionMap[`${e.visage.id}:${ink}`]?.quantity ?? 0;
+      if (owned < 1) missing.push({ visage: e.visage, ink, points: pts, needed: 1, owned });
+      continue;
+    }
+    const key = `${ink}:${pts}`;
+    const req = need.get(key);
+    if (req) req.needed += 1;
+    else need.set(key, { ink, points: pts, needed: 1 });
+  }
+  if (need.size > 0) {
+    const ownedBy = new Map<string, number>();
+    for (const [key, entry] of Object.entries(collectionMap)) {
+      if (!entry || (entry.quantity ?? 0) < 1) continue;
+      const [visageId, ink] = key.split(':');
+      if (core.visage && visageId === core.visage.id) continue;
+      const v = visagesById?.get(visageId);
+      if (!v || v.is_spoiler || v.status === 'not_in_game') continue;
+      const k = `${normalizeInk(ink)}:${v.points}`;
+      ownedBy.set(k, (ownedBy.get(k) ?? 0) + 1);
+    }
+    for (const [key, req] of need) {
+      const owned = ownedBy.get(key) ?? 0;
+      if (owned < req.needed) missing.push({ visage: null, ink: req.ink, points: req.points, needed: req.needed, owned });
+    }
   }
   return { buildable: missing.length === 0, missing };
+}
+
+/** "Gajau" for a missing Core card, "3-pt Frost card" for a support slot */
+export function missingLabel(m: Pick<MissingCard, 'visage' | 'ink' | 'points'>): string {
+  return m.visage ? m.visage.name.replace(/^Visage:\s*/, '') : `${m.points}-pt ${getInkConfig(m.ink).shortName} card`;
+}
+
+/** Key of a missing card (matches slotMissingKey) */
+export function missingKeyOf(m: Pick<MissingCard, 'visage' | 'ink' | 'points'>): string {
+  return m.visage ? `${m.visage.id}:${m.ink}` : `ink:${m.ink}:${m.points}`;
+}
+
+/** Key to look a slot up in a set of missingKeyOf keys */
+export function slotMissingKey(e: VisageSlotEntry): string | null {
+  const ink = slotInk(e);
+  if (!isSlotFilled(e) || !ink) return null;
+  return e.visage ? `${e.visage.id}:${ink}` : `ink:${ink}:${slotPoints(e)}`;
 }
 
 export function ownsCardInk(
@@ -382,6 +558,11 @@ export interface VisageBuildRow {
   visage_3_ink_type: string | null;
   visage_4_ink_type: string | null;
   visage_5_ink_type: string | null;
+  /** Slots 2–5 of a set are ink + points (the card columns above stay empty) */
+  visage_2_points?: number | null;
+  visage_3_points?: number | null;
+  visage_4_points?: number | null;
+  visage_5_points?: number | null;
   total_points: number;
   upvotes: number;
   downvotes: number;
@@ -391,6 +572,8 @@ export interface VisageBuildRow {
   target_element?: string | null;
   target_weights?: VisageTargetWeights | null;
   matched_card_ids?: VisageMatchedCardIds | null;
+  /** The adventurer's active set: its matched My Cards copies can't be in another active set */
+  is_active?: boolean;
   build_exceptions?: string[] | null;
   created_at: string;
   updated_at: string;
@@ -463,25 +646,43 @@ const INK_COL: Record<VisageBuildSlot, keyof VisageBuildRow> = {
   4: 'visage_4_ink_type',
   5: 'visage_5_ink_type',
 };
+const POINTS_COL: Record<2 | 3 | 4 | 5, keyof VisageBuildRow> = {
+  2: 'visage_2_points',
+  3: 'visage_3_points',
+  4: 'visage_4_points',
+  5: 'visage_5_points',
+};
 
+/** A saved set: the Core card, and slots 2–5 as ink + points (a card still saved there counts as its ink + points) */
 export function rowToLoadout(row: VisageBuildRow, visagesById: Map<string, DBVisage>): VisageLoadout {
   const l = emptyLoadout();
-  for (const s of VISAGE_BUILD_SLOTS) {
+  const coreId = row.core_visage_id;
+  const core = coreId ? visagesById.get(coreId) ?? null : null;
+  l.core = core
+    ? { visage: core, ink: normalizeInk(row.core_ink_type) ?? normalizeInk(core.ink_types?.[0]), points: null }
+    : { visage: null, ink: null, points: null };
+  for (const s of [2, 3, 4, 5] as const) {
     const id = row[ID_COL[s]] as string | null;
-    const visage = id ? visagesById.get(id) ?? null : null;
-    const ink = normalizeInk(row[INK_COL[s]] as string | null) ?? normalizeInk(visage?.ink_types?.[0]);
-    l[s] = { visage, ink: visage ? ink : null };
+    const card = id ? visagesById.get(id) ?? null : null;
+    const ink = normalizeInk(row[INK_COL[s]] as string | null) ?? normalizeInk(card?.ink_types?.[0]);
+    const points = (row[POINTS_COL[s]] as number | null | undefined) ?? card?.points ?? null;
+    l[s] = supportEntry(ink, points);
   }
   return l;
 }
 
 export function loadoutToColumns(loadout: VisageLoadout) {
   const cols: Record<string, string | number | null> = {};
-  for (const s of VISAGE_BUILD_SLOTS) {
-    cols[ID_COL[s]] = loadout[s].visage?.id ?? null;
-    cols[INK_COL[s]] = loadout[s].visage ? normalizeInk(loadout[s].ink) : null;
+  const planned = toPlannedLoadout(loadout);
+  cols.core_visage_id = planned.core.visage?.id ?? null;
+  cols.core_ink_type = planned.core.visage ? slotInk(planned.core) : null;
+  for (const s of [2, 3, 4, 5] as const) {
+    const e = planned[s];
+    cols[ID_COL[s]] = null;
+    cols[INK_COL[s]] = isSlotFilled(e) ? slotInk(e) : null;
+    cols[POINTS_COL[s]] = isSlotFilled(e) ? slotPoints(e) : null;
   }
-  cols.total_points = getTotalPoints(loadout);
+  cols.total_points = getTotalPoints(planned);
   return cols;
 }
 
@@ -490,9 +691,9 @@ export function loadoutToColumns(loadout: VisageLoadout) {
  * (Core visage + ink) and the multiset of slots 2-5 (visages + inks).
  */
 export function getLoadoutSignature(loadout: VisageLoadout): string {
-  const coreKey = `${loadout.core.visage?.id ?? 'none'}:${normalizeInk(loadout.core.ink) ?? 'none'}`;
+  const coreKey = `${loadout.core.visage?.id ?? 'none'}:${slotInk(loadout.core) ?? 'none'}`;
   const secondaryKeys = ([2, 3, 4, 5] as VisageBuildSlot[])
-    .map((s) => `${loadout[s].visage?.id ?? 'none'}:${normalizeInk(loadout[s].ink) ?? 'none'}`)
+    .map((s) => (isSlotFilled(loadout[s]) ? `${slotInk(loadout[s]) ?? 'none'}:${slotPoints(loadout[s])}` : 'empty:0'))
     .sort()
     .join('|');
   return `${coreKey}#${secondaryKeys}`;
@@ -507,11 +708,7 @@ export function getSetCombinationSignature(loadout: VisageLoadout): string {
   const coreVisage = loadout.core.visage;
   const coreKey = `${coreVisage?.id ?? 'none'}:${normalizeInk(loadout.core.ink) ?? 'none'}:${coreVisage?.points ?? 0}`;
   const supportKeys = ([2, 3, 4, 5] as VisageBuildSlot[])
-    .map((s) => {
-      const v = loadout[s].visage;
-      if (!v) return 'empty:0';
-      return `${normalizeInk(loadout[s].ink ?? v.ink_types?.[0]) ?? 'none'}:${v.points}`;
-    })
+    .map((s) => (isSlotFilled(loadout[s]) ? `${slotInk(loadout[s]) ?? 'none'}:${slotPoints(loadout[s])}` : 'empty:0'))
     .sort()
     .join('|');
   return `${coreKey}#${supportKeys}`;

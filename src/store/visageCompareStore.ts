@@ -25,6 +25,8 @@ export interface AddResult {
   overLimit: number;
   /** Rare / Epic: only Superior cards are compared */
   notSuperior: number;
+  /** The list entry of every card that is now in the list (added, or already there), in order */
+  ids: string[];
 }
 
 /** The card's rarity (from its stats, or the scan when the card wasn't recognised) */
@@ -35,6 +37,9 @@ interface CompareState {
   add: (items: NewCompareEntry[]) => AddResult;
   remove: (ids: string[]) => void;
   clear: () => void;
+  /** The cards of the last group of screenshots sent from the scan window (Compare's "Just scanned") */
+  lastScan: string[];
+  setLastScan: (ids: string[]) => void;
   /** Link (or unlink with null) entries to a My Cards row */
   setSaved: (pairs: Array<{ id: string; savedId: string | null }>) => void;
   /** A My Cards row was deleted: the copies in the list are no longer saved */
@@ -50,9 +55,12 @@ export const useCompareStore = create<CompareState>()(
   persist(
     (set, get) => ({
       entries: [],
+      lastScan: [],
+
+      setLastScan: (ids) => set({ lastScan: ids }),
 
       add: (items) => {
-        const result: AddResult = { added: [], duplicates: 0, overLimit: 0, notSuperior: 0 };
+        const result: AddResult = { added: [], duplicates: 0, overLimit: 0, notSuperior: 0, ids: [] };
         const next = [...get().entries];
         for (const item of items) {
           if (!isSuperior(item)) {
@@ -68,6 +76,7 @@ export const useCompareStore = create<CompareState>()(
             result.duplicates += 1;
             // A saved copy of a card already in the list: remember it's saved
             if (item.savedId && !next[dup].savedId) next[dup] = { ...next[dup], savedId: item.savedId };
+            if (!result.ids.includes(next[dup].id)) result.ids.push(next[dup].id);
             continue;
           }
           if (next.length >= COMPARE_LIMIT) {
@@ -77,14 +86,16 @@ export const useCompareStore = create<CompareState>()(
           const entry: CompareEntry = { ...item, id: newId(), addedAt: Date.now() };
           next.push(entry);
           result.added.push(entry);
+          result.ids.push(entry.id);
         }
         set({ entries: next });
         return result;
       },
 
-      remove: (ids) => set({ entries: get().entries.filter((e) => !ids.includes(e.id)) }),
+      remove: (ids) =>
+        set({ entries: get().entries.filter((e) => !ids.includes(e.id)), lastScan: get().lastScan.filter((id) => !ids.includes(id)) }),
 
-      clear: () => set({ entries: [] }),
+      clear: () => set({ entries: [], lastScan: [] }),
 
       setSaved: (pairs) =>
         set({
@@ -105,11 +116,11 @@ export const useCompareStore = create<CompareState>()(
     {
       name: 'visage-compare-list-v1',
       version: 2,
-      partialize: (s) => ({ entries: s.entries }),
+      partialize: (s) => ({ entries: s.entries, lastScan: s.lastScan }),
       // v2: Superior cards only
       migrate: (persisted) => {
-        const st = (persisted ?? {}) as { entries?: CompareEntry[] };
-        return { entries: (st.entries ?? []).filter((e) => e && isSuperior(e)) } as CompareState;
+        const st = (persisted ?? {}) as { entries?: CompareEntry[]; lastScan?: string[] };
+        return { entries: (st.entries ?? []).filter((e) => e && isSuperior(e)), lastScan: st.lastScan ?? [] } as CompareState;
       },
       // First visit since the compare list came in: the scan window's old list is
       // picked up on the Compare page / scan window (see adoptOldScanList).

@@ -11,6 +11,10 @@ import {
   firstEmptySlot,
   normalizeInk,
   normalizeMatchedCardIds,
+  slotInk,
+  slotPoints,
+  supportEntry,
+  toPlannedLoadout,
   type VisageBuildSlot,
   type VisageLoadout,
   type VisageMatchedCardIds,
@@ -37,7 +41,10 @@ interface VisageBuilderState {
   /** True when loadout/meta changed since last load/save */
   dirty: boolean;
 
+  /** Core: that card. Slots 2–5: just the card's ink and points (no monster) */
   setSlot: (slot: VisageBuildSlot, visage: DBVisage | null, ink?: string | null) => void;
+  /** Slots 2–5: a card of this ink and points */
+  setSupport: (slot: 2 | 3 | 4 | 5, ink: string | null, points: number | null) => void;
   setSlotInk: (slot: VisageBuildSlot, ink: string) => void;
   /** Adds to first empty slot (non-core first unless core empty). Returns slot used or null. */
   addCard: (visage: DBVisage, ink: string | null) => VisageBuildSlot | null;
@@ -91,6 +98,10 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
 
   setSlot: (slot, visage, ink) => {
     if (visage && (visage.is_spoiler || visage.status === 'not_in_game')) return;
+    if (slot !== 'core') {
+      get().setSupport(slot, visage ? ink ?? visage.ink_types?.[0] ?? null : null, visage ? visage.points : null);
+      return;
+    }
     set((s) => {
       const nextInk = visage ? normalizeInk(ink ?? visage.ink_types?.[0]) : null;
       const changed = s.loadout[slot].visage?.id !== visage?.id || s.loadout[slot].ink !== nextInk;
@@ -109,6 +120,16 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
       };
     });
   },
+
+  setSupport: (slot, ink, points) =>
+    set((s) => {
+      const next = supportEntry(ink, points);
+      const prev = s.loadout[slot];
+      const changed = slotInk(prev) !== next.ink || slotPoints(prev) !== (next.points ?? 0);
+      const nextMatched = { ...s.matchedCardIds };
+      if (changed) delete nextMatched[slot];
+      return { dirty: true, matchedCardIds: nextMatched, loadout: { ...s.loadout, [slot]: next } };
+    }),
 
   setSlotInk: (slot, ink) =>
     set((s) => {
@@ -147,7 +168,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
     })),
   applyMatchedLoadout: (loadout, matchedCardIds) =>
     set({
-      loadout,
+      loadout: toPlannedLoadout(loadout),
       matchedCardIds: normalizeMatchedCardIds(matchedCardIds),
       dirty: true,
     }),
@@ -164,6 +185,7 @@ export const useVisageBuilderStore = create<VisageBuilderState>((set, get) => ({
   load: (b) =>
     set({
       ...b,
+      loadout: toPlannedLoadout(b.loadout),
       targetAdventurerId: b.targetAdventurerId ?? null,
       targetElement: b.targetElement ?? null,
       targetWeights: b.targetWeights ?? null,

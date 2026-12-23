@@ -375,6 +375,11 @@ export interface InkUpdatePlan {
   untouched: string[];
   remove: string[];
   add: Array<{ stats: CardStats; locked: boolean }>;
+  /**
+   * The same copy read again with a new level or resketch slots (same card, ink and base
+   * effects, which never change): updated where it is, so it stays in its sets.
+   */
+  update: Array<{ id: string; stats: CardStats; locked: boolean }>;
   /** Kept cards whose lock changed in the game */
   lock: string[];
   unlock: string[];
@@ -391,11 +396,19 @@ export interface InkUpdatePlan {
  * is added (or, if My Cards already has it with the same rolls, kept): nothing of its
  * own ink is replaced.
  */
-export function planInkUpdate(existing: ExistingCard[], incoming: IncomingCard[], ink: string, mode: InkUpdateMode): InkUpdatePlan {
+export function planInkUpdate(
+  existing: ExistingCard[],
+  incoming: IncomingCard[],
+  ink: string,
+  mode: InkUpdateMode,
+  /** Copies used in a set: paired first when a changed copy is read again */
+  inSet?: Set<string>,
+): InkUpdatePlan {
   const mine = existing.filter((c) => normInk(c.stats.ink) === normInk(ink));
   const free = new Set(mine.map((c) => c.id));
   const claimed = new Set<string>();
-  const plan: InkUpdatePlan = { kept: [], untouched: [], remove: [], add: [], lock: [], unlock: [] };
+  const plan: InkUpdatePlan = { kept: [], untouched: [], remove: [], add: [], update: [], lock: [], unlock: [] };
+  const unmatched: IncomingCard[] = [];
   for (const card of incoming) {
     // sameStats includes the ink, so a card of another ink only matches its own saved copy
     const match = existing.find((c) => !claimed.has(c.id) && sameStats(c.stats, card.stats));
@@ -405,6 +418,25 @@ export function planInkUpdate(existing: ExistingCard[], incoming: IncomingCard[]
       plan.kept.push(match.id);
       if (card.locked === true && !match.locked) plan.lock.push(match.id);
       if (card.locked === false && match.locked) plan.unlock.push(match.id);
+    } else {
+      unmatched.push(card);
+    }
+  }
+  // Not an exact match: the same copy changed in the game (levelled or resketched)? Same card,
+  // ink and base effects, at the same level or higher. Copies in a set are paired first.
+  const sameBase = (a: CardStats, b: CardStats) =>
+    a.visageId === b.visageId &&
+    normInk(a.ink) === normInk(b.ink) &&
+    a.base.length === b.base.length &&
+    a.base.every((x, i) => x.effect === b.base[i].effect && x.tier === b.base[i].tier);
+  for (const card of unmatched) {
+    const candidates = mine.filter((c) => free.has(c.id) && !claimed.has(c.id) && sameBase(c.stats, card.stats) && c.stats.level <= card.stats.level);
+    candidates.sort((a, b) => Number(inSet?.has(b.id) ?? false) - Number(inSet?.has(a.id) ?? false) || b.stats.level - a.stats.level);
+    const match = candidates[0];
+    if (match) {
+      claimed.add(match.id);
+      free.delete(match.id);
+      plan.update.push({ id: match.id, stats: card.stats, locked: card.locked ?? match.locked });
     } else {
       plan.add.push({ stats: card.stats, locked: card.locked ?? false });
     }

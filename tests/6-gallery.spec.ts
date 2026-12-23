@@ -277,11 +277,11 @@ test.describe('Gallery', () => {
       });
 
       const rows = dialog.locator('[data-scan-row]');
-      await test.step('Cards read: the two Gastodon screens are the same card, so it goes in once', async () => {
+      await test.step('Cards read: three screens, not added to the compare list until asked', async () => {
         await expect(rows).toHaveCount(3, { timeout: 120_000 });
         await expect(dialog.locator('[data-scan-row="Gastodon"]')).toHaveCount(2);
         await expect(dialog.locator('[data-scan-row="Girros"]')).toHaveCount(1);
-        await expect(dialog).toContainText('1 card was already in your compare list with the same rolls');
+        await expect(page.locator('[data-compare-bar]')).toContainText('Compare (1)');
       });
 
       await test.step('Tap a card for its details', async () => {
@@ -291,17 +291,27 @@ test.describe('Gallery', () => {
         await expect(rows).toHaveCount(3);
       });
 
-      await test.step('Check my Card shows the compare bar', async () => {
-        await page.keyboard.press('Escape');
-        await expect(dialog).toBeHidden();
-        const bar = page.locator('[data-compare-bar]');
-        await expect(bar).toContainText('Compare (3)');
-        await bar.getByRole('link', { name: /Compare \(3\)/ }).click();
+      await test.step('The list already has a card: add to it (or clear it first), then Compare opens on the cards just scanned', async () => {
+        const send = dialog.locator('[data-scan-send]');
+        await expect(send).toContainText('your compare list already has 1 card');
+        await expect(send.locator('[data-scan-send-clear]')).toBeVisible();
+        await send.locator('[data-scan-send-add]').click();
         await expect(page).toHaveURL(/\/gallery\/compare$/);
+        // The two Gastodon screens are the same card, so it goes in once
+        await expect(page.getByText('1 already in the list with the same rolls')).toBeVisible({ timeout: 30_000 });
+      });
+
+      await test.step('A Gastodon and a Girros: different cards, so Just scanned shows each with its suggested action', async () => {
+        await expect(page.getByRole('tab', { name: /Just scanned \(2\)/ })).toHaveAttribute('aria-selected', 'true');
+        const scanned = page.locator('[data-compare-table="Just scanned"]');
+        await expect(scanned.locator('[data-compare-card]')).toHaveCount(2);
+        await expect(scanned.locator('[data-best-copy="true"]')).toHaveCount(0);
+        await expect(scanned.locator('td[data-cleanup-action]')).toHaveCount(2);
       });
 
       const table = page.locator('[data-compare-table="Gastodon"]');
       await test.step('Same card: the two Gastodons side by side, one Best copy; Girros has nothing to compare with', async () => {
+        await page.getByRole('tab', { name: /Same card/ }).click();
         await expect(page.getByRole('tab', { name: /Same card/ })).toHaveAttribute('aria-selected', 'true');
         await expect(page.locator('[data-compare-group="Gastodon"]')).toBeVisible({ timeout: 30_000 });
         await expect(table.locator('[data-compare-card]')).toHaveCount(2);
@@ -375,7 +385,10 @@ test.describe('Gallery', () => {
         await expect(dialog.locator('[data-video-done]')).toContainText('11 cards added to the compare list');
         await dialog.getByRole('link', { name: /Compare/ }).click();
         await expect(page).toHaveURL(/\/gallery\/compare$/);
-        await expect(page.locator('[data-compare-group="Gajau"]')).toContainText('×3', { timeout: 30_000 });
+        // Coming from My Cards, Compare opens on "Same ink & cost"; the three Gajau are a "Same card" group
+        await expect(page.getByRole('tab', { name: /Same ink & cost/ })).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 });
+        await page.getByRole('tab', { name: /Same card/ }).click();
+        await expect(page.locator('[data-compare-group="Gajau"]')).toContainText('×3');
       });
     });
   });
@@ -388,6 +401,16 @@ test.describe('Gallery', () => {
       const dropdown = slotEl.locator('[data-dropdown-open="true"]');
       await dropdown.locator('input[type="text"]').fill(name);
       await dropdown.locator(`button[title^="${name}"]`).first().click();
+    }
+
+    /** Slots 2–5 (Build Planner and Build Set): pick the ink, then the points, with the two balls. */
+    async function pickSupport(page: Page, slot: 2 | 3 | 4 | 5, ink: string, points: number): Promise<void> {
+      const editor = page.locator(`[data-support-editor="${slot}"]:visible`).first();
+      await editor.locator('button').first().click();
+      await editor.locator(`[data-support-menu="ink"] [data-support-ink="${ink}"]`).click();
+      await editor.locator('[data-support-points-ball]').click();
+      await editor.locator(`[data-support-menu="points"] [data-support-points="${points}"]`).click();
+      await expect(editor.locator(`[data-support-slot="${ink}:${points}"]`)).toBeVisible();
     }
 
     test('Build Planner: Ink of Might shows real 2pc/4pc bonuses and activates at 4 cards', async ({ page }) => {
@@ -461,7 +484,7 @@ test.describe('Gallery', () => {
       await expect(flames).not.toContainText(/Fireblight/i);
 
       // Pukei-Pukei (Grace) — previously missing ("Bonus data not yet available.")
-      await pickPlannerVisage(page, 2, 'Pukei-Pukei');
+      await pickSupport(page, 2, 'grace', 3);
       const grace = page.locator('[data-ink-set="grace"]');
       await expect(grace).toBeVisible();
       await expect(grace).not.toContainText('Bonus data not yet available');
@@ -551,10 +574,10 @@ test.describe('Gallery', () => {
       await expect(might4).toHaveAttribute('data-achieved', 'false');
 
       // 3) Add 2 more Might cards (3 cards, counts as 4) + 2 Flames cards → 4pc Might + 2pc Flames all active!
-      await pickPlannerVisage(page, 2, 'Kestodon');
-      await pickPlannerVisage(page, 3, 'Gastodon');
-      await pickPlannerVisage(page, 4, 'Rathian');
-      await pickPlannerVisage(page, 5, 'Ruger Aidal');
+      await pickSupport(page, 2, 'might', 1);
+      await pickSupport(page, 3, 'might', 1);
+      await pickSupport(page, 4, 'flames', 3);
+      await pickSupport(page, 5, 'flames', 3);
 
       await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
       await expect(might2).toHaveAttribute('data-achieved', 'true');
@@ -611,6 +634,60 @@ test.describe('Gallery', () => {
       await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
       await expect(might2).toHaveAttribute('data-achieved', 'true');
       await expect(might4).toHaveAttribute('data-achieved', 'true');
+    });
+
+    test('Build Planner: slots 2–5 are an ink and points; Auto-fill only fills the empty ones', async ({ page }) => {
+      await page.goto('/armory/planner');
+      await expect(page.locator('[data-visage-slot="core"]')).toBeVisible();
+      await pickPlannerVisage(page, 'core', 'Radiant Anjanath');
+      const might = page.locator('[data-ink-set="might"]');
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(1);
+
+      // Choosing an ink takes the highest points that fit; the points ball changes them
+      const slot2 = page.locator('[data-support-editor="2"]');
+      await slot2.locator('button').first().click();
+      await slot2.locator('[data-support-menu="ink"] [data-support-ink="grace"]').click();
+      await expect(slot2.locator('[data-support-slot="grace:4"]')).toBeVisible();
+      await slot2.locator('[data-support-points-ball]').click();
+      await slot2.locator('[data-support-menu="points"] [data-support-points="1"]').click();
+      await expect(slot2.locator('[data-support-slot="grace:1"]')).toBeVisible();
+
+      // Auto-fill keeps slot 2 and fills 3–5 with Might, highest first: 4, 3, 1 (3 + 1 + 8 = 12)
+      await page.getByRole('button', { name: /Auto-fill Might/i }).click();
+      await expect(slot2.locator('[data-support-slot="grace:1"]')).toBeVisible();
+      await expect(page.locator('[data-support-editor="3"] [data-support-slot="might:4"]')).toBeVisible();
+      await expect(page.locator('[data-support-editor="4"] [data-support-slot="might:3"]')).toBeVisible();
+      await expect(page.locator('[data-support-editor="5"] [data-support-slot="might:1"]')).toBeVisible();
+      await expect(might.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(4);
+      await expect(page.getByText('12 / 12 pts')).toBeVisible();
+
+      // Clear slot empties it again
+      await slot2.locator('button').first().click();
+      await slot2.getByRole('button', { name: /Clear slot/ }).click();
+      await expect(slot2.locator('[data-support-slot]')).toHaveCount(0);
+    });
+
+    test('Visage Set Builder: slots 2–5 are an ink and points; Auto-fill only fills the empty ones', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/gallery/set');
+      await page.getByRole('tab', { name: /Plan the set/ }).click();
+
+      // Radiant Anjanath in the Core (Hunting Master I is on for new sets → counts as 2)
+      await page.getByRole('button', { name: /^Might\b/ }).first().click();
+      await page.locator('#page-main').getByRole('button', { name: /^Radiant Anjanath\b/ }).first().click();
+      const mightEffects = page.locator('[data-ink-set="might"]:visible').first();
+      await expect(mightEffects.locator('[data-ink-pip][data-filled="true"]')).toHaveCount(2);
+
+      // Slot 2: Grace, 1 point
+      await pickSupport(page, 2, 'grace', 1);
+
+      // Auto-fill Might keeps slot 2 and fills 3–5
+      await page.locator('button:visible').filter({ hasText: /Auto-fill Might/i }).first().click();
+      await expect(page.locator('[data-support-editor="2"]:visible [data-support-slot="grace:1"]').first()).toBeVisible();
+      await expect(page.locator('[data-support-editor="3"]:visible [data-support-slot="might:4"]').first()).toBeVisible();
+      await expect(page.locator('[data-support-editor="4"]:visible [data-support-slot="might:3"]').first()).toBeVisible();
+      await expect(page.locator('[data-support-editor="5"]:visible [data-support-slot="might:1"]').first()).toBeVisible();
+      await expect(mightEffects.locator('[data-threshold-pieces="4"]')).toHaveAttribute('data-achieved', 'true');
     });
   });
 });

@@ -91,6 +91,12 @@ export interface Visage {
 
 // Which ink type a given slot has selected (only relevant when card has 2+ ink types)
 export type VisageSlot = 'core' | 2 | 3 | 4 | 5;
+export type SupportSlot = 2 | 3 | 4 | 5;
+/** A support slot (2–5): any card of this ink and point cost (no monster) */
+export interface SupportSlotEntry {
+  ink: string;
+  points: number;
+}
 
 interface BuildPlannerState {
   buildId: string | null;
@@ -120,6 +126,8 @@ interface BuildPlannerState {
   visage3: Visage | null;
   visage4: Visage | null;
   visage5: Visage | null;
+  /** Slots 2–5 as ink + points (visage2–5 stay empty: a build only needs the Core card) */
+  supportSlots: Partial<Record<'2' | '3' | '4' | '5', SupportSlotEntry>>;
   // Selected ink type per slot (auto-set, user can override)
   selectedInkTypes: Record<string, string>;
 
@@ -137,7 +145,10 @@ interface BuildPlannerState {
   setWeapon: (w: Weapon | null) => void;
   setArmour: (slot: 'helm' | 'chest' | 'gloves' | 'waist' | 'greaves', piece: ArmourPiece | null) => void;
   setBuddy: (b: Buddy | null) => void;
+  /** Core: that card. Slots 2–5: the card's ink and points (no monster) */
   setVisage: (slot: VisageSlot, v: Visage | null) => void;
+  /** Slots 2–5: any card of this ink and points (null clears the slot) */
+  setSupportSlot: (slot: SupportSlot, ink: string | null, points: number | null) => void;
   setSlotInkType: (slot: VisageSlot, ink: string) => void;
   setSelectedInkTypes: (inks: Record<string, string>) => void;
   buildExceptions: string[];
@@ -185,6 +196,7 @@ export const useBuildPlannerStore = create<BuildPlannerState>((set, get) => ({
   visage3: null,
   visage4: null,
   visage5: null,
+  supportSlots: {},
   selectedInkTypes: {},
   useMine: false,
 
@@ -220,23 +232,19 @@ export const useBuildPlannerStore = create<BuildPlannerState>((set, get) => ({
   setWeapon: (w) => set((state) => {
     // When weapon changes, re-evaluate all existing visage ink choices
     const newInkTypes = { ...state.selectedInkTypes };
-    const slots: VisageSlot[] = ['core', 2, 3, 4, 5];
-    const visageForSlot = (s: VisageSlot) =>
-      s === 'core' ? state.coreVisage : state[`visage${s}` as 'visage2'];
-    slots.forEach(slot => {
-      const v = visageForSlot(slot);
-      if (v && v.ink_types.length > 1) {
-        // Only update if we haven't manually overridden (or re-apply best match)
-        const key = String(slot);
-        newInkTypes[key] = chooseBestInk(v.ink_types, w?.element_type);
-      }
-    });
+    // Only the Core holds a card; slots 2–5 keep the ink chosen for them
+    const v = state.coreVisage;
+    if (v && v.ink_types.length > 1) newInkTypes.core = chooseBestInk(v.ink_types, w?.element_type);
     return { weapon: w, selectedInkTypes: newInkTypes };
   }),
   setArmour: (slot, piece) => set({ [slot]: piece }),
   setBuddy: (b) => set({ buddy: b }),
   setVisage: (slot, v) => {
     if (v && (v.is_spoiler || v.status === 'not_in_game')) return;
+    if (slot !== 'core') {
+      get().setSupportSlot(slot, v ? chooseBestInk(v.ink_types, get().weapon?.element_type) : null, v ? v.points : null);
+      return;
+    }
     const { weapon, selectedInkTypes } = get();
     const key = String(slot);
     const newInkTypes = { ...selectedInkTypes };
@@ -248,10 +256,34 @@ export const useBuildPlannerStore = create<BuildPlannerState>((set, get) => ({
     if (slot === 'core') set({ coreVisage: v, selectedInkTypes: newInkTypes });
     else set({ [`visage${slot}`]: v, selectedInkTypes: newInkTypes });
   },
-  setSelectedInkTypes: (inks) => set({ selectedInkTypes: inks }),
-  setSlotInkType: (slot, ink) => set((state) => ({
-    selectedInkTypes: { ...state.selectedInkTypes, [String(slot)]: ink }
-  })),
+  setSupportSlot: (slot, ink, points) =>
+    set((state) => {
+      const key = String(slot) as '2' | '3' | '4' | '5';
+      const supportSlots = { ...state.supportSlots };
+      const selectedInkTypes = { ...state.selectedInkTypes };
+      if (ink && points) {
+        supportSlots[key] = { ink, points };
+        selectedInkTypes[key] = ink;
+      } else {
+        delete supportSlots[key];
+        delete selectedInkTypes[key];
+      }
+      return { supportSlots, selectedInkTypes, [`visage${slot}`]: null };
+    }),
+  setSelectedInkTypes: (inks) =>
+    set((state) => {
+      // Slots 2–5 take their ink from here too
+      const supportSlots = { ...state.supportSlots };
+      for (const k of ['2', '3', '4', '5'] as const) {
+        if (supportSlots[k] && inks[k]) supportSlots[k] = { ...supportSlots[k]!, ink: inks[k] };
+      }
+      return { selectedInkTypes: inks, supportSlots };
+    }),
+  setSlotInkType: (slot, ink) => set((state) => {
+    const key = String(slot) as '2' | '3' | '4' | '5';
+    const supportSlots = slot !== 'core' && state.supportSlots[key] ? { ...state.supportSlots, [key]: { ...state.supportSlots[key]!, ink } } : state.supportSlots;
+    return { selectedInkTypes: { ...state.selectedInkTypes, [String(slot)]: ink }, supportSlots };
+  }),
   buildExceptions: [],
   setBuildExceptions: (buildExceptions) => set({ buildExceptions }),
   toggleBuildException: (exceptionId) => set((state) => ({
@@ -285,18 +317,15 @@ export const useBuildPlannerStore = create<BuildPlannerState>((set, get) => ({
     visage3: null,
     visage4: null,
     visage5: null,
+    supportSlots: {},
     selectedInkTypes: {},
     useMine: false,
   }),
 
   getTotalVisagePoints: () => {
-    const { coreVisage, visage2, visage3, visage4, visage5 } = get();
-    let total = 0;
-    if (coreVisage) total += coreVisage.points;
-    if (visage2) total += visage2.points;
-    if (visage3) total += visage3.points;
-    if (visage4) total += visage4.points;
-    if (visage5) total += visage5.points;
+    const { coreVisage, supportSlots } = get();
+    let total = coreVisage?.points ?? 0;
+    for (const e of Object.values(supportSlots)) total += e?.points ?? 0;
     return total;
   },
 

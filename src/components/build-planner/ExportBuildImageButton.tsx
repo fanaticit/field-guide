@@ -92,14 +92,12 @@ export function ExportBuildImageButton() {
     // Ink set counts and bonuses, worked out the same way as the Visage panel
     const hasHuntingMaster = s.buildExceptions.includes('hunting_master_1');
     const inkCounts = new Map<string, number>();
-    (['core', 2, 3, 4, 5] as const).forEach((slot) => {
-      const card = slot === 'core' ? s.coreVisage : s[`visage${slot}` as const];
-      const ink = card ? normalizeInk(s.selectedInkTypes[String(slot)] || card.ink_types?.[0]) : null;
-      if (ink) {
-        const weight = slot === 'core' && hasHuntingMaster ? 2 : 1;
-        inkCounts.set(ink, (inkCounts.get(ink) ?? 0) + weight);
-      }
-    });
+    const coreInk = s.coreVisage ? normalizeInk(s.selectedInkTypes.core || s.coreVisage.ink_types?.[0]) : null;
+    if (coreInk) inkCounts.set(coreInk, hasHuntingMaster ? 2 : 1);
+    for (const e of Object.values(s.supportSlots)) {
+      const ink = e ? normalizeInk(e.ink) : null;
+      if (ink) inkCounts.set(ink, (inkCounts.get(ink) ?? 0) + 1);
+    }
     const inkSets: ExportInkSet[] = Array.from(inkCounts.entries()).map(([ink, count]) => {
       const cfg = getInkConfig(ink);
       const bonuses = resolveInkThresholds(ink, setBonusSkills);
@@ -174,8 +172,14 @@ export function ExportBuildImageButton() {
           }
         : null,
       supportVisages: ([2, 3, 4, 5] as const).map((n) => {
-        const v = s[`visage${n}` as const];
-        return v ? { name: v.name, points: v.points, ink: inkFor(String(n), v) } : null;
+        const e = s.supportSlots[String(n) as '2'];
+        if (!e) return null;
+        const cfg = getInkConfig(e.ink);
+        return {
+          name: `${e.points}-point ${cfg.name}`,
+          points: e.points,
+          ink: { name: cfg.name, icon: cfg.iconName.startsWith('/') ? cfg.iconName : null, color: solidInkColor(cfg.glowColor) },
+        };
       }),
       inkSets,
       totalVisagePoints: s.getTotalVisagePoints(),

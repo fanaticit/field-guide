@@ -26,6 +26,8 @@ import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { useMyVisageCards, useMyVisageBuilds, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import { activeAssignments, activeSetLabel } from '../../lib/visageActiveSets';
+import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { cleanupAdvice, cleanupLabel, CLEANUP_STYLE, type CleanupAdvice } from '../../lib/visageCleanup';
 import {
   analyseCompareCard,
@@ -37,6 +39,7 @@ import {
   slotValueText,
   type CardAnalysis,
   type CompareEntry,
+  type CompareFocus,
   type CompareMode,
 } from '../../lib/visageCompare';
 import type { RollRarity } from '../../lib/visageCalc';
@@ -66,19 +69,14 @@ export default function VisageComparePage() {
   const updateCard = useUpdateVisageCard();
   const myCardsById = useMemo(() => new Map(myCards.map((r) => [r.id, r])), [myCards]);
   const { data: myBuilds = [] } = useMyVisageBuilds();
-  /** Saved copy → the set it's used in (a set's linked My Cards, or the set noted on the card) */
+  const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
+  /** Saved copy → the adventurer's active set it's in ("Mina’s set"): assign it to them in the game */
   const setOfRow = useMemo(() => {
+    const name = (id: string) => adventurers.find((a) => a.id === id)?.name ?? null;
     const m = new Map<string, string>();
-    for (const b of myBuilds) {
-      for (const id of Object.values(b.matched_card_ids ?? {})) if (typeof id === 'string' && id) m.set(id, b.title);
-    }
-    for (const r of myCards) {
-      if (m.has(r.id) || !r.build_id) continue;
-      const b = myBuilds.find((x) => x.id === r.build_id);
-      if (b) m.set(r.id, b.title);
-    }
+    for (const [cardId, a] of activeAssignments(myBuilds)) m.set(cardId, activeSetLabel(a, name));
     return m;
-  }, [myBuilds, myCards]);
+  }, [myBuilds, adventurers]);
 
   useEffect(() => adoptOldScanList(visages), [visages]);
 
@@ -99,13 +97,35 @@ export default function VisageComparePage() {
 
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
-  // Opened from My Cards on a group (router state: { focus: { mode, key } })
+  // "Just scanned": the last group of screenshots, together, each with its suggested action
+  const lastScan = useCompareStore((s) => s.lastScan);
+  const scanIds = useMemo(() => lastScan.filter((id) => entries.some((e) => e.id === id && e.stats)), [lastScan, entries]);
+  const [showScan, setShowScan] = useState(false);
+  const scanView = showScan && scanIds.length > 0;
+  const pickMode = (m: CompareMode) => {
+    setShowScan(false);
+    setMode(m);
+  };
+
+  /** Open on a group, or on the cards just scanned, with a note */
+  const applyFocus = (focus: CompareFocus) => {
+    if (focus.scan?.length) {
+      useCompareStore.getState().setLastScan(focus.scan);
+      setShowScan(true);
+    } else {
+      setShowScan(false);
+      if (focus.mode) setMode(focus.mode);
+      if (focus.key) setActiveKey(focus.key);
+    }
+    if (focus.notice) setMessage({ tone: 'ok', text: focus.notice });
+  };
+
+  // Opened from My Cards on a group, or from the scan window (router state: { focus })
   const location = useLocation();
   useEffect(() => {
-    const focus = (location.state as { focus?: { mode?: CompareMode; key?: string } } | null)?.focus;
+    const focus = (location.state as { focus?: CompareFocus } | null)?.focus;
     if (!focus) return;
-    if (focus.mode) setMode(focus.mode);
-    if (focus.key) setActiveKey(focus.key);
+    applyFocus(focus);
     navigate(location.pathname, { replace: true, state: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state]);
@@ -126,15 +146,19 @@ export default function VisageComparePage() {
 
   const groups = useMemo(() => buildGroups(entries, visages, mode), [entries, visages, mode]);
   const otherModeCount = useMemo(() => buildGroups(entries, visages, mode === 'card' ? 'ink' : 'card').length, [entries, visages, mode]);
-  const active = groups.find((g) => g.key === activeKey) ?? groups[0] ?? null;
+  const groupActive = groups.find((g) => g.key === activeKey) ?? groups[0] ?? null;
+  const active = useMemo(
+    () => (scanView ? { key: 'scan', mode, label: 'Just scanned', ink: '', entryIds: scanIds } : groupActive),
+    [scanView, mode, scanIds, groupActive],
+  );
 
   // Keep a valid group picked
   useEffect(() => {
-    if (active && active.key !== activeKey) setActiveKey(active.key);
-  }, [active, activeKey]);
+    if (groupActive && groupActive.key !== activeKey) setActiveKey(groupActive.key);
+  }, [groupActive, activeKey]);
 
   /** The active group's cards, best first */
-  const columns = useMemo(() => {
+  const rankedColumns = useMemo(() => {
     if (!active) return [];
     return active.entryIds
       .map((id) => entries.find((e) => e.id === id))
@@ -143,11 +167,11 @@ export default function VisageComparePage() {
       .sort((x, y) => compareRank(rankKey(x.entry.stats!, x.a), rankKey(y.entry.stats!, y.a)) || x.entry.addedAt - y.entry.addedAt);
   }, [active, entries, analyses]);
 
-  /** Cards that have nothing to be compared with in this mode (or couldn't be read) */
+  /** Cards that have nothing to be compared with in this mode (or couldn't be read); not the ones showing as Just scanned */
   const loose = useMemo(() => {
-    const grouped = new Set(groups.flatMap((g) => g.entryIds));
+    const grouped = new Set([...groups.flatMap((g) => g.entryIds), ...(scanView ? scanIds : [])]);
     return entries.filter((e) => !grouped.has(e.id));
-  }, [groups, entries]);
+  }, [groups, entries, scanView, scanIds]);
 
   /** Lock / keep / meld for every card in the list */
   const adviceByEntry = useMemo(() => {
@@ -179,6 +203,17 @@ export default function VisageComparePage() {
     }
     return out;
   }, [entries, analyses, myCardsById, setOfRow]);
+
+  /** The cards in the table: best first; Just scanned (different cards): lock first, then assign, then meld */
+  const columns = useMemo(() => {
+    if (!scanView) return rankedColumns;
+    const order = { lock: 0, keep: 1, meld: 2 } as const;
+    const rank = (id: string) => {
+      const a = adviceByEntry.get(id);
+      return a ? order[a.action] : 3;
+    };
+    return [...rankedColumns].sort((x, y) => rank(x.entry.id) - rank(y.entry.id));
+  }, [scanView, rankedColumns, adviceByEntry]);
 
   const selectedEntries = entries.filter((e) => selected.has(e.id));
   const toSave = selectedEntries.filter((e) => e.stats && !e.savedId);
@@ -334,22 +369,38 @@ export default function VisageComparePage() {
               <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-0.5" role="tablist" aria-label="Compare by">
                 {(['card', 'ink'] as const).map((m) => {
                   const count = m === mode ? groups.length : otherModeCount;
+                  const on = mode === m && !scanView;
                   return (
                     <button
                       key={m}
                       type="button"
                       role="tab"
-                      aria-selected={mode === m}
-                      onClick={() => setMode(m)}
+                      aria-selected={on}
+                      onClick={() => pickMode(m)}
                       className={cn(
                         'rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors',
-                        mode === m ? 'bg-amber-500/20 text-amber-200' : 'text-mh-slate-400 hover:text-white',
+                        on ? 'bg-amber-500/20 text-amber-200' : 'text-mh-slate-400 hover:text-white',
                       )}
                     >
                       {m === 'card' ? 'Same card' : 'Same ink & cost'} <span className="opacity-70">({count})</span>
                     </button>
                   );
                 })}
+                {scanIds.length > 0 && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={scanView}
+                    onClick={() => setShowScan(true)}
+                    title="The cards from your last group of screenshots, each with its suggested action"
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-[11px] font-bold transition-colors',
+                      scanView ? 'bg-amber-500/20 text-amber-200' : 'text-mh-slate-400 hover:text-white',
+                    )}
+                  >
+                    Just scanned <span className="opacity-70">({scanIds.length})</span>
+                  </button>
+                )}
               </div>
               <span className="ml-auto text-[10px] text-mh-slate-500">
                 {entries.length} / {COMPARE_LIMIT} cards in the list · on this device
@@ -360,12 +411,15 @@ export default function VisageComparePage() {
               <div className="flex flex-wrap gap-1.5" data-compare-groups="">
                 {groups.map((g) => {
                   const ink = getInkConfig(g.ink);
-                  const isActive = g.key === active?.key;
+                  const isActive = !scanView && g.key === active?.key;
                   return (
                     <button
                       key={g.key}
                       type="button"
-                      onClick={() => setActiveKey(g.key)}
+                      onClick={() => {
+                        setShowScan(false);
+                        setActiveKey(g.key);
+                      }}
                       data-compare-group={g.label}
                       aria-pressed={isActive}
                       className={cn(
@@ -399,7 +453,7 @@ export default function VisageComparePage() {
                         const st = entry.stats!;
                         const rar: VisageRarity = 'superior';
                         const ink = getInkConfig(st.ink);
-                        const isBest = i === 0;
+                        const isBest = !scanView && i === 0;
                         return (
                           <th
                             key={entry.id}
@@ -418,7 +472,7 @@ export default function VisageComparePage() {
                                 </p>
                                 <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                                   <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">Lv {st.level}</span>
-                                  {mode === 'ink' && (
+                                  {(mode === 'ink' || scanView) && (
                                     <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
                                       <InkIconComponent iconName={ink.iconName} size={9} />
                                       {a.visage?.points}pt
@@ -643,6 +697,13 @@ export default function VisageComparePage() {
                   </tbody>
                 </table>
               </div>
+              {scanView ? (
+              <p className="px-1 text-[10px] text-mh-slate-500">
+                The cards from your last group of screenshots, cards to lock first, then to assign, then to meld. Copies of one card, or
+                cards of one ink and cost, are compared on the other tabs. Power is for{' '}
+                <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
+              </p>
+              ) : (
               <p className="px-1 text-[10px] text-mh-slate-500">
                 Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then
                 the slot score for <span className="text-mh-slate-300">{lensApi.statsLabel}</span>, then the level. Power is for{' '}
@@ -652,6 +713,7 @@ export default function VisageComparePage() {
                 <span className="text-mh-slate-300">assign</span> the ones your sets use and leave them at Lv 1, and Visage Meld’s Quick Add
                 takes the rest.
               </p>
+              )}
             </div>
           ) : (
             <div className="mho-panel rounded-2xl border border-white/10 p-4 text-center text-xs text-mh-slate-400">
@@ -748,7 +810,10 @@ export default function VisageComparePage() {
         open={scanOpen}
         onClose={() => setScanOpen(false)}
         visages={visages}
-        onOpenCompare={() => setScanOpen(false)}
+        onOpenCompare={(focus) => {
+          setScanOpen(false);
+          if (focus) applyFocus(focus);
+        }}
         onOpenVideo={() => setVideoOpen(true)}
       />
       <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />

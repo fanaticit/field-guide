@@ -148,11 +148,7 @@ export default function BuildPlanner() {
             waist:armour_pieces!mho_builds_waist_piece_id_fkey(*),
             greaves:armour_pieces!mho_builds_greaves_piece_id_fkey(*),
             buddy:buddies(*),
-            coreVisage:visages!mho_builds_core_visage_id_fkey(*, monster:monsters(icon)),
-            visage2:visages!mho_builds_visage_2_id_fkey(*, monster:monsters(icon)),
-            visage3:visages!mho_builds_visage_3_id_fkey(*, monster:monsters(icon)),
-            visage4:visages!mho_builds_visage_4_id_fkey(*, monster:monsters(icon)),
-            visage5:visages!mho_builds_visage_5_id_fkey(*, monster:monsters(icon))
+            coreVisage:visages!mho_builds_core_visage_id_fkey(*, monster:monsters(icon))
           `)
           .eq('id', buildId)
           .single();
@@ -235,15 +231,16 @@ export default function BuildPlanner() {
           if (data.buddy) store.setBuddy(data.buddy as any);
           
           if (data.coreVisage) store.setVisage('core', normalizeVisageRow(data.coreVisage as any) as any);
-          if (data.visage2) store.setVisage(2, normalizeVisageRow(data.visage2 as any) as any);
-          if (data.visage3) store.setVisage(3, normalizeVisageRow(data.visage3 as any) as any);
-          if (data.visage4) store.setVisage(4, normalizeVisageRow(data.visage4 as any) as any);
-          if (data.visage5) store.setVisage(5, normalizeVisageRow(data.visage5 as any) as any);
-          
-          if (Object.keys(savedInks).length > 0) {
-            // Because setVisage overrides the inks with auto-selection, we must apply saved inks after
-            store.setSelectedInkTypes(savedInks);
-          }
+          // Slots 2–5 are an ink and points (any card of that ink and cost)
+          const row = data as Record<string, any>;
+          ([2, 3, 4, 5] as const).forEach((slot) => {
+            const ink = row[`visage_${slot}_ink_type`] as string | null;
+            const pts = row[`visage_${slot}_points`] as number | null;
+            if (ink && pts) store.setSupportSlot(slot, ink, pts);
+          });
+          // The Core's ink: its column, or (older builds) the inks saved in the description
+          const coreInk = (row.core_ink_type as string | null) || savedInks.core;
+          if (data.coreVisage && coreInk) store.setSlotInkType('core', coreInk);
         }
       } catch (err: any) {
         console.error('Failed to load build:', err);
@@ -312,10 +309,16 @@ export default function BuildPlanner() {
       greaves_piece_id: store.greaves?.id || null,
       buddy_id: store.buddy?.id || null,
       core_visage_id: store.coreVisage?.id || null,
-      visage_2_id: store.visage2?.id || null,
-      visage_3_id: store.visage3?.id || null,
-      visage_4_id: store.visage4?.id || null,
-      visage_5_id: store.visage5?.id || null,
+      // Slots 2–5 hold no card: just the ink and points
+      visage_2_id: null,
+      visage_3_id: null,
+      visage_4_id: null,
+      visage_5_id: null,
+      core_ink_type: store.coreVisage ? store.selectedInkTypes.core || store.coreVisage.ink_types?.[0] || null : null,
+      ...Object.fromEntries(([2, 3, 4, 5] as const).flatMap((slot) => {
+        const e = store.supportSlots[String(slot) as '2'];
+        return [[`visage_${slot}_ink_type`, e?.ink ?? null], [`visage_${slot}_points`, e?.points ?? null]];
+      })),
       youtube_url: store.youtubeUrl.trim() || null,
       build_exceptions: store.buildExceptions,
       is_published: true, // Auto-publish for now

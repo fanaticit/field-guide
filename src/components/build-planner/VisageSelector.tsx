@@ -1,17 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import { Plus, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
-import type { Visage, VisageSlot } from '../../store/buildPlannerStore';
+import type { Visage, VisageSlot, SupportSlot } from '../../store/buildPlannerStore';
 import { getInkConfig, DEFAULT_VISAGE_RARITY, VISAGE_SELECT, normalizeVisageRow } from '../../data/schemas/visage';
 import VisageIcon from '../visage/VisageIcon';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { useUserVisageCollection } from '../../hooks/useVisageSets';
 import { useAdminSkills } from '../../hooks/useAdminSkills';
-import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
+import { autoFillSupport, normalizeInk, pointsByInk, resolveInkThresholds, supportStock } from '../../lib/visageBuild';
 import { cn } from '../../lib/utils';
+import SupportSlotTile from '../visage-builder/SupportSlotTile';
+import SupportSlotEditor from '../visage-builder/SupportSlotEditor';
 
 function CoreMonsterBackdrop({
   src,
@@ -59,7 +61,7 @@ function highlightMatch(text: string, terms: string[]) {
 export function VisageSelector() {
   const navigate = useNavigate();
   const {
-    coreVisage, visage2, visage3, visage4, visage5,
+    coreVisage, supportSlots, setSupportSlot,
     setVisage, setSlotInkType, selectedInkTypes, getTotalVisagePoints,
     useMine, setUseMine,
     buildExceptions, toggleBuildException,
@@ -96,6 +98,12 @@ export function VisageSelector() {
   });
 
   const totalPoints = getTotalVisagePoints();
+  /** Every ink in the game and the point costs it has cards for, for slots 2–5 */
+  const inkPoints = useMemo(() => pointsByInk(visages ?? []), [visages]);
+  const allInks = useMemo(() => [...inkPoints.keys()], [inkPoints]);
+  const pointsFor = (ink: string) => inkPoints.get(ink) ?? [];
+  const supportOf = (slot: VisageSlot) => (slot === 'core' ? null : supportSlots[String(slot) as '2'] ?? null);
+  const slotPointsOf = (slot: VisageSlot) => (slot === 'core' ? coreVisage?.points || 0 : supportOf(slot)?.points || 0);
 
   const handleVisageChange = (slot: VisageSlot, id: string | null) => {
     const selected = visages?.find(v => v.id === id) || null;
@@ -105,13 +113,7 @@ export function VisageSelector() {
       return;
     }
 
-    let currentPointsForSlot = 0;
-    if (slot === 'core') currentPointsForSlot = coreVisage?.points || 0;
-    if (slot === 2) currentPointsForSlot = visage2?.points || 0;
-    if (slot === 3) currentPointsForSlot = visage3?.points || 0;
-    if (slot === 4) currentPointsForSlot = visage4?.points || 0;
-    if (slot === 5) currentPointsForSlot = visage5?.points || 0;
-
+    const currentPointsForSlot = slotPointsOf(slot);
     const newTotal = totalPoints - currentPointsForSlot + selected.points;
     if (newTotal > 12) {
       alert(`Cannot equip ${selected.name}. Point limit (12) exceeded!`);
@@ -165,67 +167,59 @@ export function VisageSelector() {
   };
 
   /**
-   * Fills slots 2–5 with cards of the given ink, keeping the Core card.
-   * Picks the highest point cards that still leave room for every remaining slot within the 12 point limit,
-   * and never uses the same monster twice (including the Core card's monster).
+   * Auto-fill: only the EMPTY slots 2–5 get the ink, each with the highest point cost that
+   * still leaves room for the other empty slots (12-point cap). Filled slots are kept.
+   * With My Collection, only point costs you own enough different cards of are used.
    */
   const autoFillInk = (ink: string) => {
     if (!visages || !coreVisage) return;
-    const inkCfg = getInkConfig(ink);
-    const monsterKey = (v: Visage) => v.monster_id || v.name.toLowerCase();
-
-    const pool = visages
-      .filter(v => !v.is_spoiler && v.status !== 'not_in_game' && v.id !== coreVisage.id)
-      .map(v => ({ v, cardInk: matchingInk(v, ink) }))
-      .filter((x): x is { v: Visage; cardInk: string } => !!x.cardInk)
-      .filter(x => !useMine || isCardOwnedForInk(x.v, x.cardInk))
-      .filter(x => monsterKey(x.v) !== monsterKey(coreVisage))
-      .sort((a, b) => b.v.points - a.v.points || a.v.name.localeCompare(b.v.name));
-
-    let budget = 12 - (coreVisage.points || 0);
-    const usedMonsters = new Set<string>([monsterKey(coreVisage)]);
-    const picks: { v: Visage; cardInk: string }[] = [];
-
-    for (let i = 0; i < 4; i++) {
-      const remainingAfter = 3 - i;
-      const available = pool.filter(x => !usedMonsters.has(monsterKey(x.v)));
-      if (available.length === 0) break;
-      const minPts = Math.min(...available.map(x => x.v.points));
-      // Leave enough budget so the remaining slots can still be filled with the cheapest cards
-      const reserve = Math.min(remainingAfter, available.length - 1) * minPts;
-      const pick =
-        available.find(x => x.v.points <= budget - reserve) ??
-        available.find(x => x.v.points <= budget);
-      if (!pick) break;
-      picks.push(pick);
-      usedMonsters.add(monsterKey(pick.v));
-      budget -= pick.v.points;
-    }
-
-    const state = useBuildPlannerStore.getState();
-    const newInks = { ...state.selectedInkTypes };
-    const patch: Record<string, Visage | null> = {};
-    ([2, 3, 4, 5] as const).forEach((slot, idx) => {
-      const p = picks[idx];
-      patch[`visage${slot}`] = p ? p.v : null;
-      if (p) newInks[String(slot)] = p.cardInk;
-      else delete newInks[String(slot)];
-    });
-    useBuildPlannerStore.setState({ ...patch, selectedInkTypes: newInks });
+    const targetInk = normalizeInk(ink);
+    if (!targetInk) return;
+    const inkCfg = getInkConfig(targetInk);
     setOpenSlot(null);
     setInkPickSlot(null);
 
+    const empty = ([2, 3, 4, 5] as const).filter((s) => !supportSlots[String(s) as '2']);
+    if (empty.length === 0) {
+      setAutoFillNote('Slots 2–5 are already filled: clear one to auto-fill it.');
+      return;
+    }
+    const usedPoints = Object.values(supportSlots)
+      .filter((e) => e && normalizeInk(e.ink) === targetInk)
+      .map((e) => e!.points);
+    const stock = supportStock(visages, targetInk, {
+      core: coreVisage,
+      usedPoints,
+      owns: useMine ? (v, cardInk) => isCollected(v.id, cardInk) : undefined,
+    });
+    const picks = autoFillSupport([...empty], 12 - totalPoints, stock);
+    picks.forEach(({ slot, points }) => setSupportSlot(slot, targetInk, points));
+
     if (picks.length === 0) {
       setAutoFillNote(useMine
-        ? `No ${inkCfg.shortName} cards in your collection to fill with.`
-        : `No ${inkCfg.shortName} cards available to fill with.`);
-    } else if (picks.length < 4) {
+        ? `No ${inkCfg.shortName} cards in your collection fit the empty slots.`
+        : `No ${inkCfg.shortName} card fits the empty slots.`);
+    } else if (picks.length < empty.length) {
       setAutoFillNote(useMine
-        ? `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} from your collection could be added.`
-        : `Only ${picks.length} ${inkCfg.shortName} card${picks.length > 1 ? 's' : ''} fit within the 12 point limit.`);
+        ? `Only ${picks.length} of the ${empty.length} empty slots could be filled from your ${inkCfg.shortName} cards.`
+        : `Only ${picks.length} of the ${empty.length} empty slots fit within the 12 point limit.`);
     } else {
       setAutoFillNote(null);
     }
+  };
+
+  /** The ink's "+": the first empty slot 2–5 takes that ink at the highest points that fit */
+  const addSupportInk = (ink: string) => {
+    const target = normalizeInk(ink);
+    const slot = ([2, 3, 4, 5] as const).find((s) => !supportSlots[String(s) as '2']);
+    if (!target || !slot) return;
+    const best = [...pointsFor(target)].sort((a, b) => b - a).find((p) => totalPoints + p <= 12);
+    if (!best) {
+      setAutoFillNote(`No ${getInkConfig(target).shortName} card fits: point limit (12) exceeded.`);
+      return;
+    }
+    setSupportSlot(slot, target, best);
+    setAutoFillNote(null);
   };
 
   const coreSlotInk = coreVisage ? selectedInkTypes['core'] || coreVisage.ink_types[0] : null;
@@ -233,31 +227,20 @@ export function VisageSelector() {
   const coreInkCfg = coreInk ? getInkConfig(coreInk) : null;
   const coreInkConfig = coreInkCfg;
 
-  const equippedCards = [coreVisage, visage2, visage3, visage4, visage5].filter(Boolean) as Visage[];
-
-  // Duplicate check
-  const idCounts: Record<string, number> = {};
-  equippedCards.forEach(c => { idCounts[c.id] = (idCounts[c.id] || 0) + 1; });
-  const hasDuplicates = Object.values(idCounts).some(n => n > 1);
+  const supportCount = Object.keys(supportSlots).length;
+  const filledCount = (coreVisage ? 1 : 0) + supportCount;
 
   // Ink set counts — use the selectedInkType for each slot (normalised so fire/flames merge).
   // With Proof of Mastery — Hunting Master I, the Core slot card counts as 2 toward its ink set.
   const inkCounts: Record<string, number> = {};
-  const slots: { slot: VisageSlot; card: Visage | null }[] = [
-    { slot: 'core', card: coreVisage },
-    { slot: 2, card: visage2 },
-    { slot: 3, card: visage3 },
-    { slot: 4, card: visage4 },
-    { slot: 5, card: visage5 },
-  ];
-  slots.forEach(({ slot, card }) => {
-    if (!card) return;
-    const ink = normalizeInk(selectedInkTypes[String(slot)] || card.ink_types?.[0]);
-    if (ink) {
-      const weight = slot === 'core' && hasHuntingMaster ? 2 : 1;
-      inkCounts[ink] = (inkCounts[ink] || 0) + weight;
-    }
-  });
+  if (coreVisage) {
+    const ink = normalizeInk(selectedInkTypes.core || coreVisage.ink_types?.[0]);
+    if (ink) inkCounts[ink] = (inkCounts[ink] || 0) + (hasHuntingMaster ? 2 : 1);
+  }
+  for (const e of Object.values(supportSlots)) {
+    const ink = e ? normalizeInk(e.ink) : null;
+    if (ink) inkCounts[ink] = (inkCounts[ink] || 0) + 1;
+  }
   const activeInks = Object.entries(inkCounts).filter(([, count]) => count > 0);
 
   const coreInkCount = coreInk ? (inkCounts[normalizeInk(coreInk) || coreInk] || 0) : 0;
@@ -265,40 +248,43 @@ export function VisageSelector() {
   const coreHas4pc = coreInk ? resolveInkThresholds(coreInk, setBonusSkills).some((t) => t.pieces === 4) : false;
   const hasTwoSetsConflict = coreHas4pc && coreInkCount === 3 && secondaryInks.some(([, count]) => count >= 2);
 
-  // Auto-enrich any slotted cards missing monster_icon or monster_sketch when the visages query loads
+  // Auto-enrich the Core card if it is missing monster_icon or monster_sketch when the visages query loads
   useEffect(() => {
-    if (!visages || visages.length === 0) return;
-    const currentSlots: { slot: VisageSlot; card: Visage | null }[] = [
-      { slot: 'core', card: coreVisage },
-      { slot: 2, card: visage2 },
-      { slot: 3, card: visage3 },
-      { slot: 4, card: visage4 },
-      { slot: 5, card: visage5 },
-    ];
-    const patch: Partial<Record<string, Visage>> = {};
-    let shouldUpdate = false;
-
-    currentSlots.forEach(({ slot, card }) => {
-      if (card && (!card.monster_icon || !card.monster_sketch)) {
-        const full = visages.find(v => v.id === card.id);
-        if (full?.monster_icon || full?.monster_sketch) {
-          const key = slot === 'core' ? 'coreVisage' : `visage${slot}`;
-          patch[key] = {
-            ...card,
-            monster_icon: full.monster_icon ?? card.monster_icon,
-            monster_sketch: full.monster_sketch ?? card.monster_sketch,
-          };
-          shouldUpdate = true;
-        }
-      }
-    });
-
-    if (shouldUpdate) {
-      useBuildPlannerStore.setState(patch);
+    if (!visages || visages.length === 0 || !coreVisage) return;
+    if (coreVisage.monster_icon && coreVisage.monster_sketch) return;
+    const full = visages.find(v => v.id === coreVisage.id);
+    if (full?.monster_icon || full?.monster_sketch) {
+      useBuildPlannerStore.setState({
+        coreVisage: {
+          ...coreVisage,
+          monster_icon: full.monster_icon ?? coreVisage.monster_icon,
+          monster_sketch: full.monster_sketch ?? coreVisage.monster_sketch,
+        },
+      });
     }
-  }, [visages, coreVisage, visage2, visage3, visage4, visage5]);
+  }, [visages, coreVisage]);
 
   const renderCard = (slot: VisageSlot, label: string, selected: Visage | null, core: boolean) => {
+    if (!core) {
+      const support = supportOf(slot);
+      return (
+        <div key={slot} data-visage-slot={String(slot)} className="flex flex-col items-center relative w-full">
+          <label className="text-[9px] font-bold mb-1 uppercase tracking-wider text-mh-slate-500">{label}</label>
+          <SupportSlotEditor
+            slot={slot as SupportSlot}
+            ink={support?.ink ?? null}
+            points={support?.points ?? null}
+            inks={allInks}
+            pointsFor={pointsFor}
+            fits={(pts) => totalPoints - slotPointsOf(slot) + pts <= 12}
+            onChange={(ink, pts) => { setSupportSlot(slot as SupportSlot, ink, pts); setAutoFillNote(null); }}
+            onClear={() => setSupportSlot(slot as SupportSlot, null, null)}
+            onNoRoom={(ink) => setAutoFillNote(`No ${getInkConfig(ink).shortName} card fits: point limit (12) exceeded.`)}
+            menuAlign={slot === 5 || slot === 4 ? 'right' : 'center'}
+          />
+        </div>
+      );
+    }
     const card = (selected && visages ? visages.find(v => v.id === selected.id) : null) || selected;
     const slotKey = String(slot);
     const chosenInk = selectedInkTypes[slotKey];
@@ -334,7 +320,7 @@ export function VisageSelector() {
         </button>
 
         {/* Ink type indicator circle — shown below the portrait */}
-        {card && card.ink_types && card.ink_types.length > 0 && (
+        {core && card && card.ink_types && card.ink_types.length > 0 && (
           <div className="relative mt-1">
             <button
               onClick={(e) => {
@@ -398,7 +384,7 @@ export function VisageSelector() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-bold text-mh-slate-300">
-                      {core ? 'Select Core Visage' : 'Select Visage'}
+                      Select Core Visage
                     </span>
                     {filterInk && (
                       <div className="flex items-center gap-1 bg-mh-slate-800 px-1.5 py-0.5 rounded border border-mh-slate-700">
@@ -420,8 +406,8 @@ export function VisageSelector() {
                   <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-mh-slate-500" />
                   <input
                     type="text"
-                    autoFocus
-                    placeholder={core ? "Search monster or core effect" : "Search cards..."}
+                    autoFocus={core}
+                    placeholder="Search monster or core effect"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full bg-mh-slate-800 border border-mh-slate-700 rounded text-xs px-2 pl-6 pr-6 py-1.5 text-mh-slate-200 placeholder:text-mh-slate-500 focus:outline-none focus:border-rarity-5 transition-colors"
@@ -488,7 +474,7 @@ export function VisageSelector() {
                   return (
                     <div className="flex flex-col gap-1.5 overflow-y-auto pr-1 pb-1">
                       {filtered.map(v => {
-                        const isEquippedHere = card?.id === v.id;
+                        const isEquippedHere = core && card?.id === v.id;
                         const owned = isCardOwned(v);
                         const ink = v.ink_types[0];
                         const inkC = getInkConfig(ink);
@@ -585,7 +571,7 @@ export function VisageSelector() {
                 return (
                   <div className="grid grid-cols-4 gap-1.5 overflow-y-auto pr-1 pb-1">
                     {filtered.map(v => {
-                      const isEquippedHere = card?.id === v.id;
+                      const isEquippedHere = core && card?.id === v.id;
                       const owned = isCardOwned(v);
                       const ink = v.ink_types[0];
                       const inkC = getInkConfig(ink);
@@ -658,7 +644,7 @@ export function VisageSelector() {
         <h2 className="font-display text-base font-bold uppercase tracking-wide text-white mr-auto flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>Visage Cards</h2>
         <button
           type="button"
-          onClick={() => navigate('/gallery?from=planner')}
+          onClick={() => navigate('/gallery/sets?from=planner')}
           className="btn-mho-panel !px-3 !py-1 !text-[10px] !border-[var(--theme-accent)] !text-[var(--theme-accent)] !bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] hover:!text-white cursor-pointer"
           title="Browse your Visage Sets (or Community Sets) and load one into this build"
         >
@@ -720,9 +706,9 @@ export function VisageSelector() {
           <div className="w-px self-stretch bg-mh-slate-700/50" />
 
           <div className="flex gap-2">
-            {([[2, visage2], [3, visage3], [4, visage4], [5, visage5]] as const).map(([slot, card]) => (
+            {([2, 3, 4, 5] as const).map((slot) => (
               <div key={slot} className="w-16 shrink-0">
-                {renderCard(slot, `Slot ${slot}`, card, false)}
+                {renderCard(slot, `Slot ${slot}`, null, false)}
               </div>
             ))}
           </div>
@@ -734,8 +720,8 @@ export function VisageSelector() {
                 type="button"
                 onClick={() => autoFillInk(coreInk)}
                 title={useMine
-                  ? `Fill slots 2–5 with ${coreInkCfg.shortName} cards from your collection`
-                  : `Fill slots 2–5 with the highest point ${coreInkCfg.shortName} cards`}
+                  ? `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points you own)`
+                  : `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points that fit)`}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all cursor-pointer hover:brightness-125 ${coreInkCfg.bg} ${coreInkCfg.text} ${coreInkCfg.border}`}
               >
                 <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
@@ -752,11 +738,11 @@ export function VisageSelector() {
             </div>
           )}
         </div>
-      ) : equippedCards.length > 0 ? (
+      ) : filledCount > 0 ? (
         <div className="flex flex-col gap-2 p-2.5 rounded-lg border border-mh-slate-700/60 bg-mh-slate-800/40">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-mh-slate-400 font-medium">
-              Equipped Visage Cards ({equippedCards.length}/5)
+              Equipped Visage Cards ({filledCount}/5)
             </span>
             <button
               type="button"
@@ -767,48 +753,48 @@ export function VisageSelector() {
             </button>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {([
-              ['Core', coreVisage, true],
-              ['Slot 2', visage2, false],
-              ['Slot 3', visage3, false],
-              ['Slot 4', visage4, false],
-              ['Slot 5', visage5, false],
-            ] as const).map(([label, card, isCore], idx) => (
+            {coreVisage && (
               <button
-                key={idx}
                 type="button"
                 onClick={() => setShowCardSlots(true)}
-                className={`flex items-center gap-1.5 px-2 py-1.5 rounded bg-mh-slate-800/80 border text-xs shrink-0 cursor-pointer hover:border-mh-slate-500 transition-colors text-left ${
-                  isCore ? 'border-rarity-5/50' : 'border-mh-slate-700/60'
-                }`}
-                title={card ? `${label}: ${card.name} (${card.points} pts)` : `${label}: Empty`}
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded bg-mh-slate-800/80 border border-rarity-5/50 text-xs shrink-0 cursor-pointer hover:border-mh-slate-500 transition-colors text-left"
+                title={`Core: ${coreVisage.name} (${coreVisage.points} pts)`}
               >
-                {card?.monster_icon ? (
-                  <img
-                    src={card.monster_icon}
-                    alt={card.name}
-                    className="w-6 h-6 object-contain rounded"
-                  />
+                {coreVisage.monster_icon ? (
+                  <img src={coreVisage.monster_icon} alt={coreVisage.name} className="w-6 h-6 object-contain rounded" />
                 ) : (
-                  <div className="w-6 h-6 rounded bg-mh-slate-700/50 flex items-center justify-center text-[10px] text-mh-slate-500">
-                    —
-                  </div>
+                  <div className="w-6 h-6 rounded bg-mh-slate-700/50" />
                 )}
                 <div className="flex flex-col min-w-0">
-                  <span className={`text-[10px] font-bold leading-tight ${isCore ? 'text-rarity-5' : 'text-mh-slate-400'}`}>
-                    {label}
-                  </span>
-                  <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">
-                    {card?.name ?? <span className="text-mh-slate-500 font-normal">Empty</span>}
-                  </span>
+                  <span className="text-[10px] font-bold leading-tight text-rarity-5">Core</span>
+                  <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">{coreVisage.name}</span>
                 </div>
-                {card && (
-                  <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">
-                    {card.points}pt
-                  </span>
-                )}
+                <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{coreVisage.points}pt</span>
               </button>
-            ))}
+            )}
+            {([2, 3, 4, 5] as const).map((slot) => {
+              const e = supportSlots[String(slot) as '2'];
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setShowCardSlots(true)}
+                  className="flex items-center gap-1.5 px-2 py-1.5 rounded bg-mh-slate-800/80 border border-mh-slate-700/60 text-xs shrink-0 cursor-pointer hover:border-mh-slate-500 transition-colors text-left"
+                  title={e ? `Slot ${slot}: any ${e.points}-point ${getInkConfig(e.ink).name} card` : `Slot ${slot}: Empty`}
+                >
+                  <div className="w-6 h-6 rounded overflow-hidden">
+                    {e ? <SupportSlotTile ink={e.ink} points={e.points} size="sm" className="border-0 [&>span]:hidden" /> : <div className="w-full h-full bg-mh-slate-700/50" />}
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[10px] font-bold leading-tight text-mh-slate-400">Slot {slot}</span>
+                    <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">
+                      {e ? getInkConfig(e.ink).shortName : <span className="text-mh-slate-500 font-normal">Empty</span>}
+                    </span>
+                  </div>
+                  {e && <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{e.points}pt</span>}
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -824,22 +810,12 @@ export function VisageSelector() {
           or{' '}
           <button
             type="button"
-            onClick={() => navigate('/gallery?from=planner')}
+            onClick={() => navigate('/gallery/sets?from=planner')}
             className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
           >
             Load a Visage Set
           </button>
           .
-        </div>
-      )}
-
-      {/* Duplicate warning */}
-      {hasDuplicates && (
-        <div className="flex items-start gap-2 p-2 rounded-lg border border-amber-500/40 bg-amber-500/10">
-          <span className="text-amber-400 text-sm shrink-0 mt-0.5">⚠</span>
-          <p className="text-[11px] text-amber-300 leading-snug">
-            Set effects from Visage with the same name do not stack.
-          </p>
         </div>
       )}
 
@@ -925,16 +901,11 @@ export function VisageSelector() {
                   )}
                   {/* Plus button to add card for this ink */}
                   {(() => {
-                    const firstEmptySlot = [2, 3, 4, 5].find(s => !slots.find(x => x.slot === s)?.card);
+                    const firstEmptySlot = ([2, 3, 4, 5] as const).find(s => !supportSlots[String(s) as '2']);
                     if (!firstEmptySlot) return null;
                     return (
                       <button
-                        onClick={() => {
-                          setOpenSlot(firstEmptySlot as VisageSlot);
-                          setFilterInk(ink);
-                          setSearchQuery('');
-                          setInkPickSlot(null);
-                        }}
+                        onClick={() => addSupportInk(ink)}
                         title={`Add ${c.name} card`}
                         className="w-4 h-4 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-mh-slate-400 hover:text-white transition-colors"
                       >
@@ -948,8 +919,8 @@ export function VisageSelector() {
                       type="button"
                       onClick={() => autoFillInk(ink)}
                       title={useMine
-                        ? `Auto-fill slots 2–5 with ${c.shortName} cards from your collection`
-                        : `Auto-fill slots 2–5 with the highest point ${c.shortName} cards`}
+                        ? `Fill the empty slots 2–5 with ${c.shortName} (highest points you own)`
+                        : `Fill the empty slots 2–5 with ${c.shortName} (highest points that fit)`}
                       className="h-4 px-1.5 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-[9px] font-bold uppercase tracking-wide text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
                       auto

@@ -21,7 +21,7 @@ import { ALBUM_PAGE_ID, GALLERY_PAGES, type GalleryPage } from '../lib/galleryPa
 import { useAlbumRewardClaim } from '../hooks/useAlbumRewardClaim';
 import { useVisageSetsData } from '../hooks/useVisageSets';
 import VisageAlbumReward from '../components/visage/VisageAlbumReward';
-import { useUIStore } from '../store/uiStore';
+import { ensureUIStoreHydrated, useUIStore } from '../store/uiStore';
 import { useAuthStore } from '../store/authStore';
 import { DEFAULT_SECTION_THEMES } from '../config/themes';
 import { GALLERY_GUIDE_VIDEO_URL } from '../seo/pages';
@@ -367,6 +367,10 @@ export default function GalleryGuidePage() {
   const pinnedNav = useUIStore((s) => s.pinnedNav);
   const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
   const { claimedAt } = useAlbumRewardClaim();
+
+  useEffect(() => {
+    ensureUIStoreHydrated();
+  }, []);
   const claimedDate = claimedAt
     ? new Date(claimedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
@@ -470,7 +474,11 @@ export default function GalleryGuidePage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => togglePinnedNav(p.id)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    togglePinnedNav(p.id);
+                  }}
                   aria-pressed={pinned}
                   aria-label={pinned ? `Unpin ${p.label} from the main bar` : `Pin ${p.label} to the main bar`}
                   title={pinned ? 'Unpin from the main bar' : 'Pin to the main bar'}
@@ -581,14 +589,18 @@ export default function GalleryGuidePage() {
             <>On <B>Visage Sets</B> load a set the community has shared, or start your own in <B>Build Set</B>. Pick the adventurer it’s for.</>,
             <><B>Plan the set</B> with any cards to see the ink set bonuses and core effect you’re aiming for.</>,
             <>Switch to <B>Use My Cards</B>: auto-assign picks your best copy for each slot, or tap a copy to assign it yourself. You see where you are now and which bonuses are already active.</>,
+            <>Press <B>Make active</B> to make it that adventurer’s <B>active set</B>. A copy can only be in one active set, so each adventurer keeps their own cards; other sets stay as plans. The top of Visage Sets shows every adventurer’s active set and what it still needs.</>,
             <>For a missing card or a weak copy, set a <B>challenge</B>: the roll you want to hunt for next.</>,
             <>Share your finished set with the community and link it to your Build Planner build.</>,
           ]}
           shot={
-            <div className="grid gap-2 sm:grid-cols-2">
-              <GuideShot name="visage-sets" alt="Visage Sets shared by the community" to={sets.to} icon={sets.icon} fallback="/img/home/visage-sets.jpg" />
-              <GuideShot name="build-set" alt="Build Set using My Cards, with the cards assigned and the set bonuses" to={builder.to} icon={builder.icon} />
-            </div>
+            <GuideShot
+              name="visage-sets"
+              alt="Visage Sets showing each adventurer’s active set, ink bonuses, and point slots"
+              to={sets.to}
+              icon={sets.icon}
+              fallback="/img/home/visage-sets.jpg"
+            />
           }
         />
         <div className="flex flex-wrap gap-2">

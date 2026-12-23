@@ -87,8 +87,8 @@ export default function VisageBuildEffects({
                       onClick={() => onAutoFillInk(b.ink)}
                       title={
                         mineOnly
-                          ? `Auto-fill slots 2–5 with ${c.shortName} cards from your collection`
-                          : `Auto-fill slots 2–5 with the highest point ${c.shortName} cards`
+                          ? `Fill the empty slots 2–5 with ${c.shortName} (highest points you own)`
+                          : `Fill the empty slots 2–5 with ${c.shortName} (highest points that fit)`
                       }
                       className="h-4 px-1.5 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-[9px] font-bold uppercase tracking-wide text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
                     >

@@ -29,7 +29,6 @@ import {
   type DBVisage,
   DEFAULT_VISAGE_RARITY,
   getInkConfig,
-  normalizeVisageRow,
 } from '../../data/schemas/visage';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
 import { useAuthStore } from '../../store/authStore';
@@ -54,9 +53,13 @@ import VisageInkSummaryIcon from '../../components/visage-builder/VisageInkSumma
 import VisageAutoMatchPanel from '../../components/visage-builder/VisageAutoMatchPanel';
 import MyCardsCopyGrid from '../../components/visage-builder/MyCardsCopyGrid';
 import VisageIcon from '../../components/visage/VisageIcon';
-import { useMyVisageCards, type SavedVisageCardRow } from '../../hooks/useMyVisageCards';
+import { useMyVisageCards, useMyVisageBuilds, type SavedVisageCardRow } from '../../hooks/useMyVisageCards';
+import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
+import { activeAssignments, activeSetLabel } from '../../lib/visageActiveSets';
+import ActiveSetControl from '../../components/visage-builder/ActiveSetControl';
 import { FLOATING_BAR_CLASS, useStickyFriendlyRoot } from '../../features/armour-lab/ui';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
+import { loadVisageLoadoutIntoPlanner } from '../../lib/loadVisageSetIntoPlanner';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import {
   useVisageBuild,
@@ -84,6 +87,10 @@ import {
   getTotalPoints,
   countAssignedMyCards,
   normalizeInk,
+  isSlotFilled,
+  slotInk,
+  slotPoints,
+  loadoutToColumns,
   normalizeMatchedCardIds,
   slotLabel,
   stripVisageDescriptionMeta,
@@ -96,6 +103,7 @@ import {
 import { useVisageChallengeActions } from './useVisageChallengeActions';
 import { useChallengeProjects, useCreateProject, useAddChallengesToProject, projectErrorMessage } from '../../hooks/useChallengeProjects';
 import { cn } from '../../lib/utils';
+import SupportSlotTile from '../../components/visage-builder/SupportSlotTile';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 
@@ -207,6 +215,9 @@ export default function VisageSetBuilder() {
 
   const [selectedSetId, setSelectedSetId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  /** Match mode: the empty slot the hunter tapped in the Target Set bar (its ink is shown below) */
+  const [targetSlot, setTargetSlot] = useState<VisageBuildSlot | null>(null);
+  const cardsPickerRef = useRef<HTMLElement>(null);
   const [inspectedCard, setInspectedCard] = useState<DBVisage | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -255,8 +266,33 @@ export default function VisageSetBuilder() {
 
   const visagesById = useMemo(() => new Map(dbVisages.map((v) => [v.id, v])), [dbVisages]);
   const myCardsById = useMemo(() => new Map(myCards.map((c) => [c.id, c])), [myCards]);
+
+  // Active sets: each adventurer's active set; a My Cards copy can be in one active set only
+  const { data: myBuilds = [] } = useMyVisageBuilds();
+  const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
+  const adventurerName = useCallback((id: string) => adventurers.find((a) => a.id === id)?.name ?? null, [adventurers]);
+  const assignments = useMemo(() => activeAssignments(myBuilds), [myBuilds]);
+  const isActiveSet = Boolean(builder.buildId && myBuilds.find((b) => b.id === builder.buildId)?.is_active);
+  /** Copies in another active set → "Nia’s set" */
+  const elsewhere = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const [cardId, a] of assignments) if (a.buildId !== builder.buildId) m.set(cardId, activeSetLabel(a, adventurerName));
+    return m;
+  }, [assignments, builder.buildId, adventurerName]);
+  /** Auto-match for an active set only picks copies that aren't in another active set */
+  const myCardsForMatch = useMemo(() => (isActiveSet ? myCards.filter((c) => !elsewhere.has(c.id)) : myCards), [isActiveSet, myCards, elsewhere]);
+  /** "Move it from Nia’s set?" before an active set takes a copy from another active set */
+  const [movePrompt, setMovePrompt] = useState<{ label: string; name: string; proceed: () => void } | null>(null);
+  const confirmMove = (copyId: string, name: string, proceed: () => void) => {
+    const label = elsewhere.get(copyId);
+    if (isActiveSet && label) {
+      setMovePrompt({ label, name, proceed });
+      return;
+    }
+    proceed();
+  };
   const totalPoints = getTotalPoints(loadout);
-  const filled = Object.values(loadout).some((e) => e.visage);
+  const filled = Object.values(loadout).some(isSlotFilled);
   const isOwner = !builder.buildId || builder.authorId === user?.id;
   const isSavedBuild = Boolean(builder.buildId);
   const isCommunityView = Boolean(isSavedBuild && builder.isPublished);
@@ -321,6 +357,7 @@ export default function VisageSetBuilder() {
   useEffect(() => {
     const want = autoMatchOpen ? 'mine' : 'any';
     if (builder.sourceMode !== want) builder.setSourceMode(want);
+    if (!autoMatchOpen) setTargetSlot(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoMatchOpen]);
 
@@ -413,6 +450,13 @@ export default function VisageSetBuilder() {
   };
 
   const handleAssignMyCardToSlot = (slot: VisageBuildSlot, cardRowId: string) => {
+    const row = myCardsById.get(cardRowId);
+    confirmMove(cardRowId, row ? `${visagesById.get(row.visage_id)?.name ?? 'This card'} (Lv.${row.level})` : 'This card', () =>
+      assignMyCardToSlot(slot, cardRowId),
+    );
+  };
+
+  const assignMyCardToSlot = (slot: VisageBuildSlot, cardRowId: string) => {
     const nextMatched: VisageMatchedCardIds = { ...builder.matchedCardIds };
     // Avoid assigning the exact same physical My Cards copy to two slots at once
     for (const s of VISAGE_BUILD_SLOTS) {
@@ -438,7 +482,6 @@ export default function VisageSetBuilder() {
       setLoginModalOpen(true);
       return;
     }
-    const ink = normalizeInk(copy.ink_type) ?? copy.ink_type;
     const inSlot = VISAGE_BUILD_SLOTS.find((s) => builder.matchedCardIds[s] === copy.id);
     if (inSlot) {
       const next = { ...builder.matchedCardIds };
@@ -447,17 +490,30 @@ export default function VisageSetBuilder() {
       triggerFeedback(`Took ${card.name} (Lv.${copy.level}) out of ${slotLabel(inSlot)}.`);
       return;
     }
+    confirmMove(copy.id, `${card.name} (Lv.${copy.level})`, () => placeCopy(card, copy));
+  };
+
+  const placeCopy = (card: DBVisage, copy: SavedVisageCardRow) => {
+    const ink = normalizeInk(copy.ink_type) ?? copy.ink_type;
     const coreFits =
       loadout.core.visage?.id === card.id &&
       normalizeInk(loadout.core.ink ?? loadout.core.visage.ink_types?.[0]) === ink &&
       !builder.matchedCardIds.core;
     const supportFits = ([2, 3, 4, 5] as const).find((s) => {
       const bp = loadout[s];
-      if (!bp.visage || builder.matchedCardIds[s]) return false;
-      return normalizeInk(bp.ink ?? bp.visage.ink_types?.[0]) === ink && bp.visage.points === card.points;
+      if (!isSlotFilled(bp) || builder.matchedCardIds[s]) return false;
+      return slotInk(bp) === ink && slotPoints(bp) === card.points;
     });
-    const slot: VisageBuildSlot | undefined = coreFits ? 'core' : supportFits;
+    // The slot the hunter tapped in the Target Set bar comes first, if this copy fits it
+    const target = targetSlot && !builder.matchedCardIds[targetSlot] ? targetSlot : null;
+    const targetFits =
+      target &&
+      (target === 'core'
+        ? coreFits
+        : isSlotFilled(loadout[target]) && slotInk(loadout[target]) === ink && slotPoints(loadout[target]) === card.points);
+    const slot: VisageBuildSlot | undefined = targetFits && target ? target : coreFits ? 'core' : supportFits;
     if (slot) {
+      if (slot === targetSlot) setTargetSlot(null);
       builder.setMatchedCardIds({ ...builder.matchedCardIds, [slot]: copy.id });
       setStaleCardsBanner(null);
       setNotice(null);
@@ -481,6 +537,13 @@ export default function VisageSetBuilder() {
         return;
       }
 
+      // An active set and the only copy is in another active set: pick the slot, then "Move it?"
+      if (copies.length === 1 && isActiveSet && elsewhere.has(copies[0].id)) {
+        setAssignSlotModal({ card, ink: normInk, copies });
+        setNotice(null);
+        return;
+      }
+
       // If the user owns 1 copy and there is a direct unassigned matching slot, place it straight into that slot
       if (copies.length === 1) {
         const singleCopy = copies[0];
@@ -500,9 +563,8 @@ export default function VisageSetBuilder() {
 
           const matchingOpenSupport = ([2, 3, 4, 5] as const).find((s) => {
             const bp = loadout[s];
-            if (!bp.visage || builder.matchedCardIds[s]) return false;
-            const bpInk = normalizeInk(bp.ink ?? bp.visage.ink_types?.[0]);
-            return bpInk === normInk && bp.visage.points === card.points;
+            if (!isSlotFilled(bp) || builder.matchedCardIds[s]) return false;
+            return slotInk(bp) === normInk && slotPoints(bp) === card.points;
           });
           if (matchingOpenSupport) {
             builder.setMatchedCardIds({ ...builder.matchedCardIds, [matchingOpenSupport]: singleCopy.id });
@@ -577,16 +639,17 @@ export default function VisageSetBuilder() {
       author_id: builder.authorId ?? user.id,
       title: builder.title || 'Untitled Visage Set',
       description: builder.description || null,
-      core_visage_id: loadout.core.visage?.id ?? null,
-      visage_2_id: loadout[2].visage?.id ?? null,
-      visage_3_id: loadout[3].visage?.id ?? null,
-      visage_4_id: loadout[4].visage?.id ?? null,
-      visage_5_id: loadout[5].visage?.id ?? null,
-      core_ink_type: loadout.core.ink,
-      visage_2_ink_type: loadout[2].ink,
-      visage_3_ink_type: loadout[3].ink,
-      visage_4_ink_type: loadout[4].ink,
-      visage_5_ink_type: loadout[5].ink,
+      core_visage_id: null,
+      visage_2_id: null,
+      visage_3_id: null,
+      visage_4_id: null,
+      visage_5_id: null,
+      core_ink_type: null,
+      visage_2_ink_type: null,
+      visage_3_ink_type: null,
+      visage_4_ink_type: null,
+      visage_5_ink_type: null,
+      ...(loadoutToColumns(loadout) as Partial<VisageBuildRow>),
       total_points: totalPoints,
       upvotes: 0,
       downvotes: 0,
@@ -618,19 +681,8 @@ export default function VisageSetBuilder() {
     const planner = useBuildPlannerStore.getState();
     planner.setBuildId(null);
 
-    planner.setVisage('core', loadout.core.visage ? (normalizeVisageRow(loadout.core.visage as any) as any) : null);
-    planner.setVisage(2, loadout[2].visage ? (normalizeVisageRow(loadout[2].visage as any) as any) : null);
-    planner.setVisage(3, loadout[3].visage ? (normalizeVisageRow(loadout[3].visage as any) as any) : null);
-    planner.setVisage(4, loadout[4].visage ? (normalizeVisageRow(loadout[4].visage as any) as any) : null);
-    planner.setVisage(5, loadout[5].visage ? (normalizeVisageRow(loadout[5].visage as any) as any) : null);
-
-    const updatedInks: Record<string, string> = { ...useBuildPlannerStore.getState().selectedInkTypes };
-    if (loadout.core.ink) updatedInks['core'] = loadout.core.ink;
-    if (loadout[2].ink) updatedInks['2'] = loadout[2].ink;
-    if (loadout[3].ink) updatedInks['3'] = loadout[3].ink;
-    if (loadout[4].ink) updatedInks['4'] = loadout[4].ink;
-    if (loadout[5].ink) updatedInks['5'] = loadout[5].ink;
-    planner.setSelectedInkTypes(updatedInks);
+    // Only the Core card goes across; slots 2–5 go as ink + points
+    loadVisageLoadoutIntoPlanner(loadout);
     planner.setBuildExceptions(builder.buildExceptions);
 
     if (!planner.title && builder.title) {
@@ -641,6 +693,43 @@ export default function VisageSetBuilder() {
     }
 
     navigate('/armory/planner', { state: { sentVisages: true } });
+  };
+
+  /** Save the set as it is now (for making it active); its id, or null when it can't be saved yet */
+  const saveCurrentSet = async (): Promise<string | null> => {
+    if (!user) {
+      setLoginModalOpen(true);
+      return null;
+    }
+    const st = useVisageBuilderStore.getState();
+    if (!st.title.trim()) {
+      triggerFeedback('Enter a title for the set first');
+      titleInputRef.current?.focus();
+      return null;
+    }
+    if (!Object.values(st.loadout).some(isSlotFilled)) {
+      triggerFeedback('Equip at least one visage card first');
+      return null;
+    }
+    if (st.buildId && !st.dirty) return st.buildId;
+    const id = await saveBuild.mutateAsync({
+      id: st.buildId && isOwner && !isCommunityView ? st.buildId : null,
+      authorId: user.id,
+      title: st.title.trim(),
+      description: st.description.trim(),
+      isPublished: false,
+      targetAdventurerId: st.targetAdventurerId,
+      targetElement: st.targetElement,
+      targetWeights: st.targetWeights,
+      matchedCardIds: st.matchedCardIds,
+      loadout: st.loadout,
+      buildExceptions: st.buildExceptions,
+    });
+    builder.markSaved(id, user.id);
+    const next = new URLSearchParams(searchParams);
+    next.set('build', id);
+    setSearchParams(next, { replace: true });
+    return id;
   };
 
   const executeSave = async (asNew: boolean) => {
@@ -713,8 +802,9 @@ export default function VisageSetBuilder() {
 
       // Only offer to track missing cards when using My Cards mode (never prompt when browsing "Any")
       if (sourceMode === 'mine') {
-        const missing = getBuildability(loadout, collectionMap).missing.filter(
-          (m) => !getVisageChallenge(challenges, m.visage.id, m.ink),
+        // Only the Core is a specific card; slots 2–5 have the ink + points roll challenge in Match My Cards
+        const missing = getBuildability(loadout, collectionMap, visagesById).missing.filter(
+          (m) => m.visage && !getVisageChallenge(challenges, m.visage.id, m.ink),
         );
         if (missing.length > 0) {
           setMissingError(null);
@@ -920,6 +1010,7 @@ export default function VisageSetBuilder() {
     try {
       const added: HunterChallenge[] = [];
       for (const m of missingPrompt) {
+        if (!m.visage) continue;
         const c = await visageChallengeActions.onAdd({ card: m.visage, ink: m.ink, currentRarity: collectionMap[`${m.visage.id}:${m.ink}`]?.rarity });
         if (c) added.push(c);
       }
@@ -992,7 +1083,7 @@ export default function VisageSetBuilder() {
     (candidates: typeof filteredSets, currentLoadout: VisageLoadout): string | null => {
       const preferredInks: string[] = [];
       for (const slot of VISAGE_BUILD_SLOTS) {
-        const ink = normalizeInk(currentLoadout[slot].ink ?? currentLoadout[slot].visage?.ink_types?.[0]);
+        const ink = slotInk(currentLoadout[slot]);
         if (ink && !preferredInks.includes(ink)) preferredInks.push(ink);
       }
       for (const ink of preferredInks) {
@@ -1038,6 +1129,28 @@ export default function VisageSetBuilder() {
     loadout,
     pickBestOwnedSetId,
   ]);
+
+  /**
+   * Match mode: tapping an empty slot in the Target Set bar shows that slot's ink in the
+   * cards below (its point cost first) and scrolls to them. The next fitting copy tapped goes in that slot.
+   */
+  const focusTargetSlot = (slot: VisageBuildSlot) => {
+    const entry = loadout[slot];
+    const ink = normalizeInk(slotInk(entry));
+    if (!ink) return;
+    const cfg = getInkConfig(ink);
+    const pts = slotPoints(entry);
+    const what = slot === 'core' && entry.visage ? `${entry.visage.name.replace(/^Visage:\s*/, '')} (${cfg.shortName})` : `${pts}-pt ${cfg.shortName} card`;
+    if (myCopyCount(ink) === 0) {
+      triggerFeedback(`No ${cfg.shortName} cards in My Cards yet for ${slotLabel(slot)}.`);
+      return;
+    }
+    setTargetSlot(slot);
+    setSearchQuery('');
+    setSelectedSetId(ink);
+    triggerFeedback(`Pick a ${what} for ${slotLabel(slot)}`);
+    requestAnimationFrame(() => cardsPickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   /** "Plan the set" (any) ↔ "Use My Cards" (mine, with the Match My Cards panel) */
   const handleSourceModeChange = (mode: 'mine' | 'any') => {
@@ -1380,6 +1493,28 @@ export default function VisageSetBuilder() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 ml-auto">
+              {/* This adventurer's active set (always in view; off for a Community set, with the reason on hover) */}
+              {user && (
+                <ActiveSetControl
+                  buildId={builder.buildId}
+                  canBeActive={!isCommunityView && isOwner}
+                  adventurerId={builder.targetAdventurerId}
+                  adventurerName={adventurerName}
+                  matchedCardIds={builder.matchedCardIds as Record<string, string>}
+                  myBuilds={myBuilds}
+                  assignments={assignments}
+                  myCardsById={myCardsById}
+                  cardName={(id) => visagesById.get(id)?.name.replace(/^Visage:\s*/, '') ?? 'Card'}
+                  saveSet={saveCurrentSet}
+                  dropSlots={(slots) => {
+                    const next = { ...useVisageBuilderStore.getState().matchedCardIds } as Record<string, string>;
+                    for (const sl of slots) delete next[sl];
+                    builder.setMatchedCardIds(next as VisageMatchedCardIds);
+                  }}
+                  openSet={(id) => navigate(`/gallery/set?build=${id}`)}
+                  onDone={triggerFeedback}
+                />
+              )}
               {/* Points meter */}
               <span
                 className={cn(
@@ -1432,6 +1567,7 @@ export default function VisageSetBuilder() {
               targetElement={builder.targetElement}
               onChange={(w) => builder.setMeta({ targetWeights: w })}
             />
+
             <button
               type="button"
               onClick={() => handleSourceModeChange(autoMatchOpen ? 'any' : 'mine')}
@@ -1467,6 +1603,24 @@ export default function VisageSetBuilder() {
                 </span>
               )}
             </button>
+            {assignedMyCardsCount > 0 && !isCommunityView && (
+              <button
+                type="button"
+                onClick={() => {
+                  builder.setMatchedCardIds({});
+                  triggerFeedback(
+                    isActiveSet
+                      ? 'Took all your My Cards out of this set. Save to free them for another active set.'
+                      : 'Took all your My Cards out of this set. Save to keep it.',
+                  );
+                }}
+                title="Take every My Cards copy out of this set (the planned cards stay)"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+                data-unassign-all=""
+              >
+                <X size={12} /> Unassign all cards
+              </button>
+            )}
             <div className="flex-1 min-w-[180px]">
               <input
                 type="text"
@@ -1490,19 +1644,35 @@ export default function VisageSetBuilder() {
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               {VISAGE_BUILD_SLOTS.map((slot) => {
-                const { visage, ink } = loadout[slot];
+                const entry = loadout[slot];
+                const { visage } = entry;
+                const ink = slotInk(entry);
+                const pts = slotPoints(entry);
                 const isCore = slot === 'core';
                 const cfg = getInkConfig(ink);
                 const isLinked = Boolean(builder.matchedCardIds[slot]);
+                // Slots 2–5 aim for any card of this ink and points
+                const aim = !isCore && !visage && isSlotFilled(entry) && ink ? { ink, pts } : null;
+                // A planned slot with no My Cards copy yet: tap it to see its ink in the cards below
+                const canFocus = !isLinked && isSlotFilled(entry) && Boolean(ink);
+                const isTarget = targetSlot === slot && canFocus;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={slot}
+                    data-target-slot={String(slot)}
+                    disabled={!canFocus}
+                    onClick={() => focusTargetSlot(slot)}
                     title={
-                      visage
+                      (visage
                         ? `${slotLabel(slot)}: ${visage.name} (${visage.points} pts · ${cfg.shortName})${isLinked ? ' · Linked from My Cards' : ''}`
-                        : `${slotLabel(slot)}: Empty`
+                        : aim
+                          ? `${slotLabel(slot)}: any ${aim.pts}-point ${cfg.name} card${isLinked ? ' · Linked from My Cards' : ''}`
+                          : `${slotLabel(slot)}: Empty`) + (canFocus ? ' · Tap to find one in My Cards' : '')
                     }
                     className={cn(
+                      canFocus ? 'cursor-pointer hover:brightness-125 border-dashed' : 'cursor-default',
+                      isTarget && 'ring-2 ring-mh-gold-400 ring-offset-1 ring-offset-mh-slate-950',
                       'relative w-9 h-11 sm:w-10 sm:h-12 rounded-lg border-2 bg-mh-slate-900 flex items-center justify-center overflow-hidden shrink-0 transition-all',
                       isCore
                         ? 'border-rarity-5 shadow-[0_0_10px_rgba(255,215,0,0.22)]'
@@ -1534,10 +1704,20 @@ export default function VisageSetBuilder() {
                           />
                         )}
                       </>
+                    ) : aim ? (
+                      <>
+                        <SupportSlotTile ink={aim.ink} points={aim.pts} size="sm" className="border-0" />
+                        {isLinked && (
+                          <span
+                            className="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-tr bg-emerald-400 border-t border-r border-black/70"
+                            aria-label="Linked from My Cards"
+                          />
+                        )}
+                      </>
                     ) : (
                       <span className="text-[10px] text-mh-slate-600 font-bold">{isCore ? '★' : '—'}</span>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -1671,7 +1851,7 @@ export default function VisageSetBuilder() {
             loadout={loadout}
             sets={sets}
             visages={dbVisages}
-            myCards={myCards}
+            myCards={myCardsForMatch}
             isSignedIn={Boolean(user)}
             hasHuntingMaster={hasHuntingMaster}
             targetElement={builder.targetElement}
@@ -1682,6 +1862,7 @@ export default function VisageSetBuilder() {
               setStaleCardsBanner(null);
               triggerFeedback('Matched best cards from My Cards to your set!');
             }}
+            onFocusSlot={focusTargetSlot}
             onUnlinkSlot={(slot) => {
               const next = { ...builder.matchedCardIds };
               delete next[slot];
@@ -1702,7 +1883,7 @@ export default function VisageSetBuilder() {
           />
 
           {/* Compact Ink Selector & Search Panel (with My Cards / Any + Show/Hide details) */}
-          <section className="mho-panel p-2.5 sm:p-3 space-y-2 shadow-md">
+          <section ref={cardsPickerRef} className="mho-panel p-2.5 sm:p-3 space-y-2 shadow-md scroll-mt-24">
             {/* Search + My Cards/Any Mode + Show/Hide Details Toggle */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[160px]">
@@ -1954,6 +2135,17 @@ export default function VisageSetBuilder() {
                 matchesSearch={cardMatchesSearch}
                 onCopyClick={handleCopyClick}
                 onInspect={(card) => setInspectedCard(card)}
+                elsewhere={elsewhere}
+                focus={
+                  targetSlot && !builder.matchedCardIds[targetSlot] && normalizeInk(slotInk(loadout[targetSlot])) === activeSet.id
+                    ? {
+                        slotLabel: slotLabel(targetSlot),
+                        points: slotPoints(loadout[targetSlot]),
+                        cardId: targetSlot === 'core' ? loadout.core.visage?.id ?? null : null,
+                      }
+                    : null
+                }
+                onClearFocus={() => setTargetSlot(null)}
               />
             ) : sourceMode !== 'mine' && displayedColumns.length > 0 ? (
               showCardDetails ? (
@@ -2448,6 +2640,36 @@ export default function VisageSetBuilder() {
       />
 
       {/* ── Assign My Cards Card to Slot Modal (Match Mode) ── */}
+      {/* An active set taking a copy from another active set */}
+      {movePrompt && (
+        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Move this card?" data-move-card-dialog="">
+          <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMovePrompt(null)} />
+          <div className="mho-panel relative w-full max-w-sm space-y-3 rounded-2xl border border-sky-400/40 p-4 text-white">
+            <h2 className="font-display text-sm font-bold text-sky-200">Move it from {movePrompt.label}?</h2>
+            <p className="text-xs leading-relaxed text-mh-slate-300">
+              <strong className="text-white">{movePrompt.name}</strong> is in {movePrompt.label}, an active set. A card can only be in one active
+              set, so when you save this set it leaves {movePrompt.label} (that slot is left open).
+            </p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setMovePrompt(null)} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const go = movePrompt.proceed;
+                  setMovePrompt(null);
+                  go();
+                }}
+                className="btn-mho-gold flex-1 !py-2 !text-xs font-bold"
+                data-move-card-confirm=""
+              >
+                Move it here
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <AssignMyCardSlotModal
         open={Boolean(assignSlotModal)}
         card={assignSlotModal?.card ?? null}

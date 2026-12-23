@@ -6,6 +6,8 @@
 // remove the old one. "Remove unlocked" clears an ink before scanning it again.
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
+import { usePersistedState } from '../../hooks/usePersistedState';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, Film, Layers, Loader2, LogIn, ScanLine, Search, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
@@ -31,6 +33,8 @@ import {
   MY_CARDS_LIMIT,
   type SavedVisageCardRow,
 } from '../../hooks/useMyVisageCards';
+import { activeAssignments, activeSetLabel } from '../../lib/visageActiveSets';
+import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { analyseCompareCard, normInk, shortEffect, slotValueText, type CardAnalysis } from '../../lib/visageCompare';
 import { WEIGHT_PRESETS } from '../../lib/visageWeights';
 import type { RollRarity } from '../../lib/visageCalc';
@@ -49,15 +53,29 @@ export default function MyVisageCardsPage() {
   const { calc, resketchDataset } = useVisageCalculatorEngine();
   const { data: cards = [], isLoading: loadingCards, error } = useMyVisageCards();
   const { data: builds = [] } = useMyVisageBuilds();
+  const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
+  /** Copy → the adventurer's active set it's in, and how many plan sets use it */
+  const setsOfCard = useMemo(() => {
+    const active = activeAssignments(builds);
+    const name = (id: string) => adventurers.find((a) => a.id === id)?.name ?? null;
+    const m = new Map<string, { active: { label: string; buildId: string } | null; plans: number }>();
+    for (const c of cards) {
+      const a = active.get(c.id);
+      const plans = builds.filter((b) => !b.is_active && Object.values(b.matched_card_ids ?? {}).includes(c.id)).length;
+      if (a || plans) m.set(c.id, { active: a ? { label: activeSetLabel(a, name), buildId: a.buildId } : null, plans });
+    }
+    return m;
+  }, [builds, adventurers, cards]);
   const deleteCards = useDeleteVisageCards();
 
   const compareEntries = useCompareStore((s) => s.entries);
   const addToCompare = useCompareStore((s) => s.add);
   const removeFromCompare = useCompareStore((s) => s.remove);
 
-  const [ink, setInk] = useState<string>('all');
+  // The ink tab and "Locked only" are remembered on this device, so the page opens where you left it
+  const [savedInk, setInk] = usePersistedState<string>('fg.myCards.ink', 'all');
   const [query, setQuery] = useState('');
-  const [lockedOnly, setLockedOnly] = useState(false);
+  const [lockedOnly, setLockedOnly] = usePersistedState<boolean>('fg.myCards.lockedOnly', false);
   const [confirmClearInk, setConfirmClearInk] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
@@ -79,6 +97,8 @@ export default function MyVisageCardsPage() {
     for (const c of cards) counts.set(normInk(c.ink_type), (counts.get(normInk(c.ink_type)) ?? 0) + 1);
     return [...counts.entries()].sort((a, b) => getInkConfig(a[0]).shortName.localeCompare(getInkConfig(b[0]).shortName));
   }, [cards]);
+  // A remembered ink you no longer have cards of shows all inks instead
+  const ink = savedInk !== 'all' && !loadingCards && !inks.some(([k]) => k === savedInk) ? 'all' : savedInk;
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -134,6 +154,10 @@ export default function MyVisageCardsPage() {
 
   const inkCards = ink === 'all' ? [] : cards.filter((c) => normInk(c.ink_type) === ink);
   const unlockedInInk = inkCards.filter((c) => !c.is_locked);
+  /** "Remove unlocked": every unlocked card, or the picked ink's. Cards in an active set stay
+   *  too: they're assigned to that adventurer in the game, so Quick Add doesn't take them. */
+  const unlockedTargets = (ink === 'all' ? cards.filter((c) => !c.is_locked) : unlockedInInk).filter((c) => !setsOfCard.get(c.id)?.active);
+  const keptInActiveSets = (ink === 'all' ? cards : inkCards).filter((c) => !c.is_locked && setsOfCard.get(c.id)?.active).length;
 
   const loading = loadingVisages || (Boolean(user) && loadingCards) || authLoading;
   const missingTable = isMissingTable(error);
@@ -178,6 +202,7 @@ export default function MyVisageCardsPage() {
             </button>
             <Link
               to="/gallery/compare"
+              state={{ focus: { mode: 'ink' } }}
               className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-mh-slate-200 hover:text-white"
             >
               Compare{compareEntries.length > 0 ? ` (${compareEntries.length})` : ''} <ArrowRight size={13} />
@@ -209,7 +234,7 @@ export default function MyVisageCardsPage() {
             <button type="button" onClick={() => setLoginOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
               <LogIn size={13} /> Sign in
             </button>
-            <Link to="/gallery/compare" className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
+            <Link to="/gallery/compare" state={{ focus: { mode: 'ink' } }} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
               Compare cards <ArrowRight size={13} />
             </Link>
           </div>
@@ -310,44 +335,27 @@ export default function MyVisageCardsPage() {
                 {shown.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => sendToCompare(shown, {})}
+                    onClick={() => sendToCompare(shown, { mode: 'ink' })}
                     className="btn-mho-panel flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
                   >
                     <Layers size={12} /> Compare all shown ({shown.length})
                   </button>
                 )}
-                {ink !== 'all' && unlockedInInk.length > 0 &&
-                  (confirmClearInk ? (
-                    <span className="flex items-center gap-2 text-[11px]">
-                      <span className="text-mh-slate-300">
-                        Remove {unlockedInInk.length} unlocked {getInkConfig(ink).shortName} card{unlockedInInk.length === 1 ? '' : 's'}? This can’t be undone.
-                      </span>
-                      <button
-                        type="button"
-                        disabled={deleteCards.isPending}
-                        onClick={async () => {
-                          await deleteCards.mutateAsync(unlockedInInk.map((c) => c.id));
-                          setConfirmClearInk(false);
-                          setNotice(`Removed ${unlockedInInk.length} card${unlockedInInk.length === 1 ? '' : 's'}. Locked cards were kept.`);
-                        }}
-                        className="rounded-lg border border-red-500/40 bg-red-500/15 px-2.5 py-1 font-bold text-red-200"
-                      >
-                        Remove
-                      </button>
-                      <button type="button" onClick={() => setConfirmClearInk(false)} className="font-semibold text-mh-slate-400 hover:text-white">
-                        Cancel
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmClearInk(true)}
-                      title="Clear this ink before scanning it again; locked cards are kept"
-                      className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
-                    >
-                      <Trash2 size={12} /> Remove unlocked ({unlockedInInk.length})
-                    </button>
-                  ))}
+                {unlockedTargets.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearInk(true)}
+                    title={
+                      ink === 'all'
+                        ? 'Remove every card that isn’t locked (e.g. after Quick Add in the Visage Meld); locked cards are kept'
+                        : 'Clear this ink before reading it in again; locked cards are kept'
+                    }
+                    className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+                    data-my-cards-remove-unlocked=""
+                  >
+                    <Trash2 size={12} /> {ink === 'all' ? 'Remove all unlocked' : 'Remove unlocked'} ({unlockedTargets.length})
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -356,7 +364,7 @@ export default function MyVisageCardsPage() {
             <p className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200" data-my-cards-notice="">
               <Check size={14} className="shrink-0" />
               <span className="flex-1">{notice}</span>
-              <button type="button" onClick={() => navigate('/gallery/compare')} className="font-bold underline">
+              <button type="button" onClick={() => navigate('/gallery/compare', { state: { focus: { mode: 'ink' } } })} className="font-bold underline">
                 Open Compare
               </button>
               <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="opacity-60 hover:opacity-100">
@@ -396,7 +404,7 @@ export default function MyVisageCardsPage() {
                         card={c}
                         visage={visageOf(c)}
                         analysis={analyses.get(c.id) ?? null}
-                        builds={builds}
+                        sets={setsOfCard.get(c.id) ?? null}
                         inCompare={Boolean(inCompare(c.id))}
                         onToggleCompare={() => toggleCompare(c)}
                         onOpen={() => navigate('/gallery/check', { state: { loadCard: rowToStats(c), savedId: c.id } })}
@@ -414,12 +422,28 @@ export default function MyVisageCardsPage() {
         open={scanOpen}
         onClose={() => setScanOpen(false)}
         visages={visages}
-        onOpenCompare={() => navigate('/gallery/compare')}
+        onOpenCompare={(focus) => navigate('/gallery/compare', { state: { focus: focus ?? { mode: 'ink' } } })}
         onOpenVideo={() => setVideoOpen(true)}
       />
       <VisageVideoImport open={videoOpen} onClose={() => setVideoOpen(false)} visages={visages} />
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
       {inkGuard.dialog}
+      {confirmClearInk && unlockedTargets.length > 0 && (
+        <RemoveUnlockedDialog
+          cards={unlockedTargets}
+          inkName={ink === 'all' ? null : getInkConfig(ink).name}
+          inSets={unlockedTargets.filter((c) => (setsOfCard.get(c.id)?.plans ?? 0) > 0).length}
+          keptInActiveSets={keptInActiveSets}
+          busy={deleteCards.isPending}
+          onCancel={() => setConfirmClearInk(false)}
+          onConfirm={async () => {
+            const n = unlockedTargets.length;
+            await deleteCards.mutateAsync(unlockedTargets.map((c) => c.id));
+            setConfirmClearInk(false);
+            setNotice(`Removed ${n} unlocked card${n === 1 ? '' : 's'}. Locked cards were kept.`);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -428,7 +452,7 @@ function SavedCardTile({
   card,
   visage,
   analysis,
-  builds,
+  sets,
   inCompare,
   onToggleCompare,
   onOpen,
@@ -436,7 +460,8 @@ function SavedCardTile({
   card: SavedVisageCardRow;
   visage: DBVisage | null;
   analysis: CardAnalysis | null;
-  builds: Array<{ id: string; title: string }>;
+  /** The adventurer's active set this copy is in, and how many plan sets use it */
+  sets: { active: { label: string; buildId: string } | null; plans: number } | null;
   inCompare: boolean;
   onToggleCompare: () => void;
   onOpen: () => void;
@@ -448,7 +473,6 @@ function SavedCardTile({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const st = rowToStats(card);
   const rar: VisageRarity = 'superior';
-  const build = builds.find((b) => b.id === card.build_id) ?? null;
 
   const saveNotes = () => {
     const next = notes.trim().slice(0, 500) || null;
@@ -516,27 +540,25 @@ function SavedCardTile({
 
       {/* Set and notes */}
       <div className="space-y-1.5 border-t border-white/5 pt-2">
-        <label className="flex items-center gap-1.5 text-[10px] font-semibold text-mh-slate-400">
+        <p className="flex items-center gap-1.5 text-[10px] font-semibold text-mh-slate-400" data-card-active-set={sets?.active?.label ?? ''}>
           <Layers size={11} className="shrink-0" />
-          <select
-            value={card.build_id ?? ''}
-            onChange={(e) => update.mutate({ id: card.id, patch: { build_id: e.target.value || null } })}
-            aria-label="Visage set this card is in"
-            className="min-w-0 flex-1 rounded-md border border-white/10 bg-mh-slate-900 px-1.5 py-0.5 text-[11px] text-white"
-          >
-            <option value="">Not in a set</option>
-            {builds.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.title}
-              </option>
-            ))}
-          </select>
-          {build && (
-            <Link to={`/gallery/set/${build.id}`} title="Open this set" className="text-sky-400 hover:text-sky-300">
-              <ExternalLink size={11} />
+          {sets?.active ? (
+            <Link
+              to={`/gallery/set?build=${sets.active.buildId}`}
+              title="This copy is in this adventurer's active set: open it"
+              className="inline-flex min-w-0 items-center gap-1 truncate rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-px text-emerald-200 hover:bg-emerald-500/20"
+            >
+              In {sets.active.label} <ExternalLink size={10} className="shrink-0" />
             </Link>
+          ) : (
+            <span>Not in an active set</span>
           )}
-        </label>
+          {sets && sets.plans > 0 && (
+            <span className="shrink-0 text-mh-slate-500" title="Plan sets (not active) that use this copy">
+              · in {sets.plans} plan{sets.plans === 1 ? '' : 's'}
+            </span>
+          )}
+        </p>
         {editingNotes ? (
           <div className="space-y-1">
             <textarea
@@ -620,5 +642,90 @@ function SavedCardTile({
         )}
       </div>
     </li>
+  );
+}
+
+/** "Remove unlocked": a warning with what goes, then remove */
+function RemoveUnlockedDialog({
+  cards,
+  inkName,
+  inSets,
+  keptInActiveSets,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  cards: SavedVisageCardRow[];
+  /** The picked ink (null: every ink) */
+  inkName: string | null;
+  /** How many of them are used in the hunter's plan sets */
+  inSets: number;
+  /** Unlocked cards kept because they're in an adventurer's active set */
+  keptInActiveSets: number;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const byInk = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const c of cards) m.set(normInk(c.ink_type), (m.get(normInk(c.ink_type)) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [cards]);
+  const n = cards.length;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[140] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="remove-unlocked-title" data-remove-unlocked-dialog="">
+      <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={busy ? undefined : onCancel} />
+      <div className="mho-panel relative w-full max-w-md space-y-3 rounded-2xl border border-red-500/40 p-4 text-white">
+        <h2 id="remove-unlocked-title" className="flex items-center gap-2 font-display text-sm font-bold text-red-200">
+          <AlertTriangle size={16} className="text-red-400" /> Remove {n} unlocked card{n === 1 ? '' : 's'}{inkName ? ` of ${inkName}` : ''}?
+        </h2>
+        <p className="text-xs leading-relaxed text-mh-slate-300">
+          Every card in My Cards that isn’t locked{inkName ? ` in ${inkName}` : ''} is removed. <strong className="text-white">Locked cards are kept</strong>, and so
+          are cards in an adventurer’s active set{keptInActiveSets > 0 ? ` (${keptInActiveSets} here)` : ''}: they’re assigned in the game, so Quick Add skips them.{' '}
+          Use this after you’ve melded them in the game (Visage Meld → Quick Add), then read your inks in again.
+        </p>
+        {!inkName && byInk.length > 1 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {byInk.map(([k, count]) => {
+              const cfg = getInkConfig(k);
+              return (
+                <li key={k} className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-bold', cfg.bg, cfg.border, cfg.text)}>
+                  <InkIconComponent iconName={cfg.iconName} size={10} />
+                  {cfg.shortName} ×{count}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {inSets > 0 && (
+          <p className="flex items-start gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200" data-remove-unlocked-in-sets={inSets}>
+            <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+            {inSets} of them {inSets === 1 ? 'is' : 'are'} used in your plan sets: {inSets === 1 ? 'that slot' : 'those slots'} will show as missing.
+          </p>
+        )}
+        <p className="text-[11px] font-semibold text-red-300">This can’t be undone.</p>
+        {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
+        <div className="flex gap-2">
+          <button type="button" onClick={onCancel} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setError(null);
+              onConfirm().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Couldn’t remove the cards. Please try again.'));
+            }}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/25 py-2 text-xs font-bold text-red-100 hover:bg-red-500/40 disabled:opacity-50"
+            data-remove-unlocked-confirm=""
+          >
+            {busy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Remove {n} card{n === 1 ? '' : 's'}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

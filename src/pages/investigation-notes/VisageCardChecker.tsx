@@ -1574,38 +1574,6 @@ export default function VisageCardChecker() {
           <div className="col-span-full row-start-2 flex flex-wrap sm:flex-nowrap items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
             {headerTools(false)}
 
-            {/* Export image + Clear: stacked; icons side by side on phones */}
-            <div className="flex flex-row gap-1 sm:flex-col">
-            {/* Export Image Button */}
-            <button
-              type="button"
-              onClick={() => setShowExportModal(true)}
-              disabled={!hasExportableStats}
-              title={
-                hasExportableStats
-                  ? 'Make an image of this card to show off'
-                  : 'Add base or resketch stats to export an image'
-              }
-              aria-label="Export image"
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2.5 py-1 text-[11px] font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ImageDown size={14} className="sm:h-3 sm:w-3" />
-              <span className="hidden sm:inline">Export image</span>
-            </button>
-
-            {/* Clear Button */}
-            <button
-              type="button"
-              onClick={handleClearAll}
-              title="Clear all inputs and reset to default"
-              aria-label="Clear"
-              className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors"
-            >
-              <RotateCcw size={14} className="sm:h-3 sm:w-3" />
-              <span className="hidden sm:inline">Clear</span>
-            </button>
-            </div>
-
             {/* Card Roll Rating */}
             <div
               className={cn(
@@ -1676,6 +1644,37 @@ export default function VisageCardChecker() {
               </button>
             </div>
 
+            {/* Export image + Clear, at the far right: stacked; icons side by side on phones */}
+            <div className="flex flex-row gap-1 sm:flex-col">
+            {/* Export Image Button */}
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              disabled={!hasExportableStats}
+              title={
+                hasExportableStats
+                  ? 'Make an image of this card to show off'
+                  : 'Add base or resketch stats to export an image'
+              }
+              aria-label="Export image"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2.5 py-1 text-[11px] font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ImageDown size={14} className="sm:h-3 sm:w-3" />
+              <span className="hidden sm:inline">Export image</span>
+            </button>
+
+            {/* Clear Button */}
+            <button
+              type="button"
+              onClick={handleClearAll}
+              title="Clear all inputs and reset to default"
+              aria-label="Clear"
+              className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors"
+            >
+              <RotateCcw size={14} className="sm:h-3 sm:w-3" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+            </div>
           </div>
         )}
 
@@ -3288,7 +3287,7 @@ export default function VisageCardChecker() {
         visages={dbVisages}
         onApply={applyScan}
         analyse={analyseScan}
-        onOpenCompare={() => navigate('/gallery/compare')}
+        onOpenCompare={(focus) => navigate('/gallery/compare', focus ? { state: { focus } } : undefined)}
         onOpenVideo={() => setShowVideoImport(true)}
       />
       <VisageVideoImport open={showVideoImport} onClose={() => setShowVideoImport(false)} visages={dbVisages} />

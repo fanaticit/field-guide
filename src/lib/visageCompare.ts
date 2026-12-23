@@ -206,6 +206,34 @@ export function compareRank(x: number[], y: number[]): number {
 
 export type CompareMode = 'card' | 'ink';
 
+/**
+ * How to open the Compare page (router state `{ focus }`): a mode and group, or `scan`
+ * (the cards just scanned, shown together with their suggested action), plus a note.
+ */
+export interface CompareFocus {
+  mode?: CompareMode;
+  key?: string;
+  scan?: string[];
+  notice?: string;
+}
+
+/**
+ * Where to open Compare for a set of cards just added: copies of one card → Same card;
+ * one ink and cost → Same ink & cost; anything else (e.g. a quick scan of mixed cards to
+ * check their base effects) → just those cards, each with its suggested action.
+ */
+export function focusForCards(entries: CompareEntry[], visages: DBVisage[]): CompareFocus {
+  const cards = entries.filter((e) => e.stats);
+  if (cards.length < 2) return {};
+  const v0 = visages.find((v) => v.id === cards[0].stats!.visageId);
+  const ink0 = normInk(cards[0].stats!.ink);
+  const sameInk = cards.every((e) => normInk(e.stats!.ink) === ink0);
+  if (sameInk && v0 && cards.every((e) => e.stats!.visageId === v0.id)) return { mode: 'card', key: `card:${v0.id}:${ink0}` };
+  const points = (e: CompareEntry) => visages.find((v) => v.id === e.stats!.visageId)?.points;
+  if (sameInk && v0 && cards.every((e) => points(e) === v0.points)) return { mode: 'ink', key: `ink:${ink0}:${v0.points}` };
+  return { scan: cards.map((e) => e.id) };
+}
+
 export interface CompareGroup {
   key: string;
   mode: CompareMode;
