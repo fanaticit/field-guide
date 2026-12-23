@@ -11,7 +11,7 @@
   "age": "",
   "height": "",
   "description": "Pyro was once an untamed warrior obsessed with martial arts, rampaging wherever he pleased with his monstrous strength, desperate to break free from a life he found stifling.",
-  "background": "Pyro was once an untamed warrior obsessed with martial arts, rampaging wherever he pleased with his monstrous strength, desperate to break free from a life he found stifling.\nBut his reckless arrogance eventually came back to bite him: one careless act of hubris drew the attention of a monster, and though he fought it off at the cost of nearly his own life, his comrade's grievous wounds shattered his shallow understanding of \"strength.\" Crushed by helplessness, he sheathed his fangs and began forcing himself to master the very survival principles he once scorned.\nAfter countless trials, the former hothead transformed into an adventurer respected by all. To ensure he'd never repeat his mistake, he severed ties with his past, leaving his old comrades safely behind for good.\nNow, he stands alone before Freya.\n\"An adventurer, huh? That title suits me just fine!\"",
+  "background": "Pyro was once an untamed warrior obsessed with martial arts, rampaging wherever he pleased with his monstrous strength, desperate to break free from a life he found stifling.\n　　But his reckless arrogance eventually came back to bite him: one careless act of hubris drew the attention of a monster, and though he fought it off at the cost of nearly his own life, his comrade's grievous wounds shattered his shallow understanding of \"strength.\" Crushed by helplessness, he sheathed his fangs and began forcing himself to master the very survival principles he once scorned.\n　　After countless trials, the former hothead transformed into an adventurer respected by all. To ensure he'd never repeat his mistake, he severed ties with his past, leaving his old comrades safely behind for good.\n　　Now, he stands alone before Freya.\n　　\"An adventurer, huh? That title suits me just fine!\"",
   "playstyle": "Pyro is an Assault adventurer who wields the great sword, dealing primarily sever damage. His skills are enhanced when he takes damage. Skill 1: Heat Tackle will increase his Fervor Level after parrying an incoming hit. If he is hit while charging Skill 3, the skill is enhanced to deal significant damage.",
   "default_buddy": "Alon",
   "traits": [
@@ -102,7 +102,7 @@
   "height": "",
   "description": "The expansion of civilization is often accompanied by the wrath of the wilds; from childhood, Freya witnessed firsthand how difficult it was for all things to coexist amid endless conflict.",
   "background": "The expansion of civilization is often accompanied by the wrath of the wilds; from childhood, Freya witnessed firsthand how difficult it was for all things to coexist amid endless conflict.\nFacing what seemed an unsolvable struggle, her mentor's teachings pointed her toward a path forward. She not only forged a blade to protect her homeland, but also etched the fearless fate of an adventurer into her very soul. In pursuit of true coexistence, she reforged the \"Crimson Crest Adventurers.\"\nWith exceptional leadership, she gathered talents from all walks of life under her banner, directing their exploration toward the deepest mysteries of the world.",
-  "playstyle": "Freya is a Disruptor adventurer who wields a great sword, dealing primarily sever damage. She can guard while quickly sheathing, or use the momentum to perform a powerful forward strike. Using Skill 3, Spiral Sheathe, she can quickly sheathe her weapon and leverage Inner Flame to rapidly chain into different slashes to respond to monster actions.",
+  "playstyle": "Freya is a Disruptor adventurer who wields a great sword, dealing primarily sever damage. She can guard while quickly sheathing, or use the momentum to perform a powerful forward strike. Using Skill 3, Spiral Sheathe, she can quickly sheathe her weapon and leverage Inner Flame to rapidly follow up with different slashes to respond to monster actions.",
   "default_buddy": "Wrench",
   "traits": [
    {
@@ -203,7 +203,7 @@
   "height": "",
   "description": "Adventurer, or pyrotechnician? Why not both?\nAs a man with \"flamboyance\" etched into his very bones, Luxheart always claimed his travels were to \"explore the mysteries of nature.\"",
   "background": "Adventurer, or pyrotechnician? Why not both?\nAs a man with \"flamboyance\" etched into his very bones, Luxheart's true reason for traveling the world was simply to show off... though publicly, he always claimed it was to \"explore the mysteries of nature.\"\nIt wasn't until one of his performances accidentally provoked a monster and caused chaos that he realized his oft-repeated phrase about \"exploring nature\" couldn't stay just words. If he wanted to coexist with monsters, he needed to truly understand this world.\nJust as he was preparing to embark on a genuine journey of exploration, an invitation from a guild arrived.\n\"No wonder you're the guild leader—you've an eye for talent!\"",
-  "playstyle": "Luxheart is a Disruptor adventurer who wields the great sword, dealing primarily sever damage. His Ultimate, Heating Up, can stun and suppress monsters. By using specific skills, he can rapidly accumulate Heat, unlocking Enhanced Basic Attacks and more powerful skill variants.",
+  "playstyle": "Luxheart is a Disruptor adventurer who wields the great sword, dealing primarily sever damage. His Ultimate, Heating Up, can stun and suppress monsters. By using specific skills, he can rapidly accumulate Heat Energy, unlocking Enhanced Basic Attacks and more powerful skill variants.",
   "default_buddy": "Mac",
   "traits": [],
   "skills": [
@@ -569,7 +569,7 @@
   "bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FSouA01.png",
   "profile_icon": "MHMobile/Content/UI/Dynamic/RoleProfileIcon/Sou/RoleProfileIcon_FSouA01.png",
   "element_icon": "MHMobile/Content/UI/Dynamic/RoleAttributeIcon/RoleAttributeIcon_FSouA01_ElementUnact.png",
-  "keepsake": "Crisp Claw",
+  "keepsake": "Cruelclaw Shatterblade",
   "keepsake_description": "Cold and darkness no longer hold any fear for Keres. The cookies are kept carefully tucked away, as if it still holds the warmth of the oven. As long as she carries it close, the soft sweetness from memory quietly melts through her, guiding her through even the longest nights.",
   "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_FSouA01.png",
   "item_id": 230006,
@@ -613,7 +613,7 @@
    {
     "name": "Chain Slash",
     "tags": "Damage / Basic Attack",
-    "description": "Raya swings her dual blades, striking the target up to 4 times in succession.\nWhile in Predator Demon Mode, Raya's basic attacks have a different attack pattern and increased power.",
+    "description": "Raya swings her dual blades, striking the target up to 4 times in succession.\nWhile in Marauder Demon Mode, Raya's basic attacks have a different attack pattern and increased power.",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Sou/SkillIcon_MSou_Attack.png"
    },
    {
@@ -691,7 +691,7 @@
   "height": "",
   "description": "An eternal mist that never lifted was once Haze's most comforting shield. She and her people lived in seclusion within a deep valley for generations, finding a unique peace within the darkness.",
   "background": "An eternal mist that never lifted was once Haze's most comforting shield. She and her people lived in seclusion within a deep valley for generations, finding a unique peace within the darkness. But a sudden monster attack tore through that mist—her homeland was lost, her companions perished, and deep scars were carved into this cold woman's heart: the more precious the happiness, the more certain it is to shatter.\nDrifting through foreign lands, she wrapped herself in distance and icy elegance. That is, until during one commission, Freya saw straight through the deadly edge hidden within her mist.\nNow, faced with the unreserved warmth of her new companions, Haze still maintains her composed, distant front. Inside, she remains tense, fearing loss once again, clumsily guarding her awkward, cold pride.",
-  "playstyle": "Haze is a Support Adventurer who wields dual blades, dealing primarily sever damage. After entering Demon Mode, landing attacks builds up the Demon Gauge; once the Demon Gauge is full, she can enter Archdemon Mode, sustaining damage output through Crimson Fang Slash and maintaining Deflect to keep her Chain Slash going.",
+  "playstyle": "Haze is a Support Adventurer who wields dual blades, dealing primarily sever damage. After entering Demon Mode, landing attacks builds up the Demon Gauge; once the Demon Gauge is full, she can enter Archdemon Mode, sustaining damage output through Crimson Fang Slash and using Offset Attack to keep her Chain Slash going.",
   "default_buddy": "Mith",
   "traits": [
    {
@@ -796,8 +796,8 @@
   "age": "",
   "height": "185 cm",
   "description": "Ouyang Varen was once a soldier stationed in the desert, guarding passing caravans day after day amid the shifting sands, single-handedly sustaining the lifeline of an entire trade route.",
-  "background": "Ouyang Varen was once a soldier stationed in the desert, guarding passing caravans day after day amid the shifting sands, single-handedly sustaining the lifeline of an entire trade route.\nThen an unprecedented anomaly shattered that peace—the surrounding sands twisted into an eerie black mire, swallowing countless caravans whole. While repeatedly rescuing those trapped, he crossed paths with a novice adventurer. Though young, she possessed experience far beyond his own. Watching her walk forward without hesitation, Ouyang Varen realized...\nStaying trapped in the sands would never bring him the truth.\n\"Only by setting out on a journey can the mystery of the black mire be uncovered.\"\nWith the resolve to uncover the secrets of his homeland, he set aside his guard's insignia and stepped into the vast unknown as an adventurer.",
-  "playstyle": "Ouyang Varen is an Assault adventurer who wields a lance, dealing primarily sever damage. Hold Skill 3 to charge and gain Sharpness stacks, then spend them to perform a long-range thrust for massive damage. After releasing Skill 3, chain into Skill 2 to follow up.",
+  "background": "Ouyang Varen was once a soldier stationed in the desert, guarding passing caravans day after day amid the shifting sands, single-handedly sustaining the lifeline of an entire trade route.\n　　Then an unprecedented anomaly shattered that peace—the surrounding sands twisted into an eerie black mire, swallowing countless caravans whole. While repeatedly rescuing those trapped, he crossed paths with a novice adventurer. Though young, she possessed experience far beyond his own.\n　　Watching her walk forward without hesitation, Ouyang Varen realized...\n　　Staying trapped in the sands would never bring him the truth.\n　　\"Only by setting out on a journey can the mystery of the black mire be uncovered.\"\n　　With the resolve to uncover the secrets of his homeland, he set aside his guard's insignia and stepped into the vast unknown as an adventurer.",
+  "playstyle": "Ouyang Varen is an Assault adventurer who wields a lance, dealing primarily sever damage. Hold Skill 3 to charge and gain Sharpness stacks, then spend them to perform a long-range thrust for massive damage. After releasing Skill 3, it can be followed up with Skill 2.",
   "default_buddy": "Aloo",
   "traits": [
    {
@@ -1101,7 +1101,7 @@
   "height": "",
   "description": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness have not dulled his edge. Instead, they have given him a bird-like agility and an unmatched gift for marksmanship.",
   "background": "Luka was born amid the mountains, as free and untamed as the wind. The harsh trials of the wilderness have not dulled his edge. Instead, they have given him a bird-like agility and an unmatched gift for marksmanship. Yet this talent has not made him aloof; he always becomes the most reliable support whenever danger struck.\nDuring one life-or-death crisis, in his desperate effort to save someone, he pushed his senses to their absolute limit and unexpectedly entered a state of \"absolute focus\"—a place stripped of all distraction, where time itself seemed to stand still. In that moment, he could see the very trajectory of the wind, and the openings within all things. That extraordinary experience became an obsession he couldn't shake. To touch that ultimate state once more, he left behind his comfortable life and ventured alone into depths and peaks no one else dared to tread.\n\"One can truly see the shape of all things by constantly pushing past the world's limits.\"\nFor him, that simple, pure reason was more than enough to set him on the path of adventure into the unknown.",
-  "playstyle": "Luka is an Assault adventurer who wields the bow, dealing primarily ammo damage. All arrows shot become Piercing Arrows. Accumulate Thunder Coating energy through movement skills, then expend Thunder Coating energy to unleash Skill 3 for massive damage. Precisely tapping Skill 1 while shooting can trigger Thunderous Spin.",
+  "playstyle": "Luka is an Assault adventurer who wields the bow, dealing primarily ammo damage. All arrows shot become Piercing Arrows. Accumulate Thunder Coating energy through movement skills, then expend Thunder Coating energy to unleash Skill 3 for massive damage. Precise tap Skill 1 while shooting to trigger Thunderous Spin.",
   "default_buddy": "Zira",
   "traits": [
    {
@@ -1175,7 +1175,7 @@
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBowA03_CatArrow.png"
    },
    {
-    "name": "Swift Follow-Up",
+    "name": "Thunder Blade Follow-up",
     "tags": "Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Bow/SkillIcon_MBow_Attack.png"
@@ -1392,7 +1392,7 @@
   "keepsake_description": "Even on the harshest missions, Arkaya never parts with the horn flask the village children made for him. Each time he feels its desert-dry touch, his shield seems to grow sturdier still.",
   "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_MLanA02.png",
   "item_id": 230017,
-  "how_to_obtain": "Beginner's Recruitment pool; Standard Recruitment pool",
+  "how_to_obtain": "Featured in limited Recruitment: Pillar of the Desert (2026-12-24 to 2027-01-22); Beginner's Recruitment pool; Standard Recruitment pool",
   "game_status": "In game",
   "debug": ""
  },
@@ -1409,7 +1409,7 @@
   "height": "",
   "description": "Rhodes grew up to the roar of the forge, captivated from childhood by the mechanics of steam-powered machinery, pouring his talent into every creation with unwavering confidence that his inventions could help him explore the world.",
   "background": "Rhodes grew up to the roar of the forge, captivated from childhood by the mechanics of steam-powered machinery, pouring his talent into every creation with unwavering confidence that his inventions could help him explore the world.\nBut on the path of pushing mechanical limits, he hit an unexpected wall—the wild beasts of the frontier revealed to him the Creator's most intricate blueprint: a body combining destructive power with perfect flexibility. To incorporate such design into his own creations, he had to venture into the wilds himself, splitting his obsessive focus on gears between machine and self-training.\nEventually, this inventor forged himself a body of steel, and knocked on the guild's door with his proudest new \"masterpiece\" in hand.\n\"Allow me to show you the most perfect invention!\"",
-  "playstyle": "Rhodes is an Assault adventurer who wields the hammer, dealing primarily blunt damage. His Skill 1 switches between different Charge stances, building up Steam Energy and converting it into the Core Energy. Spend the Core Energy to unleash an attack of overwhelming force.",
+  "playstyle": "Rhodes is an Assault adventurer who wields the hammer, dealing primarily blunt damage. His Skill 1 switches between different Charge stances, building up Steam Energy and converting it into Core Energy. Spend Core Energy to unleash an attack of overwhelming force.",
   "default_buddy": "Ron",
   "traits": [
    {
@@ -1495,18 +1495,18 @@
  {
   "id": 107004,
   "name": "Vitrana",
-  "title": "TBA",
+  "title": "Frostwind Oath",
   "rarity": "SSR",
   "gender": "Female",
   "weapon": "Lance",
   "element": "Ice",
   "role": "Assault",
-  "age": "TBA",
-  "height": "TBA",
-  "description": "TBA",
-  "background": "TBA",
-  "playstyle": "TBA",
-  "default_buddy": "",
+  "age": "",
+  "height": "",
+  "description": "The frigid mountains tempered an elite adventurer like Vitrana. Upon realizing that the wisdom of her homeland was no longer sufficient to withstand the surging tides of the unknown, she left the mountains to find the strength she needed to protect her people.",
+  "background": "The frigid mountains show no favor to the weak, yet they tempered an elite adventurer like Vitrana. Baptized by the harsh winter and holding deep reverence for nature, she honed her survival skills in the frost, shouldering the responsibility of protecting her tribe.\nHowever, when a monster claimed these snowfields as its territory, she decisively led an elite squad to form a slaying party. Just as they cornered it, an unpredictable blizzard swept in, scattering their almost certain victory into the howling storm.\nThis bizarre turn of events shattered Vitrana's long-held belief in the peace of the frontier. She suddenly realized that the isolated wisdom of her homeland was no longer sufficient to withstand the surging tides of the unknown. And so, she resolutely left the mountains to find the true strength she needed to protect her people.",
+  "playstyle": "Vitrana is an Assault Adventurer who uses a lance, primarily dealing sever damage and excelling at airborne combat. Attacks can charge the Gale Gauge. Once the gauge is full, Vitrana enters Gale Shroud, enhancing airborne skills and unlocking Storm Overlord.",
+  "default_buddy": "Stina",
   "traits": [
    {
     "name": "Aerial Fighter",
@@ -1521,55 +1521,55 @@
   ],
   "skills": [
    {
-    "name": "TBA",
+    "name": "Thrust",
     "tags": "Basic Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLan_Attack.png"
    },
    {
-    "name": "TBA",
+    "name": "Gale Charge",
     "tags": "React",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_StormCharge.png"
    },
    {
-    "name": "TBA",
+    "name": "Soaring Steps",
     "tags": "Dash",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_CloudstepWaltz.png"
    },
    {
-    "name": "TBA",
+    "name": "Steel Cross Slash",
     "tags": "Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_SteelCrossLance.png"
    },
    {
-    "name": "TBA",
+    "name": "Instant Gale",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_MomentaryHavoc.png"
    },
    {
-    "name": "TBA",
+    "name": "Twin Dragon Assault",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_FLanA04_TwinDragonSpin.png"
    },
    {
-    "name": "TBA",
+    "name": "Twin Dragon Assault",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_TeamSkill01.png"
    },
    {
-    "name": "TBA",
+    "name": "Evade",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLan_GunRolling.png"
    },
    {
-    "name": "TBA",
+    "name": "Aero Pursuit",
     "tags": "Damage / Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Lan/SkillIcon_MLanA01_RapidSpike.png"
@@ -1580,87 +1580,81 @@
   "bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FLanA04.png",
   "profile_icon": "MHMobile/Content/UI/Dynamic/RoleProfileIcon/Lan/RoleProfileIcon_FLanA04.png",
   "element_icon": "MHMobile/Content/UI/Dynamic/RoleAttributeIcon/RoleAttributeIcon_FLanA04_ElementUnact.png",
-  "keepsake": "TBA",
-  "keepsake_description": "TBA",
+  "keepsake": "Windwaiting Bell",
+  "keepsake_description": "A wind chime polished from an old scale of Kushala Daora. It trembles before every blizzard. When its ring—like a voice from home—sounds, Vitrana grips her lance and walks right into the wind. She would be a rampart in the storm, so the cold never reaches home.",
   "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_FLanA04.png",
   "item_id": null,
   "how_to_obtain": "",
-  "game_status": "Spoiler – featured banner from 2027-01-22 03:00 UTC",
+  "game_status": "Not released (no source in the game data)",
   "debug": ""
  },
  {
   "id": 110001,
   "name": "Yumia",
-  "title": "TBA",
+  "title": "Blight of Thorns",
   "rarity": "SSR",
   "gender": "Female",
   "weapon": "Charge Blade",
   "element": "Dragon",
   "role": "Assault",
-  "age": "TBA",
-  "height": "TBA",
-  "description": "TBA",
-  "background": "TBA",
-  "playstyle": "TBA",
-  "default_buddy": "",
+  "age": "",
+  "height": "",
+  "description": "The warmth of a palm cracked her frozen heart open. No longer willing to wield her Charge Blade as a soulless shell, Yumia cast off her shackles and set out for distant horizons with the quiet longing for that person hidden inside her heart.",
+  "background": "ㅤㅤHowling sea winds and roars of monsters formed the constant backdrop of the coastal town. Crushed beneath the weight of survival, Yumia once suppressed her emotions, wielding her Charge Blade like a pale doll as she hunted monsters mechanically without a ripple of feeling.\nㅤㅤThat changed when a shipwreck cast her onto a deserted island, and an adventurer who happened upon the island reached out to her. The warmth of their palm sparked the first crack in her frozen heart.\nㅤㅤUpon returning home after her rescue, there was no mourning or comfort, only the town's cold demand that she return to the battlefield. Being treated like an expendable tool stirred waves within the young girl's hollow eyes, and she refused to remain a heartless shell any longer.\nㅤㅤWith a naive curiosity toward the wider world and a quiet longing for that one person, Yumia cast off her shackles and set out for distant horizons.",
+  "playstyle": "Yumia is an Assault Adventurer who uses a Charge Blade, primarily dealing sever damage. In Sword Mode, attacking and guarding charges Sword Energy, which can be converted into Frenzy Phials. Frenzy Phials can be consumed to deal massive damage. Using the Ultimate makes Yumia enter Axe Mode and further increases her damage dealt.",
+  "default_buddy": "Tuva",
   "traits": [],
   "skills": [
    {
-    "name": "TBA",
+    "name": "Chain Slash",
     "tags": "Basic Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
    },
    {
-    "name": "TBA",
+    "name": "Evade",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/MCO/SkillIcon_MCO_Roll.png"
    },
    {
-    "name": "TBA",
+    "name": "Frenzied Discharge/Cross Burst",
     "tags": "Charge",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move2DoubleHit.png"
    },
    {
-    "name": "TBA",
+    "name": "Overlimit Burst/Critical Burst",
     "tags": "Burst",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move3.png"
    },
    {
-    "name": "TBA",
+    "name": "Crushing Burial/Eviscerating Whirl",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
    },
    {
-    "name": "TBA",
+    "name": "Guard/Blackthorn Repulsion",
     "tags": "React",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Move1.png"
    },
    {
-    "name": "TBA",
+    "name": "Total Annihilation",
     "tags": "Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Coop.png"
    },
    {
-    "name": "TBA",
-    "tags": "",
-    "description": "",
-    "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
-   },
-   {
-    "name": "TBA",
+    "name": "Total Annihilation",
     "tags": "Attack",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Coop.png"
    },
    {
-    "name": "TBA",
+    "name": "Frenzied Follow-up/Ruinous Follow-up",
     "tags": "",
     "description": "",
     "icon": "MHMobile/Content/UI/Dynamic/SkillIcon/Caxe/SkillIcon_FCaxeA01_Attack.png"
@@ -1671,12 +1665,12 @@
   "bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FCaxeA01.png",
   "profile_icon": "MHMobile/Content/UI/Dynamic/RoleProfileIcon/Caxe/RoleProfileIcon_FCaxeA01.png",
   "element_icon": "MHMobile/Content/UI/Dynamic/RoleAttributeIcon/RoleAttributeIcon_FCaxeA01_ElementUnact.png",
-  "keepsake": "TBA",
-  "keepsake_description": "TBA",
+  "keepsake": "Promised Blossom",
+  "keepsake_description": "Yumia once believed that life was just passing time through slaying. It was not until that hand placed a wildflower in her muddy palm on the lone island that she finally saw where she truly belonged. When the flower sealed in crystal finally finds its reunion, that longing that made her crossed the whole world will become strength—and drive her to protect the one before her.",
   "keepsake_token": "MHMobile/Content/UI/Dynamic/RoleToken/RoleToken_FCaxeA01.png",
   "item_id": 230022,
   "how_to_obtain": "Recruitment",
-  "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC",
+  "game_status": "In game",
   "debug": ""
  }
 ]

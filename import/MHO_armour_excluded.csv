@@ -1,9 +1,4 @@
 ﻿ID,Name,Slot,Rarity,Defence,Reason
-212070101,"[ItemArmor,212070101Name]",Head,9,126.0,unused or unreleased entry (no skills and no item page in the game data)
-212070102,"[ItemArmor,212070102Name]",Chest,9,126.0,unused or unreleased entry (no skills and no item page in the game data)
-212070103,"[ItemArmor,212070103Name]",Arms,9,126.0,unused or unreleased entry (no skills and no item page in the game data)
-212070104,"[ItemArmor,212070104Name]",Waist,9,126.0,unused or unreleased entry (no skills and no item page in the game data)
-212070105,"[ItemArmor,212070105Name]",Legs,9,126.0,unused or unreleased entry (no skills and no item page in the game data)
 243081801,BH Long Sword Dober Helm IV,Head,13,182.0,Boss Hunt (BH) loadout
 243081802,BH Long Sword Dober Mail IV,Chest,13,182.0,Boss Hunt (BH) loadout
 243081803,BH Long Sword Dober Vambraces IV,Arms,13,182.0,Boss Hunt (BH) loadout

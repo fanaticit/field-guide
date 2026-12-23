@@ -5,14 +5,17 @@
   "monsters": [
    "Barroth",
    "Black Diablos",
+   "Deviljho",
    "Diablos",
    "Great Girros",
    "Jyuratodus",
    "Legiana",
    "Paolumu",
    "Pink Rathian",
+   "Radiant Dodogama",
    "Radiant Great Jagras",
    "Radiant Kulu-Ya-Ku",
+   "Radiant Lavasioth",
    "Radiant Odogaron",
    "Radiant Pink Rathian",
    "Radiant Rathian",
@@ -186,11 +189,15 @@
   "qualities": "Rare",
   "monsters": [
    "Anjanath",
+   "Azure Rathalos",
+   "Dodogama",
    "Great Jagras",
    "Kulu-Ya-Ku",
+   "Lavasioth",
    "Odogaron",
    "Pukei-Pukei",
    "Radiant Anjanath",
+   "Radiant Azure Rathalos",
    "Radiant Barroth",
    "Radiant Black Diablos",
    "Radiant Diablos",
@@ -206,7 +213,9 @@
    "Radobaan",
    "Rathalos",
    "Rathian",
-   "Tzitzi-Ya-Ku"
+   "Tzitzi-Ya-Ku",
+   "Uragaan",
+   "Zinogre"
   ],
   "effects": [
    {
@@ -231,7 +240,7 @@
    },
    {
     "entry_id": 1006,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "50.0%",
     "tier_chance": "40%",
@@ -271,7 +280,7 @@
    },
    {
     "entry_id": 1013,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "50.0%",
     "tier_chance": "30%",
@@ -311,7 +320,7 @@
    },
    {
     "entry_id": 1020,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "50.0%",
     "tier_chance": "20%",
@@ -351,7 +360,7 @@
    },
    {
     "entry_id": 1027,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "50.0%",
     "tier_chance": "10%",
@@ -388,6 +397,12 @@
    "Mernos",
    "Noios",
    "Pitcher Atecoli",
+   "Radiant Gajau",
+   "Radiant Hornetaur",
+   "Radiant Jagras",
+   "Radiant Kestodon",
+   "Radiant Mernos",
+   "Radiant Vespoid",
    "Raphinos",
    "Shamos",
    "Vespoid",
@@ -436,7 +451,7 @@
    },
    {
     "entry_id": 1007,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "33.3%",
     "tier_chance": "40%",
@@ -496,7 +511,7 @@
    },
    {
     "entry_id": 1014,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "33.3%",
     "tier_chance": "30%",
@@ -556,7 +571,7 @@
    },
    {
     "entry_id": 1021,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "33.3%",
     "tier_chance": "20%",
@@ -616,7 +631,7 @@
    },
    {
     "entry_id": 1028,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "33.3%",
     "tier_chance": "10%",
@@ -642,14 +657,17 @@
   "monsters": [
    "Barroth",
    "Black Diablos",
+   "Deviljho",
    "Diablos",
    "Great Girros",
    "Jyuratodus",
    "Legiana",
    "Paolumu",
    "Pink Rathian",
+   "Radiant Dodogama",
    "Radiant Great Jagras",
    "Radiant Kulu-Ya-Ku",
+   "Radiant Lavasioth",
    "Radiant Odogaron",
    "Radiant Pink Rathian",
    "Radiant Rathian",
@@ -823,11 +841,15 @@
   "qualities": "Epic",
   "monsters": [
    "Anjanath",
+   "Azure Rathalos",
+   "Dodogama",
    "Great Jagras",
    "Kulu-Ya-Ku",
+   "Lavasioth",
    "Odogaron",
    "Pukei-Pukei",
    "Radiant Anjanath",
+   "Radiant Azure Rathalos",
    "Radiant Barroth",
    "Radiant Black Diablos",
    "Radiant Diablos",
@@ -843,7 +865,9 @@
    "Radobaan",
    "Rathalos",
    "Rathian",
-   "Tzitzi-Ya-Ku"
+   "Tzitzi-Ya-Ku",
+   "Uragaan",
+   "Zinogre"
   ],
   "effects": [
    {
@@ -868,7 +892,7 @@
    },
    {
     "entry_id": 1034,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "50.0%",
     "tier_chance": "40%",
@@ -908,7 +932,7 @@
    },
    {
     "entry_id": 1041,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "50.0%",
     "tier_chance": "30%",
@@ -948,7 +972,7 @@
    },
    {
     "entry_id": 1048,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "50.0%",
     "tier_chance": "20%",
@@ -988,7 +1012,7 @@
    },
    {
     "entry_id": 1055,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "50.0%",
     "tier_chance": "10%",
@@ -1025,6 +1049,12 @@
    "Mernos",
    "Noios",
    "Pitcher Atecoli",
+   "Radiant Gajau",
+   "Radiant Hornetaur",
+   "Radiant Jagras",
+   "Radiant Kestodon",
+   "Radiant Mernos",
+   "Radiant Vespoid",
    "Raphinos",
    "Shamos",
    "Vespoid",
@@ -1073,7 +1103,7 @@
    },
    {
     "entry_id": 1035,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "33.3%",
     "tier_chance": "40%",
@@ -1133,7 +1163,7 @@
    },
    {
     "entry_id": 1042,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "33.3%",
     "tier_chance": "30%",
@@ -1193,7 +1223,7 @@
    },
    {
     "entry_id": 1049,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "33.3%",
     "tier_chance": "20%",
@@ -1253,7 +1283,7 @@
    },
    {
     "entry_id": 1056,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "33.3%",
     "tier_chance": "10%",
@@ -1279,14 +1309,17 @@
   "monsters": [
    "Barroth",
    "Black Diablos",
+   "Deviljho",
    "Diablos",
    "Great Girros",
    "Jyuratodus",
    "Legiana",
    "Paolumu",
    "Pink Rathian",
+   "Radiant Dodogama",
    "Radiant Great Jagras",
    "Radiant Kulu-Ya-Ku",
+   "Radiant Lavasioth",
    "Radiant Odogaron",
    "Radiant Pink Rathian",
    "Radiant Rathian",
@@ -1460,11 +1493,15 @@
   "qualities": "Superior",
   "monsters": [
    "Anjanath",
+   "Azure Rathalos",
+   "Dodogama",
    "Great Jagras",
    "Kulu-Ya-Ku",
+   "Lavasioth",
    "Odogaron",
    "Pukei-Pukei",
    "Radiant Anjanath",
+   "Radiant Azure Rathalos",
    "Radiant Barroth",
    "Radiant Black Diablos",
    "Radiant Diablos",
@@ -1480,7 +1517,9 @@
    "Radobaan",
    "Rathalos",
    "Rathian",
-   "Tzitzi-Ya-Ku"
+   "Tzitzi-Ya-Ku",
+   "Uragaan",
+   "Zinogre"
   ],
   "effects": [
    {
@@ -1505,7 +1544,7 @@
    },
    {
     "entry_id": 1062,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "50.0%",
     "tier_chance": "40%",
@@ -1545,7 +1584,7 @@
    },
    {
     "entry_id": 1069,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "50.0%",
     "tier_chance": "30%",
@@ -1585,7 +1624,7 @@
    },
    {
     "entry_id": 1076,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "50.0%",
     "tier_chance": "20%",
@@ -1625,7 +1664,7 @@
    },
    {
     "entry_id": 1083,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "50.0%",
     "tier_chance": "10%",
@@ -1662,6 +1701,12 @@
    "Mernos",
    "Noios",
    "Pitcher Atecoli",
+   "Radiant Gajau",
+   "Radiant Hornetaur",
+   "Radiant Jagras",
+   "Radiant Kestodon",
+   "Radiant Mernos",
+   "Radiant Vespoid",
    "Raphinos",
    "Shamos",
    "Vespoid",
@@ -1710,7 +1755,7 @@
    },
    {
     "entry_id": 1063,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "33.3%",
     "tier_chance": "40%",
@@ -1770,7 +1815,7 @@
    },
    {
     "entry_id": 1070,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 2,
     "effect_chance": "33.3%",
     "tier_chance": "30%",
@@ -1830,7 +1875,7 @@
    },
    {
     "entry_id": 1077,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 3,
     "effect_chance": "33.3%",
     "tier_chance": "20%",
@@ -1890,7 +1935,7 @@
    },
    {
     "entry_id": 1084,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 4,
     "effect_chance": "33.3%",
     "tier_chance": "10%",
@@ -1911,12 +1956,63 @@
   ]
  },
  {
+  "pool_id": 110,
+  "qualities": "Rare / Epic / Superior",
+  "monsters": [
+   "Teostra"
+  ],
+  "effects": [
+   {
+    "entry_id": 1085,
+    "effect": "Affinity",
+    "tier": 1,
+    "effect_chance": "50.0%",
+    "tier_chance": "100%",
+    "overall_chance": "50.00%",
+    "values_by_level": [
+     "3.07%",
+     "3.41%",
+     "3.75%",
+     "4.09%",
+     "4.43%",
+     "4.77%",
+     "5.11%",
+     "5.45%",
+     "5.79%",
+     "6.13%"
+    ]
+   },
+   {
+    "entry_id": 1087,
+    "effect": "Ultimate Charge Rate",
+    "tier": 1,
+    "effect_chance": "50.0%",
+    "tier_chance": "100%",
+    "overall_chance": "50.00%",
+    "values_by_level": [
+     "3.16%",
+     "3.51%",
+     "3.86%",
+     "4.21%",
+     "4.56%",
+     "4.91%",
+     "5.26%",
+     "5.61%",
+     "5.96%",
+     "6.31%"
+    ]
+   }
+  ]
+ },
+ {
   "pool_id": 111,
   "qualities": "Rare / Epic / Superior",
   "monsters": [
    "Kushala Daora",
    "Nergigante",
-   "Ruger Aidal"
+   "Ruger Aidal",
+   "Umbral Ruger Aidal α",
+   "Umbral Ruger Aidal β"
   ],
   "effects": [
    {
@@ -1941,7 +2037,7 @@
    },
    {
     "entry_id": 1090,
-    "effect": "Elemental damage",
+    "effect": "Elemental Damage",
     "tier": 1,
     "effect_chance": "50.0%",
     "tier_chance": "100%",

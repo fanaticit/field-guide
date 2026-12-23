@@ -23,8 +23,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RecruitTabIcon/RecruitTabIcon_01.png",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3001,
@@ -50,8 +49,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Swo/RoleRecruitIcon_FSwoA01.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FSwoA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FSwoA01.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3002,
@@ -77,8 +75,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Two/RoleRecruitIcon_FTwoA03.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FTwoA03.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FTwoA03.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3003,
@@ -104,8 +101,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Swo/RoleRecruitIcon_FSwoA01.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FSwoA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FSwoA01.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3004,
@@ -131,8 +127,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Two/RoleRecruitIcon_FTwoA03.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FTwoA03.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FTwoA03.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3005,
@@ -151,15 +146,14 @@
   "Featured weapon (note)": "Bow",
   "Start (UTC)": "2026-11-27 03:00",
   "End (UTC)": "2026-12-24 19:59",
-  "Status": "Live",
+  "Status": "Ended",
   "Rate-up text": "Increased chance of obtaining the featured Adventurer!",
   "Featured pity": "120 recruits",
   "SSR pool": "Stylia | Pepper | Pyro | Keres | Arkaya | Luka | Rhodes",
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Bow/RoleRecruitIcon_FBowA04.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FBowA04.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FBowA04.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 3006,
@@ -178,15 +172,14 @@
   "Featured weapon (note)": "Charge Blade",
   "Start (UTC)": "2026-12-24 20:00",
   "End (UTC)": "2027-01-22 02:59",
-  "Status": "Upcoming",
+  "Status": "Live",
   "Rate-up text": "Increased chance of obtaining the featured Adventurer!",
   "Featured pity": "120 recruits",
   "SSR pool": "Yumia | Pepper | Pyro | Keres | Arkaya | Luka | Rhodes",
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Caxe/RoleRecruitIcon_FCaxeA01.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FCaxeA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FCaxeA01.png",
-  "Debug": "",
-  "game_status": "Spoiler – Upcoming"
+  "Debug": ""
  },
  {
   "Banner ID": 3007,
@@ -212,8 +205,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Lan/RoleRecruitIcon_FLanA04.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FLanA04.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FLanA04.png",
-  "Debug": "",
-  "game_status": "Spoiler – Upcoming"
+  "Debug": ""
  },
  {
   "Banner ID": 3008,
@@ -239,8 +231,7 @@
   "Banner icon": "",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_MHbgA02.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_MHbgA02.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 3009,
@@ -266,8 +257,7 @@
   "Banner icon": "",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 3010,
@@ -293,8 +283,7 @@
   "Banner icon": "",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 3011,
@@ -320,8 +309,7 @@
   "Banner icon": "",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 3012,
@@ -347,8 +335,7 @@
   "Banner icon": "",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 5001,
@@ -374,8 +361,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Ham/RoleRecruitIcon_MHamA01.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_MHamA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_MHamA01.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 5002,
@@ -394,15 +380,14 @@
   "Featured weapon (note)": "Lance",
   "Start (UTC)": "2026-12-24 20:00",
   "End (UTC)": "2027-01-22 02:59",
-  "Status": "Upcoming",
+  "Status": "Live",
   "Rate-up text": "Increased chance of obtaining the featured Adventurer!",
   "Featured pity": "120 recruits",
   "SSR pool": "Arkaya | Pepper | Pyro | Keres | Luka | Rhodes | Hoppy | Daisho | Devu | Nailu | Pipa | Ro",
   "Banner icon": "MHMobile/Content/UI/Dynamic/RoleRecruitIcon/Lan/RoleRecruitIcon_MLanA02.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_MLanA02.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_MLanA02.png",
-  "Debug": "",
-  "game_status": "Spoiler – Upcoming"
+  "Debug": ""
  },
  {
   "Banner ID": 5003,
@@ -428,8 +413,7 @@
   "Banner icon": "",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FHbgA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FHbgA01.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 5004,
@@ -455,8 +439,7 @@
   "Banner icon": "",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FSouA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FSouA01.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 5005,
@@ -482,8 +465,7 @@
   "Banner icon": "",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_FBowA03.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_FBowA03.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 5006,
@@ -509,8 +491,7 @@
   "Banner icon": "",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/RolePortrait/RolePortrait_MTwoA01.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/RoleBust/RoleBust_MTwoA01.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 6001,
@@ -536,8 +517,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/PetRecruitIcon/PCat/PetRecruitIcon_PCat03.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat03.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat03.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 6002,
@@ -563,8 +543,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/PetRecruitIcon/PMky/PetRecruitIcon_PMky05.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PMky05.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PMky05.png",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  },
  {
   "Banner ID": 6003,
@@ -590,8 +569,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/PetRecruitIcon/PCat/PetRecruitIcon_PCat03.png",
   "Featured portrait": "MHMobile/Content/UI/Dynamic/PetPortrait/PetPortrait_PCat03.png",
   "Featured bust": "MHMobile/Content/UI/Dynamic/PetBust/PetBust_PCat03.png",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 7001,
@@ -617,8 +595,7 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RecruitTabIcon/RecruitTabIcon_03.png",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "yes",
-  "game_status": "Spoiler – Prepared – not scheduled (placeholder dates)"
+  "Debug": "yes"
  },
  {
   "Banner ID": 9999,
@@ -644,7 +621,6 @@
   "Banner icon": "MHMobile/Content/UI/Dynamic/RecruitTabIcon/RecruitTabIcon_02.png",
   "Featured portrait": "",
   "Featured bust": "",
-  "Debug": "",
-  "game_status": "In game"
+  "Debug": ""
  }
 ]

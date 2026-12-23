@@ -38,9 +38,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZPaolumu/Sketch_RGZPaolumu_C1_Coloured.png",
-   "order": 1,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 1
   },
   {
    "journey": 1,
@@ -85,9 +83,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZTzitziYaKu/Sketch_RGZTzitziYaKu_C1_Coloured.png",
-   "order": 2,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 2
   },
   {
    "journey": 1,
@@ -132,9 +128,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZOdogaron/Sketch_RGZOdogaron_D1_Coloured.png",
-   "order": 3,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 3
   },
   {
    "journey": 1,
@@ -179,9 +173,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZDiablos/Sketch_RGZDiablos_D1_Coloured.png",
-   "order": 4,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 4
   },
   {
    "journey": 1,
@@ -226,9 +218,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZRathalos/Sketch_RGZRathalos_C1_Coloured.png",
-   "order": 5,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 5
   },
   {
    "journey": 1,
@@ -261,9 +251,7 @@
     }
    ],
    "sketch": "",
-   "order": 6,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 6
   },
   {
    "journey": 2,
@@ -301,9 +289,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZLegiana/Sketch_RGZLegiana_D1_Coloured.png",
-   "order": 7,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 7
   },
   {
    "journey": 2,
@@ -348,9 +334,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZRadobaan/Sketch_RGZRadobaan_D1_Coloured.png",
-   "order": 8,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 8
   },
   {
    "journey": 2,
@@ -395,9 +379,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZPinkRathian/Sketch_RGZPinkRathian_C1_Coloured.png",
-   "order": 9,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 9
   },
   {
    "journey": 2,
@@ -442,9 +424,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/BlackDiablos/Sketch_BlackDiablos_D1_Coloured.png",
-   "order": 10,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 10
   },
   {
    "journey": 2,
@@ -489,9 +469,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZBlackDiablos/Sketch_RGZBlackDiablos_D1_Coloured.png",
-   "order": 11,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 11
   },
   {
    "journey": 2,
@@ -524,9 +502,7 @@
     }
    ],
    "sketch": "",
-   "order": 12,
-   "game_status": "In game",
-   "is_spoiler": false
+   "order": 12
   },
   {
    "journey": 3,
@@ -554,7 +530,7 @@
     }
    ],
    "what_unlocking_does": "Once unlocked, this monster has a chance to appear in the field (requires Ecological Rank 9). Its Free Hunt will also become available (requires Free Hunt Difficulty VI).",
-   "unlocked_message": "TBA",
+   "unlocked_message": "Zinogre's Free Hunt has been unlocked (requires Free Hunt Difficulty VI). Zinogre may now appear in the field (requires Ecological Rank 9).",
    "free_hunt_id": 11605701,
    "rewards": [
     {
@@ -564,9 +540,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/Zinogre/Sketch_Zinogre_D1_Coloured.png",
-   "order": 13,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 13
   },
   {
    "journey": 3,
@@ -601,7 +575,7 @@
     }
    ],
    "what_unlocking_does": "Once unlocked, this monster has a chance to appear in the field (requires Ecological Rank 9). Its Free Hunt will also become available (requires Free Hunt Difficulty VI).",
-   "unlocked_message": "TBA",
+   "unlocked_message": "Deviljho's Free Hunt has been unlocked (requires Free Hunt Difficulty VI). Deviljho may now appear in the field (requires Ecological Rank 9).",
    "free_hunt_id": 11604301,
    "rewards": [
     {
@@ -611,9 +585,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/Deviljho/Sketch_Deviljho_D1_Coloured.png",
-   "order": 14,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 14
   },
   {
    "journey": 3,
@@ -654,7 +626,7 @@
     }
    ],
    "what_unlocking_does": "Once unlocked, this monster has a chance to appear in the field (requires Ecological Rank 9). Its Free Hunt will also become available (requires Free Hunt Difficulty VI).",
-   "unlocked_message": "TBA",
+   "unlocked_message": "Radiant Dodogama's Free Hunt has been unlocked (requires Free Hunt Difficulty VI). Radiant Dodogama may now appear in the field (requires Ecological Rank 9).",
    "free_hunt_id": 11611610,
    "rewards": [
     {
@@ -664,9 +636,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZDodogama/Sketch_RGZDodogama_C1_Coloured.png",
-   "order": 15,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 15
   },
   {
    "journey": 3,
@@ -701,7 +671,7 @@
     }
    ],
    "what_unlocking_does": "Once unlocked, this monster has a chance to appear in the field (requires Ecological Rank 9). Its Free Hunt will also become available (requires Free Hunt Difficulty VI).",
-   "unlocked_message": "TBA",
+   "unlocked_message": "Radiant Lavasioth's Free Hunt has been unlocked (requires Free Hunt Difficulty VI). Radiant Lavasioth may now appear in the field (requires Ecological Rank 9).",
    "free_hunt_id": 11603610,
    "rewards": [
     {
@@ -711,9 +681,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZLavasioth/Sketch_RGZLavasioth_D1_Coloured.png",
-   "order": 16,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 16
   },
   {
    "journey": 3,
@@ -748,7 +716,7 @@
     }
    ],
    "what_unlocking_does": "Once unlocked, this monster has a chance to appear in the field (requires Ecological Rank 9). Its Free Hunt will also become available (requires Free Hunt Difficulty VI).",
-   "unlocked_message": "TBA",
+   "unlocked_message": "Radiant Azure Rathalos's Free Hunt has been unlocked (requires Free Hunt Difficulty VI). Radiant Azure Rathalos may now appear in the field (requires Ecological Rank 9).",
    "free_hunt_id": 11600211,
    "rewards": [
     {
@@ -758,9 +726,7 @@
     }
    ],
    "sketch": "MHMobile/Content/UI/Dynamic/Sketch/BigMonster/RGZAzureRathalos/Sketch_RGZAzureRathalos_C1_Coloured.png",
-   "order": 17,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 17
   },
   {
    "journey": 3,
@@ -772,14 +738,14 @@
    "server_day": null,
    "total_studies": null,
    "monster_studies": 5,
-   "monster_studies_of": "\n\u001bRadiant Azure Rathalos",
+   "monster_studies_of": "Radiant Azure Rathalos",
    "requirements": [
     {
      "kind": "Monster studies",
      "value": 5,
-     "monster": "\n\u001bRadiant Azure Rathalos",
+     "monster": "Radiant Azure Rathalos",
      "monster_note_id": 100211,
-     "text": "Complete 5 Investigation Notes studies of \n\u001bRadiant Azure Rathalos"
+     "text": "Complete 5 Investigation Notes studies of Radiant Azure Rathalos"
     }
    ],
    "what_unlocking_does": "Complete the Unlock Requirements to claim the Grand Investigation Reward.",
@@ -793,9 +759,7 @@
     }
    ],
    "sketch": "",
-   "order": 18,
-   "game_status": "Spoiler – new in 1.1.7.1",
-   "is_spoiler": true
+   "order": 18
   }
  ]
 }

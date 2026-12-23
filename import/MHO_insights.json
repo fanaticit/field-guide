@@ -106,8 +106,8 @@
      "owner": 101001,
      "type": "",
      "kind": "Unique",
-     "description": "Fortifying Slash skill damage increased by 30%.\nTrue Fortifying Slash skill damage increased by 60%.",
-     "description_markup": "Fortifying Slash skill damage increased by 30%.\nTrue Fortifying Slash skill damage increased by 60%.",
+     "description": "Increases Fortifying Slash skill damage by 30%.\nIncreases True Fortifying Slash skill damage by 60%.",
+     "description_markup": "Increases Fortifying Slash skill damage by 30%.\nIncreases True Fortifying Slash skill damage by 60%.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_MTwoA01_04.png",
      "buff_id": "41608",
      "cost": 30
@@ -144,7 +144,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41611",
      "cost": 5
     },
@@ -233,8 +233,8 @@
      "owner": 101003,
      "type": "Technique",
      "kind": "Unique",
-     "description": "When Ultimate lands, the monster is afflicted with debuff, taking 25% more damage for 15s.",
-     "description_markup": "When <Orange>Ultimate</> lands, the monster is afflicted with <Term id=\"jianyi\">debuff</>, taking 25% more damage for 15s.",
+     "description": "Landing the Ultimate inflicts a debuff on the monster, increasing damage taken by 25% for 15s.",
+     "description_markup": "Landing the <Orange>Ultimate</> inflicts a <Term id=\"jianyi\">debuff</> on the monster, increasing damage taken by 25% for 15s.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_FTwoA03_03.png",
      "buff_id": "41304",
      "cost": 30
@@ -331,7 +331,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41328",
      "cost": 5
     },
@@ -420,8 +420,8 @@
      "owner": 101002,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "Grants an additional use of Ultimate when deployed.",
-     "description_markup": "Grants an additional use of <Orange>Ultimate</> when deployed.",
+     "description": "Upon entering a hunting stage, gain one additional use of the Ultimate.",
+     "description_markup": "Upon entering a hunting stage, gain one additional use of the <Orange>Ultimate</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_MTwoA02_01.png",
      "buff_id": "41510",
      "cost": 30
@@ -444,8 +444,8 @@
      "owner": 101002,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "When Grand Performance I is performed with the cost of 5/6 points of Heat, gains 1/2 points of Heat.",
-     "description_markup": "When Grand Performance I is performed with the cost of <Orange>5</>/<Orange>6</> points of <Uncommon>Heat</>, gains <Orange>1</>/<Orange>2</> points of <Uncommon>Heat</>.",
+     "description": "After Grand Performance I is unleashed, if 5 Heat Energy is consumed, gain 1 Heat Energy; if 6 Heat Energy is consumed, gain 2 Heat Energy instead.",
+     "description_markup": "After Grand Performance I is unleashed, if <Orange>5</> <Uncommon>Heat Energy</> is consumed, gain <Orange>1</> <Uncommon>Heat Energy</>; if <Orange>6</> <Uncommon>Heat Energy</> is consumed, gain <Orange>2</> <Uncommon>Heat Energy</> instead.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_MTwoA02_02.png",
      "buff_id": "41512",
      "cost": 30
@@ -456,8 +456,8 @@
      "owner": 101002,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "Activating Ultimate grants 3 points of Heat.",
-     "description_markup": "Activating <Orange>Ultimate</> grants <Orange>3</> points of <Uncommon>Heat</>.",
+     "description": "Activating Ultimate grants 3 points of Heat Energy.",
+     "description_markup": "Activating <Orange>Ultimate</> grants <Orange>3</> points of <Uncommon>Heat Energy</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_MTwoA02_05.png",
      "buff_id": "41513",
      "cost": 30
@@ -480,8 +480,8 @@
      "owner": 101002,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "Grand Performance I deals 5% more thunder damage for each point of Heat consumed.",
-     "description_markup": "Grand Performance I deals <Orange>5%</> more thunder damage for <Orange>each</> point of <Uncommon>Heat</> consumed.",
+     "description": "Grand Performance I deals 5% more thunder damage for each point of Heat Energy consumed.",
+     "description_markup": "Grand Performance I deals <Orange>5%</> more thunder damage for <Orange>each</> point of <Uncommon>Heat Energy</> consumed.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Two/MasteriesIcon_MTwoA02_04.png",
      "buff_id": "41515",
      "cost": 30
@@ -518,7 +518,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41420",
      "cost": 5
     },
@@ -643,8 +643,8 @@
      "owner": 102002,
      "type": "Support",
      "kind": "Unique",
-     "description": "The invincibility duration of evade is extended, and Perfect Evade becomes easier to trigger. The speed of Standing Spin Slash chained from Perfect Evade is also increased.",
-     "description_markup": "The invincibility duration of <Orange>evade</> is extended, and <Term id=\"justdodge\">Perfect Evade</> becomes easier to trigger. The speed of Standing Spin Slash chained from <Term id=\"justdodge\">Perfect Evade</> is also increased.",
+     "description": "The invincibility duration of evade is extended, and Perfect Evade becomes easier to trigger. The speed of Standing Spin Slash chained from Perfect Evade is increased, and the Spirit Gauge is also restored to max.",
+     "description_markup": "The invincibility duration of <Orange>evade</> is extended, and <Term id=\"justdodge\">Perfect Evade</> becomes easier to trigger. The speed of Standing Spin Slash chained from <Term id=\"justdodge\">Perfect Evade</> is increased, and the <Uncommon>Spirit Gauge</> is also restored to max.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Swo/MasteriesIcon_FSwoA01_05.png",
      "buff_id": "40613",
      "cost": 30
@@ -705,7 +705,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "40655",
      "cost": 5
     },
@@ -806,8 +806,8 @@
      "owner": 102004,
      "type": "",
      "kind": "Unique",
-     "description": "When using the ultimate, the ultimate's buff increases physical damage and fire damage by an extra 5% for each squad member with Fire Specialization.",
-     "description_markup": "When using the <Orange>ultimate</>, the <Orange>ultimate</>'s <Term id=\"zengyi\">buff</> increases physical damage and fire damage by an extra 5% for each squad member with Fire Specialization.",
+     "description": "When using the Ultimate, the Ultimate's buff increases physical damage and fire damage by an extra 5% for each squadmate with Fire Specialization.",
+     "description_markup": "When using the <Orange>Ultimate</>, the <Orange>Ultimate</>'s <Term id=\"zengyi\">buff</> increases physical damage and fire damage by an extra 5% for each squadmate with Fire Specialization.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Swo/MasteriesIcon_MSwoA04_02.png",
      "buff_id": "41261",
      "cost": 30
@@ -892,7 +892,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41611",
      "cost": 5
     },
@@ -970,7 +970,7 @@
    "game_status": "In game",
    "insight_item": {
     "id": 210006,
-    "name": "Keres's Cookie Box",
+    "name": "Keres's Cookie Tin",
     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fragment_FSouA01.png",
     "description": "A slightly worn cookie box tucked away in Keres's satchel. Inside the lid are hunting insights scrawled in frantic handwriting during hunts. At the bottom remain a few crumbs and a lingering sweetness. It is her only comfort after fierce combat."
    },
@@ -993,8 +993,8 @@
      "owner": 104001,
      "type": "Squad",
      "kind": "Unique",
-     "description": "The whole squad's extra dragon damage against monsters with Bone Spikes is increased by 25%, and the extra dragon damage dealt to parts near the Bone Spikes is increased by 25%.",
-     "description_markup": "The whole squad's extra dragon damage against monsters with <Uncommon>Bone Spikes</> is increased by 25%, and the extra dragon damage dealt to parts near the Bone Spikes is increased by 25%.",
+     "description": "Increases the squad's bonus dragon damage against monsters with  bone spikes by 25%, and increases bonus dragon damage dealt to parts near bone spikes by 50%.",
+     "description_markup": "Increases the squad's bonus dragon damage against monsters with <Uncommon> bone spikes</> by 25%, and increases bonus dragon damage dealt to parts near bone spikes by <Orange>50%</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Sou/MasteriesIcon_FSouA01_04.png",
      "buff_id": "41102",
      "cost": 30
@@ -1079,7 +1079,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41112",
      "cost": 5
     },
@@ -1266,7 +1266,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "40744",
      "cost": 5
     },
@@ -1344,7 +1344,7 @@
    "game_status": "In game",
    "insight_item": {
     "id": 210015,
-    "name": "Haze's Shadow Journal",
+    "name": "Haze's Secret Journal",
     "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fragment_FSouA04.png",
     "description": "Haze's insight, a secret note tucked away in her satchel. On paper thin as a cicada's wing are recorded the techniques she gained while tracking and hunting.\nThe handwriting faintly surfaces under moonlight, its corners worn from repeated folding."
    },
@@ -1379,8 +1379,8 @@
      "owner": 104004,
      "type": "",
      "kind": "Unique",
-     "description": "During Demon Mode, each hit of Waning Moon Slash grants an additional 5 points to the demon gauge.",
-     "description_markup": "During Demon Mode, each hit of Waning Moon Slash grants an additional 5 points to the <Uncommon>demon gauge</>.",
+     "description": "During Demon Mode, each hit of Waning Moon Slash grants an additional 5 points to the Demon Gauge.",
+     "description_markup": "During Demon Mode, each hit of Waning Moon Slash grants an additional 5 points to the <Uncommon>Demon Gauge</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Sou/MasteriesIcon_FSouA04_06.png",
      "buff_id": "42802",
      "cost": 30
@@ -1453,7 +1453,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41420",
      "cost": 5
     },
@@ -1578,8 +1578,8 @@
      "owner": 107001,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "Ultimate deals additional multi-hit damage and grants 3 stacks of Sharpness on hit.\nExtends teammate protection during Ultimate and removes their ailments.",
-     "description_markup": "<Orange>Ultimate</> deals additional multi-hit damage and grants <Orange>3</> stacks of <Uncommon>Sharpness</> on hit.\nExtends teammate protection during <Orange>Ultimate</> and removes their <Term id=\"yichangzhuangtai\">ailments</>.",
+     "description": "Ultimate deals additional multi-hit damage and grants 3 stacks of Sharpness on hit.\nExtends squadmate protection during Ultimate and removes their ailments.",
+     "description_markup": "<Orange>Ultimate</> deals additional multi-hit damage and grants <Orange>3</> stacks of <Uncommon>Sharpness</> on hit.\nExtends squadmate protection during <Orange>Ultimate</> and removes their <Term id=\"yichangzhuangtai\">ailments</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_MLanA01_04.png",
      "buff_id": "40813",
      "cost": 30
@@ -1640,7 +1640,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "40829",
      "cost": 5
     },
@@ -1741,8 +1741,8 @@
      "owner": 113001,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "The control duration from the ultimate is extended by 2s.",
-     "description_markup": "The control duration from the <Orange>ultimate</> is extended by 2s.",
+     "description": "The control duration from the ultimate is extended by 3s.",
+     "description_markup": "The control duration from the <Orange>ultimate</> is extended by 3s.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Hbg/MasteriesIcon_FHbgA01_03.png",
      "buff_id": "40949",
      "cost": 30
@@ -1827,7 +1827,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "40955",
      "cost": 5
     },
@@ -1928,9 +1928,9 @@
      "owner": 114002,
      "type": "Offensive",
      "kind": "Unique",
-     "description": "After gaining Violet Plume Burst, the Catalyst Coating is enhanced, increasing the damage of the next skill that consumes the Catalyst Coating by 100%.",
-     "description_markup": "After gaining Violet Plume Burst, the Catalyst Coating is enhanced, increasing the damage of the next skill that consumes the Catalyst Coating by 100%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_MBow.png",
+     "description": "After gaining Violet Plume Burst, enhances Catalyst Coating, increasing the damage of the next skill that consumes Catalyst Coating by 100%.",
+     "description_markup": "After gaining <Uncommon>Violet Plume Burst</>, enhances <Uncommon>Catalyst Coating</>, increasing the damage of the next skill that consumes <Uncommon>Catalyst Coating</> by 100%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Bow/MasteriesIcon_FBowA02_01.png",
      "buff_id": "40076",
      "cost": 30
     },
@@ -2014,7 +2014,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41002",
      "cost": 5
     },
@@ -2201,7 +2201,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41420",
      "cost": 5
     },
@@ -2290,8 +2290,8 @@
      "owner": 114004,
      "type": "",
      "kind": "Unique",
-     "description": "When unleashing Ultimate, the 1st performance grants all squad members on the field 20% increased elemental critical damage.",
-     "description_markup": "When unleashing <Orange>Ultimate</>, the <Orange>1st</> performance grants all squad members on the field <Orange>20%</> increased elemental critical damage.",
+     "description": "When unleashing Ultimate, the 1st performance grants all squadmates on the field 20% increased elemental critical damage.",
+     "description_markup": "When unleashing <Orange>Ultimate</>, the <Orange>1st</> performance grants all squadmates on the field <Orange>20%</> increased elemental critical damage.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Bow/MasteriesIcon_FBowA04_06.png",
      "buff_id": "42510",
      "cost": 30
@@ -2326,8 +2326,8 @@
      "owner": 114004,
      "type": "",
      "kind": "Unique",
-     "description": "",
-     "description_markup": "",
+     "description": "Within 20s after unleashing the Ultimate or Co-op Skill, when 's 2nd hit of an aerial attack hits the monster, the \"increasing Performance Frequency\" effect becomes \"decreasing Performance Frequency\", and that hit's damage is increased by 35%. While Stylia is in the Elegy Phase, arrows shot with Skill 1 and Basic Attack become Spread Arrows.",
+     "description_markup": "Within 20s after unleashing the <Orange>Ultimate</> or <Orange>Co-op Skill</>, when <Term id=\"11404113_2\"></>'s <Orange>2nd</> hit of an aerial attack hits the monster, the \"<Orange>increasing</> <Uncommon>Performance Frequency</>\" effect becomes \"<Orange>decreasing</> <Uncommon>Performance Frequency</>\", and that hit's damage is increased by 35%. While Stylia is in the <Uncommon>Elegy Phase</>, arrows shot with <Orange>Skill 1</> and <Orange>Basic Attack</> become <Orange>Spread Arrows</>.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Bow/MasteriesIcon_FBowA04_03.png",
      "buff_id": "42513",
      "cost": 30
@@ -2388,7 +2388,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41420",
      "cost": 5
     },
@@ -2521,7 +2521,7 @@
     },
     {
      "id": 10700205,
-     "name": "Dragon's Spirit",
+     "name": "Dragon's Resolve",
      "owner": 107002,
      "type": "Offensive",
      "kind": "Unique",
@@ -2575,7 +2575,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41709",
      "cost": 5
     },
@@ -2660,7 +2660,7 @@
    "cards": [
     {
      "id": 10500101,
-     "name": "Ultra Hammer",
+     "name": "Giga Hammer",
      "owner": 105001,
      "type": "",
      "kind": "Unique",
@@ -2676,8 +2676,8 @@
      "owner": 105001,
      "type": "",
      "kind": "Unique",
-     "description": "After unleashing Ultimate, skill damage and Squad Member Skill damage are increased by 27% for 20s.",
-     "description_markup": "After unleashing <Orange>Ultimate</>, skill damage and Squad Member Skill damage are increased by 27% for 20s.",
+     "description": "After unleashing Ultimate, skill damage and Squadmate Skill damage are increased by 27% for 20s.",
+     "description_markup": "After unleashing <Orange>Ultimate</>, skill damage and Squadmate Skill damage are increased by 27% for 20s.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Ham/MasteriesIcon_MHamA01_05.png",
      "buff_id": "42701",
      "cost": 30
@@ -2696,7 +2696,7 @@
     },
     {
      "id": 10500104,
-     "name": "Counter Wind-up",
+     "name": "Reverse Swing",
      "owner": 105001,
      "type": "",
      "kind": "Unique",
@@ -2712,8 +2712,8 @@
      "owner": 105001,
      "type": "",
      "kind": "Unique",
-     "description": "Steam Skyrender's skill damage is increased by 50% and grants 50 Steam Energy on hit.",
-     "description_markup": "<Orange>Steam Skyrender</>'s skill damage is increased by 50% and grants 50 <Uncommon>Steam Energy</> on hit.",
+     "description": "Steam Skyrender skill damage increases by 50% and grants 50 Steam Energy on hit.",
+     "description_markup": "<Orange>Steam Skyrender</> skill damage increases by 50% and grants 50 <Uncommon>Steam Energy</> on hit.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Ham/MasteriesIcon_MHamA01_02.png",
      "buff_id": "42704",
      "cost": 30
@@ -2762,7 +2762,7 @@
      "kind": "Common",
      "description": "Reduces physical damage taken by 8%.",
      "description_markup": "Reduces physical damage taken by 8%.",
-     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
      "buff_id": "41420",
      "cost": 5
     },
@@ -2829,6 +2829,380 @@
      "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_17.png",
      "rewards": [
       "item 220264"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 107004,
+   "name": "Vitrana",
+   "weapon": "Lance",
+   "game_status": "Not released (no source in the game data)",
+   "insight_item": {
+    "id": 210029,
+    "name": "Vitrana's Slaying Journal",
+    "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fragment_FLanA04.png",
+    "description": "Treasured in Vitrana's pack, this journal records various hunting techniques with deliberately fierce pen strokes.\nThe edges of its pages bear traces of damage from the wind and snow erosion as well as the campfire's heat, occasionally revealing a hint of distress as its author worries about living up to those heavy expectations."
+   },
+   "cards": [
+    {
+     "id": 10700401,
+     "name": "Ultimate Mastery",
+     "owner": 107004,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "Skill damage dealt by ultimate is increased by 40%, and part break efficiency is increased by 20%.",
+     "description_markup": "Skill damage dealt by <Orange>ultimate</> is increased by 40%, and part break efficiency is increased by 20%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_01.png",
+     "buff_id": "42900",
+     "cost": 30
+    },
+    {
+     "id": 10700402,
+     "name": "Frosthaze Blizzard",
+     "owner": 107004,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "After ultimate is performed, ice skill damage dealt within 30s is increased by 18%, while Gale Gauge is continuously restored for 30s.",
+     "description_markup": "After <Orange>ultimate</> is performed, ice skill damage dealt within 30s is increased by 18%, while <Uncommon>Gale Gauge</> is continuously restored for 30s.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_02.png",
+     "buff_id": "42901",
+     "cost": 30
+    },
+    {
+     "id": 10700403,
+     "name": "Aero Strike",
+     "owner": 107004,
+     "type": "Technique",
+     "kind": "Unique",
+     "description": "always counts as a Precise Tap. Increases skill damage dealt by 35% and the Gale Gauge by 20.",
+     "description_markup": "<Term id=\"10704101_3\"></> always counts as a <Term id=\"muya\">Precise Tap</>. Increases skill damage dealt by 35% and the <Uncommon>Gale Gauge</> by 20.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_03.png",
+     "buff_id": "42902",
+     "cost": 30
+    },
+    {
+     "id": 10700404,
+     "name": "Dominating Charge",
+     "owner": 107004,
+     "type": "Technique",
+     "kind": "Unique",
+     "description": "Charge time is reduced, and skill damage dealt is increased by 50%.",
+     "description_markup": "<Term id=\"10704131_3\"></> <Term id=\"xuli\">Charge</> time is reduced, and skill damage dealt is increased by 50%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_04.png",
+     "buff_id": "42903",
+     "cost": 30
+    },
+    {
+     "id": 10700405,
+     "name": "Airbreaker",
+     "owner": 107004,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "costs 50% less of the Gale Gauge, and deals 50% more damage.",
+     "description_markup": "<Term id=\"10704121_3\"></> costs 50% less of the <Uncommon>Gale Gauge</>, and deals 50% more damage.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_05.png",
+     "buff_id": "42904",
+     "cost": 30
+    },
+    {
+     "id": 10700406,
+     "name": "Rift Mark",
+     "owner": 107004,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "When  hits, increases ice damage dealt by 12% for 40s, stacking up to 3 times.",
+     "description_markup": "When <Term id=\"10704121_3\"></> hits, increases ice damage dealt by 12% for 40s, stacking up to 3 times.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Lan/MasteriesIcon_FLanA04_06.png",
+     "buff_id": "42905",
+     "cost": 30
+    },
+    {
+     "id": 10700407,
+     "name": "Power Charge",
+     "owner": 107004,
+     "type": "Support",
+     "kind": "Common",
+     "description": "Increases Ultimate charge rate by 5%.",
+     "description_markup": "Increases <orange>Ultimate</> charge rate by 5%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_07.png",
+     "buff_id": "41418",
+     "cost": 10
+    },
+    {
+     "id": 10700408,
+     "name": "Hunting Spirit",
+     "owner": 107004,
+     "type": "Offensive",
+     "kind": "Common",
+     "description": "Increases damage dealt by 5%.",
+     "description_markup": "Increases damage dealt by 5%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_05.png",
+     "buff_id": "41419",
+     "cost": 10
+    },
+    {
+     "id": 10700409,
+     "name": "Protection",
+     "owner": 107004,
+     "type": "Survival",
+     "kind": "Common",
+     "description": "Reduces physical damage taken by 8%.",
+     "description_markup": "Reduces physical damage taken by 8%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
+     "buff_id": "41420",
+     "cost": 5
+    },
+    {
+     "id": 10700410,
+     "name": "Harmony",
+     "owner": 107004,
+     "type": "Survival",
+     "kind": "Common",
+     "description": "Increases all elemental resistances by 8%.",
+     "description_markup": "Increases all elemental resistances by 8%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
+     "buff_id": "41421",
+     "cost": 5
+    }
+   ],
+   "levels": [
+    {
+     "level": 1,
+     "insight_points": 0,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_01.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_11.png",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "insight_points": 30,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_02.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_12.png",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "insight_points": 60,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_03.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_13.png",
+     "rewards": []
+    },
+    {
+     "level": 4,
+     "insight_points": 90,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_04.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_14.png",
+     "rewards": []
+    },
+    {
+     "level": 5,
+     "insight_points": 120,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_05.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_15.png",
+     "rewards": []
+    },
+    {
+     "level": 6,
+     "insight_points": 150,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_06.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_16.png",
+     "rewards": []
+    },
+    {
+     "level": 7,
+     "insight_points": 185,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_07.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_17.png",
+     "rewards": [
+      "item 220314"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 110001,
+   "name": "Yumia",
+   "weapon": "Charge Blade",
+   "game_status": "In game",
+   "insight_item": {
+    "id": 210028,
+    "name": "Yumia's Unsent Letter",
+    "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Fragment_FCaxeA01.png",
+    "description": "The letter treasured in Yumia's pack records hunting techniques, as well as the outpourings she continually wrote down throughout her long search.\nThe pages are often stained with thick ink that dripped and spread when she was lost in thought, as well as a recurring name repeatedly traced out in gentle strokes."
+   },
+   "cards": [
+    {
+     "id": 11000101,
+     "name": "Unstoppable Ruin",
+     "owner": 110001,
+     "type": "Survival",
+     "kind": "Unique",
+     "description": "Increases Ultimate damage by 30%. While in Critical Mode, every 15 instances of damage dealt prevents staggering and interruption from attacks for 30s. The effect ends upon taking any attack.",
+     "description_markup": "Increases <Orange>Ultimate</> damage by 30%. While in <Uncommon>Critical Mode</>, every 15 instances of damage dealt prevents staggering and interruption from attacks for 30s. The effect ends upon taking any attack.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_01.png",
+     "buff_id": "41910",
+     "cost": 30
+    },
+    {
+     "id": 11000102,
+     "name": "Seething Energy",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "While in Critical Mode, increases skill damage by 37%.",
+     "description_markup": "While in <Uncommon>Critical Mode</>, increases skill damage by 37%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_02.png",
+     "buff_id": "41912",
+     "cost": 30
+    },
+    {
+     "id": 11000103,
+     "name": "Active Charge",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "Detonating Ruin Energy deals 75% additional damage; when the duration of Ruin Energy ends, it no longer dissipates and automatically explodes instead.",
+     "description_markup": "Detonating <Uncommon>Ruin Energy</> deals 75% additional damage; when the duration of <Uncommon>Ruin Energy</> ends, it no longer dissipates and automatically explodes instead.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_03.png",
+     "buff_id": "41915",
+     "cost": 30
+    },
+    {
+     "id": 11000104,
+     "name": "Cycle of Ruin",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "While in Critical Mode, detonating Ruin Energy additionally extends Critical Mode by 2.5s, up to 30s.\nAdditionally, during Critical Mode, each Ruin Phial held increases the damage dealt by Skill 2 and Skill 3 when consuming Ruin Phials by 10%.",
+     "description_markup": "While in <Uncommon>Critical Mode</>, detonating <Uncommon>Ruin Energy</> additionally extends <Uncommon>Critical Mode</> by 2.5s, up to 30s.\nAdditionally, during <Uncommon>Critical Mode</>, each <Uncommon>Ruin Phial</> held increases the damage dealt by <Orange>Skill 2</> and <Orange>Skill 3</> when consuming <Uncommon>Ruin Phials</> by 10%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_04.png",
+     "buff_id": "41922",
+     "cost": 30
+    },
+    {
+     "id": 11000105,
+     "name": "Energy Discharge",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Unique",
+     "description": "When Skill 3 consumes Frenzy Phials, each 2Frenzy Phial consumed deals an additional 12% dragon damage, up to 36% additional dragon damage.",
+     "description_markup": "When <Orange>Skill 3</> consumes <Uncommon>Frenzy Phials</>, each 2Frenzy Phial<Uncommon> consumed</> deals an additional 12% dragon damage, up to 36% additional dragon damage.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_05.png",
+     "buff_id": "41917",
+     "cost": 30
+    },
+    {
+     "id": 11000106,
+     "name": "Kinetic Overload",
+     "owner": 110001,
+     "type": "Technique",
+     "kind": "Unique",
+     "description": "While in Critical Mode, successfully parrying an attack with Skill 1, blocking an attack with Skill 3, or performing a Perfect Evade increases the skill damage of 17%. Stacks up to 3 times, increasing skill damage by 51% at max stacks. This effect lasts until Critical Mode ends.",
+     "description_markup": "While in <Uncommon>Critical Mode</>, successfully <Term id=\"gp\">parrying</> an attack with <Orange>Skill 1</>, blocking an attack with <Orange>Skill 3</>, or performing a <Term id=\"justdodge\">Perfect Evade</> increases the skill damage of 17%. Stacks up to 3 times, increasing skill damage by 51% at max stacks. This effect lasts until <Uncommon>Critical Mode</> ends.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_FCaxeA01_06.png",
+     "buff_id": "41919",
+     "cost": 30
+    },
+    {
+     "id": 11000107,
+     "name": "Power Charge",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Common",
+     "description": "Increases Ultimate charge rate by 5%.",
+     "description_markup": "Increases <orange>Ultimate</> charge rate by 5%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_07.png",
+     "buff_id": "41418",
+     "cost": 10
+    },
+    {
+     "id": 11000108,
+     "name": "Hunting Spirit",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Common",
+     "description": "Increases damage dealt by 5%.",
+     "description_markup": "Increases damage dealt by 5%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_05.png",
+     "buff_id": "41419",
+     "cost": 10
+    },
+    {
+     "id": 11000109,
+     "name": "Protection",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Common",
+     "description": "Reduces physical damage taken by 8%.",
+     "description_markup": "Reduces physical damage taken by 8%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
+     "buff_id": "41420",
+     "cost": 5
+    },
+    {
+     "id": 11000110,
+     "name": "Harmony",
+     "owner": 110001,
+     "type": "Offensive",
+     "kind": "Common",
+     "description": "Increases all elemental resistances by 8%.",
+     "description_markup": "Increases all elemental resistances by 8%.",
+     "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
+     "buff_id": "41421",
+     "cost": 5
+    }
+   ],
+   "levels": [
+    {
+     "level": 1,
+     "insight_points": 0,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_01.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_11.png",
+     "rewards": []
+    },
+    {
+     "level": 2,
+     "insight_points": 30,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_02.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_12.png",
+     "rewards": []
+    },
+    {
+     "level": 3,
+     "insight_points": 60,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_03.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_13.png",
+     "rewards": []
+    },
+    {
+     "level": 4,
+     "insight_points": 90,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_04.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_14.png",
+     "rewards": []
+    },
+    {
+     "level": 5,
+     "insight_points": 120,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_05.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_15.png",
+     "rewards": []
+    },
+    {
+     "level": 6,
+     "insight_points": 150,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_06.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_16.png",
+     "rewards": []
+    },
+    {
+     "level": 7,
+     "insight_points": 185,
+     "icon": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_07.png",
+     "icon_reached": "MHMobile/Content/UI/Dynamic/MasteryNodeIcon/MasteryNodeIcon_17.png",
+     "rewards": [
+      "item 220304"
      ]
     }
    ]
@@ -4697,8 +5071,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "Big Bang's skill damage increases by 30%, and the number of precise taps required decreases by 1. Each successful precise tap during the Big Bang combo increases subsequent skill damage by 10% and movement speed by 5%, to 4 stacks. Big Bang IV can be released in a loop.",
-     "description_markup": "Big Bang's skill damage increases by 30%, and the number of <Term id=\"muya\">precise taps</> required decreases by 1. Each successful <Term id=\"muya\">precise tap</> during the Big Bang combo increases subsequent skill damage by 10% and movement speed by 5%, to 4 stacks. <orange>Big Bang IV</> can be released in a loop.",
+     "description": "Big Bang skill damage increases by 30%, and the number of Precise Taps required is reduced by 1. Each successful Precise Tap increases subsequent Big Bang damage by 10% and action speed by 5%, stacking up to 4 times; upon a failed Precise Tap, the accumulated bonuses are reset. Big Bang IV can be unleashed again after a successful Precise Tap, with the timing window for Precise Taps shortening with each consecutive cast; failing to unleash a Precise Tap or tapping the Attack button triggers a follow-up Finisher.",
+     "description_markup": "Big Bang skill damage increases by 30%, and the number of <Term id=\"muya\">Precise Taps</> required is reduced by 1. Each successful <Term id=\"muya\">Precise Tap</> increases subsequent Big Bang damage by 10% and action speed by 5%, stacking up to 4 times; upon a failed Precise Tap, the accumulated bonuses are reset. <orange>Big Bang IV</> can be unleashed again after a successful Precise Tap, with the timing window for Precise Taps shortening with each consecutive cast; failing to unleash a Precise Tap or tapping the Attack button triggers a follow-up Finisher.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Ham/MasteriesIcon_MHam_02.png",
      "buff_id": "42002",
      "cost": 30,
@@ -5949,8 +6323,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "During the finishing animation of Axe: Super Amped Element Discharge and Axe: Ultra Amped Element Discharge, follow-up into Axe: Morph Slash is allowed.",
-     "description_markup": "During the finishing animation of Axe: Super Amped Element Discharge and Axe: Ultra Amped Element Discharge, follow-up into Axe: Morph Slash is allowed.",
+     "description": "Skill damage dealt by Axe: Super Amped Element Discharge and Axe: Ultra Amped Element Discharge is increased by 25%, and their recovery frames allow a follow-up with Axe: Morph Slash.",
+     "description_markup": "Skill damage dealt by Axe: Super Amped Element Discharge and Axe: Ultra Amped Element Discharge is increased by 25%, and their recovery frames allow a follow-up with Axe: Morph Slash.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_MCaxe_04.png",
      "buff_id": "42101",
      "cost": 30,
@@ -5962,8 +6336,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "",
-     "description_markup": "",
+     "description": "A successful Perfect Guard grants an additional 1 Phials, and tapping Basic Attack will directly follow up with Sword: Charged Double Slash.",
+     "description_markup": "A successful <Term id=\"jingzhunfangyu\">Perfect Guard</> grants an additional 1 Phials, and tapping Basic Attack will directly follow up with Sword: Charged Double Slash.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_MCaxe_01.png",
      "buff_id": "42102",
      "cost": 30,
@@ -5975,8 +6349,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "Stamina consumption decreases by 50% when attacked while guarding, and increases Sword Energy gained from a successful guard while in red-shield state.",
-     "description_markup": "<Uncommon>Stamina</> consumption decreases by 50% when attacked while <Term id=\"fangyu\">guarding</>, and increases Sword Energy gained from a successful <Term id=\"fangyu\">guard</> while in red-shield state.",
+     "description": "When guard succeeds, stamina consumption decreases by 50%, and skill damage increases by 30% for 10s, while also increasing the Sword Energy gained from a successful guard in the red-shield state.",
+     "description_markup": "When <Term id=\"fangyu\">guard</> succeeds, <Uncommon>stamina</> consumption decreases by 50%, and skill damage increases by 30% for 10s, while also increasing the Sword Energy gained from a successful <Term id=\"fangyu\">guard</> in the red-shield state.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Caxe/MasteriesIcon_MCaxe_02.png",
      "buff_id": "42103",
      "cost": 30,
@@ -6669,8 +7043,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "A successful Perfect Guard grants an additional 25% of Gunpowder required to fire Special Ammo.",
-     "description_markup": "A successful <Term id=\"jingzhunfangyu\">Perfect Guard</> grants an additional 25% of <Uncommon>Gunpowder</> required to fire Special Ammo.",
+     "description": "A successful Perfect Guard grants an additional 25% of Gunpowder required to fire Increases the damage of special ammo.",
+     "description_markup": "A successful <Term id=\"jingzhunfangyu\">Perfect Guard</> grants an additional 25% of <Uncommon>Gunpowder</> required to fire Increases the damage of special ammo.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Hbg/MasteriesIcon_FHbg_04.png",
      "buff_id": "40959",
      "cost": 30,
@@ -6682,8 +7056,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "The initial ammo count of Wyvernheart and the initial Gunpowder capacity needed to fire Special Ammo are increased to 100%.",
-     "description_markup": "The initial ammo count of Wyvernheart and the initial <Uncommon>Gunpowder</> capacity needed to fire Special Ammo are increased to 100%.",
+     "description": "The initial ammo count of Wyvernheart and the initial Gunpowder capacity needed to fire Increases the damage of special ammo are increased to 100%.",
+     "description_markup": "The initial ammo count of Wyvernheart and the initial <Uncommon>Gunpowder</> capacity needed to fire Increases the damage of special ammo are increased to 100%.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Hbg/MasteriesIcon_FHbg_03.png",
      "buff_id": "40960",
      "cost": 30,
@@ -6695,8 +7069,8 @@
      "owner": 1,
      "type": "",
      "kind": "Unique",
-     "description": "Wyvernheart's firing speed increases by 50%, the fired ammo's recoil level and reload level increase by 1, and the skill damage dealt by Special Ammo increases by 30%.",
-     "description_markup": "Wyvernheart's firing speed increases by 50%, the fired ammo's <Term id=\"fandongdengji\">recoil level</> and <Term id=\"zhuangtiandengji\">reload level</> increase by 1, and the skill damage dealt by Special Ammo increases by 30%.",
+     "description": "Wyvernheart's firing speed increases by 50%, the fired ammo's recoil level and reload level increase by 1, and the skill damage dealt by Increases the damage of special ammo increases by 30%.",
+     "description_markup": "Wyvernheart's firing speed increases by 50%, the fired ammo's <Term id=\"fandongdengji\">recoil level</> and <Term id=\"zhuangtiandengji\">reload level</> increase by 1, and the skill damage dealt by Increases the damage of special ammo increases by 30%.",
      "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Hbg/MasteriesIcon_FHbg_02.png",
      "buff_id": "40961",
      "cost": 30,
@@ -7499,7 +7873,7 @@
    "kind": "Unique",
    "description": "Restores ? health upon using a recovery move.",
    "description_markup": "Restores ? health upon using a recovery move.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -7510,7 +7884,7 @@
    "kind": "Common",
    "description": "Reduces elemental damage taken by ? when affected by an ailment.",
    "description_markup": "Reduces elemental damage taken by ? when affected by an ailment.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -7673,8 +8047,8 @@
    "owner": 1,
    "type": "Squad",
    "kind": "Common",
-   "description": "When using the Ultimate, instantly restores ? health to all squad members within 20 meters.",
-   "description_markup": "When using the Ultimate, instantly restores ? health to all squad members within 20 meters.",
+   "description": "When using the Ultimate, instantly restores ? health to all squadmates within 20 meters.",
+   "description_markup": "When using the Ultimate, instantly restores ? health to all squadmates within 20 meters.",
    "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
    "buff_id": "106"
   },
@@ -7684,8 +8058,8 @@
    "owner": 1,
    "type": "Squad",
    "kind": "Unique",
-   "description": "Increases squad member revival speed by ?.",
-   "description_markup": "Increases squad member revival speed by ?.",
+   "description": "Increases squadmate revival speed by ?.",
+   "description_markup": "Increases squadmate revival speed by ?.",
    "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
    "buff_id": "106"
   },
@@ -7695,8 +8069,8 @@
    "owner": 1,
    "type": "Squad",
    "kind": "Unique",
-   "description": "After performing a Perfect Evade, instantly restores ? health to all squad members within 20 meters.",
-   "description_markup": "After performing a <Orange>Perfect Evade</>, instantly restores ? health to all squad members within 20 meters.",
+   "description": "After performing a Perfect Evade, instantly restores ? health to all squadmates within 20 meters.",
+   "description_markup": "After performing a <Orange>Perfect Evade</>, instantly restores ? health to all squadmates within 20 meters.",
    "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
    "buff_id": "106"
   },
@@ -7730,7 +8104,7 @@
    "kind": "Unique",
    "description": "",
    "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -7807,7 +8181,7 @@
    "kind": "Common",
    "description": "",
    "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -7851,7 +8225,7 @@
    "kind": "Unique",
    "description": "",
    "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -7939,7 +8313,7 @@
    "kind": "Common",
    "description": "",
    "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -8064,116 +8438,6 @@
    "buff_id": "106"
   },
   {
-   "id": 11000101,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000102,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000103,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000104,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000105,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000106,
-   "name": "",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Unique",
-   "description": "",
-   "description_markup": "",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000107,
-   "name": "Power Charge",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Common",
-   "description": "Increases Ultimate charge rate by 5%.",
-   "description_markup": "Increases <orange>Ultimate</> charge rate by 5%.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000108,
-   "name": "Hunting Spirit",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Common",
-   "description": "Increases damage dealt by 5%.",
-   "description_markup": "Increases damage dealt by 5%.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000109,
-   "name": "Protection",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Common",
-   "description": "Reduces physical damage taken by 8%.",
-   "description_markup": "Reduces physical damage taken by 8%.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
-   "id": 11000110,
-   "name": "Harmony",
-   "owner": 110001,
-   "type": "Offensive",
-   "kind": "Common",
-   "description": "Increases all elemental resistances by 8%.",
-   "description_markup": "Increases all elemental resistances by 8%.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_02.png",
-   "buff_id": "40959"
-  },
-  {
    "id": 11300101,
    "name": "Echoing Chimes",
    "owner": 113001,
@@ -8190,8 +8454,8 @@
    "owner": 113001,
    "type": "Survival",
    "kind": "Common",
-   "description": "After unleashing Ultimate, Firepower Pursuit's bullet count is increased by 2 for 15%s.",
-   "description_markup": "After unleashing Ultimate, Firepower Pursuit's bullet count is increased by 2 for 15%s.",
+   "description": "After unleashing Ultimate, Firepower Pursuit's bullet count is increased by 3 for 15%s.",
+   "description_markup": "After unleashing Ultimate, Firepower Pursuit's bullet count is increased by 3 for 15%s.",
    "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/Hbg/MasteriesIcon_FHbgA01_03.png",
    "buff_id": "106"
   },
@@ -8335,7 +8599,7 @@
    "kind": "Common",
    "description": "Reduces damage taken while airborne by ?.",
    "description_markup": "Reduces damage taken while airborne by ?.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {
@@ -8390,7 +8654,7 @@
    "kind": "Unique",
    "description": "Grants brief invincibility when using Skill 2.",
    "description_markup": "Grants brief invincibility when using Skill 2.",
-   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MasteriesIcon_Survival.png",
+   "icon": "MHMobile/Content/UI/Dynamic/MasteriesIcon/MCO/MasteriesIcon_MCO_13.png",
    "buff_id": "106"
   },
   {

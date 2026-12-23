@@ -75,9 +75,9 @@
    "id": 220007,
    "name": "Charred Prime Skewers",
    "category": "Damage Boost",
-   "unlock": "Use the Charcoal-Grilled Premium Skewers Scroll (from: Quest: An Aromatic Adventure)",
+   "unlock": "Use the Charred Prime Skewers Scroll (from: Quest: An Aromatic Adventure)",
    "unlock_type": "scroll",
-   "unlock_item": "Charcoal-Grilled Premium Skewers Scroll",
+   "unlock_item": "Charred Prime Skewers Scroll",
    "unlock_item_sources": [
     "Quest: An Aromatic Adventure"
    ],
@@ -108,13 +108,13 @@
    "id": 220004,
    "name": "Twin Yolk Noodles",
    "category": "Damage Reduction",
-   "unlock": "Consume 20 Moonlit Mushroom to unlock the recipe (Moonlit Mushroom: Local Specialty Area - Giantwood Locale; Resource Center; Quest: Gathering Facilities! In Giantwood Locale!)",
+   "unlock": "Consume 20 Moonlit Mushroom to unlock the recipe (Moonlit Mushroom: Honey & Mushroom Area - Giantwood Locale; Resource Center; Quest: Gatherers! In Giantwood Locale!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Moonlit Mushroom",
    "unlock_item_sources": [
-    "Local Specialty Area - Giantwood Locale",
+    "Honey & Mushroom Area - Giantwood Locale",
     "Resource Center",
-    "Quest: Gathering Facilities! In Giantwood Locale!"
+    "Quest: Gatherers! In Giantwood Locale!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Toadstool.png",
    "effects": [
@@ -154,13 +154,13 @@
    "id": 220000,
    "name": "Felyne's Fruit Bowl",
    "category": "Recovery Up",
-   "unlock": "Consume 20 Divineapple to unlock the recipe (Divineapple: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains!)",
+   "unlock": "Consume 20 Divineapple to unlock the recipe (Divineapple: Local Specialty Area - Searing Plains; Resource Center; Quest: Gatherers! In Searing Plains!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Divineapple",
    "unlock_item_sources": [
     "Local Specialty Area - Searing Plains",
     "Resource Center",
-    "Quest: Gathering Facilities! In Searing Plains!"
+    "Quest: Gatherers! In Searing Plains!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_TropicalPineapple.png",
    "effects": [
@@ -363,9 +363,9 @@
    "id": 220015,
    "name": "Prosperity Sour Fish",
    "category": "Part Break Efficiency Up",
-   "unlock": "Use the Lucky Six Sour Fish Soup Scroll (from: Quest: Meowffin's Bistro Fishing Plan III)",
+   "unlock": "Use the Prosperity Sour Fish Scroll (from: Quest: Meowffin's Bistro Fishing Plan III)",
    "unlock_type": "scroll",
-   "unlock_item": "Lucky Six Sour Fish Soup Scroll",
+   "unlock_item": "Prosperity Sour Fish Scroll",
    "unlock_item_sources": [
     "Quest: Meowffin's Bistro Fishing Plan III"
    ],
@@ -463,15 +463,15 @@
   },
   {
    "id": 220002,
-   "name": "Lava Cocoa Cake",
+   "name": "Melty Chocolate Tart",
    "category": "Recovery Up",
-   "unlock": "Consume 75 Dragonbloom to unlock the recipe (Dragonbloom: Local Specialty Area - Searing Plains; Resource Center; Quest: Gathering Facilities! In Searing Plains!)",
+   "unlock": "Consume 75 Dragonbloom to unlock the recipe (Dragonbloom: Local Specialty Area - Searing Plains; Resource Center; Quest: Gatherers! In Searing Plains!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Dragonbloom",
    "unlock_item_sources": [
     "Local Specialty Area - Searing Plains",
     "Resource Center",
-    "Quest: Gathering Facilities! In Searing Plains!"
+    "Quest: Gatherers! In Searing Plains!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_Pepper.png",
    "effects": [
@@ -540,7 +540,7 @@
      "icon": ""
     }
    ],
-   "description": "With a single flash of the chef's knife, the sashimi becomes as thin and clear as glass. Freshness is frozen in an instant. The sashimi is sweet and clean on the tongue, as if it might leap right off the plate the next moment.",
+   "description": "With a single flash of the Head Chef's knife, the sashimi becomes as thin and clear as glass. Freshness is frozen in an instant. The sashimi is sweet and clean on the tongue, as if it might leap right off the plate the next moment.",
    "icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CanteenMeal_14.png",
    "image": "MHMobile/Content/UI/Dynamic/CanteenMeal/CanteenMeal_14.png",
    "skill_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_CatRiceSkill_19.png"
@@ -549,13 +549,13 @@
    "id": 220006,
    "name": "Crispy Spicy Tofu",
    "category": "Damage Boost",
-   "unlock": "Consume 75 Heavenberry to unlock the recipe (Heavenberry: Local Specialty Area - Rotfall Abyss; Resource Center; Quest: Gathering Facilities! In Rotfall Abyss!)",
+   "unlock": "Consume 75 Heavenberry to unlock the recipe (Heavenberry: Local Specialty Area - Rotfall Abyss; Resource Center; Quest: Gatherers! In Rotfall Abyss!)",
    "unlock_type": "consume ingredient",
    "unlock_item": "Heavenberry",
    "unlock_item_sources": [
     "Local Specialty Area - Rotfall Abyss",
     "Resource Center",
-    "Quest: Gathering Facilities! In Rotfall Abyss!"
+    "Quest: Gatherers! In Rotfall Abyss!"
    ],
    "unlock_item_icon": "MHMobile/Content/UI/Dynamic/ItemIcon/ItemIcon_AdamantSeed.png",
    "effects": [
@@ -597,9 +597,9 @@
    "id": 221002,
    "name": "Master Dim Sum",
    "category": "Damage Reduction",
-   "unlock": "Use the Kung Fu Tea Snacks Scroll (from: Quest: Meowffin's Bistro Fishing Plan IV)",
+   "unlock": "Use the Master Dim Sum Scroll (from: Quest: Meowffin's Bistro Fishing Plan IV)",
    "unlock_type": "scroll",
-   "unlock_item": "Kung Fu Tea Snacks Scroll",
+   "unlock_item": "Master Dim Sum Scroll",
    "unlock_item_sources": [
     "Quest: Meowffin's Bistro Fishing Plan IV"
    ],
@@ -657,7 +657,7 @@
   },
   {
    "id": 221004,
-   "name": "Golden Tonic Soup",
+   "name": "Nourishing Goldspring Broth",
    "category": "Other",
    "unlock": "Use the Nourishing Goldspring Broth Scroll (from: Trial Expedition: floor 120)",
    "unlock_type": "scroll",
@@ -671,7 +671,7 @@
     "Stamina +50",
     "Satiety +100"
    ],
-   "skill": "Felyne Safeguard: Prevents your squad from being penalized the first time a member faints.",
+   "skill": "Felyne Safeguard: Prevents your squad from being penalized the first time a squadmate faints.",
    "skill_modifiers": [],
    "duration_minutes": 60,
    "cost": [
