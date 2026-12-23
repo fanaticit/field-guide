@@ -73,7 +73,9 @@ def main():
         sys.exit("\n".join(problems))
 
     stamp = next_stamp()
-    out = Path(args.out) if args.out else MIGRATIONS / f"{stamp}_import_mho_adventurer_gifts.sql"
+    out = Path(args.out).resolve() if args.out else MIGRATIONS / f"{stamp}_import_mho_adventurer_gifts.sql"
+    if args.out and out.exists():
+        sys.exit(f"{out} already exists - pick a new migration name so applied migrations are never rewritten")
     item_rows = ",\n".join(
         f"  ({q(i['id'])}, {q(i['name'])}, {q(i['category'])}, {q(i['description'])}, {q(i['icon'])}, {i['base_bond']}, {n})"
         for n, i in enumerate(sorted(items.values(), key=lambda x: int(x["id"])), start=1))

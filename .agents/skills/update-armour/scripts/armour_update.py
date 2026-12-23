@@ -18,16 +18,22 @@ The migration never deletes anything:
   * changed upgrade paths      -> rows for those pieces are replaced
   * removed / now-debug pieces -> is_active = FALSE, status = 'not_in_game' (builds keep their link)
 
+Release dates: a piece whose monster's first hunt (import/MHO_season_schedule.csv, "Elder dragon"
+rows) starts after --today stays a spoiler (not_in_game, "Coming <date> UTC"). The baseline is judged
+by the date it was accepted for, so a spoiler that has since gone live comes out as a status change.
+
 Usage:
   python3 .agents/skills/update-armour/scripts/armour_update.py            # diff + report + SQL
   python3 .agents/skills/update-armour/scripts/armour_update.py --dry-run  # diff + report only
   python3 .agents/skills/update-armour/scripts/armour_update.py --full     # upsert every piece (resync)
   python3 .agents/skills/update-armour/scripts/armour_update.py --accept   # save current files as baseline
+  --today YYYY-MM-DD   release cut-off (default: MHO_TODAY or today, UTC); also stored by --accept
 """
 import argparse
 import csv
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -49,6 +55,7 @@ ARMOUR_JSON = "MHO_armour.json"
 UPGRADES_JSON = "MHO_armour_upgrades.json"
 SKILLS_CSV = IMPORT / "MHO_skills.csv"
 MONSTERS_JSON = IMPORT / "MHO_monsters.json"
+SCHEDULE_CSV = IMPORT / "MHO_season_schedule.csv"
 BASELINE_DIR = IMPORT / ".baseline" / "armour"
 REPORT_DIR = IMPORT / "reports"
 MIGRATIONS = ROOT / "supabase" / "migrations"
@@ -146,7 +153,38 @@ def icon_url(path):
     return ICON_URL_PREFIX + name if name else None
 
 
-def build_model(armour, upgrades, skills_by_name, problems):
+KNOWN_VARIANTS = {}   # piece id -> set variant from the baseline files (filled in main)
+FIRST_HUNTS = {}      # monster name -> earliest first-hunt start 'YYYY-MM-DD HH:MM' UTC (filled in main)
+
+
+def load_first_hunts():
+    out = {}
+    if not SCHEDULE_CSV.exists():
+        return out
+    with open(SCHEDULE_CSV, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("Entry") != "Elder dragon" or not r.get("Name") or not r.get("Start (UTC)"):
+                continue
+            name = r["Name"].strip()
+            out[name] = min(out.get(name, "9999"), r["Start (UTC)"].strip())
+    return out
+
+
+def accepted_today(label_text):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", label_text or "")
+    return m.group(1) if m else None
+
+
+def known_variants(armour):
+    out = {}
+    for a in armour:
+        series, set_full = (a.get("series") or "").strip(), (a.get("set_name") or "").strip()
+        if series and set_full.startswith(series) and set_full[len(series):].strip():
+            out[str(a["id"])] = set_full[len(series):].strip()
+    return out
+
+
+def build_model(armour, upgrades, skills_by_name, problems, today=None):
     ups = {str(u["id"]): u for u in upgrades}
     pieces, steps, debug = {}, {}, {}
     for a in armour:
@@ -162,6 +200,12 @@ def build_model(armour, upgrades, skills_by_name, problems):
         if not set_full.startswith(series):
             problems.append(f"{pid} {a['name']}: set '{set_full}' does not start with series '{series}'")
         variant = set_full[len(series):].strip()
+        if not variant:
+            # From 1.1.7 the game names every set without its tier ("Rathalos Set" instead of "Rathalos Set II").
+            # A piece keeps the variant it already had (the old set tier, which is not always the numeral in the
+            # piece name); a new piece takes the numeral at the end of its name ("Dodogama Helm VI" -> "VI").
+            m = re.search(r"\s(I|II|III|IV|V|VI|VII|VIII|IX|X)$", a["name"].strip())
+            variant = KNOWN_VARIANTS.get(pid) or (m.group(1) if m else "")
 
         up = ups.get(pid)
         if up and up.get("upgrade_path"):
@@ -207,6 +251,9 @@ def build_model(armour, upgrades, skills_by_name, problems):
                 for s in a.get("skills_by_rarity") or []
             },
         }
+        first = FIRST_HUNTS.get(pieces[pid]["monster_name"])
+        if in_game and today and first and first > today + " 23:59":
+            pieces[pid].update(status="not_in_game", status_reason=f"Coming {first} UTC", is_spoiler=True)
 
         if up:
             changes_by_rarity = {}
@@ -571,13 +618,16 @@ def main():
     ap.add_argument("--full", action="store_true", help="upsert every piece and upgrade path, not just changes")
     ap.add_argument("--baseline-ref", help="git ref to compare against instead of the saved baseline")
     ap.add_argument("--accept", action="store_true", help="save the current files as the baseline and exit")
+    ap.add_argument("--today", default=os.environ.get("MHO_TODAY") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
+                    help="pieces whose monster's first hunt starts after this date (UTC) stay spoilers")
     args = ap.parse_args()
 
     if args.accept:
         BASELINE_DIR.mkdir(parents=True, exist_ok=True)
         for name in (ARMOUR_JSON, UPGRADES_JSON):
             shutil.copy2(IMPORT / name, BASELINE_DIR / name)
-        (BASELINE_DIR / "accepted_at.txt").write_text(dt.datetime.now().strftime("%Y-%m-%d %H:%M") + "\n")
+        (BASELINE_DIR / "accepted_at.txt").write_text(
+            f"{args.today} (release cut-off; accepted {dt.datetime.now().strftime('%Y-%m-%d %H:%M')})\n")
         print(f"Baseline saved to {BASELINE_DIR.relative_to(ROOT)}")
         return
 
@@ -585,10 +635,14 @@ def main():
     cur_a = json.loads((IMPORT / ARMOUR_JSON).read_text(encoding="utf-8"))
     cur_u = json.loads((IMPORT / UPGRADES_JSON).read_text(encoding="utf-8"))
     old_a, old_u, baseline_label = load_baseline(args.baseline_ref)
+    KNOWN_VARIANTS.update(known_variants(old_a))
+    FIRST_HUNTS.update(load_first_hunts())
+    meta = BASELINE_DIR / "accepted_at.txt"
+    old_today = None if args.baseline_ref else accepted_today(meta.read_text() if meta.exists() else "")
 
     problems, ignored = [], []
-    new_p, new_s, debug = build_model(cur_a, cur_u, skills_by_name, problems)
-    old_p, old_s, _ = build_model(old_a, old_u, skills_by_name, ignored)
+    new_p, new_s, debug = build_model(cur_a, cur_u, skills_by_name, problems, args.today)
+    old_p, old_s, _ = build_model(old_a, old_u, skills_by_name, ignored, old_today)
     new_ids, removed_ids, changed = diff(old_p, old_s, new_p, new_s, debug)
 
     warnings = []

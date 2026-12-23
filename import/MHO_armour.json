@@ -21404,7 +21404,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Dodogama_Head_F_2.png",
   "description": "Dodogama head armor tempered until it can withstand any impact.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660231 x4, 660235 x4",
+  "forge_materials": "Hunter's Jade VI x4, Dodogama Scale+ VI x4, Dodogama Jaw VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21472,7 +21472,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Dodogama_Chest_F_2.png",
   "description": "This densely forged Dodogama chest armor can withstand even the strongest blow.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660231 x4, 660232 x4",
+  "forge_materials": "Hunter's Jade VI x4, Dodogama Scale+ VI x4, Dodogama Hide+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21540,7 +21540,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Dodogama_Arms_F_2.png",
   "description": "Heavy as shields, these Dodogama armguards can see an Adventurer through a fight for their life.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660231 x4, 660236 x4",
+  "forge_materials": "Hunter's Jade VI x4, Dodogama Scale+ VI x4, Dodogama Talon VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21608,7 +21608,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Dodogama_Waist_F_2.png",
   "description": "Polished to a shine, this Dodogama waistgear can turn aside any attack.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660232 x4, 660239 x4",
+  "forge_materials": "Hunter's Jade VI x4, Dodogama Hide+ VI x4, Dodogama Tail VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21670,7 +21670,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Dodogama_Leg_F_2.png",
   "description": "Heavy, interlocking plates give this Dodogama leg armor the strength to carry an Adventurer through any hardship.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660232 x4",
+  "forge_materials": "Hunter's Jade VI x4, Dodogama Hide+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21738,7 +21738,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Uragaan_Head_F_2.png",
   "description": "This Uragaan head armor shines like the eye of a titan, gleaming with the golden light of the sun.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660261 x4, 660265 x4, 660267 x4",
+  "forge_materials": "Hunter's Jade VI x4, Uragaan Scale+ VI x4, Uragaan Jaw VI x4, Uragaan Marrow VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21806,7 +21806,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Uragaan_Chest_F_2.png",
   "description": "Chest armor made from an Uragaan's rocky shell. It can stand up to even fierce electrical storms.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660261 x4, 660262 x4",
+  "forge_materials": "Hunter's Jade VI x4, Uragaan Scale+ VI x4, Uragaan Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21868,7 +21868,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Uragaan_Arms_F_2.png",
   "description": "Armguards made from Uragaan parts. Strong enough to stop a stream of lava with only your hands.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660262 x4",
+  "forge_materials": "Hunter's Jade VI x4, Uragaan Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -21936,7 +21936,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Uragaan_Waist_F_2.png",
   "description": "Waistgear made from an Uragaan's rocky shell. Puts a stop to attacks aimed at vital areas.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660262 x4, 660269 x4",
+  "forge_materials": "Hunter's Jade VI x4, Uragaan Carapace VI x4, Uragaan Scute VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22004,7 +22004,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Uragaan_Leg_F_2.png",
   "description": "Leg armor made from an Uragaan's rocky shell. Makes volcanic regions seem like grassy fields.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660261 x4, 660265 x4",
+  "forge_materials": "Hunter's Jade VI x4, Uragaan Scale+ VI x4, Uragaan Jaw VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22072,7 +22072,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Lavasioth_Head_F_2.png",
   "description": "This painstakingly crafted Lavasioth head armor is a testament to its maker's skill.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660241 x4, 660245 x4",
+  "forge_materials": "Hunter's Jade VI x4, Lavasioth Scale+ VI x4, Lavasioth Fang+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22134,7 +22134,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Lavasioth_Chest_F_2.png",
   "description": "This heavy Lavasioth chest armor takes over ten times the usual effort to forge. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660241 x4, 660246 x4",
+  "forge_materials": "Hunter's Jade VI x4, Lavasioth Scale+ VI x4, Lavasioth Fin+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22202,7 +22202,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Lavasioth_Arms_F_2.png",
   "description": "These Lavasioth armguards take painstaking work to shape. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22270,7 +22270,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Lavasioth_Waist_F_2.png",
   "description": "Precisely fitted shell plates leave no gaps in this Lavasioth waistgear. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22338,7 +22338,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Lavasioth_Leg_F_2.png",
   "description": "The immense weight of this Lavasioth leg armor keeps an Adventurer's stance steady when attacking. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660241 x4, 660242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Lavasioth Scale+ VI x4, Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22406,7 +22406,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_AzureRathalos_Head_F_2.png",
   "description": "Few who face the wearer of this Azure Rathalos head armor live to see another dawn.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22474,7 +22474,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_AzureRathalos_Chest_F_2.png",
   "description": "Azure Rathalos chest armor. Those who wear it will make history with their every move.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660271 x4, 660272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Azure Rathalos Scale+ VI x4, Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22536,7 +22536,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_AzureRathalos_Arms_F_2.png",
   "description": "Swing a weapon in these Azure Rathalos armguards and an azure afterimage follows, a glimpse of a king's power and majesty.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660271 x4, 660275 x4, Rathalos Plate VI x4",
+  "forge_materials": "Hunter's Jade VI x4, Azure Rathalos Scale+ VI x4, Azure Rathalos Wing VI x4, Rathalos Plate VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22604,7 +22604,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_AzureRathalos_Waist_F_2.png",
   "description": "A symbol of the king of the skies, this Azure Rathalos waistgear holds the power of wind and flame.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660271 x4, 660275 x4, 660279 x4",
+  "forge_materials": "Hunter's Jade VI x4, Azure Rathalos Scale+ VI x4, Azure Rathalos Wing VI x4, Azure Rathalos Tail VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22672,7 +22672,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_AzureRathalos_Leg_F_2.png",
   "description": "Azure Rathalos leg armor, bestowed by the azure wyvern worthy of the king of the skies.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22740,7 +22740,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Deviljho_Head_F_2.png",
   "description": "Donning this Deviljho head armor awakens a dangerous urge to destroy.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660281 x4, 660283 x4, 660285 x4",
+  "forge_materials": "Hunter's Jade VI x4, Deviljho Hide VI x4, Deviljho Scalp VI x4, Deviljho Tallfang VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22802,7 +22802,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Deviljho_Chest_F_2.png",
   "description": "Deviljho chest armor that bestows epic power to its wearer, at the cost of a never-ending thirst for flesh.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660281 x4, 660283 x4, 660286 x4",
+  "forge_materials": "Hunter's Jade VI x4, Deviljho Hide VI x4, Deviljho Scalp VI x4, Deviljho Blackscale VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22870,7 +22870,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Deviljho_Arms_F_2.png",
   "description": "These Deviljho armguards are said to grant a grip strong enough to crush even their wearer.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660281 x4, 660282 x4",
+  "forge_materials": "Hunter's Jade VI x4, Deviljho Hide VI x4, Deviljho Talon VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -22938,7 +22938,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Deviljho_Waist_F_2.png",
   "description": "This Deviljho waistgear fills its wearer with such rage that their vision turns red.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660281 x4, 660282 x4, 660289 x4",
+  "forge_materials": "Hunter's Jade VI x4, Deviljho Hide VI x4, Deviljho Talon VI x4, Deviljho Tail VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23006,7 +23006,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Deviljho_Leg_F_2.png",
   "description": "This Deviljho leg armor gives its wearer the strength to kick straight through the ground.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660282 x4, 660283 x4",
+  "forge_materials": "Hunter's Jade VI x4, Deviljho Talon VI x4, Deviljho Scalp VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23074,7 +23074,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Zinogre_Head_F_5.png",
   "description": "Head armor worthy of one powerful enough to have defeated the mighty Zinogre.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660251 x4, 660253 x4, 660255 x4, 600001 x4",
+  "forge_materials": "Hunter's Jade VI x4, Zinogre Cortex VI x4, Zinogre Deathly Shocker VI x4, Zinogre Hardhorn VI x4, Supercharged Thunderbug x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23136,7 +23136,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Zinogre_Chest_F_5.png",
   "description": "Chest armor made of Zinogre parts. Its owner fights as if possessed by a demon.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660252 x4, 660253 x4",
+  "forge_materials": "Hunter's Jade VI x4, Zinogre Electrofur+ VI x4, Zinogre Deathly Shocker VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23204,7 +23204,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Zinogre_Arms_F_5.png",
   "description": "These Zinogre armguards make it very clear that power is everything.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660251 x4, 660253 x4, 660256 x4",
+  "forge_materials": "Hunter's Jade VI x4, Zinogre Cortex VI x4, Zinogre Deathly Shocker VI x4, Zinogre Hardclaw VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23272,7 +23272,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Zinogre_Waist_F_5.png",
   "description": "Waistgear produced by pairing master craftsmanship with parts from the mighty Zinogre.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660251 x4, 660252 x4, 660259 x4",
+  "forge_materials": "Hunter's Jade VI x4, Zinogre Cortex VI x4, Zinogre Electrofur+ VI x4, Zinogre Lash VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23340,7 +23340,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_Zinogre_Leg_F_5.png",
   "description": "Leg armor made from Zinogre parts. Its allure is without equal.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 660251 x4, 660252 x4",
+  "forge_materials": "Hunter's Jade VI x4, Zinogre Cortex VI x4, Zinogre Electrofur+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23408,7 +23408,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGDodogama_Head_F_2.png",
   "description": "A Radiant Dodogama helm tempered until it can withstand any impact.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661231 x4, 661235 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Dodogama Scale+ VI x4, Radiant Dodogama Jaw VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23476,7 +23476,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGDodogama_Chest_F_2.png",
   "description": "This densely forged Radiant Dodogama mail can withstand even the strongest blow.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661231 x4, 661232 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Dodogama Scale+ VI x4, Radiant Dodogama Hide+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23544,7 +23544,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGDodogama_Arms_F_2.png",
   "description": "Heavy as shields, these Radiant Dodogama vambraces can see an Adventurer through a fight for their life.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661231 x4, 661236 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Dodogama Scale+ VI x4, Radiant Dodogama Talon VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23612,7 +23612,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGDodogama_Waist_F_2.png",
   "description": "Polished to a shine, this Radiant Dodogama waistgear can turn aside any attack.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661232 x4, 661239 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Dodogama Hide+ VI x4, Radiant Dodogama Tail VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23674,7 +23674,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGDodogama_Leg_F_2.png",
   "description": "Heavy, interlocking plates give these Radiant Dodogama greaves the strength to carry an Adventurer through any hardship.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661232 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Dodogama Hide+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23736,7 +23736,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGAzureRathalos_Head_F_2.png",
   "description": "Few who face the wearer of this Radiant Azure Rathalos helm live to see another dawn.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23810,7 +23810,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGAzureRathalos_Chest_F_2.png",
   "description": "Radiant Azure Rathalos armor imbued with absolute power. Those who wear it are destined to make history.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661271 x4, 661272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Azure Rathalos Scale+ VI x4, Radiant Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23872,7 +23872,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGAzureRathalos_Arms_F_2.png",
   "description": "Swing a weapon in these Radiant Azure Rathalos vambraces and an azure afterimage follows, a glimpse of a king's power and majesty.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661271 x4, 661275 x4, Radiant Rathalos Plate VI x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Azure Rathalos Scale+ VI x4, Radiant Azure Rathalos Wing VI x4, Radiant Rathalos Plate VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -23940,7 +23940,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGAzureRathalos_Waist_F_2.png",
   "description": "A symbol of the king of the skies, this Radiant Azure Rathalos waistgear holds the power of wind and flame.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661271 x4, 661275 x4, 661279 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Azure Rathalos Scale+ VI x4, Radiant Azure Rathalos Wing VI x4, Radiant Azure Rathalos Tail VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24014,7 +24014,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGAzureRathalos_Leg_F_2.png",
   "description": "Greaves bestowed by the Radiant Azure Rathalos, worthy of the king of the skies.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661272 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Azure Rathalos Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24082,7 +24082,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGLavasioth_Head_F_2.png",
   "description": "This painstakingly crafted Radiant Lavasioth helm is a testament to its maker's skill.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661241 x4, 661245 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Lavasioth Scale+ VI x4, Radiant Lavasioth Fang+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24150,7 +24150,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGLavasioth_Chest_F_2.png",
   "description": "This heavy Radiant Lavasioth mail takes over ten times the usual effort to forge. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661241 x4, 661246 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Lavasioth Scale+ VI x4, Radiant Lavasioth Fin+ VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24212,7 +24212,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGLavasioth_Arms_F_2.png",
   "description": "These Radiant Lavasioth vambraces take painstaking work to shape. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24280,7 +24280,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGLavasioth_Waist_F_2.png",
   "description": "Precisely fitted shell plates leave no gaps in this Radiant Lavasioth waistgear. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24348,7 +24348,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_RGLavasioth_Leg_F_2.png",
   "description": "The immense weight of these Radiant Lavasioth greaves keeps an Adventurer's stance steady when attacking. A true work of art.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 661241 x4, 661242 x4",
+  "forge_materials": "Hunter's Jade VI x4, Radiant Lavasioth Scale+ VI x4, Radiant Lavasioth Carapace VI x4",
   "game_status": "In game",
   "debug": ""
  },
@@ -24410,7 +24410,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_PrismireMadking_Head_M_OU_01.png",
   "description": "It is said that, when worn, you can hear whispers carried from within the light, like echoes of a shattered ancient oath.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 709022 x3, 709023 x3",
+  "forge_materials": "Hunter's Jade VI x4, Ruger Aidal Warped Scale x3, Ruger Aidal Wildmane x3",
   "game_status": "In game",
   "debug": ""
  },
@@ -24484,7 +24484,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_PrismireMadking_Chest_M_OU_01.png",
   "description": "The uncanny nature of their movements inspires instinctive awe, as though they seek the absolute suppression of all resistance from their prey.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 709021 x3, 709024 x3, 709026 x1",
+  "forge_materials": "Hunter's Jade VI x4, Ruger Aidal Bursting Shell x3, Ruger Aidal Unyielding Claw x3, Ruger Aidal Radiant Gem x1",
   "game_status": "In game",
   "debug": ""
  },
@@ -24546,7 +24546,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_PrismireMadking_Arms_M_OU_01.png",
   "description": "Like a mad king bringing down an executioner's blade, severing pleas, mercy, and resistance all at once.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 709021 x3, 709022 x3, 709024 x3",
+  "forge_materials": "Hunter's Jade VI x4, Ruger Aidal Bursting Shell x3, Ruger Aidal Warped Scale x3, Ruger Aidal Unyielding Claw x3",
   "game_status": "In game",
   "debug": ""
  },
@@ -24614,7 +24614,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_PrismireMadking_Waist_M_OU_01.png",
   "description": "Making faint clinking sounds when they move, they evoke memories of a ritual long since stripped of all reverence.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 709021 x3, 709022 x3, 709025 x3",
+  "forge_materials": "Hunter's Jade VI x4, Ruger Aidal Bursting Shell x3, Ruger Aidal Warped Scale x3, Ruger Aidal Hardtail Blade x3",
   "game_status": "In game",
   "debug": ""
  },
@@ -24688,7 +24688,7 @@
   "icon_female": "MHMobile/Content/UI/Dynamic/ArmourIcon/ArmourIcon_PrismireMadking_Leg_M_OU_01.png",
   "description": "Their footsteps resemble those of a mad king patrolling the hunting grounds, imbued with the menace of driving their targets into a desperate corner.",
   "how_to_obtain": "Equipment Forging",
-  "forge_materials": "Hunter's Jade VI x4, 709021 x3, 709022 x3",
+  "forge_materials": "Hunter's Jade VI x4, Ruger Aidal Bursting Shell x3, Ruger Aidal Warped Scale x3",
   "game_status": "In game",
   "debug": ""
  },

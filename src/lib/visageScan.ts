@@ -125,6 +125,8 @@ const INK_WORDS: Record<string, string> = {
   resonance: 'resonance',
   protection: 'protection',
   tempest: 'kushala_daoras_tempest',
+  storm: 'lord_of_the_storm',
+  destroyer: 'unyielding_destroyer',
 };
 
 const QUALITIES: ScanQuality[] = ['Superior', 'Epic', 'Rare'];
@@ -545,8 +547,8 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
     const own = card.ink_types.map(normInk);
     const votes = new Map<string, number>();
     for (const l of clean) {
-      for (const m of l.text.matchAll(/ink\s*of\s*([a-z]+)|(tempest)/gi)) {
-        const id = INK_WORDS[(m[1] ?? m[2] ?? '').toLowerCase()];
+      for (const m of l.text.matchAll(/ink\s*of\s*([a-z]+)|(tempest)|lord\s*of\s*the\s*(storm)|unyielding\s*(destroyer)/gi)) {
+        const id = INK_WORDS[(m[1] ?? m[2] ?? m[3] ?? m[4] ?? '').toLowerCase()];
         if (id && own.includes(id)) votes.set(id, (votes.get(id) ?? 0) + 1);
       }
     }

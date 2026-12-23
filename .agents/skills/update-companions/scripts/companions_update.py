@@ -9,8 +9,14 @@ Baseline (first match wins):
   3. git HEAD
 
 The migration never deletes buddies:
-  * new / changed buddies     -> INSERT ... ON CONFLICT (id) DO UPDATE on the export-owned columns
-                                 (name_ja, notes, is_active are left alone; new buddies get is_active = TRUE)
+  * new buddies               -> INSERT ... ON CONFLICT (id) DO NOTHING (is_active = TRUE)
+  * changed buddies           -> UPDATE, column by column: a column is only overwritten while the database
+                                 still holds the value of the last import (the baseline), so names, texts and
+                                 spoiler notes written by hand in Supabase are kept (name_ja, notes, is_active
+                                 are never touched)
+  * release (--today, default MHO_TODAY or today UTC): a spoiler buddy whose status_reason in the database
+    says "... from YYYY-MM-DD" with that date on or before --today, and that the export lists as "In game",
+    becomes in_game / not a spoiler; one whose date is still after --today stays a spoiler
   * changed skills            -> buddy_skills rows for that buddy are replaced
   * buddies gone from export  -> is_active = FALSE, status = 'not_in_game'
   Debug buddies are imported with is_debug = TRUE (same as the original import).
@@ -24,6 +30,7 @@ Usage:
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -152,7 +159,20 @@ def b(v):
     return "TRUE" if v else "FALSE"
 
 
-def render_sql(stamp, buddy_ids, skill_ids, removed, new_ids, reorder_ids, new, baseline):
+def buddy_row(i, x):
+    return "  ({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})".format(
+        q(i), q(x["name"]), q(x["species"]), q(x["tier"]), q(x["role"]), q(x["description"]),
+        q(x["core_passive"]), q(x["default_of"]), q(x["image"]), x["sort_order"], q(x["status"]),
+        q(x["status_reason"]), b(x["is_spoiler"]), b(x["is_debug"]))
+
+
+BUDDY_TEMP_COLS = ("id TEXT, name TEXT, species TEXT, tier TEXT, role TEXT, description TEXT, core_passive TEXT, "
+                   "default_of TEXT, image TEXT, sort_order INTEGER, status TEXT, status_reason TEXT, "
+                   "is_spoiler BOOLEAN, is_debug BOOLEAN")
+
+
+def render_sql(stamp, buddy_ids, skill_ids, removed, new_ids, reorder_ids, new, baseline, old=None, today=None, full=False):
+    old = old or {}
     L = [
         "-- ============================================================",
         f"-- Migration: {stamp} — Companion (buddy) update (incremental)",
@@ -167,47 +187,64 @@ def render_sql(stamp, buddy_ids, skill_ids, removed, new_ids, reorder_ids, new, 
         "",
     ]
     if buddy_ids:
-        rows = []
-        for i in buddy_ids:
-            x = new[i]
-            rows.append("  ({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})".format(
-                q(i), q(x["name"]), q(x["species"]), q(x["tier"]), q(x["role"]), q(x["description"]),
-                q(x["core_passive"]), q(x["default_of"]), q(x["image"]), x["sort_order"], q(x["status"]),
-                q(x["status_reason"]), b(x["is_spoiler"]), b(x["is_debug"])))
+        adv_of = "(SELECT a.id FROM public.adventurers a WHERE a.name = {}.default_of LIMIT 1)"
         L += [
-            "-- ── Buddies (new + changed) ─────────────────────────────────",
-            "CREATE TEMP TABLE _buddy_update (",
-            "  id TEXT, name TEXT, species TEXT, tier TEXT, role TEXT, description TEXT, core_passive TEXT,",
-            "  default_of TEXT, image TEXT, sort_order INTEGER, status TEXT, status_reason TEXT,",
-            "  is_spoiler BOOLEAN, is_debug BOOLEAN",
-            ") ON COMMIT DROP;",
-            "",
-            "INSERT INTO _buddy_update VALUES",
-            ",\n".join(rows) + ";",
-            "",
-            "INSERT INTO public.buddies",
-            "  (id, name, species, tier, role, description, core_passive, default_of_adventurer_id, image,",
-            "   sort_order, status, status_reason, is_spoiler, is_debug)",
-            "SELECT u.id, u.name, u.species, u.tier, u.role, u.description, u.core_passive,",
-            "       (SELECT a.id FROM public.adventurers a WHERE a.name = u.default_of LIMIT 1),",
-            "       u.image, u.sort_order, u.status, u.status_reason, u.is_spoiler, u.is_debug",
-            "FROM _buddy_update u",
-            "ON CONFLICT (id) DO UPDATE SET",
-            "  name                     = EXCLUDED.name,",
-            "  species                  = EXCLUDED.species,",
-            "  tier                     = EXCLUDED.tier,",
-            "  role                     = EXCLUDED.role,",
-            "  description              = EXCLUDED.description,",
-            "  core_passive             = EXCLUDED.core_passive,",
-            "  default_of_adventurer_id = EXCLUDED.default_of_adventurer_id,",
-            "  image                    = EXCLUDED.image,",
-            "  sort_order               = EXCLUDED.sort_order,",
-            "  status                   = EXCLUDED.status,",
-            "  status_reason            = EXCLUDED.status_reason,",
-            "  is_spoiler               = EXCLUDED.is_spoiler,",
-            "  is_debug                 = EXCLUDED.is_debug;",
+            "-- ── Buddies ─────────────────────────────────────────────────",
+            f"CREATE TEMP TABLE _buddy_new ({BUDDY_TEMP_COLS}) ON COMMIT DROP;",
+            f"CREATE TEMP TABLE _buddy_old ({BUDDY_TEMP_COLS}) ON COMMIT DROP;",
+            "INSERT INTO _buddy_new VALUES",
+            ",\n".join(buddy_row(i, new[i]) for i in buddy_ids) + ";",
             "",
         ]
+        old_ids = [i for i in buddy_ids if i in old and not full]
+        if old_ids:
+            L += ["-- the values of the last import: a column still holding these is updated, a hand-edited one is kept",
+                  "INSERT INTO _buddy_old VALUES",
+                  ",\n".join(buddy_row(i, old[i]) for i in old_ids) + ";", ""]
+        L += [
+            "-- new buddies",
+            "INSERT INTO public.buddies",
+            "  (id, name, species, tier, role, description, core_passive, default_of_adventurer_id, image,",
+            "   sort_order, status, status_reason, is_spoiler, is_debug, is_active)",
+            "SELECT u.id, u.name, u.species, u.tier, u.role, u.description, u.core_passive, " + adv_of.format("u") + ",",
+            "       u.image, u.sort_order, u.status, u.status_reason, u.is_spoiler, u.is_debug, TRUE",
+            "FROM _buddy_new u WHERE NOT EXISTS (SELECT 1 FROM _buddy_old o WHERE o.id = u.id)",
+            "ON CONFLICT (id) DO NOTHING;",
+            "",
+            "-- changed buddies",
+            "UPDATE public.buddies p SET",
+        ]
+        cols = [("name", "name"), ("species", "species"), ("tier", "tier"), ("role", "role"),
+                ("description", "description"), ("core_passive", "core_passive"),
+                ("default_of_adventurer_id", None), ("image", "image"), ("status", "status"),
+                ("status_reason", "status_reason"), ("is_spoiler", "is_spoiler"), ("is_debug", "is_debug")]
+        sets = []
+        status_cols = ("status", "status_reason", "is_spoiler")
+        status_guard = ("(p.status, p.status_reason, p.is_spoiler) IS NOT DISTINCT FROM "
+                        "(o.status, o.status_reason, o.is_spoiler)")
+        if today:
+            # a spoiler with a release date still in the future stays a spoiler whatever the export says
+            status_guard += (" AND NOT (p.is_spoiler AND COALESCE(substring(p.status_reason from "
+                             "'from (\\d{4}-\\d{2}-\\d{2})'), '') > " + q(today) + ")")
+        for col, src in cols:
+            nv, ov = (adv_of.format("u"), adv_of.format("o")) if src is None else (f"u.{src}", f"o.{src}")
+            # the release status is one unit: a hand-written spoiler note keeps all three columns
+            guard = status_guard if col in status_cols else f"p.{col} IS NOT DISTINCT FROM {ov}"
+            sets.append(f"  {col} = CASE WHEN {guard} THEN {nv} ELSE p.{col} END")
+        L += [",\n".join(sets) + ",", "  sort_order = u.sort_order,", "  updated_at = now()",
+              "FROM _buddy_new u JOIN _buddy_old o ON o.id = u.id", "WHERE p.id = u.id;", ""]
+        if full:
+            L += ["-- full resync: every listed buddy takes the export values",
+                  "UPDATE public.buddies p SET " + ", ".join(
+                      f"{col} = " + (adv_of.format("u") if src is None else f"u.{src}") for col, src in cols)
+                  + ", sort_order = u.sort_order, updated_at = now()",
+                  "FROM _buddy_new u WHERE p.id = u.id;", ""]
+    in_game = [i for i, x in new.items() if x["status"] == "in_game"]
+    if today and in_game:
+        L += [f"-- ── Release: spoilers whose date in status_reason is on or before {today} and that are in game now ──",
+              "UPDATE public.buddies SET status = 'in_game', status_reason = NULL, is_spoiler = FALSE, updated_at = now()",
+              "WHERE is_spoiler AND substring(status_reason from 'from (\\d{4}-\\d{2}-\\d{2})') <= " + q(today),
+              "  AND id IN (" + ", ".join(q(i) for i in in_game) + ");", ""]
     if new_ids:
         L += ["UPDATE public.buddies SET is_active = TRUE WHERE id IN (" + ", ".join(q(i) for i in new_ids) + ");", ""]
     if reorder_ids:
@@ -320,12 +357,15 @@ def main():
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--baseline-ref")
     ap.add_argument("--accept", action="store_true")
+    ap.add_argument("--today", default=os.environ.get("MHO_TODAY") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
+                    help="release cut-off (UTC date) for spoiler buddies; stored with the baseline by --accept")
     args = ap.parse_args()
 
     if args.accept:
         BASELINE_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copy2(IMPORT / SRC, BASELINE_DIR / SRC)
-        (BASELINE_DIR / "accepted_at.txt").write_text(dt.datetime.now().strftime("%Y-%m-%d %H:%M") + "\n")
+        (BASELINE_DIR / "accepted_at.txt").write_text(
+            f"{args.today} (release cut-off; accepted {dt.datetime.now().strftime('%Y-%m-%d %H:%M')})\n")
         print(f"Baseline saved to {BASELINE_DIR.relative_to(ROOT)}")
         return
 
@@ -365,12 +405,13 @@ def main():
     sql_path = None
     if args.dry_run:
         sql_note = "not generated (dry run)"
-    elif not (buddy_ids or skill_ids or removed or reorder_ids):
+    elif not (buddy_ids or skill_ids or removed or reorder_ids or args.today):
         sql_note = "not needed — nothing changed in the database fields"
     else:
         stamp = next_stamp()
         sql_path = MIGRATIONS / f"{stamp}_update_mho_companions.sql"
-        sql_path.write_text(render_sql(stamp, buddy_ids, skill_ids, removed, new_ids, reorder_ids, new, baseline),
+        sql_path.write_text(render_sql(stamp, buddy_ids, skill_ids, removed, new_ids, reorder_ids, new, baseline,
+                                       old, args.today, args.full),
                             encoding="utf-8")
         sql_note = f"`{sql_path.relative_to(ROOT)}`"
 

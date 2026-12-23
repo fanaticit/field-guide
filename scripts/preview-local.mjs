@@ -7,10 +7,8 @@
 // rebuild from scratch, and start it back up — without needing
 // Ctrl+C or retyping commands.
 // ─────────────────────────────────────────────────────────────
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import readline from 'node:readline';
-
-const NPM_CMD = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
 let activeProc = null;
 let isBusy = false;
@@ -40,6 +38,12 @@ function killProcessTree(proc, signal = 'SIGTERM') {
       process.kill(-proc.pid, signal);
       return;
     }
+    // Windows has no process groups: end the shell and everything it started,
+    // otherwise wrangler keeps running and holds the port.
+    const { status } = spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], {
+      stdio: 'ignore',
+    });
+    if (status === 0) return;
   } catch {
     // Process group may already have exited.
   }
@@ -81,7 +85,8 @@ function stopActiveProcess() {
 function runBuild() {
   return new Promise((resolve) => {
     console.log(`${COLOR.yellow}⚙ Running npm run build...${COLOR.reset}\n`);
-    const child = spawn(NPM_CMD, ['run', 'build'], {
+    const child = spawn('npm run build', {
+      shell: true, // Node on Windows refuses to spawn npm.cmd without a shell (EINVAL).
       stdio: ['ignore', 'inherit', 'inherit'],
       detached: process.platform !== 'win32',
       env: { ...process.env, FORCE_COLOR: process.env.FORCE_COLOR ?? '1' },
@@ -111,7 +116,8 @@ function startPreview() {
 
   // Keep stdin as an open pipe so wrangler does not attach to TTY raw mode
   // (which would intercept keypresses from this wrapper) or exit on stdin EOF.
-  const child = spawn(NPM_CMD, ['run', 'preview'], {
+  const child = spawn('npm run preview', {
+    shell: true,
     stdio: ['pipe', 'pipe', 'pipe'],
     detached: process.platform !== 'win32',
     env: { ...process.env, FORCE_COLOR: process.env.FORCE_COLOR ?? '1' },

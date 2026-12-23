@@ -7,11 +7,22 @@ Sources (JSON only): import/MHO_weapons.json, import/MHO_weapon_upgrades.json
 (or import/Weapons/ if that folder exists, same as scripts/import_mho_weapons.py).
 Field mapping is identical to scripts/import_mho_weapons.py, but nothing is deleted:
 
-  * new / changed weapons      -> INSERT ... ON CONFLICT (id) DO UPDATE
+  * new weapons                -> INSERT ... ON CONFLICT (id) DO NOTHING
+  * changed weapons            -> UPDATE, column by column: a column is only overwritten while the database
+                                  still holds the value of the last import (the baseline), so values that were
+                                  corrected by hand in Supabase are kept
   * changed upgrade paths      -> weapon_upgrades rows replaced for those weapons only
   * weapons gone / now debug   -> is_active = FALSE, status = 'not_in_game'
   * display order changes      -> sort_order updates only
   Collections, hunter challenges and builds keep their weapons.
+  Upgrade steps and rarity names below a weapon's (possibly hand-corrected) base rarity are dropped.
+
+Release dates (--today, default MHO_TODAY or today UTC):
+  * "Upcoming – ... opens <date>" in the export, with <date> on or before --today -> in game
+  * an in-game weapon whose monster's first hunt (import/MHO_season_schedule.csv) starts after --today
+    stays a spoiler ("Coming <date> UTC")
+  The baseline is judged by the date it was accepted for, so a spoiler that has since gone live comes out
+  as a status change.
 
 Baseline (first match wins): --baseline-ref <git ref> | import/.baseline/weapons/ | git HEAD
 
@@ -22,8 +33,11 @@ Usage:
   python3 .agents/skills/update-weapons/scripts/weapons_update.py --accept   # save baseline
 """
 import argparse
+import csv
 import datetime as dt
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +57,8 @@ SRC = ROOT / "import" / "Weapons" if (ROOT / "import" / "Weapons").exists() else
 SRC_REL = SRC.relative_to(ROOT).as_posix()
 W_JSON, U_JSON = "MHO_weapons.json", "MHO_weapon_upgrades.json"
 BASELINE_DIR = ROOT / "import" / ".baseline" / "weapons"
+SCHEDULE_CSV = ROOT / "import" / "MHO_season_schedule.csv"
+FIRST_HUNTS = {}   # monster name -> earliest first-hunt start 'YYYY-MM-DD HH:MM' UTC (filled in main)
 REPORT_DIR = ROOT / "import" / "reports"
 MIGRATIONS = ROOT / "supabase" / "migrations"
 DST = ROOT / "public" / "images" / "weapons"
@@ -90,6 +106,37 @@ def load_baseline(ref):
     return [], [], "none (everything is treated as new)"
 
 
+def load_first_hunts():
+    out = {}
+    if not SCHEDULE_CSV.exists():
+        return out
+    with open(SCHEDULE_CSV, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("Entry") != "Elder dragon" or not r.get("Name") or not r.get("Start (UTC)"):
+                continue
+            name = r["Name"].strip()
+            out[name] = min(out.get(name, "9999"), r["Start (UTC)"].strip())
+    return out
+
+
+def accepted_today(text):
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", text or "")
+    return m.group(1) if m else None
+
+
+def release_status(game_status, monster, today):
+    """(game_status, spoiler_reason or None) after applying the --today cut-off"""
+    if not today:
+        return game_status, None
+    m = re.search(r"opens (\d{4}-\d{2}-\d{2})", game_status)
+    if game_status.startswith("Upcoming") and m and m.group(1) <= today:
+        game_status = "In game"
+    first = FIRST_HUNTS.get(monster or "")
+    if game_status == "In game" and first and first > today + " 23:59":
+        return game_status, f"Coming {first} UTC"
+    return game_status, None
+
+
 # ── model (same mapping as scripts/import_mho_weapons.py) ─────────────────────
 
 def source_type(text):
@@ -125,7 +172,7 @@ def stat_element(stats):
     return "raw", None
 
 
-def build_model(weapons, upgrades, problems):
+def build_model(weapons, upgrades, problems, today=None):
     ups = {str(u["id"]): u for u in upgrades}
     rows, steps, debug, icons, missing = {}, {}, {}, set(), set()
     order = 0
@@ -147,9 +194,9 @@ def build_model(weapons, upgrades, problems):
             element_type, element_damage = k.lower(), v
         else:
             element_type, element_damage = "raw", None
-        game_status = w.get("game_status") or "In game"
-        in_game = game_status == "In game"
-        upcoming = game_status.startswith("Upcoming")
+        game_status, coming = release_status(w.get("game_status") or "In game", w.get("monster"), today)
+        in_game = game_status == "In game" and not coming
+        upcoming = game_status.startswith("Upcoming") or bool(coming)
         effect = w.get("legendary_intrinsic_effect")
         awakening = None
         if w.get("awakening_slots_unlock_at_rarity"):
@@ -180,7 +227,7 @@ def build_model(weapons, upgrades, problems):
             "type_icon": to_public(w.get("type_icon"), icons, missing),
             "description": w.get("description") or None,
             "status": "in_game" if in_game else "not_in_game",
-            "status_reason": None if in_game else game_status,
+            "status_reason": None if in_game else (coming or game_status),
             "is_active": in_game or upcoming, "is_spoiler": upcoming,
             "sort_order": order,
         }
@@ -248,7 +295,28 @@ def b(v):
     return "TRUE" if v else "FALSE"
 
 
-def render_sql(stamp, w_ids, u_ids, removed, reorder_ids, type_icons, new_w, new_s, debug, baseline, full):
+def row_values(i, r):
+    return [
+        q(i), q(r["name"]), q(r["max_name"]), q_json(r["rarity_names"]), q(r["type"]), q(r["monster"]),
+        q(r["series"]), q(r["source_type"]), q(r["source_detail"]), q(r["element_type"]),
+        q_int(r["element_damage"]), q_int(r["attack"]), q_int(r["affinity"]), q(r["sharpness"]),
+        "ARRAY[" + ", ".join(str(int(n)) for n in r["deco_slots"]) + "]::INTEGER[]",
+        str(r["rarity"]), str(r["max_rarity"]), b(r["craftable"]), b(r["is_apex"]), q(r["apex_season"]),
+        q_json(r["apex_effect"]), q_json(r["awakening_slots"]), q(r["image"]), q(r["description"]),
+        q(r["status"]), q(r["status_reason"]), b(r["is_active"]), b(r["is_spoiler"]), str(r["sort_order"]),
+    ]
+
+
+TEMP_COLS = ("id TEXT, name TEXT, max_name TEXT, rarity_names JSONB, weapon_type_id TEXT, monster_name TEXT, "
+             "series TEXT, source_type TEXT, source_detail TEXT, element_type TEXT, element_damage INTEGER, "
+             "attack INTEGER, affinity INTEGER, sharpness TEXT, deco_slots INTEGER[], rarity INTEGER, "
+             "max_rarity INTEGER, craftable BOOLEAN, is_apex BOOLEAN, apex_season TEXT, apex_effect JSONB, "
+             "awakening_slots JSONB, image TEXT, description TEXT, status TEXT, status_reason TEXT, "
+             "is_active BOOLEAN, is_spoiler BOOLEAN, sort_order INTEGER")
+
+
+def render_sql(stamp, w_ids, u_ids, removed, reorder_ids, type_icons, new_w, new_s, debug, baseline, full, old_w=None):
+    old_w = old_w or {}
     L = [
         "-- ============================================================",
         f"-- Migration: {stamp} — Weapon update ({'full resync' if full else 'incremental'})",
@@ -284,47 +352,68 @@ def render_sql(stamp, w_ids, u_ids, removed, reorder_ids, type_icons, new_w, new
         "",
     ]
     if w_ids:
-        rows = []
-        for i in w_ids:
-            r = new_w[i]
-            rows.append("  (" + ", ".join([
-                q(i), q(r["name"]), q(r["max_name"]), q_json(r["rarity_names"]), q(r["type"]), q(r["monster"]),
-                q(r["series"]), q(r["source_type"]), q(r["source_detail"]), q(r["element_type"]),
-                q_int(r["element_damage"]), q_int(r["attack"]), q_int(r["affinity"]), q(r["sharpness"]),
-                "ARRAY[" + ", ".join(str(int(n)) for n in r["deco_slots"]) + "]::INTEGER[]",
-                str(r["rarity"]), str(r["max_rarity"]), b(r["craftable"]), b(r["is_apex"]), q(r["apex_season"]),
-                q_json(r["apex_effect"]), q_json(r["awakening_slots"]), q(r["image"]), q(r["description"]),
-                q(r["status"]), q(r["status_reason"]), b(r["is_active"]), b(r["is_spoiler"]), str(r["sort_order"]),
-            ]) + ")")
         cols = ["name", "max_name", "rarity_names", "weapon_type_id", "monster_id", "series", "source_type",
                 "source_detail", "element_type", "element_damage", "attack", "affinity", "sharpness", "deco_slots",
                 "rarity", "max_rarity", "craftable", "is_apex", "apex_season", "apex_effect", "awakening_slots",
                 "image", "description", "status", "status_reason", "is_active", "is_spoiler", "sort_order"]
+        monster_of = "(SELECT m.id FROM public.monsters m WHERE m.name = {}.monster_name ORDER BY m.id LIMIT 1)"
         L += [
-            "-- ── Weapons (new + changed) ─────────────────────────────────",
-            "CREATE TEMP TABLE _weapon_update (",
-            "  id TEXT, name TEXT, max_name TEXT, rarity_names JSONB, weapon_type_id TEXT, monster_name TEXT, series TEXT,",
-            "  source_type TEXT, source_detail TEXT, element_type TEXT, element_damage INTEGER, attack INTEGER,",
-            "  affinity INTEGER, sharpness TEXT, deco_slots INTEGER[], rarity INTEGER, max_rarity INTEGER,",
-            "  craftable BOOLEAN, is_apex BOOLEAN, apex_season TEXT, apex_effect JSONB, awakening_slots JSONB,",
-            "  image TEXT, description TEXT, status TEXT, status_reason TEXT, is_active BOOLEAN, is_spoiler BOOLEAN,",
-            "  sort_order INTEGER",
-            ") ON COMMIT DROP;",
+            "-- ── Weapons ──────────────────────────────────────────────────",
+            f"CREATE TEMP TABLE _weapon_new ({TEMP_COLS}) ON COMMIT DROP;",
+            f"CREATE TEMP TABLE _weapon_old ({TEMP_COLS}) ON COMMIT DROP;",
             "",
-            "INSERT INTO _weapon_update VALUES",
-            ",\n".join(rows) + ";",
+            "INSERT INTO _weapon_new VALUES",
+            ",\n".join("  (" + ", ".join(row_values(i, new_w[i])) + ")" for i in w_ids) + ";",
             "",
+        ]
+        old_ids = [i for i in w_ids if i in old_w and not full]
+        if old_ids:
+            L += [
+                "-- the values of the last import: a column still holding these is updated, a hand-corrected one is kept",
+                "INSERT INTO _weapon_old VALUES",
+                ",\n".join("  (" + ", ".join(row_values(i, old_w[i])) + ")" for i in old_ids) + ";",
+                "",
+            ]
+        L += [
+            "-- new weapons",
             "INSERT INTO public.weapons (id, " + ", ".join(cols) + ")",
-            "SELECT w.id, w.name, w.max_name, w.rarity_names, w.weapon_type_id,",
-            "  (SELECT m.id FROM public.monsters m WHERE m.name = w.monster_name ORDER BY m.id LIMIT 1),",
+            "SELECT w.id, w.name, w.max_name, w.rarity_names, w.weapon_type_id, " + monster_of.format("w") + ",",
             "  w.series, w.source_type, w.source_detail, w.element_type, w.element_damage, w.attack, w.affinity,",
             "  w.sharpness, w.deco_slots, w.rarity, w.max_rarity, w.craftable, w.is_apex, w.apex_season, w.apex_effect,",
             "  w.awakening_slots, w.image, w.description, w.status, w.status_reason, w.is_active, w.is_spoiler, w.sort_order",
-            "FROM _weapon_update w",
-            "ON CONFLICT (id) DO UPDATE SET",
-            ",\n".join(f"  {c} = EXCLUDED.{c}" for c in cols) + ";",
+            "FROM _weapon_new w",
+            "WHERE NOT EXISTS (SELECT 1 FROM _weapon_old o WHERE o.id = w.id)",
+            "ON CONFLICT (id) DO NOTHING;",
             "",
+            "-- changed weapons",
+            "UPDATE public.weapons p SET",
         ]
+        sets = []
+        for c in cols:
+            if c == "monster_id":
+                nv, ov = monster_of.format("w"), monster_of.format("o")
+            elif c in ("sort_order", "rarity_names"):
+                # always the export's; rarity names below a hand-corrected base rarity are dropped further down
+                sets.append(f"  {c} = w.{c}")
+                continue
+            else:
+                nv, ov = f"w.{c}", f"o.{c}"
+            sets.append(f"  {c} = CASE WHEN p.{c} IS NOT DISTINCT FROM {ov} THEN {nv} ELSE p.{c} END")
+        L += [",\n".join(sets) + ",", "  updated_at = now()",
+              "FROM _weapon_new w JOIN _weapon_old o ON o.id = w.id",
+              "WHERE p.id = w.id;", "",
+              "-- no rarity names below a weapon's base rarity (keeps hand-corrected starting rarities consistent)",
+              "UPDATE public.weapons p SET rarity_names = (SELECT jsonb_object_agg(k, v) FROM jsonb_each(p.rarity_names) e(k, v)",
+              "                                          WHERE k ~ '^[0-9]+$' AND k::INTEGER >= p.rarity)",
+              "FROM _weapon_new w WHERE p.id = w.id AND jsonb_typeof(p.rarity_names) = 'object'",
+              "  AND EXISTS (SELECT 1 FROM jsonb_object_keys(p.rarity_names) k WHERE k ~ '^[0-9]+$' AND k::INTEGER < p.rarity);",
+              ""]
+        if full:
+            L += ["-- full resync: every listed weapon takes the export values",
+                  "UPDATE public.weapons p SET",
+                  ",\n".join(f"  {c} = " + (monster_of.format("w") if c == "monster_id" else f"w.{c}") for c in cols) + ",",
+                  "  updated_at = now()",
+                  "FROM _weapon_new w WHERE p.id = w.id;", ""]
     if reorder_ids:
         L += ["-- ── Display order ───────────────────────────────────────────"]
         L += [f"UPDATE public.weapons SET sort_order = {new_w[i]['sort_order']} WHERE id = {q(i)};" for i in reorder_ids]
@@ -346,6 +435,10 @@ def render_sql(stamp, w_ids, u_ids, removed, reorder_ids, type_icons, new_w, new
             "  (weapon_id, rarity, name, attack, affinity, element_type, element_damage, stats, sharpness, gains, materials, money, required_level)",
             "VALUES",
             ",\n".join(rows) + ";",
+            "",
+            "-- no upgrade steps below a weapon's base rarity (keeps hand-corrected starting rarities consistent)",
+            "DELETE FROM public.weapon_upgrades u USING public.weapons w",
+            "WHERE u.weapon_id = w.id AND u.rarity < w.rarity AND w.id IN (" + ", ".join(q(i) for i in u_ids) + ");",
             "",
         ]
     if type_icons:
@@ -480,13 +573,16 @@ def main():
     ap.add_argument("--accept", action="store_true")
     ap.add_argument("--max-kb", type=int, default=250, help="max size of each SQL file (Supabase SQL editor limit)")
     ap.add_argument("--stamp", help="migration number to start from (default: next free for today)")
+    ap.add_argument("--today", default=os.environ.get("MHO_TODAY") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
+                    help="release cut-off (UTC date); stored with the baseline by --accept")
     args = ap.parse_args()
 
     if args.accept:
         BASELINE_DIR.mkdir(parents=True, exist_ok=True)
         for n in (W_JSON, U_JSON):
             shutil.copy2(SRC / n, BASELINE_DIR / n)
-        (BASELINE_DIR / "accepted_at.txt").write_text(dt.datetime.now().strftime("%Y-%m-%d %H:%M") + "\n")
+        (BASELINE_DIR / "accepted_at.txt").write_text(
+            f"{args.today} (release cut-off; accepted {dt.datetime.now().strftime('%Y-%m-%d %H:%M')})\n")
         print(f"Baseline saved to {BASELINE_DIR.relative_to(ROOT)}")
         return
 
@@ -494,9 +590,12 @@ def main():
     cur_u = json.loads((SRC / U_JSON).read_text(encoding="utf-8"))
     old_wj, old_uj, baseline = load_baseline(args.baseline_ref)
 
+    FIRST_HUNTS.update(load_first_hunts())
+    meta = BASELINE_DIR / "accepted_at.txt"
+    old_today = None if args.baseline_ref else accepted_today(meta.read_text() if meta.exists() else "")
     problems = []
-    new_w, new_s, debug, icons, missing = build_model(cur_w, cur_u, problems)
-    old_w, old_s, _, _, _ = build_model(old_wj, old_uj, [])
+    new_w, new_s, debug, icons, missing = build_model(cur_w, cur_u, problems, args.today)
+    old_w, old_s, _, _, _ = build_model(old_wj, old_uj, [], old_today)
     ids = [str(w["id"]) for w in cur_w]
     if len(ids) != len(set(ids)):
         problems.append("Duplicate weapon ids in the export")
@@ -536,7 +635,7 @@ def main():
             cs = set(chunk)
             return render_sql(stamp, [i for i in w_ids if i in cs], [i for i in u_ids if i in cs],
                               removed if first else [], reorder_ids if first else [],
-                              type_icons if first else {}, new_w, new_s, debug, baseline, args.full)
+                              type_icons if first else {}, new_w, new_s, debug, baseline, args.full, old_w)
         for i in ids:
             if cur and len(part_sql(cur + [i], not chunks, "0").encode()) > args.max_kb * 1024:
                 chunks.append(cur)
