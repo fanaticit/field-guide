@@ -3,10 +3,13 @@
 // Pure render: the status is passed in so
 // the caller decides which clock to use.
 // ─────────────────────────────────────────────────────────────
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Calendar, Cat, Clock, Maximize2, UserCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { TIER_CONFIG, type BuddyTier } from '../../data/schemas/buddy';
 import {
+  BUDDY_LINK_LABEL,
   CATEGORY_INFO,
   STATE_LABEL,
   countdownText,
@@ -14,6 +17,7 @@ import {
   readable,
   type BannerImage,
   type BannerState,
+  type BuddyLinkKind,
   type DBBanner,
 } from '../../lib/banners';
 
@@ -50,21 +54,67 @@ export function StatusBadge({ state }: { state: BannerState }) {
   }
 }
 
+export interface RelatedBuddy {
+  id: string;
+  name: string;
+  tier: BuddyTier;
+  kind: BuddyLinkKind;
+  image: string | null;
+}
+
+/** Picture, name and tier of a featured adventurer's buddy, linking to the Buddies guide. */
+function RelatedBuddyTile({ buddy }: { buddy: RelatedBuddy }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const tier = TIER_CONFIG[buddy.tier];
+  return (
+    <Link
+      to={`/challenges/buddies?buddy=${buddy.id}`}
+      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-2.5 hover:border-emerald-500/50 transition-colors"
+    >
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-black/50">
+        {buddy.image && !imageFailed ? (
+          <img
+            src={buddy.image}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            onError={() => setImageFailed(true)}
+            className="h-full w-full object-contain p-1 group-hover:scale-105 transition-transform"
+          />
+        ) : (
+          <Cat size={24} className="text-emerald-400/80" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">{buddy.name}</span>
+          <span className={cn('px-1.5 py-0.5 rounded text-[10px] uppercase border', tier.badgeBg, tier.badgeText, tier.badgeBorder)}>
+            {tier.label}
+          </span>
+        </span>
+        <span className="mt-0.5 block text-[11px] text-mh-slate-400">{BUDDY_LINK_LABEL[buddy.kind]}</span>
+      </span>
+      <ArrowRight size={14} className="shrink-0 text-mh-slate-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all" />
+    </Link>
+  );
+}
+
 interface BannerCardProps {
   banner: DBBanner;
   state: BannerState;
   now: number;
   /** Link to the featured adventurer or buddy */
   featuredLink?: { to: string; label: string } | null;
-  /** Additional links (e.g. associated buddies for a featured adventurer) */
-  relatedLinks?: { to: string; label: string }[];
+  /** The featured adventurer's signature and default buddies */
+  relatedBuddies?: RelatedBuddy[];
   featuredRole?: string | null;
   /** Smaller layout for ended / permanent banners */
   compact?: boolean;
   onImageClick?: (img: BannerImage) => void;
 }
 
-export default function BannerCard({ banner, state, now, featuredLink, relatedLinks = [], featuredRole, compact, onImageClick }: BannerCardProps) {
+export default function BannerCard({ banner, state, now, featuredLink, relatedBuddies = [], featuredRole, compact, onImageClick }: BannerCardProps) {
   const info = CATEGORY_INFO[banner.category] ?? CATEGORY_INFO.other;
   const accent = ACCENT[info.accent];
   const countdown = countdownText(banner, state, now);
@@ -213,29 +263,27 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedLi
             </div>
           )}
 
-          {(featuredLink || relatedLinks.length > 0) && (
+          {relatedBuddies.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-[10px] uppercase text-mh-slate-400">{banner.featured_name}’s {relatedBuddies.length > 1 ? 'buddies' : 'buddy'}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {relatedBuddies.map((buddy) => (
+                  <RelatedBuddyTile key={buddy.id} buddy={buddy} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {featuredLink && (
             <div className="pt-1 flex flex-wrap items-center gap-2">
-              {featuredLink && (
-                <Link
-                  to={featuredLink.to}
-                  className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all shadow-sm group', accent.chip)}
-                >
-                  <UserCheck size={14} className="group-hover:scale-110 transition-transform" />
-                  <span>{featuredLink.label}</span>
-                  <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              )}
-              {relatedLinks.map((rl) => (
-                <Link
-                  key={rl.to}
-                  to={rl.to}
-                  className={cn('inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all shadow-sm group', ACCENT.green.chip)}
-                >
-                  <Cat size={14} className="group-hover:scale-110 transition-transform" />
-                  <span>{rl.label}</span>
-                  <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              ))}
+              <Link
+                to={featuredLink.to}
+                className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all shadow-sm group', accent.chip)}
+              >
+                <UserCheck size={14} className="group-hover:scale-110 transition-transform" />
+                <span>{featuredLink.label}</span>
+                <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
           )}
         </div>

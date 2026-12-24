@@ -210,7 +210,7 @@ export const PAGES = {
     description:
       'Track your 10 Monster Hunter Outlanders Anonymous Requests, see which ones you can clear in the same hunt, spot duplicates, and count today\u2019s guaranteed Epic Chest rewards.',
     intro: [
-      'Pick the Anonymous Requests you hold and the page groups them into the fewest hunts: same monster, same species or any Radiant, in the same region and with a matching weapon type. It also explains the S0 Epic Chest drop rates and the daily appearance part and Radiant Crystal guarantees.',
+      'Pick the Anonymous Requests you hold and the page groups them into the fewest hunts: same monster, same species or any Radiant, in the same region and with a matching weapon type. It also explains the Epic Chest drop rates and the daily appearance part and Radiant Crystal guarantees.',
     ],
     related: [REFERENCE_LINKS.monsters],
     section: 'Seasonal',

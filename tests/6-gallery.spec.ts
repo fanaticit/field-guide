@@ -464,7 +464,7 @@ test.describe('Gallery', () => {
 
       const t1 = tempest.locator('[data-threshold-pieces="1"]');
       const t2 = tempest.locator('[data-threshold-pieces="2"]');
-      await expect(t1).toContainText(/Elemental Damage \+2% \(Season 0 only\)/i);
+      await expect(t1).toContainText(/Elemental Damage \+2%, increased to 5% when the monster is suppressed/i);
       await expect(t1).toHaveAttribute('data-achieved', 'true');
       await expect(t2).toContainText(/Elemental Damage \+3%, increased to 10% when the monster is suppressed/i);
       await expect(t2).toHaveAttribute('data-achieved', 'false');
@@ -505,7 +505,7 @@ test.describe('Gallery', () => {
       await expect(tempestTab).toBeVisible();
       await tempestTab.click();
       await expect(page.locator('#page-main')).toContainText('[ 1-Piece Set ]');
-      await expect(page.locator('#page-main')).toContainText(/Elemental Damage \+2% \(Season 0 only\)/i);
+      await expect(page.locator('#page-main')).toContainText(/Elemental Damage \+2%, increased to 5% when the monster is suppressed/i);
 
       await page.locator('#page-main').getByRole('button', { name: /^Kushala Daora\b/ }).first().click();
 

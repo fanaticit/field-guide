@@ -7,7 +7,8 @@ Generate the Investigation Journey migration from import/MHO_monster_investigati
                                studies it needs, what unlocking does and the rewards
 
 Monsters are linked to public.monsters by the field-guide id (from import/MHO_monsters.csv, matched
-by name) with a fallback on the monster name, so the links survive id changes. Steps that are no
+by name) with a fallback on the monster name, so the links survive id changes. A step that unlocks a
+monster, or needs studies of one, which is still a spoiler in public.monsters is a spoiler too, with the monster's reason. Steps that are no
 longer in the export are deleted, so the migration is safe to re-run after a new export.
 
 Usage:
@@ -109,7 +110,9 @@ def main():
         sys.exit("\n".join(problems))
 
     stamp = next_stamp()
-    out = Path(args.out) if args.out else MIGRATIONS / f"{stamp}_import_mho_investigation_journey.sql"
+    out = Path(args.out).resolve() if args.out else MIGRATIONS / f"{stamp}_import_mho_investigation_journey.sql"
+    if args.out and out.exists():
+        sys.exit(f"{out} already exists - pick a new migration name so applied migrations are never rewritten")
     values = ",\n".join(
         f"  ({q(r['id'])}, {n(r['journey'])}, {n(r['step'])}, {n(r['sort_order'])}, {q(r['unlocks_name'])}, "
         f"{q(r['unlocks_monster_id'])}, {'TRUE' if r['is_grand_prize'] else 'FALSE'}, {n(r['server_day'])}, "
@@ -205,6 +208,12 @@ ON CONFLICT (id) DO UPDATE SET
   is_spoiler = EXCLUDED.is_spoiler, status_reason = EXCLUDED.status_reason, updated_at = now();
 
 DELETE FROM public.investigation_journey_steps WHERE id NOT IN ({ids});
+
+-- A step that unlocks (or needs studies of) a monster that is still a spoiler stays hidden until it is released
+UPDATE public.investigation_journey_steps j
+SET is_spoiler = TRUE, status_reason = m.status_reason
+FROM public.monsters m
+WHERE m.id IN (j.unlocks_monster_id, j.studies_monster_id) AND m.is_spoiler;
 
 COMMIT;
 """

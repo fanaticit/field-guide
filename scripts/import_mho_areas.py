@@ -18,7 +18,9 @@ Icons and tab backgrounds are verified against public/images/areas/.
 The migration upserts and is safe to re-run after the CSV changes.
 
 Usage:
-  python3 scripts/import_mho_areas.py [--out supabase/migrations/20261213000002_import_mho_areas.sql]
+  python3 scripts/import_mho_areas.py --out supabase/migrations/<new ts>_import_mho_areas.sql
+For updating live data prefer a guarded update (see 20261223000018_update_mho_areas.sql):
+this script's upsert overwrites every column except notes / is_active.
 """
 from __future__ import annotations
 
@@ -39,9 +41,9 @@ SORT_ORDER_BY_ID = {
     "2001": 2,  # Searing Plains
     "4001": 3,  # Rotfall Abyss
     "3001": 4,  # Grand Archipelago
-    "6001": 5,  # Kulune Village
-    "7001": 6,  # Guild Gathering Hub
-    "5001": 7,  # Volcano (unused dev region)
+    "5001": 5,  # Magma Lake (Season 1)
+    "6001": 6,  # Kulune Village
+    "7001": 7,  # Guild Gathering Hub
 }
 
 # Biome accent colours sampled from AreaExploration_TabBg_*
@@ -52,7 +54,7 @@ ACCENT_BY_ID = {
     "3001": "#e879f9",  # Grand Archipelago — coral blossom
     "6001": "#a3e635",  # Kulune Village — warm moss
     "7001": "#fbbf24",  # Guild Gathering Hub — guild gold
-    "5001": "#f87171",  # Volcano — ember red
+    "5001": "#f87171",  # Magma Lake — ember red
 }
 
 
@@ -198,8 +200,10 @@ UPDATE_COLS = [c for c in COLS if c not in ("id", "is_active")]
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--out", required=True, help="new migration file (refuses to overwrite)")
     args = ap.parse_args()
+    if Path(args.out).resolve().exists():
+        raise SystemExit(f"{args.out} already exists - pick a new migration name")
 
     rows = build_rows()
     values = []
@@ -215,7 +219,7 @@ def main():
         + ",\n  updated_at = now();\n"
     )
 
-    out = Path(args.out)
+    out = Path(args.out).resolve()
     out.write_text(HEADER + insert + FOOTER, encoding="utf-8")
     main_cnt = sum(1 for r in rows if r["is_main"])
     active_cnt = sum(1 for r in rows if r["is_active"])

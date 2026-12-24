@@ -152,7 +152,7 @@
   },
   {
    "region_id": 5001,
-   "name": "Volcano (unused dev region)",
+   "name": "Magma Lake",
    "world": "Volcano",
    "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_EmberLake.png",
    "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_05.png",
@@ -183,7 +183,7 @@
      "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
     }
    ],
-   "main_region": false
+   "main_region": true
   },
   {
    "region_id": 6001,

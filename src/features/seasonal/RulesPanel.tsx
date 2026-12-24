@@ -5,7 +5,7 @@ export default function RulesPanel() {
       <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
         <span className="text-[var(--theme-accent)]">❖</span> The rules
       </h2>
-      <p className="text-[11px] text-mh-slate-500">From the game’s own text and tables.</p>
+      <p className="text-[11px] text-mh-slate-500">From the game’s own text and tables. The drop rates are Season 0’s; Season 1’s chest table isn’t in the game files yet.</p>
       <ul className="list-disc space-y-1.5 pl-5">
         <li>
           You can hold <strong className="text-white">at most 10</strong> Anonymous quests at once. That’s the game’s limit, and it’s why you’ll see 10.
@@ -14,7 +14,7 @@ export default function RulesPanel() {
           Each letter gives one quest straight away when you buy it. For a field quest, the game needs a suitable monster on your current map. Otherwise it says to wait for tomorrow’s refresh.
         </li>
         <li>
-          Every quest pays one <strong className="text-white">S0 Epic Chest</strong>. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:
+          Every quest pays one <strong className="text-white">S1 Epic Chest</strong>. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:
         </li>
       </ul>
       <div className="overflow-x-auto">

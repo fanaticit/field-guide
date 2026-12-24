@@ -97,9 +97,9 @@
    "name": "Thornwind",
    "element": "Dragon",
    "triggers": [
-    "Charge"
+    "Weapon"
    ],
-   "weapon": "",
+   "weapon": "Charge Blade",
    "bonus_links": [],
    "core_passive": "When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s. "
   },
@@ -865,26 +865,6 @@
    "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Arkaya triggers it (combo) with Relentless Thrust; Arkaya is a Dragon adventurer, so the dragon boost applies."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Arkaya",
-   "pairs_with_id": 107002,
-   "kind": "Adventurer",
-   "weapon": "Lance",
-   "adventurer_element": "Dragon",
-   "buddy_element": "Dragon",
-   "rating": "Good",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "other skill text"
-   ],
-   "bonus_links": [],
-   "element_match": true,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Arkaya triggers it (charge) with other skill text; Arkaya is a Dragon adventurer, so the dragon boost applies."
-  },
-  {
    "buddy": "Golden Bell",
    "buddy_id": 320092,
    "buddy_rarity": "SR",
@@ -1284,29 +1264,6 @@
    "bonus_links": [],
    "element_match": false,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Freya triggers it (charge) with Blazing Anchor, Charged Slash, Dragonbreaker Slash, Guard; but Freya deals Fire damage, so the ice boost is wasted."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Freya",
-   "pairs_with_id": 101003,
-   "kind": "Adventurer",
-   "weapon": "Great Sword",
-   "adventurer_element": "Fire",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Blazing Anchor",
-    "Charged Slash",
-    "Dragonbreaker Slash",
-    "Guard"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Freya triggers it (charge) with Blazing Anchor, Charged Slash, Dragonbreaker Slash, Guard; but Freya deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Golden Bell",
@@ -1933,33 +1890,6 @@
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the ice boost is wasted."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Luka",
-   "pairs_with_id": 114003,
-   "kind": "Adventurer",
-   "weapon": "Bow",
-   "adventurer_element": "Thunder",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Arc Drift",
-    "Burst button move",
-    "Evade",
-    "Rapid Fire",
-    "Slide Shot",
-    "Swift Volley",
-    "Thunderous Spin",
-    "Trait: Piercing Transformation"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the dragon boost is wasted."
-  },
-  {
    "buddy": "Barim",
    "buddy_id": 320028,
    "buddy_rarity": "SR",
@@ -2124,26 +2054,6 @@
    "bonus_links": [],
    "element_match": false,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luxheart triggers it (charge) with Charged Slash; but Luxheart deals Thunder damage, so the ice boost is wasted."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Luxheart",
-   "pairs_with_id": 101002,
-   "kind": "Adventurer",
-   "weapon": "Great Sword",
-   "adventurer_element": "Thunder",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Charged Slash"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Luxheart triggers it (charge) with Charged Slash; but Luxheart deals Thunder damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Golden Bell",
@@ -2323,29 +2233,6 @@
    "bonus_links": [],
    "element_match": false,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the ice boost is wasted."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Madelyn",
-   "pairs_with_id": 114002,
-   "kind": "Adventurer",
-   "weapon": "Bow",
-   "adventurer_element": "Water",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Charged Shot",
-    "Enhanced Catalyst Burst",
-    "Rapid Fire",
-    "Slide Shot"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Kojiro",
@@ -2724,28 +2611,6 @@
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ouyang Varen triggers it (charge) with Defensive Maneuver, Piercing Thrust, Thrust; but Ouyang Varen deals Water damage, so the ice boost is wasted."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Ouyang Varen",
-   "pairs_with_id": 107001,
-   "kind": "Adventurer",
-   "weapon": "Lance",
-   "adventurer_element": "Water",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Defensive Maneuver",
-    "Piercing Thrust",
-    "Thrust"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Ouyang Varen triggers it (charge) with Defensive Maneuver, Piercing Thrust, Thrust; but Ouyang Varen deals Water damage, so the dragon boost is wasted."
-  },
-  {
    "buddy": "Hoppy",
    "buddy_id": 320039,
    "buddy_rarity": "SSR",
@@ -3018,31 +2883,6 @@
    "bonus_links": [],
    "element_match": true,
    "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Pyro triggers it (parry / ferocity) with Fortifying Slash, Heat Tackle, True Fortifying Slash; Pyro is a Dragon adventurer, so the dragon boost applies."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Pyro",
-   "pairs_with_id": 101001,
-   "kind": "Adventurer",
-   "weapon": "Great Sword",
-   "adventurer_element": "Dragon",
-   "buddy_element": "Dragon",
-   "rating": "Best",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Attack button move",
-    "Charged Slash",
-    "Fortifying Slash",
-    "Heat Tackle",
-    "Reckless Charge Slash",
-    "True Fortifying Slash"
-   ],
-   "bonus_links": [],
-   "element_match": true,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Pyro triggers it (charge) with Attack button move, Charged Slash, Fortifying Slash, Heat Tackle (+2 more); Pyro is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Icarus",
@@ -3634,35 +3474,6 @@
    "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Rhodes triggers it (parry) with React button move, Steam Stance; but Rhodes deals Ice damage, so the thunder boost is wasted."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Rhodes",
-   "pairs_with_id": 105001,
-   "kind": "Adventurer",
-   "weapon": "Hammer",
-   "adventurer_element": "Ice",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Attack button move",
-    "Charge",
-    "Charged Big Bang",
-    "Charged Swing",
-    "Charged Upswing",
-    "Seismic Swing",
-    "Skating Charge",
-    "Spinning Big Bang",
-    "Spinning Slam",
-    "Steam Stance"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Rhodes triggers it (charge) with Attack button move, Charge, Charged Big Bang, Charged Swing (+6 more); but Rhodes deals Ice damage, so the dragon boost is wasted."
-  },
-  {
    "buddy": "Kojiro",
    "buddy_id": 320037,
    "buddy_rarity": "SSR",
@@ -3805,27 +3616,6 @@
    "bonus_links": [],
    "element_match": false,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ryunosuke triggers it (charge) with Inebriated, Piercing Flavors; but Ryunosuke deals Fire damage, so the ice boost is wasted."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Ryunosuke",
-   "pairs_with_id": 102004,
-   "kind": "Adventurer",
-   "weapon": "Long Sword",
-   "adventurer_element": "Fire",
-   "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Inebriated",
-    "Piercing Flavors"
-   ],
-   "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Ryunosuke triggers it (charge) with Inebriated, Piercing Flavors; but Ryunosuke deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Elwin",
@@ -4078,26 +3868,21 @@
    "buddy_id": 320045,
    "buddy_rarity": "SSR",
    "buddy_type": "Assault",
-   "pairs_with": "Stylia",
-   "pairs_with_id": 114004,
+   "pairs_with": "Yumia",
+   "pairs_with_id": 110001,
    "kind": "Adventurer",
-   "weapon": "Bow",
-   "adventurer_element": "Ice",
+   "weapon": "Charge Blade",
+   "adventurer_element": "Dragon",
    "buddy_element": "Dragon",
-   "rating": "Trigger only",
-   "trigger": "Charge",
+   "rating": "Best",
+   "trigger": "Charge Blade",
    "trigger_skills": [
-    "Rapid Fire",
-    "Swan Step",
-    "Swan Step Rapid Fire",
-    "Triple Lutz",
-    "Waltz",
-    "Waltz Rapid Fire",
-    "other skill text"
+    "Charge Blade weapon",
+    "any Charge Blade attack"
    ],
    "bonus_links": [],
-   "element_match": false,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Stylia triggers it (charge) with Rapid Fire, Swan Step, Swan Step Rapid Fire, Triple Lutz (+2 more); but Stylia deals Ice damage, so the dragon boost is wasted."
+   "element_match": true,
+   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Yumia triggers it (charge blade) with Charge Blade weapon, any Charge Blade attack; Yumia is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Icarus",
@@ -4244,30 +4029,6 @@
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Ice Bow (9 in game)."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Fated Adventurer (Bow)",
-   "pairs_with_id": "1-14",
-   "kind": "Fated",
-   "weapon": "Bow",
-   "adventurer_element": "(weapon element)",
-   "buddy_element": "Dragon",
-   "rating": "Best",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Arc Shot",
-    "Charged Shot",
-    "Power Shot",
-    "Rapid Fire",
-    "Slide Shot"
-   ],
-   "bonus_links": [],
-   "element_match": null,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Dragon Bow (13 in game)."
-  },
-  {
    "buddy": "Golden Bell",
    "buddy_id": 320092,
    "buddy_rarity": "SR",
@@ -4358,6 +4119,27 @@
    "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
+   "buddy": "Thornwind",
+   "buddy_id": 320045,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Fated Adventurer (Charge Blade)",
+   "pairs_with_id": "1-10",
+   "kind": "Fated",
+   "weapon": "Charge Blade",
+   "adventurer_element": "(weapon element)",
+   "buddy_element": "Dragon",
+   "rating": "Best",
+   "trigger": "Charge Blade",
+   "trigger_skills": [
+    "Charge Blade weapon",
+    "any Charge Blade attack"
+   ],
+   "bonus_links": [],
+   "element_match": null,
+   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Charge Blade triggers it (charge blade) with Charge Blade weapon, any Charge Blade attack. Use a Dragon Charge Blade (9 in game)."
+  },
+  {
    "buddy": "Devu",
    "buddy_id": 320040,
    "buddy_rarity": "SSR",
@@ -4396,26 +4178,6 @@
    "bonus_links": [],
    "element_match": null,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Charge Blade triggers it (charge) with Sword: Charged Double Slash. Use a Ice Charge Blade (8 in game)."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Fated Adventurer (Charge Blade)",
-   "pairs_with_id": "1-10",
-   "kind": "Fated",
-   "weapon": "Charge Blade",
-   "adventurer_element": "(weapon element)",
-   "buddy_element": "Dragon",
-   "rating": "Good",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Sword: Charged Double Slash"
-   ],
-   "bonus_links": [],
-   "element_match": null,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Charge Blade triggers it (charge) with Sword: Charged Double Slash. Use a Dragon Charge Blade (9 in game)."
   },
   {
    "buddy": "Icarus",
@@ -4658,31 +4420,6 @@
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Great Sword triggers it (charge) with Charged Slash, Guard, Leaping Wide Slash, Power Slash (+2 more). Use a Ice Great Sword (8 in game)."
   },
   {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Fated Adventurer (Great Sword)",
-   "pairs_with_id": "1-1",
-   "kind": "Fated",
-   "weapon": "Great Sword",
-   "adventurer_element": "(weapon element)",
-   "buddy_element": "Dragon",
-   "rating": "Best",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Charged Slash",
-    "Guard",
-    "Leaping Wide Slash",
-    "Power Slash",
-    "Supreme Slash",
-    "Tackle"
-   ],
-   "bonus_links": [],
-   "element_match": null,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Great Sword triggers it (charge) with Charged Slash, Guard, Leaping Wide Slash, Power Slash (+2 more). Use a Dragon Great Sword (9 in game)."
-  },
-  {
    "buddy": "Daisho",
    "buddy_id": 320041,
    "buddy_rarity": "SSR",
@@ -4879,32 +4616,6 @@
    "bonus_links": [],
    "element_match": null,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Hammer triggers it (charge) with Big Bang, Burst button move, Charge, Charge: Breakthrough (+2 more). Use a Ice Hammer (7 in game)."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Fated Adventurer (Hammer)",
-   "pairs_with_id": "1-5",
-   "kind": "Fated",
-   "weapon": "Hammer",
-   "adventurer_element": "(weapon element)",
-   "buddy_element": "Dragon",
-   "rating": "Best",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Big Bang",
-    "Burst button move",
-    "Charge",
-    "Charge: Breakthrough",
-    "Charge: Resolute",
-    "React button move",
-    "other skill text"
-   ],
-   "bonus_links": [],
-   "element_match": null,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Hammer triggers it (charge) with Big Bang, Burst button move, Charge, Charge: Breakthrough (+2 more). Use a Dragon Hammer (10 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -5232,30 +4943,6 @@
    "bonus_links": [],
    "element_match": null,
    "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Lance triggers it (charge) with Charged Counter, Dash Attack, Guard Counter, Power Guard (+1 more). Use a Ice Lance (7 in game)."
-  },
-  {
-   "buddy": "Thornwind",
-   "buddy_id": 320045,
-   "buddy_rarity": "SSR",
-   "buddy_type": "Assault",
-   "pairs_with": "Fated Adventurer (Lance)",
-   "pairs_with_id": "1-7",
-   "kind": "Fated",
-   "weapon": "Lance",
-   "adventurer_element": "(weapon element)",
-   "buddy_element": "Dragon",
-   "rating": "Best",
-   "trigger": "Charge",
-   "trigger_skills": [
-    "Charged Counter",
-    "Dash Attack",
-    "Guard Counter",
-    "Power Guard",
-    "Thrust"
-   ],
-   "bonus_links": [],
-   "element_match": null,
-   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Lance triggers it (charge) with Charged Counter, Dash Attack, Guard Counter, Power Guard (+1 more). Use a Dragon Lance (9 in game)."
   },
   {
    "buddy": "Devu",

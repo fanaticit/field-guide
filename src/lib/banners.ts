@@ -53,6 +53,47 @@ export function showBannerOnSpoilers(b: Pick<DBBanner, 'start_at'>, now: number)
   return Number.isNaN(start) || now - start <= SPOILER_BANNER_GRACE_MS;
 }
 
+/**
+ * Signature (SSR) buddies and the adventurer each was designed for. The buddies
+ * table only links default buddies (default_of_adventurer_id), so add new pairs here.
+ */
+const SIGNATURE_BUDDY_OWNER: Record<string, string> = {
+  '320045': '110001', // Thornwind → Yumia
+  '320046': '107004', // Aesko → Vitrana
+};
+
+export type BuddyLinkKind = 'signature' | 'default';
+
+export const BUDDY_LINK_LABEL: Record<BuddyLinkKind, string> = {
+  signature: 'Signature buddy',
+  default: 'Default buddy',
+};
+
+/** The adventurer a buddy belongs to, and whether it is their signature or default buddy. */
+export function buddyOwner(b: {
+  id: string;
+  default_of_adventurer_id?: string | null;
+}): { adventurerId: string; kind: BuddyLinkKind } | null {
+  if (b.default_of_adventurer_id) return { adventurerId: b.default_of_adventurer_id, kind: 'default' };
+  const owner = SIGNATURE_BUDDY_OWNER[b.id];
+  return owner ? { adventurerId: owner, kind: 'signature' } : null;
+}
+
+/**
+ * Debut banner of each new adventurer that is still on the Spoilers page
+ * (upcoming, or started less than a week ago). Reruns are left out.
+ */
+export function debutBanners(banners: DBBanner[], now: number): Map<string, DBBanner> {
+  const first = new Map<string, DBBanner>();
+  for (const b of banners) {
+    if (!b.featured_adventurer_id || !b.start_at) continue;
+    if (b.category !== 'featured' && b.category !== 'festival') continue;
+    const seen = first.get(b.featured_adventurer_id);
+    if (!seen?.start_at || Date.parse(b.start_at) < Date.parse(seen.start_at)) first.set(b.featured_adventurer_id, b);
+  }
+  return new Map([...first].filter(([, b]) => showBannerOnSpoilers(b, now)));
+}
+
 /** Human-friendly label for an unreleased buddy whose English name is still "TBA". */
 export function buddySpoilerLabel(
   b: { name: string; tier: string; default_of_adventurer_id?: string | null; status_reason?: string | null },

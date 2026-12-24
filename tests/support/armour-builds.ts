@@ -13,6 +13,10 @@
 //     rarity, 3-piece bonus, a skill over its cap, pieces above my
 //     rarity, pieces fixed at their own rarity, an unfinished set bonus.
 //
+// Updated 2026-12-24 for Season 1 (game data 1.1.7.1): six renamed skills,
+// Kadachi Set -> Tobi-Kadachi Set, and rarity up to R17 (was R14).
+// Checked against import/MHO_armour.json and MHO_armour_upgrades.csv.
+//
 // WHEN ARMOUR OR SKILLS ARE UPDATED these numbers will change. Run the
 // tests, check in the report that every change is one you expect from
 // the update, then update the numbers here in the same commit.
@@ -47,7 +51,8 @@ export interface ArmourBuild {
   expected: ArmourExpected;
 }
 
-const NOT_ABOVE = "You're at the highest rarity.";
+// Pieces upgrade to R17 since Season 1, but none of these builds gains a skill after R14.
+const NOT_ABOVE = 'No more skill changes above R14.';
 
 /** Together these show every skill armour can give. */
 export const SPREAD_BUILDS: ArmourBuild[] = [
@@ -62,14 +67,14 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       defence: 940,
       skills: [
         ['Bento Lover', 2, 0], ['Paralysis Resistance', 2, 0], ['Spirit Bind Blade', 2, 0], ['Stun Resistance', 2, 0],
-        ['Counter Boost', 1, 0], ['Critical Element', 1, 0], ['Deterrence', 1, 0], ['Fearless', 1, 0],
-        ['Fire Resistance', 1, 0], ['Health Boost', 1, 0], ['Honey Harvester', 1, 0], ['Relentless Pursuit', 1, 0],
+        ['Counter Boost', 1, 0], ['Critical Element', 1, 0], ['Fearless', 1, 0], ['Fire Resistance', 1, 0],
+        ['Health Boost', 1, 0], ['Honey Hunter', 1, 0], ['Intimidator', 1, 0], ['Relentless Pursuit', 1, 0],
         ['Thrifty Meal', 1, 0], ['Weakspot Exploit', 1, 0], ['Windproof', 1, 0],
       ],
       setBonuses: [
         'Great Jagras Set I (2/2) +1 Stun Resistance',
         'Vespoid Set I (2/2) +1 Paralysis Resistance',
-        'Kulu-Ya-Ku Set I (1/2) 1 more for +1 Instinct',
+        'Kulu-Ya-Ku Set I (1/2) 1 more for +1 All-In',
       ],
       next: NOT_ABOVE,
       locked: [],
@@ -115,7 +120,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       skills: [
         ['Dragon Damage Up', 3, 0], ['Ammo Enhancement', 2, 0], ['Pierce', 2, 0], ['Adversity', 1, 0],
         ['Blessing', 1, 0], ['Defense Up', 1, 0], ['Fire Damage Up', 1, 0], ['Flawless', 1, 0],
-        ['Geo Expert', 1, 0], ['Guard Technique', 1, 0], ['Health Cycle', 1, 0], ['Honey Harvester', 1, 0],
+        ['Geo Expert', 1, 0], ['Guard Technique', 1, 0], ['Health Cycle', 1, 0], ['Honey Hunter', 1, 0],
         ['Sleep Resistance', 1, 0], ['Stamina Conversion', 1, 0], ['Tremor Resistance', 1, 0], ['Weakspot Follow-Up', 1, 0],
       ],
       setBonuses: [
@@ -131,7 +136,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
   },
   {
     key: 'spread-4',
-    title: 'High Metal ×2, Kadachi ×2, Radiant Anjanath at R14',
+    title: 'High Metal ×2, Tobi-Kadachi ×2, Radiant Anjanath at R14',
     pieces: ['209082401', '204000602', '209082403', '204010704', '204000605'],
     overrides: [],
     rarity: 14,
@@ -145,7 +150,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       ],
       setBonuses: [
         'High Metal Set I (2/2) +1 Roar Resistance',
-        'Kadachi Set II (2/2) +1 Thunder Resistance',
+        'Tobi-Kadachi Set II (2/2) +1 Thunder Resistance',
         'Radiant Anjanath Set II (1/2) 1 more for +1 Breaker',
       ],
       next: NOT_ABOVE,
@@ -217,8 +222,8 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       defence: 966,
       skills: [
         ['Capacity Boost', 3, 0], ['Blessing', 2, 0], ['Flash Draw', 2, 0], ['Insight', 2, 0],
-        ['Dragon Resistance', 1, 0], ['Grace Under Pressure', 1, 0], ['Ice Damage Up', 1, 0], ['Ice Resistance', 1, 0],
-        ['Radiant Frenzy', 1, 0], ['Recovery Booster', 1, 0], ['Unflinching Carver', 1, 0], ['Unshaken Resolve', 1, 0],
+        ['Carving Pro', 1, 0], ['Dragon Resistance', 1, 0], ['Grace Under Pressure', 1, 0], ['Ice Damage Up', 1, 0],
+        ['Ice Resistance', 1, 0], ['Radiant Frenzy', 1, 0], ['Recovery Booster', 1, 0], ['Unshaken Resolve', 1, 0],
         ['Weakspot Exploit', 1, 0], ['Windproof', 1, 0],
       ],
       setBonuses: [
@@ -243,12 +248,12 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       defence: 942,
       skills: [
         ['Defense Up', 2, 0], ['Fire Resistance', 2, 0], ['Insight', 2, 0], ['Wrecker', 2, 0],
-        ['Breaker', 1, 0], ['Carve Master', 1, 0], ['Guard Technique', 1, 0], ['Immovable Stance', 1, 0],
-        ['Instinct', 1, 0], ['Muck Resistance', 1, 0], ['Stun Resistance', 1, 0], ['Thrifty Meal', 1, 0],
+        ['All-In', 1, 0], ['Breaker', 1, 0], ['Carving Master', 1, 0], ['Guard Technique', 1, 0],
+        ['Immovable Stance', 1, 0], ['Muck Resistance', 1, 0], ['Stun Resistance', 1, 0], ['Thrifty Meal', 1, 0],
         ['Weakspot Exploit', 1, 0],
       ],
       setBonuses: [
-        'Kulu-Ya-Ku Set I (2/2) +1 Instinct',
+        'Kulu-Ya-Ku Set I (2/2) +1 All-In',
         'Barroth Set I (2/2) +1 Muck Resistance',
         'Rathalos Set II (1/3) 2 more for +1 Weakspot Exploit',
       ],
@@ -269,7 +274,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
       defence: 944,
       skills: [
         ['Ammo Enhancement', 2, 0], ['Botanical Expert', 2, 0], ['Bow Skill Boost', 2, 0], ['Specimen Expert', 2, 0],
-        ['Ballistics', 1, 0], ['Blessing', 1, 0], ['Capturing Expert', 1, 0], ['Charged Power Shot', 1, 0],
+        ['Ballistics', 1, 0], ['Blessing', 1, 0], ['Capture Expert', 1, 0], ['Charged Power Shot', 1, 0],
         ['Geo Expert', 1, 0], ['Health Recovery', 1, 0], ['Improviser', 1, 0], ['Poison Resistance', 1, 0],
         ['Stun Resistance', 1, 0], ['Weakspot Exploit', 1, 0],
       ],
@@ -317,7 +322,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
       pieces: 5,
       defence: 545,
       skills: [
-        ['Deterrence', 3, 0], ['Fire Damage Up', 3, 0], ['Fire Resistance', 3, 0], ['Wrecker', 3, 0],
+        ['Fire Damage Up', 3, 0], ['Fire Resistance', 3, 0], ['Intimidator', 3, 0], ['Wrecker', 3, 0],
         ['Weakspot Exploit', 2, 0], ['Breaker', 1, 0], ['Health Cycle', 1, 0],
       ],
       setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit'],
@@ -325,15 +330,15 @@ export const RULE_BUILDS: ArmourBuild[] = [
       locked: [],
       table: {
         from: 6,
-        to: 14,
+        to: 17,
         rows: [
-          ['Breaker', [1, 1, 1, 1, 2, 2, 2, 2, 2]],
-          ['Deterrence', [1, 1, 3, 3, 3, 3, 3, 3, 3]],
-          ['Fire Damage Up', [3, 3, 3, 3, 4, 4, 4, 4, 4]],
-          ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3]],
-          ['Health Cycle', [0, 0, 1, 1, 1, 1, 1, 1, 1]],
-          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2]],
-          ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4]],
+          ['Breaker', [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Fire Damage Up', [3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
+          ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
+          ['Health Cycle', [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Intimidator', [1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
+          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
         ],
       },
       change: null,
@@ -350,7 +355,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
       defence: 335,
       skills: [['Paralysis Resistance', 3, 1], ['Counter Boost', 2, 0], ['Critical Element', 2, 0], ['Health Boost', 2, 0], ['Windproof', 1, 0]],
       setBonuses: ['Vespoid Set I (2/2) +1 Paralysis Resistance'],
-      next: 'Next skill change at R7: Honey Harvester 0→1, Insight 0→1, Windproof 1→2',
+      next: 'Next skill change at R7: Honey Hunter 0→1, Insight 0→1, Windproof 1→2',
       locked: [],
       table: null,
       change: null,
@@ -367,7 +372,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
       defence: 695,
       skills: [
         ['Demonic Strength', 4, 0], ['Charge Up', 3, 0], ['Combo Enhancement', 3, 0], ['Rejuvenation', 3, 1],
-        ['Health Boost', 2, 0], ['Health Cycle', 2, 0], ['Instinct', 1, 0], ['Relentless Pursuit', 1, 0],
+        ['Health Boost', 2, 0], ['Health Cycle', 2, 0], ['All-In', 1, 0], ['Relentless Pursuit', 1, 0],
       ],
       setBonuses: ['Radiant Odogaron Set IV (2/2) +1 Rejuvenation'],
       next: 'No more skill changes above R10.',
@@ -387,29 +392,29 @@ export const RULE_BUILDS: ArmourBuild[] = [
       defence: 603,
       skills: [
         ['Fire Resistance', 2, 0], ['Morph Boost', 2, 0], ['Tremor Resistance', 2, 0], ['Weakspot Exploit', 2, 0],
-        ['Wrecker', 2, 0], ['Deterrence', 1, 0], ['Fearless', 1, 0], ['Guard Technique', 1, 0], ['Sturdy Guard', 1, 0],
+        ['Wrecker', 2, 0], ['Fearless', 1, 0], ['Guard Technique', 1, 0], ['Intimidator', 1, 0], ['Sturdy Guard', 1, 0],
       ],
       setBonuses: [
         'Rathalos Set II (3/3) +1 Weakspot Exploit',
         'Radiant Black Diablos Set VI (1/2) 1 more for +1 Desperation',
         'Black Diablos Set VI (1/2) 1 more for +1 Sturdy Guard',
       ],
-      next: 'Next skill change at R8: Deterrence 1→2, Fire Resistance 2→3, Wrecker 2→3',
+      next: 'Next skill change at R8: Fire Resistance 2→3, Intimidator 1→2, Wrecker 2→3',
       locked: ['Helm · Radiant Black Diablos Set VI — needs R14', 'Chest · Black Diablos Set VI — needs R13'],
       table: {
         from: 6,
-        to: 14,
+        to: 17,
         rows: [
-          ['Breaker', [0, 0, 0, 0, 1, 1, 1, 1, 1]],
-          ['Deterrence', [1, 1, 2, 2, 2, 2, 2, 2, 2]],
-          ['Fearless', [1, 1, 1, 1, 1, 1, 1, 1, 1]],
-          ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3]],
-          ['Guard Technique', [1, 1, 1, 1, 1, 1, 1, 1, 1]],
-          ['Morph Boost', [2, 2, 2, 2, 2, 2, 2, 2, 2]],
-          ['Sturdy Guard', [1, 1, 1, 1, 1, 1, 1, 1, 1]],
-          ['Tremor Resistance', [2, 2, 2, 2, 2, 2, 2, 2, 2]],
-          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2]],
-          ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4]],
+          ['Breaker', [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Fearless', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
+          ['Guard Technique', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Intimidator', [1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Morph Boost', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Sturdy Guard', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Tremor Resistance', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
         ],
       },
       change: null,
@@ -426,7 +431,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
       defence: 767,
       skills: [
         ['Wrecker', 4, 0], ['Fire Damage Up', 3, 0], ['Fire Resistance', 3, 0], ['Breaker', 2, 0],
-        ['Deterrence', 2, 0], ['Weakspot Exploit', 2, 0], ['Health Cycle', 1, 0],
+        ['Intimidator', 2, 0], ['Weakspot Exploit', 2, 0], ['Health Cycle', 1, 0],
       ],
       setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit'],
       next: NOT_ABOVE,
@@ -446,8 +451,8 @@ export const RULE_BUILDS: ArmourBuild[] = [
       defence: 652,
       skills: [
         ['Fire Damage Up', 4, 0], ['Flash Draw', 2, 0], ['Spirit Bind Blade', 2, 0], ['Botanical Expert', 1, 0],
-        ['Breaker', 1, 0], ['Deterrence', 1, 0], ['Flawless', 1, 0], ['Health Boost', 1, 0],
-        ['Health Cycle', 1, 0], ['Relentless Pursuit', 1, 0], ['Roar Resistance', 1, 0],
+        ['Breaker', 1, 0], ['Flawless', 1, 0], ['Health Boost', 1, 0], ['Health Cycle', 1, 0],
+        ['Intimidator', 1, 0], ['Relentless Pursuit', 1, 0], ['Roar Resistance', 1, 0],
       ],
       setBonuses: ['Rathian Set II (2/2) +1 Health Boost', 'Rathalos Set II (2/3) 1 more for +1 Weakspot Exploit'],
       next: 'No more skill changes above R12.',
@@ -470,7 +475,7 @@ export const RATHALOS_R10: ArmourBuild = {
     pieces: 5,
     defence: 680,
     skills: [
-      ['Fire Damage Up', 4, 0], ['Wrecker', 4, 0], ['Deterrence', 3, 0], ['Fire Resistance', 3, 0],
+      ['Fire Damage Up', 4, 0], ['Wrecker', 4, 0], ['Fire Resistance', 3, 0], ['Intimidator', 3, 0],
       ['Breaker', 2, 0], ['Weakspot Exploit', 2, 0], ['Health Cycle', 1, 0],
     ],
     setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit'],
@@ -496,7 +501,7 @@ export const CLICKED_BUILD: ArmourBuild & { clicks: { search: string; buttons: s
     pieces: 5,
     defence: 680,
     skills: [
-      ['Fire Damage Up', 4, 0], ['Deterrence', 3, 0], ['Health Boost', 3, 0], ['Roar Resistance', 2, 0],
+      ['Fire Damage Up', 4, 0], ['Health Boost', 3, 0], ['Intimidator', 3, 0], ['Roar Resistance', 2, 0],
       ['Spirit Bind Blade', 2, 0], ['Breaker', 1, 0], ['Fire Resistance', 1, 0], ['Flawless', 1, 0],
       ['Health Cycle', 1, 0], ['Weakspot Exploit', 1, 0],
     ],

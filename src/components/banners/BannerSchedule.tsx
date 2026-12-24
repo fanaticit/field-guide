@@ -10,8 +10,8 @@ import { useBanners } from '../../hooks/useBanners';
 import { useNow } from '../../hooks/useNow';
 import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { usePublicBuddies } from '../../hooks/useAdminBuddies';
-import { bannerState, buddySpoilerLabel, formatBannerDate, showBannerOnSpoilers, sortBanners, type BannerImage, type BannerState, type DBBanner } from '../../lib/banners';
-import BannerCard from './BannerCard';
+import { bannerState, buddyOwner, buddySpoilerLabel, formatBannerDate, showBannerOnSpoilers, sortBanners, type BannerImage, type BannerState, type DBBanner } from '../../lib/banners';
+import BannerCard, { type RelatedBuddy } from './BannerCard';
 
 const GROUPS: { state: BannerState; title: string; blurb: string }[] = [
   { state: 'live', title: 'Live Now', blurb: 'Recently launched recruitments (hidden 1 week after start).' },
@@ -49,22 +49,22 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
         ? { to: `/challenges/buddies?buddy=${b.featured_buddy_id}`, label: `View ${b.featured_name} in Buddies` }
         : null;
 
-  const relatedBuddiesFor = (b: DBBanner) => {
-    if (!b.featured_adventurer_id && !b.featured_name) return [];
-    const ownerPattern = b.featured_name ? `${b.featured_name.toLowerCase()}'s buddy` : null;
-    const matches = buddies.filter((buddy) => {
-      if (buddy.is_debug) return false;
-      if (b.featured_adventurer_id && buddy.default_of_adventurer_id === b.featured_adventurer_id) return true;
-      if (ownerPattern && buddy.status_reason?.toLowerCase().includes(ownerPattern)) return true;
-      return false;
-    });
-    return matches.map((buddy) => {
-      const labelName = buddySpoilerLabel(buddy, advNameById);
-      return {
-        to: `/challenges/buddies?buddy=${buddy.id}`,
-        label: buddy.name.toUpperCase() === 'TBA' ? `${labelName} (${buddy.tier})` : `Buddy: ${labelName}`,
-      };
-    });
+  // The featured adventurer's own buddies, signature buddy first.
+  const relatedBuddiesFor = (b: DBBanner): RelatedBuddy[] => {
+    if (!b.featured_adventurer_id) return [];
+    return buddies
+      .flatMap((buddy) => {
+        const owner = buddyOwner(buddy);
+        if (buddy.is_debug || owner?.adventurerId !== b.featured_adventurer_id) return [];
+        return [{
+          id: buddy.id,
+          name: buddySpoilerLabel(buddy, advNameById),
+          tier: buddy.tier,
+          kind: owner.kind,
+          image: buddy.image,
+        }];
+      })
+      .sort((x, y) => Number(y.kind === 'signature') - Number(x.kind === 'signature'));
   };
 
   if (isLoading) {
@@ -112,7 +112,7 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
                   now={now}
                   compact={state === 'permanent'}
                   featuredLink={linkFor(b)}
-                  relatedLinks={relatedBuddiesFor(b)}
+                  relatedBuddies={relatedBuddiesFor(b)}
                   featuredRole={b.featured_adventurer_id ? roles.get(b.featured_adventurer_id) : null}
                   onImageClick={onImageClick}
                 />
