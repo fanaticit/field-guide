@@ -456,7 +456,7 @@ export default function MainNav() {
   };
 
   // The season's icon changes each season (public/img/ui/season<N>.png)
-  const SEASON_ICON = '/img/ui/season0.png';
+  const SEASON_ICON = '/img/ui/season1.png';
   const seasonalSection: NavSection = {
     id: 'seasonal',
     path: '/seasonal/objectives',
