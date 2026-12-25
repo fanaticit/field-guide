@@ -20,6 +20,13 @@ import { cn } from '../../lib/utils';
 const FEEDBACK_SENT_KEY = 'fg_site_rating_feedback';
 const LABELS = ['', 'Poor', 'Needs work', 'OK', 'Good', 'Excellent'];
 
+/** Star colour by rating, so low and high ratings look different at a glance. */
+function tone(n: number) {
+  if (n <= 2) return { star: 'fill-red-400 text-red-400', text: 'text-red-300', button: 'bg-red-500 hover:bg-red-400 text-white' };
+  if (n === 3) return { star: 'fill-amber-400 text-amber-400', text: 'text-amber-300', button: 'bg-amber-500 hover:bg-amber-400 text-mh-slate-950' };
+  return { star: 'fill-mh-gold-400 text-mh-gold-400', text: 'text-mh-gold-300', button: 'bg-mh-gold-500 hover:bg-mh-gold-400 text-mh-slate-950' };
+}
+
 function readFeedbackSent(): number | null {
   try {
     const n = Number(window.localStorage.getItem(FEEDBACK_SENT_KEY));
@@ -46,7 +53,8 @@ export default function SiteRating() {
   // Browser storage is read after mount (the footer is pre-rendered).
   const [rating, setRating] = useState<number | null>(null);
   const [stage, setStage] = useState<Stage>('ask');
-  const [hover, setHover] = useState<number | null>(null);
+  // The star the visitor has picked but not yet submitted.
+  const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => {
     const saved = getLocalRating();
     if (saved) {
@@ -68,7 +76,10 @@ export default function SiteRating() {
     });
   };
 
-  const shown = hover ?? (stage === 'ask' ? null : rating);
+  const changeRating = () => {
+    setPicked(rating);
+    setStage('ask');
+  };
 
   return (
     <section
@@ -87,7 +98,7 @@ export default function SiteRating() {
           </span>
           <button
             type="button"
-            onClick={() => setStage('ask')}
+            onClick={changeRating}
             className="font-semibold text-mh-gold-400 underline-offset-2 hover:underline"
           >
             Change rating
@@ -99,29 +110,12 @@ export default function SiteRating() {
             {stage === 'feedback' ? `You rated it ${rating}/5. What would make it 5 stars?` : 'How useful is the Field Guide?'}
           </p>
           {stage === 'ask' && (
-            <div className="mt-1.5 flex items-center justify-center gap-1" onMouseLeave={() => setHover(null)}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  disabled={rate.isPending}
-                  onClick={() => choose(n)}
-                  onMouseEnter={() => setHover(n)}
-                  onFocus={() => setHover(n)}
-                  onBlur={() => setHover(null)}
-                  aria-label={`Rate ${n} out of 5 (${LABELS[n]})`}
-                  className="rounded p-0.5 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-1 focus-visible:ring-mh-gold-400 disabled:opacity-50"
-                >
-                  <Star
-                    size={22}
-                    className={cn(shown && n <= shown ? 'fill-mh-gold-400 text-mh-gold-400' : 'text-mh-slate-600')}
-                  />
-                </button>
-              ))}
-              <span className="ml-1 w-20 text-left text-[11px] text-mh-slate-500">
-                {rate.isPending ? <Loader2 size={13} className="animate-spin" /> : hover ? LABELS[hover] : ''}
-              </span>
-            </div>
+            <StarPicker
+              picked={picked}
+              onPick={setPicked}
+              saving={rate.isPending}
+              onSubmit={() => picked && choose(picked)}
+            />
           )}
           {rate.isError && <p className="mt-1 text-[11px] text-red-300">Couldn’t save your rating — please try again.</p>}
           {stage === 'feedback' && rating && (
@@ -157,6 +151,102 @@ export default function SiteRating() {
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * Pick-then-submit stars. Each star is numbered, the ends are labelled
+ * (1 = not useful, 5 = very useful), the stars are coloured by how good the
+ * rating is, and nothing is saved until the visitor presses Submit, so a
+ * mis-tap (or tapping the wrong end) is easy to spot and fix.
+ */
+function StarPicker({
+  picked,
+  onPick,
+  saving,
+  onSubmit,
+}: {
+  picked: number | null;
+  onPick: (n: number) => void;
+  saving: boolean;
+  onSubmit: () => void;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover ?? picked;
+  const t = shown ? tone(shown) : null;
+
+  // Arrow keys move the selection (and focus), like other radio groups.
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const forward = e.key === 'ArrowRight' || e.key === 'ArrowUp';
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowDown';
+    if (!forward && !back) return;
+    e.preventDefault();
+    const n = forward ? Math.min(5, (picked ?? 0) + 1) : Math.max(1, (picked ?? 2) - 1);
+    onPick(n);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[n - 1]?.focus();
+  };
+
+  return (
+    <div className="mt-2">
+      <div className="mx-auto w-fit">
+        <div
+          role="radiogroup"
+          aria-label="Your rating, 1 (not useful) to 5 (very useful)"
+          className="flex items-end justify-center gap-1.5"
+          onMouseLeave={() => setHover(null)}
+          onKeyDown={onKeyDown}
+        >
+          {[1, 2, 3, 4, 5].map((n) => {
+            const on = Boolean(shown && n <= shown);
+            const isPicked = picked === n;
+            return (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={isPicked}
+                tabIndex={isPicked || (!picked && n === 1) ? 0 : -1}
+                disabled={saving}
+                onClick={() => onPick(n)}
+                onMouseEnter={() => setHover(n)}
+                aria-label={`${n} out of 5 – ${LABELS[n]}`}
+                className={cn(
+                  'flex flex-col items-center gap-0.5 rounded-lg px-1.5 pb-1 pt-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-mh-gold-400 disabled:opacity-50',
+                  isPicked ? 'bg-white/10 ring-1 ring-white/25' : 'hover:bg-white/5',
+                )}
+              >
+                <Star size={26} className={cn('transition-colors', on && t ? t.star : 'text-mh-slate-600')} aria-hidden="true" />
+                <span className={cn('text-[10px] font-bold tabular-nums', isPicked ? 'text-white' : 'text-mh-slate-500')}>{n}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-0.5 flex justify-between px-1 text-[10px] text-mh-slate-500" aria-hidden="true">
+          <span>← Not useful</span>
+          <span>Very useful →</span>
+        </div>
+      </div>
+
+      {/* What the current star means, in words */}
+      <p className={cn('mt-1.5 h-4 text-xs font-semibold', t ? t.text : 'text-mh-slate-500')} aria-live="polite">
+        {shown ? `${shown} out of 5 – ${LABELS[shown]}` : 'Tap a star, then submit'}
+      </p>
+
+      {picked && (
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={saving}
+          className={cn(
+            'mt-2 inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold shadow-md transition-colors disabled:opacity-60',
+            tone(picked).button,
+          )}
+        >
+          {saving && <Loader2 size={12} className="animate-spin" />}
+          Submit {picked}-star rating
+        </button>
+      )}
+    </div>
   );
 }
 
