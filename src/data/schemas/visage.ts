@@ -20,7 +20,9 @@ export type InkType =
   | 'blast'
   | 'resonance'
   | 'protection'
-  | 'kushala_daoras_tempest';
+  | 'kushala_daoras_tempest'
+  | 'lord_of_the_storm'
+  | 'unyielding_destroyer';
 
 export type VisageMonsterType = 'small' | 'large';
 
@@ -238,6 +240,28 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
     glowColor: 'rgba(148, 163, 184, 0.4)',
     iconName: '/images/inks/AmuletSuitIcon_KushalaDaora.png',
   },
+  lord_of_the_storm: {
+    id: 'lord_of_the_storm',
+    name: 'Lord of the Storm',
+    shortName: 'Storm',
+    bg: 'bg-blue-500/15',
+    text: 'text-blue-300',
+    border: 'border-blue-500/35',
+    dotColor: 'bg-blue-400',
+    glowColor: 'rgba(96, 165, 250, 0.4)',
+    iconName: '/images/inks/AmuletSuitIcon_FLanA04.png',
+  },
+  unyielding_destroyer: {
+    id: 'unyielding_destroyer',
+    name: 'Unyielding Destroyer',
+    shortName: 'Destroyer',
+    bg: 'bg-red-800/20',
+    text: 'text-red-300',
+    border: 'border-red-700/40',
+    dotColor: 'bg-red-700',
+    glowColor: 'rgba(185, 28, 28, 0.45)',
+    iconName: '/images/inks/AmuletSuitIcon_FCaxeA01.png',
+  },
 };
 
 export const INK_OPTIONS: InkType[] = [
@@ -258,10 +282,12 @@ export const INK_OPTIONS: InkType[] = [
   'resonance',
   'protection',
   'kushala_daoras_tempest',
+  'lord_of_the_storm',
+  'unyielding_destroyer',
 ];
 
 /** Sets that are not named "Ink of ..." but are still selectable on cards */
-export const CUSTOM_SET_INKS: InkType[] = ['kushala_daoras_tempest'];
+export const CUSTOM_SET_INKS: InkType[] = ['kushala_daoras_tempest', 'lord_of_the_storm', 'unyielding_destroyer'];
 
 export function getInkConfig(ink: string | null | undefined, customName?: string): InkConfig {
   if (!ink) return INK_CONFIG.flames;

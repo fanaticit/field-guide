@@ -9,7 +9,8 @@ Generate the Seasonal Objectives migration from import/MHO_anonymous_requests.cs
     species     DB format (fanged_wyvern …); NULL = any species (the "Hunt a Radiant" field quests)
     is_radiant  the quest needs a Radiant monster
     difficulty  1–6 (Free Hunts only)
-    region      Giantwood Locale | Grand Archipelago | Searing Plains | Rotfall Abyss; NULL = any region
+    region      Giantwood Locale | Grand Archipelago | Searing Plains | Rotfall Abyss | Magma Lake; NULL = any region
+    season      from the reward chest name ("S1 Epic Chest I" -> S1); --season is the fallback
     weapon      any | melee | ranged
 
 The CSV's "Same hunt as" / "Capture needed with" columns are not imported: the page
@@ -27,6 +28,7 @@ Usage:
 """
 import argparse
 import csv
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +60,15 @@ def species_key(s):
     return s.lower().replace(" ", "_")
 
 
+def season_of(r, fallback):
+    """S1 from "S1 Epic Chest I" (each season has its own quest ids and chests)."""
+    for k in ("Reward (first half)", "Reward (second half)"):
+        m = re.match(r"(S\d+)\b", (r.get(k) or "").strip())
+        if m:
+            return m.group(1)
+    return fallback
+
+
 def build_rows(season):
     rows = []
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as f:
@@ -68,7 +79,7 @@ def build_rows(season):
             rows.append(
                 {
                     "id": r["Quest ID"].strip(),
-                    "season": season,
+                    "season": season_of(r, season),
                     "title": r["Title"].strip(),
                     "client": r["Client"].strip(),
                     "objective": r["Objective"].strip(),

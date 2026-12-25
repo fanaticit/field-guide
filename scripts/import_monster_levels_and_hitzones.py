@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+"""Generate the monster_levels / monster_hitzones migration from import/MHO_monster_levels.csv and
+import/MHO_monster_hitzones.csv.
+
+Both tables are game reference data (no user table points at them), so the migration replaces their
+contents in full.
+
+Usage:
+  python3 scripts/import_monster_levels_and_hitzones.py --out supabase/migrations/<ts>_update_mho_monster_levels_and_hitzones.sql
+"""
+import argparse
 import csv
 from pathlib import Path
 
@@ -22,6 +32,13 @@ def sql_int(val, default=0):
         return "NULL" if default is None else str(default)
 
 def main():
+    global OUT_SQL
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True, help="new migration file (never an existing one)")
+    args = ap.parse_args()
+    OUT_SQL = Path(args.out).resolve()
+    if OUT_SQL.exists():
+        raise SystemExit(f"{OUT_SQL} already exists - pick a new migration name so applied migrations are never rewritten")
     levels_rows = []
     with open(LEVELS_CSV, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
@@ -92,9 +109,11 @@ def main():
 
     lines = [
         "-- ============================================================",
-        "-- Migration: 20261114000005 — Populate monster_levels and monster_hitzones",
+        f"-- Migration: {OUT_SQL.stem.split('_')[0]} — Populate monster_levels and monster_hitzones",
         "-- Source: import/MHO_monster_levels.csv and import/MHO_monster_hitzones.csv",
         "-- ============================================================",
+        "",
+        "BEGIN;",
         "",
         "TRUNCATE TABLE public.monster_levels;",
         "TRUNCATE TABLE public.monster_hitzones;",
@@ -122,6 +141,7 @@ def main():
   {values_str};
 """)
 
+    lines.append("COMMIT;")
     with open(OUT_SQL, "w", encoding="utf-8") as out:
         out.write("\n".join(lines))
 

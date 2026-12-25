@@ -12,40 +12,22 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "113002 Ryan – Swift Flame King",
   "Evidence": "banner 3008 (no name yet) (no dates yet); Season 1 new adventurer id 113002 from 2027-02-18 19:59; bond gift preferences for id 113002",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
- },
- {
-  "Kind": "Adventurer",
-  "Item ID": 230028,
-  "English name": "Yumia",
-  "Art code": "FCaxeA01",
-  "Status": "Upcoming – banner (no name yet) starts 2026-12-24 20:00",
-  "Monster (note)": "Nergigante",
-  "Weapon (note)": "Charge Blade",
-  "Name in designer note": "尤米娅",
-  "Designer note (Chinese)": "尤米娅_灭尽龙盾斧冒险家",
-  "Game text name": "",
-  "Possible adventurer ID / English name (same weapon, not released)": "",
-  "Evidence": "banner 3006 (no name yet) (2026-12-24 20:00 to 2027-01-22 02:59)",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
   "Item ID": 230029,
   "English name": "Vitrana",
   "Art code": "FLanA04",
-  "Status": "Upcoming – banner (no name yet) starts 2027-01-22 03:00",
+  "Status": "Upcoming – banner Frostwind Oath starts 2027-01-22 03:00",
   "Monster (note)": "Kushala Daora",
   "Weapon (note)": "Lance",
   "Name in designer note": "维特兰娜",
   "Designer note (Chinese)": "维特兰娜_钢龙长枪冒险家",
-  "Game text name": "",
+  "Game text name": "Vitrana",
   "Possible adventurer ID / English name (same weapon, not released)": "107004 (no English name yet)",
-  "Evidence": "banner 3007 (no name yet) (2027-01-22 03:00 to 2027-02-18 19:59); Season 1 new adventurer id 107004 from 2027-01-22 03:00; bond gift preferences for id 107004",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Evidence": "banner 3007 Frostwind Oath (2027-01-22 03:00 to 2027-02-18 19:59); Season 1 new adventurer id 107004 from 2027-01-22 03:00; bond gift preferences for id 107004",
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -60,8 +42,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "banner 3009 (no name yet) (no dates yet)",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -76,8 +57,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -92,8 +72,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -108,8 +87,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "102003 Drake",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -124,8 +102,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -140,8 +117,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -156,8 +132,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -172,8 +147,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -188,8 +162,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -204,8 +177,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "102003 Drake",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -220,8 +192,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -236,8 +207,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "banner 3010 (no name yet) (no dates yet)",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -252,8 +222,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "banner 3011 (no name yet) (no dates yet)",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Adventurer",
@@ -268,8 +237,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "banner 3012 (no name yet) (no dates yet)",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Signature buddy",
@@ -284,8 +252,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230061 (Lunastra Hammer adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230061 (Lunastra Hammer adventurer)"
  },
  {
   "Kind": "Signature buddy",
@@ -300,8 +267,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230039 (星龙 Long Sword adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230039 (星龙 Long Sword adventurer)"
  },
  {
   "Kind": "Signature buddy",
@@ -316,8 +282,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)"
  },
  {
   "Kind": "Signature buddy",
@@ -332,8 +297,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Signature buddy",
@@ -348,8 +312,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)"
  },
  {
   "Kind": "Signature buddy",
@@ -364,8 +327,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230030 (Kirin Gunlance adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230030 (Kirin Gunlance adventurer)"
  },
  {
   "Kind": "Signature buddy",
@@ -380,8 +342,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Signature buddy",
@@ -396,8 +357,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230061 (Lunastra Hammer adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230061 (Lunastra Hammer adventurer)"
  },
  {
   "Kind": "Default buddy",
@@ -412,8 +372,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230039 (星龙 Long Sword adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230039 (星龙 Long Sword adventurer)"
  },
  {
   "Kind": "Default buddy",
@@ -428,8 +387,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230032 (Deviljho Dual Blades adventurer)"
  },
  {
   "Kind": "Default buddy",
@@ -444,8 +402,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": ""
  },
  {
   "Kind": "Default buddy",
@@ -460,8 +417,7 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230025 (Teostra Heavy Bowgun adventurer)"
  },
  {
   "Kind": "Default buddy",
@@ -476,7 +432,6 @@
   "Game text name": "",
   "Possible adventurer ID / English name (same weapon, not released)": "",
   "Evidence": "",
-  "Belongs to": "item 230030 (Kirin Gunlance adventurer)",
-  "game_status": "Spoiler – not in game yet"
+  "Belongs to": "item 230030 (Kirin Gunlance adventurer)"
  }
 ]

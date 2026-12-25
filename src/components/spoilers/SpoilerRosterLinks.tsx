@@ -1,15 +1,18 @@
 // ─────────────────────────────────────────────────────────────
-// SpoilerRosterLinks — Upcoming (spoiler) adventurers and buddies
-// pulled live from Supabase, linking straight into the Adventurer
-// and Buddy guides. Shown only behind login + "Show Spoilers".
+// SpoilerRosterLinks — Upcoming adventurers and buddies pulled live
+// from Supabase, linking straight into the Adventurer and Buddy
+// guides: everything marked as a spoiler, plus new adventurers (and
+// their buddies) until a week after their debut banner starts. Shown only behind login + "Show Spoilers".
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Cat, Sparkles, UserCheck } from 'lucide-react';
 import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { usePublicBuddies } from '../../hooks/useAdminBuddies';
+import { useBanners } from '../../hooks/useBanners';
+import { useNow } from '../../hooks/useNow';
 import { TIER_CONFIG } from '../../data/schemas/buddy';
-import { buddySpoilerLabel } from '../../lib/banners';
+import { BUDDY_LINK_LABEL, buddyOwner, buddySpoilerLabel, debutBanners, formatBannerDate } from '../../lib/banners';
 import { cn } from '../../lib/utils';
 
 function formatWeapon(weapon: string | null | undefined): string | null {
@@ -28,6 +31,8 @@ function formatElement(el: string | null | undefined): string | null {
 export default function SpoilerRosterLinks() {
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
   const { data: buddies = [] } = usePublicBuddies({ showSpoilers: true });
+  const { data: banners = [] } = useBanners();
+  const now = useNow(Date.now());
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const advNameById = useMemo(
@@ -35,14 +40,16 @@ export default function SpoilerRosterLinks() {
     [adventurers],
   );
 
+  const debuts = useMemo(() => debutBanners(banners, now), [banners, now]);
+
   const spoilerAdventurers = useMemo(
-    () => adventurers.filter((a) => a.is_spoiler && !a.is_debug),
-    [adventurers],
+    () => adventurers.filter((a) => !a.is_debug && (a.is_spoiler || debuts.has(a.id))),
+    [adventurers, debuts],
   );
 
   const spoilerBuddies = useMemo(
-    () => buddies.filter((b) => b.is_spoiler && !b.is_debug),
-    [buddies],
+    () => buddies.filter((b) => !b.is_debug && (b.is_spoiler || debuts.has(buddyOwner(b)?.adventurerId ?? ''))),
+    [buddies, debuts],
   );
 
   if (spoilerAdventurers.length === 0 && spoilerBuddies.length === 0) {
@@ -89,6 +96,10 @@ export default function SpoilerRosterLinks() {
               const weapon = formatWeapon(adv.weapon_type);
               const element = formatElement(adv.element_specialization);
               const role = adv.role === 'Disruptor' ? 'Disrupter' : adv.role;
+              const debut = debuts.get(adv.id);
+              const detail = debut
+                ? `${debut.name} · ${formatBannerDate(debut.start_at)}`
+                : adv.status_reason?.replace(/^Spoiler\s*[–-]\s*/i, '');
               const imgKey = `adv-${adv.id}`;
               return (
                 <Link
@@ -121,9 +132,9 @@ export default function SpoilerRosterLinks() {
                     <p className="text-xs text-mh-slate-300 mt-0.5 truncate">
                       {[weapon, element, role].filter(Boolean).join(' · ')}
                     </p>
-                    {adv.status_reason && (
-                      <p className="text-[11px] text-mh-slate-500 mt-0.5 truncate">
-                        {adv.status_reason.replace(/^Spoiler\s*[–-]\s*/i, '')}
+                    {detail && (
+                      <p className="text-[11px] text-mh-slate-500 mt-0.5">
+                        {detail}
                       </p>
                     )}
                   </div>
@@ -148,6 +159,11 @@ export default function SpoilerRosterLinks() {
             {spoilerBuddies.map((buddy) => {
               const tierCfg = TIER_CONFIG[buddy.tier];
               const displayName = buddySpoilerLabel(buddy, advNameById);
+              const owner = buddyOwner(buddy);
+              const ownerName = owner && advNameById.get(owner.adventurerId);
+              const detail = owner && ownerName
+                ? `${ownerName}’s ${BUDDY_LINK_LABEL[owner.kind].toLowerCase()}`
+                : buddy.status_reason?.replace(/^Spoiler\s*[–-]\s*/i, '');
               const imgKey = `buddy-${buddy.id}`;
               return (
                 <Link
@@ -187,9 +203,9 @@ export default function SpoilerRosterLinks() {
                     <p className="text-xs text-mh-slate-300 mt-0.5 truncate">
                       {[buddy.species, buddy.role].filter(Boolean).join(' · ')}
                     </p>
-                    {buddy.status_reason && (
+                    {detail && (
                       <p className="text-[11px] text-mh-slate-500 mt-0.5 truncate">
-                        {buddy.status_reason.replace(/^Spoiler\s*[–-]\s*/i, '')}
+                        {detail}
                       </p>
                     )}
                   </div>

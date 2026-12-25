@@ -64,7 +64,7 @@ def next_stamp():
 
 def reason(row, problems):
     """The Why text without the leading "<Buddy>'s Core Passive: <passive>." sentence(s)."""
-    why = row["Why"].strip()
+    why = re.sub(r"\s+", " ", row["Why"]).strip()   # the export can have two spaces between sentences
     prefix = f"{row['Buddy'].strip()}'s Core Passive: "
     if why.startswith(prefix):
         rest = why[len(prefix):]
@@ -121,7 +121,9 @@ def main():
 
     pairings.sort(key=lambda p: (p["buddy_id"], RATING_ORDER[p["rating"]], p["kind"] != "adventurer", p["style_name"]))
     stamp = next_stamp()
-    out = Path(args.out) if args.out else MIGRATIONS / f"{stamp}_import_mho_buddy_pairings.sql"
+    out = Path(args.out).resolve() if args.out else MIGRATIONS / f"{stamp}_import_mho_buddy_pairings.sql"
+    if args.out and out.exists():
+        sys.exit(f"{out} already exists - pick a new migration name so applied migrations are never rewritten")
 
     def em(v):
         return "NULL" if v is None else ("TRUE" if v else "FALSE")

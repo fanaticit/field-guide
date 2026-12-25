@@ -196,7 +196,7 @@ export default function Armory() {
       'flames', 'water', 'thunder', 'ice', 'dragon',
       'combat', 'might', 'guidance', 'grace',
       'poison', 'paralysis', 'sleep', 'blast', 'resonance', 'protection',
-      'kushala_daoras_tempest',
+      'kushala_daoras_tempest', 'lord_of_the_storm', 'unyielding_destroyer',
     ];
     return canonicalInks
       .filter((id) => (INK_CONFIG as any)[id])

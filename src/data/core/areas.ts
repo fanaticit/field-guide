@@ -57,6 +57,16 @@ export const DEFAULT_AREAS: AreaRecord[] = [
     sort_order: 4,
   },
   {
+    id: '5001',
+    name: 'Magma Lake',
+    is_main: true,
+    icon: '/images/areas/RegionIcon_EmberLake.png',
+    tab_background: '/images/areas/AreaExploration_TabBg_07.png',
+    accent_color: '#f87171',
+    sub_areas: ['Steaming Hot Springs', 'Crystal Cave', 'Lava Canyon'],
+    sort_order: 5,
+  },
+  {
     id: '6001',
     name: 'Kulune Village',
     is_main: false,
@@ -64,7 +74,7 @@ export const DEFAULT_AREAS: AreaRecord[] = [
     tab_background: '/images/areas/AreaExploration_TabBg_05.png',
     accent_color: '#a3e635',
     sub_areas: [],
-    sort_order: 5,
+    sort_order: 6,
   },
   {
     id: '7001',
@@ -74,7 +84,7 @@ export const DEFAULT_AREAS: AreaRecord[] = [
     tab_background: '/images/areas/AreaExploration_TabBg_06.png',
     accent_color: '#fbbf24',
     sub_areas: [],
-    sort_order: 6,
+    sort_order: 7,
   },
 ];
 
@@ -128,6 +138,15 @@ const VISUAL_BY_NAME: Record<string, AreaVisual> = {
     chip: 'border border-fuchsia-400/35 bg-fuchsia-500/15 text-fuchsia-100',
     text: 'text-fuchsia-200',
     badge: 'bg-fuchsia-500/25 text-fuchsia-100 border-fuchsia-400/45',
+  },
+  'Magma Lake': {
+    border: 'border-red-400/45',
+    cardBg: 'bg-red-950/20',
+    bar: 'bg-red-400',
+    tint: 'from-red-950/90 via-[#1f0f0c]/70 to-[#160a08]/78',
+    chip: 'border border-red-400/35 bg-red-500/15 text-red-100',
+    text: 'text-red-200',
+    badge: 'bg-red-500/25 text-red-100 border-red-400/45',
   },
 };
 

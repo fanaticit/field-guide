@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// SeasonalObjectivesGuide — plain-text guide, S0 Epic Chest drop
+// SeasonalObjectivesGuide — plain-text guide, Epic Chest drop
 // rates, rules and FAQ shown under Seasonal › Objectives.
 // Static and server-renderable, so it is baked into the
 // pre-rendered HTML for search engines and AI assistants to read.
@@ -26,7 +26,7 @@ export default function SeasonalObjectivesGuide() {
         <p className={p}>
           Add the Anonymous Requests you currently hold (up to 10) and the tracker groups them into the fewest hunts—matching the
           same monster, same species, or any Radiant monster in the same region and with a compatible weapon type. It also spots
-          duplicate letters and tracks today’s guaranteed S0 Epic Chest rewards.
+          duplicate letters and tracks today’s guaranteed S1 Epic Chest rewards.
         </p>
         <p className={p}>
           Need weaknesses, hitzones, or Radiant monster unlock steps? Open the{' '}
@@ -41,8 +41,8 @@ export default function SeasonalObjectivesGuide() {
         </p>
       </Panel>
 
-      <Panel title="Anonymous Requests rules & S0 Epic Chest drop rates" id="rules">
-        <p className="text-xs text-mh-slate-500">From the game’s own text and tables.</p>
+      <Panel title="Anonymous Requests rules & Epic Chest drop rates" id="rules">
+        <p className="text-xs text-mh-slate-500">From the game’s own text and tables. The drop rates are Season 0’s; Season 1’s chest table isn’t in the game files yet.</p>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mh-slate-300">
           <li>
             You can hold <strong className="text-white">at most 10</strong> Anonymous quests at once. That’s the game’s limit, and it’s why you’ll see 10.
@@ -51,13 +51,13 @@ export default function SeasonalObjectivesGuide() {
             Each letter gives one quest straight away when you buy it. For a field quest, the game needs a suitable monster on your current map. Otherwise it says to wait for tomorrow’s refresh.
           </li>
           <li>
-            Every quest pays one <strong className="text-white">S0 Epic Chest</strong>. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:
+            Every quest pays one <strong className="text-white">S1 Epic Chest</strong>. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:
           </li>
         </ul>
 
         <div className="overflow-x-auto">
           <table className="w-full max-w-xl border-separate border-spacing-y-1 text-xs">
-            <caption className="sr-only">S0 Epic Chest reward sets and drop rates</caption>
+            <caption className="sr-only">Epic Chest reward sets and drop rates</caption>
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-wider text-mh-slate-500">
                 <th scope="col" className="px-2 font-semibold">Reward set</th>

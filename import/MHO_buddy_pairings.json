@@ -10,11 +10,9 @@
    ],
    "weapon": "",
    "bonus_links": [
-    "Sever: Shadow of the Blossom Samurai",
     "Parry: Shadow of the Blossom Samurai"
    ],
-   "core_passive": "When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s."
   },
   {
    "id": 320038,
@@ -25,8 +23,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage."
   },
   {
    "id": 320039,
@@ -37,8 +34,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage."
   },
   {
    "id": 320040,
@@ -49,8 +45,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s."
   },
   {
    "id": 320041,
@@ -62,8 +57,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s."
   },
   {
    "id": 320042,
@@ -74,8 +68,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy applies a Shield to an ally, they deal 30% / 40% / 50% more dragon damage for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy applies a Shield to an ally, they deal 30% / 40% / 50% more dragon damage for 10s."
   },
   {
    "id": 320043,
@@ -86,8 +79,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration."
   },
   {
    "id": 320044,
@@ -98,8 +90,29 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s."
+  },
+  {
+   "id": 320045,
+   "name": "Thornwind",
+   "element": "Dragon",
+   "triggers": [
+    "Weapon"
+   ],
+   "weapon": "Charge Blade",
+   "bonus_links": [],
+   "core_passive": "When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s. "
+  },
+  {
+   "id": 320046,
+   "name": "Aesko",
+   "element": "Ice",
+   "triggers": [
+    "Airborne"
+   ],
+   "weapon": "",
+   "bonus_links": [],
+   "core_passive": "When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s. "
   },
   {
    "id": 320054,
@@ -110,8 +123,7 @@
    ],
    "weapon": "",
    "bonus_links": [],
-   "core_passive": "When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s."
   },
   {
    "id": 320055,
@@ -124,8 +136,7 @@
    "bonus_links": [
     "Airborne: Feather Ballet"
    ],
-   "core_passive": "When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s.",
-   "game_status": "In game"
+   "core_passive": "When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s."
   }
  ],
  "styles": [
@@ -158,8 +169,7 @@
      "Fortifying Slash",
      "True Fortifying Slash"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 101003,
@@ -190,8 +200,7 @@
     "Airborne": [
      "Dragonbreaker Slash"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 101002,
@@ -209,8 +218,7 @@
     "Suppression": [
      "Heating Up"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 102002,
@@ -231,8 +239,7 @@
      "Burst button move",
      "Moment of Insight"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 102004,
@@ -256,8 +263,7 @@
      "Inebriated: Burst",
      "Inebriated: Swig"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 104001,
@@ -269,8 +275,8 @@
     "Combo": [
      "Attack button move",
      "Cross Slash",
-     "Demon Mode: Bone Piercer",
      "Demon Mode: Chain Slash",
+     "Demon Mode: Enhanced Chain Slash: Bone Piercer",
      "Enhanced Chain Slash: Mauler",
      "Enhanced Chain Slash: Tendon Cutter",
      "Evasive Fang",
@@ -284,16 +290,22 @@
     ],
     "Parry": [
      "Demon Mode",
-     "Demon Mode: Bone Piercer",
+     "Demon Mode: Enhanced Chain Slash: Bone Piercer",
      "Enhanced Chain Slash: Mauler",
      "Enhanced Chain Slash: Tendon Cutter",
      "Evasive Fang",
      "Lupine Demon Mode",
      "React button move"
     ],
+    "Pierce": [
+     "Attack button move",
+     "Demon Mode: Enhanced Chain Slash: Bone Piercer",
+     "React button move",
+     "Wolf Howl"
+    ],
     "Airborne": [
      "Demon Flight",
-     "Demon Mode: Bone Piercer",
+     "Demon Mode: Enhanced Chain Slash: Bone Piercer",
      "Evasive Fang",
      "Lupine Demon Mode",
      "React button move",
@@ -306,14 +318,8 @@
     ],
     "Suppression": [
      "Bone Frenzy"
-    ],
-    "Pierce": [
-     "Attack button move",
-     "React button move",
-     "Wolf Howl"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 104002,
@@ -346,8 +352,7 @@
     "Suppression": [
      "Berserker Dance"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 104004,
@@ -362,8 +367,7 @@
     "Stamina use": [
      "other skill text"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 107001,
@@ -394,8 +398,7 @@
     "Combo": [
      "Sentinel Thrust"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 113001,
@@ -421,8 +424,7 @@
     "Stamina use": [
      "Guard"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 114002,
@@ -449,8 +451,7 @@
      "Leaping Arrow",
      "Piercing Shot"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 114003,
@@ -488,8 +489,7 @@
      "Rapid Fire",
      "Voltic Volley"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 114004,
@@ -524,8 +524,7 @@
     "Airborne": [
      "other skill text"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 107002,
@@ -559,8 +558,7 @@
     "Pierce": [
      "Relentless Thrust"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 105001,
@@ -590,8 +588,7 @@
      "React button move",
      "Steam Stance"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": 110001,
@@ -599,8 +596,7 @@
    "kind": "Adventurer",
    "weapon": "Charge Blade",
    "element": "Dragon",
-   "mechanics": {},
-   "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC"
+   "mechanics": {}
   },
   {
    "id": "1-1",
@@ -626,8 +622,7 @@
     "Ferocity": [
      "Tackle"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-2",
@@ -649,8 +644,7 @@
     "Airborne": [
      "Spirit Helm Breaker - Sever"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-4",
@@ -677,8 +671,7 @@
      "Spinning Blade Dance",
      "Spiral Double Cut"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-5",
@@ -704,8 +697,7 @@
      "Big Bang",
      "Burst button move"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-7",
@@ -728,8 +720,7 @@
     "Combo": [
      "Dash Attack"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-10",
@@ -744,8 +735,7 @@
     "Combo": [
      "Axe: Savage Axe Slash"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-13",
@@ -777,8 +767,7 @@
     "Parry": [
      "Switch Ammo"
     ]
-   },
-   "game_status": "In game"
+   }
   },
   {
    "id": "1-14",
@@ -807,8 +796,7 @@
      "Piercing Shot",
      "Quick Dragon Piercer - Burst"
     ]
-   },
-   "game_status": "In game"
+   }
   }
  ],
  "pairings": [
@@ -832,8 +820,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Nailu's Core Passive: When the adventurer carrying this buddy applies a Shield to an ally, they deal 30% / 40% / 50% more dragon damage for 10s. Arkaya triggers it (shield) with Burst button move, Earthrend Finisher, Indomitable Oath; Arkaya is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Nailu's Core Passive: When the adventurer carrying this buddy applies a Shield to an ally, they deal 30% / 40% / 50% more dragon damage for 10s. Arkaya triggers it (shield) with Burst button move, Earthrend Finisher, Indomitable Oath; Arkaya is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Daisho",
@@ -854,8 +841,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Arkaya triggers it (ferocity) with Reprisal Slash; Arkaya is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Arkaya triggers it (ferocity) with Reprisal Slash; Arkaya is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Devu",
@@ -876,8 +862,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Arkaya triggers it (combo) with Relentless Thrust; Arkaya is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Arkaya triggers it (combo) with Relentless Thrust; Arkaya is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Golden Bell",
@@ -895,8 +880,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Arkaya spends stamina on Driving Assault, Relentless Thrust, Thrust.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Arkaya spends stamina on Driving Assault, Relentless Thrust, Thrust."
   },
   {
    "buddy": "Icarus",
@@ -914,8 +898,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -933,8 +916,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -952,8 +934,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Arkaya spends stamina on Driving Assault, Relentless Thrust, Thrust.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Arkaya spends stamina on Driving Assault, Relentless Thrust, Thrust."
   },
   {
    "buddy": "Sand Velvet",
@@ -971,8 +952,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Pipa",
@@ -992,8 +972,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Arkaya triggers it (pierce) with Relentless Thrust; but Arkaya deals Dragon damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Arkaya triggers it (pierce) with Relentless Thrust; but Arkaya deals Dragon damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -1013,8 +992,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Arkaya triggers it (charge) with other skill text; but Arkaya deals Dragon damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Arkaya triggers it (charge) with other skill text; but Arkaya deals Dragon damage, so the ice boost is wasted."
   },
   {
    "buddy": "Aryo",
@@ -1034,8 +1012,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. Freya triggers it (draw weapon) with Guard; Freya is a Fire adventurer, so the fire boost applies.",
-   "game_status": "In game"
+   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. Freya triggers it (draw weapon) with Guard; Freya is a Fire adventurer, so the fire boost applies."
   },
   {
    "buddy": "Barim",
@@ -1053,8 +1030,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Barim's Core Passive: When any adventurer in the squad suppresses a monster, that suppression duration is extended by 5% / 10% / 15%. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration.",
-   "game_status": "In game"
+   "why": "Barim's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, the duration of that suppression is extended by 5% / 10% / 15%. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration."
   },
   {
    "buddy": "Falee Hendsom",
@@ -1072,8 +1048,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration.",
-   "game_status": "In game"
+   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration."
   },
   {
    "buddy": "Icarus",
@@ -1091,8 +1066,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Nako",
@@ -1110,8 +1084,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration.",
-   "game_status": "In game"
+   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration."
   },
   {
    "buddy": "Ravinge",
@@ -1129,8 +1102,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Reefcore",
@@ -1148,8 +1120,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Reefcore's Core Passive: When any adventurer in the squad suppresses a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration.",
-   "game_status": "In game"
+   "why": "Reefcore's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Freya suppresses with Blazing Soul Incineration."
   },
   {
    "buddy": "Sand Velvet",
@@ -1167,8 +1138,27 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Freya",
+   "pairs_with_id": 101003,
+   "kind": "Adventurer",
+   "weapon": "Great Sword",
+   "adventurer_element": "Fire",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Dragonbreaker Slash"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Freya triggers it (airborne) with Dragonbreaker Slash; but Freya deals Fire damage, so the ice boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -1189,8 +1179,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Freya triggers it (parry) with React button move, Spiral Sheathe; but Freya deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Freya triggers it (parry) with React button move, Spiral Sheathe; but Freya deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Devu",
@@ -1210,8 +1199,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Freya triggers it (combo) with Charged Slash; but Freya deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Freya triggers it (combo) with Charged Slash; but Freya deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -1231,8 +1219,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Freya triggers it (airborne) with Dragonbreaker Slash; but Freya deals Fire damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Freya triggers it (airborne) with Dragonbreaker Slash; but Freya deals Fire damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -1253,8 +1240,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Freya triggers it (parry) with React button move, Spiral Sheathe; but Freya deals Fire damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Freya triggers it (parry) with React button move, Spiral Sheathe; but Freya deals Fire damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -1277,8 +1263,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Freya triggers it (charge) with Blazing Anchor, Charged Slash, Dragonbreaker Slash, Guard; but Freya deals Fire damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Freya triggers it (charge) with Blazing Anchor, Charged Slash, Dragonbreaker Slash, Guard; but Freya deals Fire damage, so the ice boost is wasted."
   },
   {
    "buddy": "Golden Bell",
@@ -1296,8 +1281,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Haze spends stamina on other skill text.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Haze spends stamina on other skill text."
   },
   {
    "buddy": "Icarus",
@@ -1315,8 +1299,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -1334,8 +1317,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -1353,8 +1335,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Haze spends stamina on other skill text.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Haze spends stamina on other skill text."
   },
   {
    "buddy": "Sand Velvet",
@@ -1372,8 +1353,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Aryo",
@@ -1393,8 +1373,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. Haze triggers it (draw weapon) with other skill text; but Haze deals Thunder damage, so the fire boost is wasted.",
-   "game_status": "In game"
+   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. Haze triggers it (draw weapon) with other skill text; but Haze deals Thunder damage, so the fire boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -1411,7 +1390,7 @@
    "trigger": "Parry",
    "trigger_skills": [
     "Demon Mode",
-    "Demon Mode: Bone Piercer",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
     "Enhanced Chain Slash: Mauler",
     "Enhanced Chain Slash: Tendon Cutter",
     "Evasive Fang",
@@ -1420,8 +1399,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Keres triggers it (parry) with Demon Mode, Demon Mode: Bone Piercer, Enhanced Chain Slash: Mauler, Enhanced Chain Slash: Tendon Cutter (+3 more); Keres is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Keres triggers it (parry) with Demon Mode, Demon Mode: Enhanced Chain Slash: Bone Piercer, Enhanced Chain Slash: Mauler, Enhanced Chain Slash: Tendon Cutter (+3 more); Keres is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Devu",
@@ -1439,8 +1417,8 @@
    "trigger_skills": [
     "Attack button move",
     "Cross Slash",
-    "Demon Mode: Bone Piercer",
     "Demon Mode: Chain Slash",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
     "Enhanced Chain Slash: Mauler",
     "Enhanced Chain Slash: Tendon Cutter",
     "Evasive Fang",
@@ -1454,8 +1432,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Keres triggers it (combo) with Attack button move, Cross Slash, Demon Mode: Bone Piercer, Demon Mode: Chain Slash (+10 more); Keres is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Keres triggers it (combo) with Attack button move, Cross Slash, Demon Mode: Chain Slash, Demon Mode: Enhanced Chain Slash: Bone Piercer (+10 more); Keres is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Barim",
@@ -1473,8 +1450,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Barim's Core Passive: When any adventurer in the squad suppresses a monster, that suppression duration is extended by 5% / 10% / 15%. It rewards suppressing monsters. Keres suppresses with Bone Frenzy.",
-   "game_status": "In game"
+   "why": "Barim's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, the duration of that suppression is extended by 5% / 10% / 15%. It rewards suppressing monsters. Keres suppresses with Bone Frenzy."
   },
   {
    "buddy": "Falee Hendsom",
@@ -1492,8 +1468,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Keres suppresses with Bone Frenzy.",
-   "game_status": "In game"
+   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Keres suppresses with Bone Frenzy."
   },
   {
    "buddy": "Golden Bell",
@@ -1511,8 +1486,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Keres spends stamina on Demon Flight, Spiral Slash.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Keres spends stamina on Demon Flight, Spiral Slash."
   },
   {
    "buddy": "Icarus",
@@ -1530,8 +1504,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Nako",
@@ -1549,8 +1522,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Keres suppresses with Bone Frenzy.",
-   "game_status": "In game"
+   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Keres suppresses with Bone Frenzy."
   },
   {
    "buddy": "Ravinge",
@@ -1568,8 +1540,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Reefcore",
@@ -1587,8 +1558,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Reefcore's Core Passive: When any adventurer in the squad suppresses a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Keres suppresses with Bone Frenzy.",
-   "game_status": "In game"
+   "why": "Reefcore's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Keres suppresses with Bone Frenzy."
   },
   {
    "buddy": "Sand Echo",
@@ -1606,8 +1576,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Keres spends stamina on Demon Flight, Spiral Slash.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Keres spends stamina on Demon Flight, Spiral Slash."
   },
   {
    "buddy": "Sand Velvet",
@@ -1625,8 +1594,33 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Keres",
+   "pairs_with_id": 104001,
+   "kind": "Adventurer",
+   "weapon": "Dual Blades",
+   "adventurer_element": "Dragon",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Demon Flight",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
+    "Evasive Fang",
+    "Lupine Demon Mode",
+    "React button move",
+    "Spiral Onslaught",
+    "Spiral Slash"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Keres triggers it (airborne) with Demon Flight, Demon Mode: Enhanced Chain Slash: Bone Piercer, Evasive Fang, Lupine Demon Mode (+3 more); but Keres deals Dragon damage, so the ice boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -1643,7 +1637,7 @@
    "trigger": "Airborne",
    "trigger_skills": [
     "Demon Flight",
-    "Demon Mode: Bone Piercer",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
     "Evasive Fang",
     "Lupine Demon Mode",
     "React button move",
@@ -1652,8 +1646,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Keres triggers it (airborne) with Demon Flight, Demon Mode: Bone Piercer, Evasive Fang, Lupine Demon Mode (+3 more); but Keres deals Dragon damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Keres triggers it (airborne) with Demon Flight, Demon Mode: Enhanced Chain Slash: Bone Piercer, Evasive Fang, Lupine Demon Mode (+3 more); but Keres deals Dragon damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -1670,7 +1663,7 @@
    "trigger": "Parry",
    "trigger_skills": [
     "Demon Mode",
-    "Demon Mode: Bone Piercer",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
     "Enhanced Chain Slash: Mauler",
     "Enhanced Chain Slash: Tendon Cutter",
     "Evasive Fang",
@@ -1679,8 +1672,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Keres triggers it (parry) with Demon Mode, Demon Mode: Bone Piercer, Enhanced Chain Slash: Mauler, Enhanced Chain Slash: Tendon Cutter (+3 more); but Keres deals Dragon damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Keres triggers it (parry) with Demon Mode, Demon Mode: Enhanced Chain Slash: Bone Piercer, Enhanced Chain Slash: Mauler, Enhanced Chain Slash: Tendon Cutter (+3 more); but Keres deals Dragon damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Pipa",
@@ -1697,13 +1689,13 @@
    "trigger": "Pierce",
    "trigger_skills": [
     "Attack button move",
+    "Demon Mode: Enhanced Chain Slash: Bone Piercer",
     "React button move",
     "Wolf Howl"
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Keres triggers it (pierce) with Attack button move, React button move, Wolf Howl; but Keres deals Dragon damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Keres triggers it (pierce) with Attack button move, Demon Mode: Enhanced Chain Slash: Bone Piercer, React button move, Wolf Howl; but Keres deals Dragon damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Pipa",
@@ -1730,8 +1722,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Luka triggers it (pierce) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); Luka is a Thunder adventurer, so the thunder boost applies.",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Luka triggers it (pierce) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); Luka is a Thunder adventurer, so the thunder boost applies."
   },
   {
    "buddy": "Golden Bell",
@@ -1749,8 +1740,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Luka spends stamina on Arc Drift, Slide Shot, Thunderous Spin.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Luka spends stamina on Arc Drift, Slide Shot, Thunderous Spin."
   },
   {
    "buddy": "Icarus",
@@ -1768,8 +1758,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -1787,8 +1776,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -1806,8 +1794,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Luka spends stamina on Arc Drift, Slide Shot, Thunderous Spin.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Luka spends stamina on Arc Drift, Slide Shot, Thunderous Spin."
   },
   {
    "buddy": "Sand Velvet",
@@ -1825,8 +1812,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Devu",
@@ -1847,8 +1833,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Luka triggers it (combo) with Rapid Fire, Voltic Volley; but Luka deals Thunder damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Luka triggers it (combo) with Rapid Fire, Voltic Volley; but Luka deals Thunder damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Elwin",
@@ -1875,8 +1860,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the ice boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -1903,8 +1887,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luka triggers it (charge) with Arc Drift, Burst button move, Evade, Rapid Fire (+4 more); but Luka deals Thunder damage, so the ice boost is wasted."
   },
   {
    "buddy": "Barim",
@@ -1922,8 +1905,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Barim's Core Passive: When any adventurer in the squad suppresses a monster, that suppression duration is extended by 5% / 10% / 15%. It rewards suppressing monsters. Luxheart suppresses with Heating Up.",
-   "game_status": "In game"
+   "why": "Barim's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, the duration of that suppression is extended by 5% / 10% / 15%. It rewards suppressing monsters. Luxheart suppresses with Heating Up."
   },
   {
    "buddy": "Falee Hendsom",
@@ -1941,8 +1923,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Luxheart suppresses with Heating Up.",
-   "game_status": "In game"
+   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Luxheart suppresses with Heating Up."
   },
   {
    "buddy": "Icarus",
@@ -1960,8 +1941,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Nako",
@@ -1979,8 +1959,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Luxheart suppresses with Heating Up.",
-   "game_status": "In game"
+   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Luxheart suppresses with Heating Up."
   },
   {
    "buddy": "Ravinge",
@@ -1998,8 +1977,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Reefcore",
@@ -2017,8 +1995,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Reefcore's Core Passive: When any adventurer in the squad suppresses a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Luxheart suppresses with Heating Up.",
-   "game_status": "In game"
+   "why": "Reefcore's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Luxheart suppresses with Heating Up."
   },
   {
    "buddy": "Sand Velvet",
@@ -2036,8 +2013,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Devu",
@@ -2057,8 +2033,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Luxheart triggers it (combo) with Charged Slash; but Luxheart deals Thunder damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Luxheart triggers it (combo) with Charged Slash; but Luxheart deals Thunder damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -2078,8 +2053,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luxheart triggers it (charge) with Charged Slash; but Luxheart deals Thunder damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Luxheart triggers it (charge) with Charged Slash; but Luxheart deals Thunder damage, so the ice boost is wasted."
   },
   {
    "buddy": "Golden Bell",
@@ -2097,8 +2071,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Madelyn spends stamina on Slide Shot.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Madelyn spends stamina on Slide Shot."
   },
   {
    "buddy": "Icarus",
@@ -2116,8 +2089,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -2135,8 +2107,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -2154,8 +2125,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Madelyn spends stamina on Slide Shot.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Madelyn spends stamina on Slide Shot."
   },
   {
    "buddy": "Sand Velvet",
@@ -2173,8 +2143,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Elwin",
@@ -2197,8 +2166,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the ice boost is wasted."
   },
   {
    "buddy": "Kojiro",
@@ -2219,8 +2187,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Madelyn triggers it (rupture) with Burst button move, Detonating Shot; but Madelyn deals Water damage, so the fire boost is wasted.",
-   "game_status": "In game"
+   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Madelyn triggers it (rupture) with Burst button move, Detonating Shot; but Madelyn deals Water damage, so the fire boost is wasted."
   },
   {
    "buddy": "Pipa",
@@ -2242,8 +2209,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Madelyn triggers it (pierce) with Evade, Leaping Arrow, Piercing Shot; but Madelyn deals Water damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Madelyn triggers it (pierce) with Evade, Leaping Arrow, Piercing Shot; but Madelyn deals Water damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -2266,8 +2232,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Madelyn triggers it (charge) with Charged Shot, Enhanced Catalyst Burst, Rapid Fire, Slide Shot; but Madelyn deals Water damage, so the ice boost is wasted."
   },
   {
    "buddy": "Kojiro",
@@ -2291,8 +2256,7 @@
     "Parry: Shadow of the Blossom Samurai"
    ],
    "element_match": true,
-   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Midori triggers it (rupture) with Blade of Truth, Felyne Draw Technique, Final Curtain; Midori is a Fire adventurer, so the fire boost applies. Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Burst button move, Moment of Insight).",
-   "game_status": "In game"
+   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Midori triggers it (rupture) with Blade of Truth, Felyne Draw Technique, Final Curtain; Midori is a Fire adventurer, so the fire boost applies. Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Burst button move, Moment of Insight)."
   },
   {
    "buddy": "Icarus",
@@ -2310,8 +2274,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -2329,8 +2292,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -2348,8 +2310,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Daisho",
@@ -2370,8 +2331,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Midori triggers it (parry) with Burst button move, Moment of Insight; but Midori deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Midori triggers it (parry) with Burst button move, Moment of Insight; but Midori deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Devu",
@@ -2391,8 +2351,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Midori triggers it (combo) with Moment of Insight; but Midori deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Midori triggers it (combo) with Moment of Insight; but Midori deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -2413,8 +2372,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Midori triggers it (parry) with Burst button move, Moment of Insight; but Midori deals Fire damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Midori triggers it (parry) with Burst button move, Moment of Insight; but Midori deals Fire damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -2434,8 +2392,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Ouyang Varen triggers it (airborne) with Earthshaker; Ouyang Varen is a Water adventurer, so the water boost applies.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Ouyang Varen triggers it (airborne) with Earthshaker; Ouyang Varen is a Water adventurer, so the water boost applies."
   },
   {
    "buddy": "Golden Bell",
@@ -2453,8 +2410,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Ouyang Varen spends stamina on Defensive Maneuver.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Ouyang Varen spends stamina on Defensive Maneuver."
   },
   {
    "buddy": "Icarus",
@@ -2472,8 +2428,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -2491,8 +2446,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -2510,8 +2464,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Ouyang Varen spends stamina on Defensive Maneuver.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Ouyang Varen spends stamina on Defensive Maneuver."
   },
   {
    "buddy": "Sand Velvet",
@@ -2529,8 +2482,27 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Ouyang Varen",
+   "pairs_with_id": 107001,
+   "kind": "Adventurer",
+   "weapon": "Lance",
+   "adventurer_element": "Water",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Earthshaker"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Ouyang Varen triggers it (airborne) with Earthshaker; but Ouyang Varen deals Water damage, so the ice boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -2552,8 +2524,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Ouyang Varen triggers it (parry) with Defensive Maneuver, Rending Sweep, Sentinel Thrust; but Ouyang Varen deals Water damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Ouyang Varen triggers it (parry) with Defensive Maneuver, Rending Sweep, Sentinel Thrust; but Ouyang Varen deals Water damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Devu",
@@ -2573,8 +2544,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Ouyang Varen triggers it (combo) with Sentinel Thrust; but Ouyang Varen deals Water damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Ouyang Varen triggers it (combo) with Sentinel Thrust; but Ouyang Varen deals Water damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -2596,8 +2566,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Ouyang Varen triggers it (parry) with Defensive Maneuver, Rending Sweep, Sentinel Thrust; but Ouyang Varen deals Water damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Ouyang Varen triggers it (parry) with Defensive Maneuver, Rending Sweep, Sentinel Thrust; but Ouyang Varen deals Water damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Pipa",
@@ -2617,8 +2586,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Ouyang Varen triggers it (pierce) with Piercing Thrust; but Ouyang Varen deals Water damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. Ouyang Varen triggers it (pierce) with Piercing Thrust; but Ouyang Varen deals Water damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -2640,8 +2608,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ouyang Varen triggers it (charge) with Defensive Maneuver, Piercing Thrust, Thrust; but Ouyang Varen deals Water damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ouyang Varen triggers it (charge) with Defensive Maneuver, Piercing Thrust, Thrust; but Ouyang Varen deals Water damage, so the ice boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -2666,8 +2633,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Pepper triggers it (airborne) with Aerial Blast, Aerial Slam, Aerial Waltz, Attack button move (+2 more); Pepper is a Water adventurer, so the water boost applies.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Pepper triggers it (airborne) with Aerial Blast, Aerial Slam, Aerial Waltz, Attack button move (+2 more); Pepper is a Water adventurer, so the water boost applies."
   },
   {
    "buddy": "Barim",
@@ -2685,8 +2651,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Barim's Core Passive: When any adventurer in the squad suppresses a monster, that suppression duration is extended by 5% / 10% / 15%. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!.",
-   "game_status": "In game"
+   "why": "Barim's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, the duration of that suppression is extended by 5% / 10% / 15%. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!."
   },
   {
    "buddy": "Falee Hendsom",
@@ -2704,8 +2669,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!.",
-   "game_status": "In game"
+   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!."
   },
   {
    "buddy": "Golden Bell",
@@ -2723,8 +2687,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Pepper spends stamina on Guard.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Pepper spends stamina on Guard."
   },
   {
    "buddy": "Icarus",
@@ -2742,8 +2705,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Nako",
@@ -2761,8 +2723,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!.",
-   "game_status": "In game"
+   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!."
   },
   {
    "buddy": "Ravinge",
@@ -2780,8 +2741,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Reefcore",
@@ -2799,8 +2759,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Reefcore's Core Passive: When any adventurer in the squad suppresses a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!.",
-   "game_status": "In game"
+   "why": "Reefcore's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Pepper suppresses with Fluffy, Attack!."
   },
   {
    "buddy": "Sand Echo",
@@ -2818,8 +2777,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Pepper spends stamina on Guard.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Pepper spends stamina on Guard."
   },
   {
    "buddy": "Sand Velvet",
@@ -2837,8 +2795,32 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Pepper",
+   "pairs_with_id": 113001,
+   "kind": "Adventurer",
+   "weapon": "Heavy Bowgun",
+   "adventurer_element": "Water",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Aerial Blast",
+    "Aerial Slam",
+    "Aerial Waltz",
+    "Attack button move",
+    "Bouncy Dash",
+    "Firepower Pursuit"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Pepper triggers it (airborne) with Aerial Blast, Aerial Slam, Aerial Waltz, Attack button move (+2 more); but Pepper deals Water damage, so the ice boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -2858,8 +2840,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Pepper triggers it (parry) with Aerial Blast; but Pepper deals Water damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Pepper triggers it (parry) with Aerial Blast; but Pepper deals Water damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -2879,8 +2860,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Pepper triggers it (parry) with Aerial Blast; but Pepper deals Water damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Pepper triggers it (parry) with Aerial Blast; but Pepper deals Water damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -2902,8 +2882,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Pyro triggers it (parry / ferocity) with Fortifying Slash, Heat Tackle, True Fortifying Slash; Pyro is a Dragon adventurer, so the dragon boost applies.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Pyro triggers it (parry / ferocity) with Fortifying Slash, Heat Tackle, True Fortifying Slash; Pyro is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Icarus",
@@ -2921,8 +2900,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -2940,8 +2918,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -2959,8 +2936,30 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Pyro",
+   "pairs_with_id": 101001,
+   "kind": "Adventurer",
+   "weapon": "Great Sword",
+   "adventurer_element": "Dragon",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Fortifying Slash",
+    "Raging Leaping Slash",
+    "Trait: Robust Physique",
+    "True Fortifying Slash"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Pyro triggers it (airborne) with Fortifying Slash, Raging Leaping Slash, Trait: Robust Physique, True Fortifying Slash; but Pyro deals Dragon damage, so the ice boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -2983,8 +2982,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Pyro triggers it (airborne) with Fortifying Slash, Raging Leaping Slash, Trait: Robust Physique, True Fortifying Slash; but Pyro deals Dragon damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Pyro triggers it (airborne) with Fortifying Slash, Raging Leaping Slash, Trait: Robust Physique, True Fortifying Slash; but Pyro deals Dragon damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -3005,8 +3003,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Pyro triggers it (parry) with Fortifying Slash, Heat Tackle; but Pyro deals Dragon damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Pyro triggers it (parry) with Fortifying Slash, Heat Tackle; but Pyro deals Dragon damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -3031,8 +3028,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Pyro triggers it (charge) with Attack button move, Charged Slash, Fortifying Slash, Heat Tackle (+2 more); but Pyro deals Dragon damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Pyro triggers it (charge) with Attack button move, Charged Slash, Fortifying Slash, Heat Tackle (+2 more); but Pyro deals Dragon damage, so the ice boost is wasted."
   },
   {
    "buddy": "Barim",
@@ -3050,8 +3046,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Barim's Core Passive: When any adventurer in the squad suppresses a monster, that suppression duration is extended by 5% / 10% / 15%. It rewards suppressing monsters. Raya suppresses with Berserker Dance.",
-   "game_status": "In game"
+   "why": "Barim's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, the duration of that suppression is extended by 5% / 10% / 15%. It rewards suppressing monsters. Raya suppresses with Berserker Dance."
   },
   {
    "buddy": "Falee Hendsom",
@@ -3069,8 +3064,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Raya suppresses with Berserker Dance.",
-   "game_status": "In game"
+   "why": "Falee Hendsom's Core Passive: Increases part break efficiency against suppressed monsters by 4% / 8% / 12% for all adventurers in the squad. It rewards suppressing monsters. Raya suppresses with Berserker Dance."
   },
   {
    "buddy": "Golden Bell",
@@ -3088,8 +3082,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Raya spends stamina on Chain Dance, Whirling Dance.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Raya spends stamina on Chain Dance, Whirling Dance."
   },
   {
    "buddy": "Icarus",
@@ -3107,8 +3100,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Nako",
@@ -3126,8 +3118,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Raya suppresses with Berserker Dance.",
-   "game_status": "In game"
+   "why": "Nako's Core Passive: All adventurers in the squad deal 2% / 2.6% / 3.6% more damage to suppressed monsters. It rewards suppressing monsters. Raya suppresses with Berserker Dance."
   },
   {
    "buddy": "Ravinge",
@@ -3145,8 +3136,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Reefcore",
@@ -3164,8 +3154,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Reefcore's Core Passive: When any adventurer in the squad suppresses a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Raya suppresses with Berserker Dance.",
-   "game_status": "In game"
+   "why": "Reefcore's Core Passive: When any adventurer in the squad uses an ultimate to suppress a monster, all adventurers in the squad recover 5 / 10 / 15 stamina. It rewards suppressing monsters. Raya suppresses with Berserker Dance."
   },
   {
    "buddy": "Sand Echo",
@@ -3183,8 +3172,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Raya spends stamina on Chain Dance, Whirling Dance.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Raya spends stamina on Chain Dance, Whirling Dance."
   },
   {
    "buddy": "Sand Velvet",
@@ -3202,8 +3190,29 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Raya",
+   "pairs_with_id": 104002,
+   "kind": "Adventurer",
+   "weapon": "Dual Blades",
+   "adventurer_element": "Fire",
+   "buddy_element": "Ice",
+   "rating": "Trigger only",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Burst button move",
+    "Devastating Whirling Dance",
+    "Whirling Dance"
+   ],
+   "bonus_links": [],
+   "element_match": false,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Raya triggers it (airborne) with Burst button move, Devastating Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the ice boost is wasted."
   },
   {
    "buddy": "Daisho",
@@ -3225,8 +3234,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Raya triggers it (parry) with Devastating Whirling Dance, Rising Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Raya triggers it (parry) with Devastating Whirling Dance, Rising Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Devu",
@@ -3250,8 +3258,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Raya triggers it (combo) with Burst button move, Devastating Whirling Dance, Returning Dance, Trait: Trump Card (+1 more); but Raya deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Raya triggers it (combo) with Burst button move, Devastating Whirling Dance, Returning Dance, Trait: Trump Card (+1 more); but Raya deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -3273,8 +3280,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Raya triggers it (airborne) with Burst button move, Devastating Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Raya triggers it (airborne) with Burst button move, Devastating Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -3296,8 +3302,29 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Raya triggers it (parry) with Devastating Whirling Dance, Rising Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Raya triggers it (parry) with Devastating Whirling Dance, Rising Whirling Dance, Whirling Dance; but Raya deals Fire damage, so the thunder boost is wasted."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Rhodes",
+   "pairs_with_id": 105001,
+   "kind": "Adventurer",
+   "weapon": "Hammer",
+   "adventurer_element": "Ice",
+   "buddy_element": "Ice",
+   "rating": "Best",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Attack button move",
+    "Spinning Slam",
+    "Steam Skyrender"
+   ],
+   "bonus_links": [],
+   "element_match": true,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Rhodes triggers it (airborne) with Attack button move, Spinning Slam, Steam Skyrender; Rhodes is an Ice adventurer, so the ice boost applies."
   },
   {
    "buddy": "Ro",
@@ -3326,8 +3353,7 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Rhodes triggers it (charge) with Attack button move, Charge, Charged Big Bang, Charged Swing (+6 more); Rhodes is an Ice adventurer, so the ice boost applies.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Rhodes triggers it (charge) with Attack button move, Charge, Charged Big Bang, Charged Swing (+6 more); Rhodes is an Ice adventurer, so the ice boost applies."
   },
   {
    "buddy": "Icarus",
@@ -3345,8 +3371,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -3364,8 +3389,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -3383,8 +3407,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Daisho",
@@ -3405,8 +3428,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Rhodes triggers it (parry) with React button move, Steam Stance; but Rhodes deals Ice damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Rhodes triggers it (parry) with React button move, Steam Stance; but Rhodes deals Ice damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -3428,8 +3450,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Rhodes triggers it (airborne) with Attack button move, Spinning Slam, Steam Skyrender; but Rhodes deals Ice damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Rhodes triggers it (airborne) with Attack button move, Spinning Slam, Steam Skyrender; but Rhodes deals Ice damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -3450,8 +3471,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Rhodes triggers it (parry) with React button move, Steam Stance; but Rhodes deals Ice damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Rhodes triggers it (parry) with React button move, Steam Stance; but Rhodes deals Ice damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Kojiro",
@@ -3476,8 +3496,7 @@
     "Parry: Shadow of the Blossom Samurai"
    ],
    "element_match": true,
-   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Ryunosuke triggers it (rupture) with Inebriated, Piercing Flavors, Piercing Flavors: Pierce, Spirit Slash; Ryunosuke is a Fire adventurer, so the fire boost applies. Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Inebriated, Inebriated: Burst, Inebriated: Swig).",
-   "game_status": "In game"
+   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. Ryunosuke triggers it (rupture) with Inebriated, Piercing Flavors, Piercing Flavors: Pierce, Spirit Slash; Ryunosuke is a Fire adventurer, so the fire boost applies. Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Inebriated, Inebriated: Burst, Inebriated: Swig)."
   },
   {
    "buddy": "Icarus",
@@ -3495,8 +3514,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -3514,8 +3532,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -3533,8 +3550,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Daisho",
@@ -3556,8 +3572,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Ryunosuke triggers it (parry) with Inebriated, Inebriated: Burst, Inebriated: Swig; but Ryunosuke deals Fire damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Ryunosuke triggers it (parry) with Inebriated, Inebriated: Burst, Inebriated: Swig; but Ryunosuke deals Fire damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -3579,8 +3594,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Ryunosuke triggers it (parry) with Inebriated, Inebriated: Burst, Inebriated: Swig; but Ryunosuke deals Fire damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Ryunosuke triggers it (parry) with Inebriated, Inebriated: Burst, Inebriated: Swig; but Ryunosuke deals Fire damage, so the thunder boost is wasted."
   },
   {
    "buddy": "Ro",
@@ -3601,8 +3615,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ryunosuke triggers it (charge) with Inebriated, Piercing Flavors; but Ryunosuke deals Fire damage, so the ice boost is wasted.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Ryunosuke triggers it (charge) with Inebriated, Piercing Flavors; but Ryunosuke deals Fire damage, so the ice boost is wasted."
   },
   {
    "buddy": "Elwin",
@@ -3630,8 +3643,7 @@
     "Airborne: Feather Ballet"
    ],
    "element_match": true,
-   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Stylia triggers it (charge) with Rapid Fire, Swan Step, Swan Step Rapid Fire, Triple Lutz (+2 more); Stylia is an Ice adventurer, so the ice boost applies. Bonus: Elwin's Feather Ballet also reacts to airborne (other skill text).",
-   "game_status": "In game"
+   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. Stylia triggers it (charge) with Rapid Fire, Swan Step, Swan Step Rapid Fire, Triple Lutz (+2 more); Stylia is an Ice adventurer, so the ice boost applies. Bonus: Elwin's Feather Ballet also reacts to airborne (other skill text)."
   },
   {
    "buddy": "Ro",
@@ -3657,8 +3669,27 @@
    ],
    "bonus_links": [],
    "element_match": true,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Stylia triggers it (charge) with Rapid Fire, Swan Step, Swan Step Rapid Fire, Triple Lutz (+2 more); Stylia is an Ice adventurer, so the ice boost applies.",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. Stylia triggers it (charge) with Rapid Fire, Swan Step, Swan Step Rapid Fire, Triple Lutz (+2 more); Stylia is an Ice adventurer, so the ice boost applies."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Stylia",
+   "pairs_with_id": 114004,
+   "kind": "Adventurer",
+   "weapon": "Bow",
+   "adventurer_element": "Ice",
+   "buddy_element": "Ice",
+   "rating": "Good",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "other skill text"
+   ],
+   "bonus_links": [],
+   "element_match": true,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  Stylia triggers it (airborne) with other skill text; Stylia is an Ice adventurer, so the ice boost applies."
   },
   {
    "buddy": "Golden Bell",
@@ -3676,8 +3707,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Stylia spends stamina on other skill text.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Stylia spends stamina on other skill text."
   },
   {
    "buddy": "Icarus",
@@ -3695,8 +3725,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -3714,8 +3743,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -3733,8 +3761,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Stylia spends stamina on other skill text.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Stylia spends stamina on other skill text."
   },
   {
    "buddy": "Sand Velvet",
@@ -3752,8 +3779,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Daisho",
@@ -3774,8 +3800,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Stylia triggers it (parry) with Waltz; but Stylia deals Ice damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. Stylia triggers it (parry) with Waltz; but Stylia deals Ice damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Devu",
@@ -3795,8 +3820,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Stylia triggers it (combo) with other skill text; but Stylia deals Ice damage, so the dragon boost is wasted.",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. Stylia triggers it (combo) with other skill text; but Stylia deals Ice damage, so the dragon boost is wasted."
   },
   {
    "buddy": "Hoppy",
@@ -3816,8 +3840,7 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Stylia triggers it (airborne) with other skill text; but Stylia deals Ice damage, so the water boost is wasted.",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. Stylia triggers it (airborne) with other skill text; but Stylia deals Ice damage, so the water boost is wasted."
   },
   {
    "buddy": "Pheasant",
@@ -3838,8 +3861,28 @@
    ],
    "bonus_links": [],
    "element_match": false,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Stylia triggers it (parry) with Waltz; but Stylia deals Ice damage, so the thunder boost is wasted.",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. Stylia triggers it (parry) with Waltz; but Stylia deals Ice damage, so the thunder boost is wasted."
+  },
+  {
+   "buddy": "Thornwind",
+   "buddy_id": 320045,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Yumia",
+   "pairs_with_id": 110001,
+   "kind": "Adventurer",
+   "weapon": "Charge Blade",
+   "adventurer_element": "Dragon",
+   "buddy_element": "Dragon",
+   "rating": "Best",
+   "trigger": "Charge Blade",
+   "trigger_skills": [
+    "Charge Blade weapon",
+    "any Charge Blade attack"
+   ],
+   "bonus_links": [],
+   "element_match": true,
+   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  Yumia triggers it (charge blade) with Charge Blade weapon, any Charge Blade attack; Yumia is a Dragon adventurer, so the dragon boost applies."
   },
   {
    "buddy": "Icarus",
@@ -3857,8 +3900,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -3876,8 +3918,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -3895,8 +3936,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "Spoiler – featured banner from 2026-12-24 20:00 UTC"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Devu",
@@ -3917,8 +3957,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Bow triggers it (combo) with Arc Shot, Dragon Barrage: Rain. Use a Dragon Bow (13 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Bow triggers it (combo) with Arc Shot, Dragon Barrage: Rain. Use a Dragon Bow (13 in game)."
   },
   {
    "buddy": "Elwin",
@@ -3942,8 +3981,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Ice Bow (9 in game).",
-   "game_status": "In game"
+   "why": "Elwin's Core Passive: When the adventurer carrying this buddy uses a bow and lands an attack at the highest charge level, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Ice Bow (9 in game)."
   },
   {
    "buddy": "Pipa",
@@ -3964,8 +4002,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. The Fated Bow triggers it (pierce) with Piercing Shot, Quick Dragon Piercer - Burst. Use a Thunder Bow (8 in game).",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. The Fated Bow triggers it (pierce) with Piercing Shot, Quick Dragon Piercer - Burst. Use a Thunder Bow (8 in game)."
   },
   {
    "buddy": "Ro",
@@ -3989,8 +4026,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Ice Bow (9 in game).",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Bow triggers it (charge) with Arc Shot, Charged Shot, Power Shot, Rapid Fire (+1 more). Use a Ice Bow (9 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4008,8 +4044,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Bow) spends stamina on Arc Shot, Power Shot, Slide Shot.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Bow) spends stamina on Arc Shot, Power Shot, Slide Shot."
   },
   {
    "buddy": "Icarus",
@@ -4027,8 +4062,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4046,8 +4080,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4065,8 +4098,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Bow) spends stamina on Arc Shot, Power Shot, Slide Shot.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Bow) spends stamina on Arc Shot, Power Shot, Slide Shot."
   },
   {
    "buddy": "Sand Velvet",
@@ -4084,8 +4116,28 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Thornwind",
+   "buddy_id": 320045,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Fated Adventurer (Charge Blade)",
+   "pairs_with_id": "1-10",
+   "kind": "Fated",
+   "weapon": "Charge Blade",
+   "adventurer_element": "(weapon element)",
+   "buddy_element": "Dragon",
+   "rating": "Best",
+   "trigger": "Charge Blade",
+   "trigger_skills": [
+    "Charge Blade weapon",
+    "any Charge Blade attack"
+   ],
+   "bonus_links": [],
+   "element_match": null,
+   "why": "Thornwind's Core Passive: When an adventurer carrying this Buddy equips a charge blade and consumes phials, their dragon damage increases by 25% / 32% / 40% for 10s.  The Fated Charge Blade triggers it (charge blade) with Charge Blade weapon, any Charge Blade attack. Use a Dragon Charge Blade (9 in game)."
   },
   {
    "buddy": "Devu",
@@ -4105,8 +4157,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Charge Blade triggers it (combo) with Axe: Savage Axe Slash. Use a Dragon Charge Blade (9 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Charge Blade triggers it (combo) with Axe: Savage Axe Slash. Use a Dragon Charge Blade (9 in game)."
   },
   {
    "buddy": "Ro",
@@ -4126,8 +4177,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Charge Blade triggers it (charge) with Sword: Charged Double Slash. Use a Ice Charge Blade (8 in game).",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Charge Blade triggers it (charge) with Sword: Charged Double Slash. Use a Ice Charge Blade (8 in game)."
   },
   {
    "buddy": "Icarus",
@@ -4145,8 +4195,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4164,8 +4213,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -4183,8 +4231,29 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Fated Adventurer (Dual Blades)",
+   "pairs_with_id": "1-4",
+   "kind": "Fated",
+   "weapon": "Dual Blades",
+   "adventurer_element": "(weapon element)",
+   "buddy_element": "Ice",
+   "rating": "Best",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Demon Flight",
+    "Demonic Finisher",
+    "Spinning Blade Dance"
+   ],
+   "bonus_links": [],
+   "element_match": null,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  The Fated Dual Blades triggers it (airborne) with Demon Flight, Demonic Finisher, Spinning Blade Dance. Use a Ice Dual Blades (9 in game)."
   },
   {
    "buddy": "Devu",
@@ -4211,8 +4280,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Dual Blades triggers it (combo) with Archdemon Mode: Demon Flurry, Archdemon Mode: Spinning Rush, Demon Flight, Demon Mode: Blade Dance (+4 more). Use a Dragon Dual Blades (10 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Dual Blades triggers it (combo) with Archdemon Mode: Demon Flurry, Archdemon Mode: Spinning Rush, Demon Flight, Demon Mode: Blade Dance (+4 more). Use a Dragon Dual Blades (10 in game)."
   },
   {
    "buddy": "Hoppy",
@@ -4234,8 +4302,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Dual Blades triggers it (airborne) with Demon Flight, Demonic Finisher, Spinning Blade Dance. Use a Water Dual Blades (8 in game).",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Dual Blades triggers it (airborne) with Demon Flight, Demonic Finisher, Spinning Blade Dance. Use a Water Dual Blades (8 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4253,8 +4320,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Dual Blades) spends stamina on Demon Mode.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Dual Blades) spends stamina on Demon Mode."
   },
   {
    "buddy": "Icarus",
@@ -4272,8 +4338,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4291,8 +4356,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4310,8 +4374,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Dual Blades) spends stamina on Demon Mode.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Dual Blades) spends stamina on Demon Mode."
   },
   {
    "buddy": "Sand Velvet",
@@ -4329,8 +4392,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ro",
@@ -4355,8 +4417,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Great Sword triggers it (charge) with Charged Slash, Guard, Leaping Wide Slash, Power Slash (+2 more). Use a Ice Great Sword (8 in game).",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Great Sword triggers it (charge) with Charged Slash, Guard, Leaping Wide Slash, Power Slash (+2 more). Use a Ice Great Sword (8 in game)."
   },
   {
    "buddy": "Daisho",
@@ -4376,8 +4437,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Great Sword triggers it (ferocity) with Tackle. Use a Dragon Great Sword (9 in game).",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Great Sword triggers it (ferocity) with Tackle. Use a Dragon Great Sword (9 in game)."
   },
   {
    "buddy": "Devu",
@@ -4397,8 +4457,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Great Sword triggers it (combo) with Charged Slash. Use a Dragon Great Sword (9 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Great Sword triggers it (combo) with Charged Slash. Use a Dragon Great Sword (9 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4416,8 +4475,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Great Sword) spends stamina on Tackle.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Great Sword) spends stamina on Tackle."
   },
   {
    "buddy": "Icarus",
@@ -4435,8 +4493,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4454,8 +4511,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4473,8 +4529,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Great Sword) spends stamina on Tackle.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Great Sword) spends stamina on Tackle."
   },
   {
    "buddy": "Sand Velvet",
@@ -4492,8 +4547,28 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Fated Adventurer (Hammer)",
+   "pairs_with_id": "1-5",
+   "kind": "Fated",
+   "weapon": "Hammer",
+   "adventurer_element": "(weapon element)",
+   "buddy_element": "Ice",
+   "rating": "Best",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Big Bang",
+    "Charge"
+   ],
+   "bonus_links": [],
+   "element_match": null,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  The Fated Hammer triggers it (airborne) with Big Bang, Charge. Use a Ice Hammer (7 in game)."
   },
   {
    "buddy": "Hoppy",
@@ -4514,8 +4589,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Hammer triggers it (airborne) with Big Bang, Charge. Use a Water Hammer (8 in game).",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Hammer triggers it (airborne) with Big Bang, Charge. Use a Water Hammer (8 in game)."
   },
   {
    "buddy": "Ro",
@@ -4541,8 +4615,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Hammer triggers it (charge) with Big Bang, Burst button move, Charge, Charge: Breakthrough (+2 more). Use a Ice Hammer (7 in game).",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Hammer triggers it (charge) with Big Bang, Burst button move, Charge, Charge: Breakthrough (+2 more). Use a Ice Hammer (7 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4560,8 +4633,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Hammer) spends stamina on Big Bang, Burst button move.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Hammer) spends stamina on Big Bang, Burst button move."
   },
   {
    "buddy": "Icarus",
@@ -4579,8 +4651,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4598,8 +4669,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4617,8 +4687,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Hammer) spends stamina on Big Bang, Burst button move.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Hammer) spends stamina on Big Bang, Burst button move."
   },
   {
    "buddy": "Sand Velvet",
@@ -4636,8 +4705,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Pipa",
@@ -4658,8 +4726,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. The Fated Heavy Bowgun triggers it (pierce) with Shoot, Special Ammo. Use a Thunder Heavy Bowgun (10 in game).",
-   "game_status": "In game"
+   "why": "Pipa's Core Passive: When the adventurer carrying this buddy deals piercing damage, they deal 25% / 32% / 40% more thunder damage. The Fated Heavy Bowgun triggers it (pierce) with Shoot, Special Ammo. Use a Thunder Heavy Bowgun (10 in game)."
   },
   {
    "buddy": "Aryo",
@@ -4679,8 +4746,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. The Fated Heavy Bowgun triggers it (draw weapon) with Guard. Use a Fire Heavy Bowgun (8 in game).",
-   "game_status": "In game"
+   "why": "Aryo's Core Passive: When the adventurer carrying this buddy lands a Draw Weapon attack, they deal 3.6% / 4.8% / 6% more fire damage for 15s, stacking up to 5 times, with each trigger refreshing the duration. The Fated Heavy Bowgun triggers it (draw weapon) with Guard. Use a Fire Heavy Bowgun (9 in game)."
   },
   {
    "buddy": "Daisho",
@@ -4700,8 +4766,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Heavy Bowgun triggers it (parry) with Switch Ammo. Use a Dragon Heavy Bowgun (10 in game).",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Heavy Bowgun triggers it (parry) with Switch Ammo. Use a Dragon Heavy Bowgun (10 in game)."
   },
   {
    "buddy": "Devu",
@@ -4721,8 +4786,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Heavy Bowgun triggers it (combo) with Wyvernheart Reload. Use a Dragon Heavy Bowgun (10 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Heavy Bowgun triggers it (combo) with Wyvernheart Reload. Use a Dragon Heavy Bowgun (10 in game)."
   },
   {
    "buddy": "Kojiro",
@@ -4741,12 +4805,10 @@
     "Special Ammo"
    ],
    "bonus_links": [
-    "Sever: Shadow of the Blossom Samurai",
     "Parry: Shadow of the Blossom Samurai"
    ],
    "element_match": null,
-   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. The Fated Heavy Bowgun triggers it (rupture) with Special Ammo. Use a Fire Heavy Bowgun (8 in game). Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to sever (Special Ammo). Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Switch Ammo).",
-   "game_status": "In game"
+   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. The Fated Heavy Bowgun triggers it (rupture) with Special Ammo. Use a Fire Heavy Bowgun (9 in game). Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Switch Ammo)."
   },
   {
    "buddy": "Pheasant",
@@ -4766,8 +4828,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. The Fated Heavy Bowgun triggers it (parry) with Switch Ammo. Use a Thunder Heavy Bowgun (10 in game).",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. The Fated Heavy Bowgun triggers it (parry) with Switch Ammo. Use a Thunder Heavy Bowgun (10 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4785,8 +4846,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Heavy Bowgun) spends stamina on Evade, Guard.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Heavy Bowgun) spends stamina on Evade, Guard."
   },
   {
    "buddy": "Icarus",
@@ -4804,8 +4864,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4823,8 +4882,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4842,8 +4900,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Heavy Bowgun) spends stamina on Evade, Guard.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Heavy Bowgun) spends stamina on Evade, Guard."
   },
   {
    "buddy": "Sand Velvet",
@@ -4861,8 +4918,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ro",
@@ -4886,8 +4942,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Lance triggers it (charge) with Charged Counter, Dash Attack, Guard Counter, Power Guard (+1 more). Use a Ice Lance (7 in game).",
-   "game_status": "In game"
+   "why": "Ro's Core Passive: When the adventurer carrying this buddy triggers Charge damage, they deal 15% / 20% / 25% more ice damage for 10s. The Fated Lance triggers it (charge) with Charged Counter, Dash Attack, Guard Counter, Power Guard (+1 more). Use a Ice Lance (7 in game)."
   },
   {
    "buddy": "Devu",
@@ -4907,8 +4962,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Lance triggers it (combo) with Dash Attack. Use a Dragon Lance (9 in game).",
-   "game_status": "In game"
+   "why": "Devu's Core Passive: When the Adventurer carrying this Buddy deals combo damage, dragon damage dealt is increased by 15% / 20% / 25% for 10s. The Fated Lance triggers it (combo) with Dash Attack. Use a Dragon Lance (9 in game)."
   },
   {
    "buddy": "Golden Bell",
@@ -4926,8 +4980,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Lance) spends stamina on Dash Attack, Power Guard.",
-   "game_status": "In game"
+   "why": "Golden Bell's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Lance) spends stamina on Dash Attack, Power Guard."
   },
   {
    "buddy": "Icarus",
@@ -4945,8 +4998,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -4964,8 +5016,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Echo",
@@ -4983,8 +5034,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Lance) spends stamina on Dash Attack, Power Guard.",
-   "game_status": "In game"
+   "why": "Sand Echo's Core Passive: All adventurers in the squad gain 1.8% / 2.5% / 3% increased stamina recovery rate. It helps stamina, which these skills consume. Fated Adventurer (Lance) spends stamina on Dash Attack, Power Guard."
   },
   {
    "buddy": "Sand Velvet",
@@ -5002,8 +5052,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Daisho",
@@ -5026,8 +5075,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Long Sword triggers it (parry) with Foresight Slash, Iai Slash, Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Dragon Long Sword (8 in game).",
-   "game_status": "In game"
+   "why": "Daisho's Core Passive: When the Adventurer carrying this Buddy triggers parry or ferocity, dragon damage dealt is increased by 21% / 28% / 35% for 10s. The Fated Long Sword triggers it (parry) with Foresight Slash, Iai Slash, Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Dragon Long Sword (8 in game)."
   },
   {
    "buddy": "Kojiro",
@@ -5050,8 +5098,7 @@
     "Parry: Shadow of the Blossom Samurai"
    ],
    "element_match": null,
-   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. The Fated Long Sword triggers it (rupture) with Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Fire Long Sword (12 in game). Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Foresight Slash, Iai Slash, Iai Spirit Slash (+1 more)).",
-   "game_status": "In game"
+   "why": "Kojiro's Core Passive: When the Adventurer carrying this Buddy deals rupture damage, fire damage dealt is increased by 30% / 40% / 50% for 10s. The Fated Long Sword triggers it (rupture) with Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Fire Long Sword (12 in game). Bonus: Kojiro's Shadow of the Blossom Samurai also reacts to parry (Foresight Slash, Iai Slash, Iai Spirit Slash (+1 more))."
   },
   {
    "buddy": "Pheasant",
@@ -5074,8 +5121,27 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. The Fated Long Sword triggers it (parry) with Foresight Slash, Iai Slash, Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Thunder Long Sword (10 in game).",
-   "game_status": "In game"
+   "why": "Pheasant's Core Passive: When the adventurer carrying this buddy triggers Parry, they deal 15% / 20% / 25% more thunder damage for 10s. The Fated Long Sword triggers it (parry) with Foresight Slash, Iai Slash, Iai Spirit Slash, Spirit Helm Breaker - Sever. Use a Thunder Long Sword (10 in game)."
+  },
+  {
+   "buddy": "Aesko",
+   "buddy_id": 320046,
+   "buddy_rarity": "SSR",
+   "buddy_type": "Assault",
+   "pairs_with": "Fated Adventurer (Long Sword)",
+   "pairs_with_id": "1-2",
+   "kind": "Fated",
+   "weapon": "Long Sword",
+   "adventurer_element": "(weapon element)",
+   "buddy_element": "Ice",
+   "rating": "Good",
+   "trigger": "Airborne",
+   "trigger_skills": [
+    "Spirit Helm Breaker - Sever"
+   ],
+   "bonus_links": [],
+   "element_match": null,
+   "why": "Aesko's Core Passive: When the adventurer carrying this Buddy hits with an Airborne skill, their ice damage dealt increases by 15% / 20% / 25% for 15s.  The Fated Long Sword triggers it (airborne) with Spirit Helm Breaker - Sever. Use a Ice Long Sword (7 in game)."
   },
   {
    "buddy": "Hoppy",
@@ -5095,8 +5161,7 @@
    ],
    "bonus_links": [],
    "element_match": null,
-   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Long Sword triggers it (airborne) with Spirit Helm Breaker - Sever. Use a Water Long Sword (8 in game).",
-   "game_status": "In game"
+   "why": "Hoppy's Core Passive: When the adventurer carrying this buddy is airborne, they deal 21% / 28% / 35% more water damage. The Fated Long Sword triggers it (airborne) with Spirit Helm Breaker - Sever. Use a Water Long Sword (8 in game)."
   },
   {
    "buddy": "Icarus",
@@ -5114,8 +5179,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Icarus's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Ravinge",
@@ -5133,8 +5197,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Ravinge's Core Passive: All adventurers in the squad deal 1.8% / 3% / 4% more elemental damage. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   },
   {
    "buddy": "Sand Velvet",
@@ -5152,8 +5215,7 @@
    "trigger_skills": [],
    "bonus_links": [],
    "element_match": null,
-   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage).",
-   "game_status": "In game"
+   "why": "Sand Velvet's Core Passive: Increases elemental critical damage by 1.2% / 1.6% / 2% for all adventurers in the squad. It boosts elemental damage for the whole squad – useful for every adventurer (all deal elemental damage)."
   }
  ]
 }

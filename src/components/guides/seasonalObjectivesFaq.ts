@@ -20,8 +20,8 @@ export const SEASONAL_OBJECTIVES_FAQ: { q: string; a: string }[] = [
     a: 'Yes. Anonymous Requests stack when they share a hunt target—such as the same monster, the same species, or any Radiant monster—in the same region and with a matching weapon type. The tracker groups your 10 held quests into the fewest hunts and flags duplicates automatically.',
   },
   {
-    q: 'What are the S0 Epic Chest drop rates in Monster Hunter Outlanders?',
-    a: 'Every completed Anonymous Request awards one S0 Epic Chest (Chest I in the first half of the season, Chest II in the second half). Each chest rolls one reward set: 7.7% for a Season appearance part + 100 Radiant Coins + 200,000 zenny; 16.7% for 2 Radiant Crystals + 20 Radiant Coins + 30,000 zenny; or 75.6% for a Surprise Gift Box + 2,000 zenny.',
+    q: 'What are the Epic Chest drop rates for Anonymous Requests in Monster Hunter Outlanders?',
+    a: 'Every completed Anonymous Request awards one Epic Chest for the current season (S1 Epic Chest I in the first half of Season 1, Chest II in the second half). In Season 0 each chest rolled one reward set: 7.7% for a Season appearance part + 100 Radiant Coins + 200,000 zenny; 16.7% for 2 Radiant Crystals + 20 Radiant Coins + 30,000 zenny; or 75.6% for a Surprise Gift Box + 2,000 zenny. Season 1’s chest table isn’t in the game files yet.',
   },
   {
     q: 'How do the daily guaranteed drops (pity) work for Anonymous Requests?',

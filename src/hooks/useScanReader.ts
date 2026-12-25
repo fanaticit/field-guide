@@ -35,7 +35,11 @@ export function useScanReader(visages: DBVisage[]) {
     const out: Record<string, string> = {};
     for (const sk of setSkills) {
       const m = sk.name.match(/ink of\s+(\w+)/i);
-      const ink = m ? normInk(m[1]) : /tempest/i.test(sk.name) ? 'kushala_daoras_tempest' : null;
+      const ink = m ? normInk(m[1])
+        : /tempest/i.test(sk.name) ? 'kushala_daoras_tempest'
+        : /lord of the storm/i.test(sk.name) ? 'lord_of_the_storm'
+        : /unyielding destroyer/i.test(sk.name) ? 'unyielding_destroyer'
+        : null;
       if (ink) out[ink] = (sk.set_thresholds ?? []).map((t) => t.description ?? '').join(' ');
     }
     return out;

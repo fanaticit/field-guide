@@ -152,11 +152,11 @@
   },
   {
    "region_id": 5001,
-   "name": "Volcano (unused dev region)",
+   "name": "Magma Lake",
    "world": "Volcano",
    "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_EmberLake.png",
-   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_01.png",
-   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_01.png",
+   "background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_Bg_05.png",
+   "tab_background": "MHMobile/Content/UI/Dynamic/AreaExploration/AreaExploration_TabBg_07.png",
    "loading_screens": [],
    "research_notes_sketch": "",
    "cover": "",
@@ -166,24 +166,24 @@
    "sub_areas": [
     {
      "area_id": "30",
-     "name": "",
-     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_BorderField.png",
+     "name": "Steaming Hot Springs",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_SighingSprings.png",
      "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
     },
     {
      "area_id": "31",
-     "name": "",
-     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Canggulin.png",
+     "name": "Crystal Cave",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_CrystalCavern.png",
      "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
     },
     {
      "area_id": "32",
-     "name": "",
-     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_Canggulin.png",
+     "name": "Lava Canyon",
+     "icon": "MHMobile/Content/UI/Dynamic/RegionIcon/RegionIcon_BlazingCanyon.png",
      "research_notes_picture": "MHMobile/Content/UI/Dynamic/SurveyNote/SurveyNote_Issue_04.png"
     }
    ],
-   "main_region": false
+   "main_region": true
   },
   {
    "region_id": 6001,
