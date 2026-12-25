@@ -3,7 +3,7 @@
 // Only renders for admins. Shows a sub-navigation and the
 // active admin section.
 // ─────────────────────────────────────────────────────────────
-import { Shield, Bug, Sparkles, Layers, Users, FileText, SquareLibrary, Cat, UserCheck, Sword, Crosshair, SlidersHorizontal, MessageSquare, Vote, CalendarRange } from 'lucide-react';
+import { Shield, Bug, Sparkles, Layers, Users, FileText, SquareLibrary, Cat, UserCheck, Sword, Crosshair, SlidersHorizontal, MessageSquare, Vote, CalendarRange, Trophy } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { type AdminSubPage } from '../../store/uiStore';
@@ -23,6 +23,7 @@ import AdventurerManager from './adventurers/AdventurerManager';
 import UserManager from './users/UserManager';
 import PollManager from './polls/PollManager';
 import SeasonalManager from './seasonal/SeasonalManager';
+import RunBoardsManager from './runs/RunBoardsManager';
 
 interface AdminTab {
   id: AdminSubPage;
@@ -42,6 +43,7 @@ const TABS: AdminTab[] = [
   { id: 'visages', label: 'Visages (MHO)', icon: SquareLibrary, description: 'Manage Outlanders Visage cards' },
   { id: 'buddies', label: 'Buddies (MHO)', icon: Cat, description: 'Manage Outlanders Companion Buddies' },
   { id: 'seasonal', label: 'Seasonal', icon: CalendarRange, description: 'Select active Season or Season Half appearance rewards' },
+  { id: 'speed-runs', label: 'Speed Runs', icon: Trophy, description: 'Arena weeks and Apex Challenge seasons: what is live, coming up and missing' },
   { id: 'content', label: 'Content', icon: FileText, description: 'Moderate community content' },
   { id: 'users', label: 'Users', icon: Users, description: 'User list, total count and last login' },
   { id: 'polls', label: 'Polls', icon: Vote, description: 'Results of the polls running on the site' },
@@ -123,6 +125,7 @@ export default function AdminPage() {
         {adminSubPage === 'visages' && <VisageManager />}
         {adminSubPage === 'buddies' && <BuddyManager />}
         {adminSubPage === 'seasonal' && <SeasonalManager />}
+        {adminSubPage === 'speed-runs' && <RunBoardsManager />}
         {adminSubPage === 'content' && <ComingSoon label="Content Moderation" />}
         {adminSubPage === 'users' && <UserManager />}
         {adminSubPage === 'polls' && <PollManager />}

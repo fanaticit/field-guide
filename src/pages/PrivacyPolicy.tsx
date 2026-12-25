@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
           </div>
           <div>
             <h1 className="font-display text-3xl font-bold text-white">Privacy Policy</h1>
-            <p className="text-sm text-mh-slate-400 mt-1">Last updated: November 21, 2026</p>
+            <p className="text-sm text-mh-slate-400 mt-1">Last updated: December 25, 2026</p>
           </div>
         </div>
 
@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="list-disc pl-5 space-y-2 mt-4 mb-6">
             <li><strong>Account Information:</strong> Your email address, display name, and profile picture (retrieved via Google Login).</li>
-            <li><strong>User-Generated Content:</strong> Your saved builds, tracked challenges, comments, and public profile data.</li>
+            <li><strong>User-Generated Content:</strong> Your saved builds, speed runs, tracked challenges, comments, and public profile data.</li>
             <li><strong>Technical Data:</strong> Basic technical information (such as browser type and IP address) used automatically by our hosting and database providers to maintain security and functionality.</li>
           </ul>
 
@@ -41,7 +41,7 @@ export default function PrivacyPolicy() {
           <ul className="list-disc pl-5 space-y-2 mt-4 mb-6">
             <li>Provide, operate, and maintain the site (e.g., keeping track of your specific Hunter's Challenges).</li>
             <li>Authenticate your login sessions securely.</li>
-            <li>Display your public builds and profile to the community.</li>
+            <li>Display your public builds, speed runs and profile to the community.</li>
             <li>Improve, personalize, and expand our website.</li>
           </ul>
 
@@ -52,6 +52,7 @@ export default function PrivacyPolicy() {
           <ul className="list-disc pl-5 space-y-2 mt-4 mb-6">
             <li><strong>Supabase:</strong> We use Supabase as our database and authentication provider. Your data is stored securely in their infrastructure.</li>
             <li><strong>Google OAuth:</strong> If you sign in via Google, we use their service to authenticate your identity without storing your passwords.</li>
+            <li><strong>Video sites:</strong> Videos in builds and speed runs play from YouTube, TikTok or Twitch. When you open one, that site receives your request and may use its own cookies.</li>
           </ul>
 
           <h2 className="text-xl font-bold text-white mt-8 mb-4">4. Cookies and Tracking</h2>

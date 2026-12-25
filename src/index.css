@@ -674,6 +674,18 @@ body {
   .main-nav__items { gap: 8px; }
   .main-nav__footer-divider { display: none; }
 }
+/* Six groups and the feedback button have to fit a phone's height or width */
+@media (max-height: 430px) and (orientation: landscape) {
+  .main-nav { padding: 4px 0; }
+  .main-nav__items { gap: 0; }
+  .main-nav__footer { padding-top: 0; }
+  .main-nav__btn { height: 48px; }
+}
+@media (max-width: 349px) and (orientation: portrait) {
+  .main-nav__bubble { width: 36px; height: 36px; }
+  .main-nav__icon img { width: 32px; height: 32px; }
+  .main-nav .main-nav__footer .main-nav__btn { width: 38px; }
+}
 
 @media (min-width: 1024px) and (max-height: 980px) {
   .main-nav__items { gap: 10px; }

@@ -8,6 +8,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useUIStore } from './uiStore';
 import { appNavigate } from '../lib/appNavigate';
+import { USERNAME_TAKEN } from '../lib/username';
 
 // Map the stored Page identifier to a route path
 export const pageToPath: Record<string, string> = {
@@ -97,7 +98,7 @@ interface AuthState {
 
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
-  signUpWithEmail: (email: string, password: string, equipmentGender?: EquipmentGender) => Promise<{ needsConfirmation: boolean }>;
+  signUpWithEmail: (email: string, password: string, username: string, equipmentGender?: EquipmentGender) => Promise<{ needsConfirmation: boolean }>;
   resetPassword: (email: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   fetchProfile: (userId: string) => Promise<void>;
@@ -165,14 +166,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   // ── Email + Password sign-up ────────────────────────────────
-  signUpWithEmail: async (email, password, equipmentGender = 'male') => {
+  signUpWithEmail: async (email, password, username, equipmentGender = 'male') => {
     set({ authLoading: true, authError: null });
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { equipment_gender: equipmentGender },
+        data: { username, equipment_gender: equipmentGender },
       },
     });
     if (error) {
@@ -285,7 +286,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
 
       console.error('[Auth] Failed to update profile:', error.message);
-      set({ authError: error.message, authLoading: false });
+      // 23505 = already in use; the username is the only such field here
+      set({ authError: error.code === '23505' ? USERNAME_TAKEN : error.message, authLoading: false });
       return false;
     }
 

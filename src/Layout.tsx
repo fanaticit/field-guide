@@ -8,6 +8,7 @@ import { useUIStore } from './store/uiStore';
 import MainNav from './components/layout/MainNav';
 import GalleryPageBar from './components/layout/GalleryPageBar';
 import GuestCollectionSync from './components/auth/GuestCollectionSync';
+import ChooseUsername from './components/auth/ChooseUsername';
 import SiteRating from './components/rating/SiteRating';
 import { cn } from './lib/utils';
 
@@ -26,6 +27,7 @@ const SITE_LINKS = [
   { to: '/gallery/check/', label: 'Card Checker' },
   { to: '/challenges/', label: 'Challenges' },
   { to: '/challenges/monsters/', label: 'Monster Field Guide' },
+  { to: '/speed-runs/', label: 'Speed Runs' },
   { to: '/updates/', label: 'Game Updates' },
 ];
 
@@ -57,6 +59,9 @@ export default function Layout() {
 
       {/* Copies collections saved in this browser into the account after login */}
       <GuestCollectionSync />
+
+      {/* New Google accounts choose their username once */}
+      <ChooseUsername />
 
       {/* Main area — offset by the nav rail & themed by active section */}
       <div

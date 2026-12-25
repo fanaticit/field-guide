@@ -212,7 +212,25 @@ export default function AppearanceRewards({
   const chestLabel = first?.chest || 'Season Appearance Rewards';
   const setLabel = first?.set_name;
   const periodLabel = first?.season_half;
-  const notedItems = useMemo(() => rewards.filter((r) => Boolean(r.notes)), [rewards]);
+  // One footnote per note: pieces of the same set colour that share a note are listed once
+  // ("Frostfeather Heaven Veil – Azure Fir: …") instead of once per piece.
+  const notedItems = useMemo(() => {
+    const groups = new Map<string, { key: string; label: string; notes: string; items: SeasonalAppearanceReward[] }>();
+    for (const r of rewards) {
+      if (!r.notes) continue;
+      const key = `${r.set_name ?? ''}::${r.colour ?? ''}::${r.notes}`;
+      const g = groups.get(key);
+      if (g) g.items.push(r);
+      else groups.set(key, { key, label: r.name, notes: r.notes, items: [r] });
+    }
+    return [...groups.values()].map((g) => {
+      if (g.items.length > 1 && g.items[0].set_name) {
+        const colour = g.items[0].colour;
+        g.label = colour && colour !== 'Original' ? `${g.items[0].set_name} – ${colour}` : g.items[0].set_name;
+      }
+      return g;
+    });
+  }, [rewards]);
   const allCollected = stats.total > 0 && stats.owned === stats.total;
   const daysLeft = useSeasonDaysLeft();
 
@@ -442,11 +460,11 @@ export default function AppearanceRewards({
       {/* Optional footnote if any active reward carries an admin note */}
       {!prompt && notedItems.length > 0 && (
         <div className="flex flex-wrap items-start gap-x-4 gap-y-1 border-t border-white/10 pt-2 text-[11px] text-amber-200/85">
-          {notedItems.map((item) => (
-            <span key={item.id} className="inline-flex items-center gap-1">
+          {notedItems.map((note) => (
+            <span key={note.key} className="inline-flex items-center gap-1">
               <Info size={11} className="shrink-0 text-amber-300" />
               <span>
-                <strong className="text-amber-200">{item.name}:</strong> {item.notes}
+                <strong className="text-amber-200">{note.label}:</strong> {note.notes}
               </span>
             </span>
           ))}

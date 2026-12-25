@@ -1,16 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
 import { Shield, Search, Filter, Plus, LayoutGrid, List, Sparkles, ArrowUpDown, User, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { ArmoryBuildCard } from '../components/armory/ArmoryBuildCard';
 import { ArmoryBuildRow } from '../components/armory/ArmoryBuildRow';
-import {
-  FALLBACK_MONSTER_ICONS,
-  getBuildInkCounts,
-  type ArmoryBuild,
-  type MonsterLookup,
-} from '../types/armory';
+import { useArmoryBuilds, useMonsterLookup } from '../hooks/useArmoryBuilds';
+import { getBuildInkCounts } from '../types/armory';
 import { INK_CONFIG } from '../data/schemas/visage';
 import { getWeaponMaxName, type DBWeapon } from '../data/schemas/weapon';
 import PageTitlePanel from '../components/layout/PageTitlePanel';
@@ -77,72 +71,9 @@ export default function Armory() {
     setCookie('armory_view_mode', mode);
   };
 
-  // 1. Fetch community published builds with all character, buddy, equipment and visage references
-  const { data: builds, isLoading: isBuildsLoading } = useQuery({
-    queryKey: ['mho_builds_list'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('mho_builds')
-        .select(`
-          id,
-          title,
-          description,
-          youtube_url,
-          upvotes,
-          downvotes,
-          created_at,
-          author_id,
-          tactical_role,
-          author:profiles(username),
-          adventurer:adventurers(id, name, image, role),
-          buddy:buddies(id, name, image),
-          weapon_type:weapon_types(id, name, icon),
-          weapon:weapons(id, name, monster_id, image, element_type),
-          helm:armour_pieces!mho_builds_helm_piece_id_fkey(id, slot, monster_id),
-          chest:armour_pieces!mho_builds_chest_piece_id_fkey(id, slot, monster_id),
-          gloves:armour_pieces!mho_builds_gloves_piece_id_fkey(id, slot, monster_id),
-          waist:armour_pieces!mho_builds_waist_piece_id_fkey(id, slot, monster_id),
-          greaves:armour_pieces!mho_builds_greaves_piece_id_fkey(id, slot, monster_id),
-          core_visage:visages!mho_builds_core_visage_id_fkey(id, name, ink_types),
-          core_ink_type,
-          visage_2_ink_type, visage_3_ink_type, visage_4_ink_type, visage_5_ink_type,
-          visage_2_points, visage_3_points, visage_4_points, visage_5_points
-        `)
-        .eq('is_published', true)
-        .order('upvotes', { ascending: false })
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return (data || []) as unknown as ArmoryBuild[];
-    },
-  });
-
-  // 2. Fetch monsters for resolving armor/weapon monster icons
-  const { data: monsters, isLoading: isMonstersLoading } = useQuery({
-    queryKey: ['monsters'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('monsters')
-        .select('id, name, icon')
-        .eq('is_active', true);
-      if (error) throw error;
-      return data as { id: string; name: string; icon: string | null }[];
-    },
-  });
-
-  // 3. Create a fast monster lookup map with fallbacks for materials (Bone, Leather, Alloy, Pink Rathian)
-  const monsterMap = useMemo(() => {
-    const map = new Map<string, MonsterLookup>();
-    // Pre-populate with material fallbacks
-    Object.entries(FALLBACK_MONSTER_ICONS).forEach(([id, info]) => {
-      map.set(id, info);
-    });
-    // Add real database monsters
-    monsters?.forEach((m) => {
-      map.set(m.id, { name: m.name, icon: m.icon });
-    });
-    return map;
-  }, [monsters]);
+  // 1. Published community builds, and monsters for their armour/weapon icons
+  const { data: builds, isLoading: isBuildsLoading } = useArmoryBuilds();
+  const { monsterMap, isLoading: isMonstersLoading } = useMonsterLookup();
 
   // Extract unique weapon types from builds for quick filtering
   const availableWeaponTypes = useMemo(() => {
@@ -203,7 +134,7 @@ export default function Armory() {
       .map((id) => (INK_CONFIG as any)[id]);
   }, []);
 
-  // 4. Filter and sort builds based on search query, role, weapon type, ink type, and sort order
+  // 2. Filter and sort builds based on search query, role, weapon type, ink type, and sort order
   const filteredBuilds = useMemo(() => {
     if (!builds) return [];
 

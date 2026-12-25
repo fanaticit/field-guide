@@ -12,6 +12,7 @@ import {
 import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
 import { useAuthStore } from '../../store/authStore';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
+import AuthorLink from '../profile/AuthorLink';
 
 interface ArmoryBuildRowProps {
   build: ArmoryBuild;
@@ -196,7 +197,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             </span>
           )}
           <span className="text-[10px] text-mh-slate-400 truncate hidden min-[420px]:inline">
-            · {build.author?.username || 'Unknown'}
+            · <AuthorLink insideLink userId={build.author_id} name={build.author?.username || 'Unknown'} />
           </span>
         </div>
 

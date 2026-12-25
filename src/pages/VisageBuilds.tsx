@@ -76,6 +76,7 @@ import ShareVisageSetModal, { type ShareVisageSetPayload } from '../components/v
 import DeleteVisageSetModal from '../components/visage-builder/DeleteVisageSetModal';
 import UpvoteButton from '../components/visage-builder/UpvoteButton';
 import RankBadge from '../components/visage-builder/RankBadge';
+import AuthorLink from '../components/profile/AuthorLink';
 import { InkIconComponent } from './investigation-notes/VisageCard';
 import { cn } from '../lib/utils';
 
@@ -1130,9 +1131,11 @@ export default function VisageBuilds() {
 
                           <span className="flex items-center gap-1 truncate">
                             <User size={11} />
-                            <span className="truncate text-mh-slate-400">
-                              {row.author?.username || (isAuthor ? 'You' : 'Hunter')}
-                            </span>
+                            <AuthorLink
+                              userId={row.author_id}
+                              name={row.author?.username || (isAuthor ? 'You' : 'Hunter')}
+                              className="truncate text-mh-slate-400"
+                            />
                           </span>
                           <span>&bull;</span>
                           <span className="flex items-center gap-1 shrink-0">

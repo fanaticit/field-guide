@@ -12,13 +12,16 @@ import {
 import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
 import { useAuthStore } from '../../store/authStore';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
+import AuthorLink from '../profile/AuthorLink';
 
 interface ArmoryBuildCardProps {
   build: ArmoryBuild;
+  /** Leave out the author, e.g. on the author's own profile */
+  hideAuthor?: boolean;
   monsterMap: Map<string, MonsterLookup>;
 }
 
-export function ArmoryBuildCard({ build, monsterMap }: ArmoryBuildCardProps) {
+export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: ArmoryBuildCardProps) {
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
     () => (build.adventurer ? resolveAdventurerMedia(build.adventurer, gender) ?? build.adventurer : null),
@@ -210,9 +213,17 @@ export function ArmoryBuildCard({ build, monsterMap }: ArmoryBuildCardProps) {
           <h3 className="font-display font-bold text-sm text-mh-slate-100 group-hover:text-white transition-colors truncate">
             {build.title}
           </h3>
-          <p className="text-[10px] text-mh-slate-400 truncate">
-            by <span className="text-mh-slate-300 font-medium">{build.author?.username || 'Unknown Hunter'}</span>
-          </p>
+          {!hideAuthor && (
+            <p className="text-[10px] text-mh-slate-400 truncate">
+              by{' '}
+              <AuthorLink
+                insideLink
+                userId={build.author_id}
+                name={build.author?.username || 'Unknown Hunter'}
+                className="text-mh-slate-300 font-medium"
+              />
+            </p>
+          )}
         </div>
       </div>
 

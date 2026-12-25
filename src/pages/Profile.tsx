@@ -42,7 +42,10 @@ import EquipmentGenderPicker from '../components/auth/EquipmentGenderPicker';
 import { useUIStore, type Page } from '../store/uiStore';
 import { DEFAULT_SECTION_THEMES, SITE_SECTIONS, THEME_REGISTRY, type RarityTheme } from '../config/themes';
 import LoginModal from '../components/auth/LoginModal';
+import ProfileImageUploader from '../components/profile/ProfileImageUploader';
 import { cn } from '../lib/utils';
+import { useRefreshAuthorNames } from '../hooks/useChangeUsername';
+import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../lib/username';
 
 // ── Preset Avatars ───────────────────────────────────────────
 const PRESET_AVATARS: { id: string; label: string; url: string }[] = [
@@ -118,27 +121,47 @@ export default function ProfilePage() {
   const [showSpoilers, setShowSpoilers] = useState(false);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
-  // Sync state from profile or store
+  // Refill the form when the saved profile changes. The avatar is synced on its own
+  // because saving a profile image changes it, and that must not undo unsaved edits.
+  const savedAvatar = profile?.avatar_url ?? '';
+  useEffect(() => setAvatarUrl(savedAvatar), [savedAvatar]);
+
+  const savedForm = JSON.stringify(profile && { ...profile, avatar_url: undefined });
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.display_name ?? '');
       setUsername(profile.username ?? '');
-      setAvatarUrl(profile.avatar_url ?? '');
       setSelectedDefaultPage(normalizePage(profile.default_page));
       setLocale(profile.locale || 'en');
       setGameIds(profile.game_ids || ['mho']);
       setEquipmentGender(profile.equipment_gender ?? 'male');
       setShowSpoilers(profile.show_spoilers ?? false);
     }
-  }, [profile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- savedForm stands for every field but the avatar
+  }, [savedForm]);
 
   const isLoggedIn = !!user;
+  const refreshAuthorNames = useRefreshAuthorNames();
+  const [usernameError, setUsernameError] = useState<string | null>(null);
 
   // Handle Save
   const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     clearAuthError();
     setSuccessMessage(null);
+    setUsernameError(null);
+
+    // An empty box keeps the current name
+    const newUsername = username.trim();
+    const usernameChanged = Boolean(user && newUsername && newUsername !== profile?.username);
+    if (usernameChanged) {
+      const problem = usernameProblem(newUsername) ?? ((await isUsernameTaken(newUsername, user!.id)) ? USERNAME_TAKEN : null);
+      if (problem) {
+        setUsernameError(problem);
+        document.getElementById('settings-username')?.focus();
+        return;
+      }
+    }
 
     const success = await updateProfile({
       display_name: displayName.trim() || null,
@@ -152,6 +175,7 @@ export default function ProfilePage() {
     });
 
     if (success) {
+      if (usernameChanged) refreshAuthorNames();
       setSuccessMessage('Hunter profile and default settings saved successfully!');
       setTimeout(() => setSuccessMessage(null), 4000);
     }
@@ -169,6 +193,7 @@ export default function ProfilePage() {
       setShowSpoilers(profile.show_spoilers ?? false);
     }
     clearAuthError();
+    setUsernameError(null);
     setSuccessMessage(null);
   };
 
@@ -339,24 +364,33 @@ export default function ProfilePage() {
                   className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-2 text-sm text-mh-slate-100 placeholder-mh-slate-600 outline-none focus:border-mh-gold-500/60 transition-colors"
                 />
                 <p className="text-[11px] text-mh-slate-500 mt-1">
-                  The name visible in comments and community builds.
+                  Shown in the menu and on feedback you send.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
+                <label htmlFor="settings-username" className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
                   Username
                 </label>
                 <input
+                  id="settings-username"
                   type="text"
+                  maxLength={USERNAME_MAX}
+                  aria-invalid={Boolean(usernameError)}
+                  aria-describedby="settings-username-help"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. hunter99"
                   disabled={!isLoggedIn}
                   className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-2 text-sm text-mh-slate-100 placeholder-mh-slate-600 outline-none focus:border-mh-gold-500/60 disabled:opacity-50 transition-colors"
                 />
-                <p className="text-[11px] text-mh-slate-500 mt-1">
-                  Unique hunter handle ({isLoggedIn ? 'editable' : 'sign in to reserve'}).
+                <p
+                  id="settings-username-help"
+                  role={usernameError ? 'alert' : undefined}
+                  className={cn('text-[11px] mt-1', usernameError ? 'text-red-400' : 'text-mh-slate-500')}
+                >
+                  {usernameError ??
+                    (isLoggedIn ? `Shown on builds and sets you share, including ones already shared. ${USERNAME_HINT}` : 'Sign in to choose a username.')}
                 </p>
               </div>
 
@@ -476,6 +510,9 @@ export default function ProfilePage() {
             </div>
           )}
         </div>
+
+        {/* ── Profile image from the in-game Profile screen ── */}
+        <ProfileImageUploader onSignIn={() => setLoginOpen(true)} />
 
         {/* ── Section 2: Default Landing Page ── */}
         <div className="mh-card flex flex-col gap-6">

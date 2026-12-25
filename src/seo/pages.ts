@@ -17,7 +17,7 @@ export interface PageInfo {
   /** Related reference pages shown as links in the summary */
   related?: { label: string; path: string }[];
   /** Section label used for grouping in llms.txt */
-  section: 'Home' | 'Armory' | 'Gallery' | 'Challenges' | 'Seasonal' | 'Reference' | 'About';
+  section: 'Home' | 'Armory' | 'Gallery' | 'Challenges' | 'Seasonal' | 'Speed Runs' | 'Reference' | 'About';
 }
 
 /** YouTube video for the Investigation Journey guide — paste the link here when it is live. */
@@ -214,6 +214,19 @@ export const PAGES = {
     ],
     related: [REFERENCE_LINKS.monsters],
     section: 'Seasonal',
+  },
+  speedRuns: {
+    path: '/speed-runs',
+    title: 'Speed Runs – Arena & Apex Challenge Leaderboards | Monster Hunter Outlanders',
+    heading: 'Speed Runs',
+    description:
+      'Monster Hunter Outlanders speed run leaderboards for the weekly Arena and the Apex Challenge: watch the fastest clears, see each squad and build, and add your own time.',
+    intro: [
+      'The Arena changes every Monday. Each week has a Solo board, with a filter for every adventurer you can play, and a Squad board. Apex Challenge has a board for each difficulty, Solo and Co-op, with the builds each hunter used.',
+      'To add a run you need a video link and your clear time. Your place shows on your hunter profile.',
+    ],
+    related: [REFERENCE_LINKS.monsters, REFERENCE_LINKS.adventurers, { label: 'Community Builds', path: '/armory/' }],
+    section: 'Speed Runs',
   },
   investigationJourney: {
     path: '/investigation-journey',

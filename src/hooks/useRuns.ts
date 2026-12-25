@@ -1,0 +1,190 @@
+// ─────────────────────────────────────────────────────────────
+// useRuns — speed run boards and runs (/speed-runs and hunter profiles).
+// The database only returns boards that have opened and are still kept, and
+// the runs on them. See supabase/migrations/20261225000003_speed_runs.sql.
+// ─────────────────────────────────────────────────────────────
+import { useMemo } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
+import { useAuthStore } from '../store/authStore';
+import { resolveAdventurerMedia } from '../data/schemas/adventurer';
+import type { Run, RunBoard, RunControls } from '../lib/runs';
+
+const RUN_COLUMNS = `
+  id, board_id, author_id, time_ms, video_url, adventurer_id, support_1_id, support_2_id, support_3_id,
+  armour, co_op, controls, hunting_power, tips, hidden, created_at,
+  author:profiles!runs_author_id_fkey(username, profile_image_at),
+  build:mho_builds!runs_build_id_fkey(id, title),
+  support_1_build:mho_builds!runs_support_1_build_id_fkey(id, title),
+  support_2_build:mho_builds!runs_support_2_build_id_fkey(id, title),
+  support_3_build:mho_builds!runs_support_3_build_id_fkey(id, title)
+`;
+
+/** Every board that is open or still kept, newest first */
+export function useRunBoards() {
+  return useQuery({
+    queryKey: ['run_boards'],
+    queryFn: async () => {
+      // Admins are also sent upcoming and expired boards, for the admin panel
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('run_boards')
+        .select(
+          'id, mode, season, week, variant, starts_at, ends_at, s_ms, a_ms, b_ms, limit_ms, adventurer_ids, note, monster:monsters(name, icon)'
+        )
+        .lte('starts_at', now)
+        .gt('visible_until', now)
+        .order('starts_at', { ascending: false });
+      if (error) throw error;
+      return data as unknown as RunBoard[];
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+/** Runs on one board, or by one hunter, fastest first */
+export function useRuns(by: { boardId?: string; authorId?: string }) {
+  const { boardId, authorId } = by;
+  return useQuery({
+    queryKey: ['runs', boardId ?? null, authorId ?? null],
+    enabled: Boolean(boardId || authorId),
+    queryFn: async () => {
+      let query = supabase.from('runs').select(RUN_COLUMNS);
+      if (boardId) query = query.eq('board_id', boardId);
+      if (authorId) query = query.eq('author_id', authorId);
+      const { data, error } = await query.order('time_ms').limit(1000);
+      if (error) throw error;
+      return data as unknown as Run[];
+    },
+  });
+}
+
+export interface RunRank {
+  run_id: string;
+  place: number;
+  hunters: number;
+}
+
+/** A hunter's place on every board they are on, by run ID (only their best run on a board has one) */
+export function useRunRanks(authorId: string) {
+  return useQuery({
+    queryKey: ['runs', 'ranks', authorId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('run_ranks').select('run_id, place, hunters').eq('author_id', authorId);
+      if (error) throw error;
+      return new Map((data as RunRank[]).map((r) => [r.run_id, r]));
+    },
+  });
+}
+
+export interface RunAdventurer {
+  id: string;
+  name: string;
+  image: string | null;
+  is_spoiler: boolean;
+}
+
+/** Adventurers by ID, with the Fated Adventurer shown as the visitor's own choice */
+export function useRunAdventurers() {
+  const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
+  const { data } = useQuery({
+    queryKey: ['run_adventurers'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('adventurers')
+        .select('id, name, image, is_spoiler')
+        .eq('is_active', true)
+        .order('name');
+      if (error) throw error;
+      return data as RunAdventurer[];
+    },
+    staleTime: 1000 * 60 * 30,
+  });
+  return useMemo(() => new Map((data ?? []).map((a) => [a.id, resolveAdventurerMedia(a, gender) ?? a])), [data, gender]);
+}
+
+export interface BuildOption {
+  id: string;
+  title: string;
+  adventurer_id: string | null;
+  author_id: string | null;
+  author: { username: string } | null;
+}
+
+/** Published builds, light enough for a picker. The key starts with the build list's, so sharing a build refreshes both. */
+export function useBuildOptions(enabled: boolean) {
+  return useQuery({
+    queryKey: ['mho_builds_list', 'options'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('mho_builds')
+        .select('id, title, adventurer_id, author_id, author:profiles(username)')
+        .eq('is_published', true)
+        .order('upvotes', { ascending: false });
+      if (error) throw error;
+      return data as unknown as BuildOption[];
+    },
+  });
+}
+
+export interface RunInput {
+  board_id: string;
+  time_ms: number;
+  video_url: string;
+  adventurer_id: string | null;
+  build_id: string | null;
+  armour: string | null;
+  support_1_id: string | null;
+  support_1_build_id: string | null;
+  support_2_id: string | null;
+  support_2_build_id: string | null;
+  support_3_id: string | null;
+  support_3_build_id: string | null;
+  co_op: boolean;
+  controls: RunControls | null;
+  hunting_power: number | null;
+  tips: string | null;
+}
+
+/** Add, change, delete or (admins) hide a run */
+export function useRunActions() {
+  const user = useAuthStore((s) => s.user);
+  const qc = useQueryClient();
+  const onSuccess = () => qc.invalidateQueries({ queryKey: ['runs'] });
+
+  /** With an `id` that run is changed; without one it is added */
+  const save = useMutation({
+    mutationFn: async ({ id, input }: { id?: string; input: RunInput }) => {
+      if (!user) throw new Error('Sign in to add a run.');
+      const { data, error } = id
+        ? await supabase.from('runs').update(input).eq('id', id).select('id')
+        : await supabase.from('runs').insert({ ...input, author_id: user.id }).select('id');
+      if (error?.code === '23505') {
+        throw new Error('You already have a run here with that adventurer. Edit that run instead.');
+      }
+      if (error) throw new Error(`The run couldn’t be saved. ${error.message}`);
+      if (!data?.length) throw new Error('The run couldn’t be saved. It may have been removed by an admin.');
+      return data[0].id as string;
+    },
+    onSuccess,
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('runs').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess,
+  });
+
+  const setHidden = useMutation({
+    mutationFn: async ({ id, hidden }: { id: string; hidden: boolean }) => {
+      const { error } = await supabase.from('runs').update({ hidden }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess,
+  });
+
+  return { save, remove, setHidden };
+}

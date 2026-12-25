@@ -46,7 +46,10 @@ export default [
     // ── 4. Seasonal (changes each season) ──
     route('seasonal/objectives', 'routes/seasonal-objectives.tsx'),
 
-    // ── 5. Reference pages (pre-rendered game data) ──
+    // ── 5. Speed runs ──
+    route('speed-runs', 'routes/speed-runs.tsx'),
+
+    // ── 6. Reference pages (pre-rendered game data) ──
     route('monsters', 'routes/db/index.tsx', { id: 'ref-monsters' }),
     route('monsters/:slug', 'routes/db/detail.tsx', { id: 'ref-monster' }),
     route('weapons', 'routes/db/index.tsx', { id: 'ref-weapons' }),
@@ -61,6 +64,7 @@ export default [
     route('meals', 'routes/meals.tsx'),
 
     // ── User & Admin (browser only) ──
+    route('profile/:userId', 'routes/profile.tsx'),
     route('settings', 'routes/settings.tsx'),
     route('admin/:subPage', 'routes/admin.tsx'),
 

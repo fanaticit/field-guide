@@ -28,7 +28,7 @@ export type Page =
   | 'investigation-notes';
 
 export type InvestigationSubPage = 'monster-guide' | 'adventurers' | 'visages' | 'buddies' | 'weapons' | 'armour';
-export type AdminSubPage = 'feedback' | 'monsters' | 'skills' | 'weapons' | 'weapon-focus' | 'armour' | 'adventurers' | 'visages' | 'buddies' | 'seasonal' | 'content' | 'users' | 'polls' | 'other';
+export type AdminSubPage = 'feedback' | 'monsters' | 'skills' | 'weapons' | 'weapon-focus' | 'armour' | 'adventurers' | 'visages' | 'buddies' | 'seasonal' | 'speed-runs' | 'content' | 'users' | 'polls' | 'other';
 
 interface UIState {
   defaultGame: string;
@@ -181,7 +181,7 @@ const uiPersistStorage: PersistStorage<PersistedUIState> = {
 
     if (!parsed && bestPins) {
       return {
-        version: 2,
+        version: 3,
         state: {
           defaultGame: 'mho',
           sectionThemes: DEFAULT_SECTION_THEMES,
@@ -293,7 +293,7 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'field-guide-ui',
-      version: 2,
+      version: 3,
       storage: uiPersistStorage,
       // Saved preferences are loaded from localStorage / cookie after the page has
       // hydrated (see lib/clientBoot.ts), so the first render in the browser
@@ -304,6 +304,10 @@ export const useUIStore = create<UIState>()(
         const state = (persisted ?? {}) as Partial<PersistedUIState>;
         if (version < 2) {
           return { ...state, sectionThemes: DEFAULT_SECTION_THEMES } as PersistedUIState;
+        }
+        // Speed Runs started out gold; it is green now. Every other choice is kept.
+        if (version < 3 && state.sectionThemes?.['/speed-runs'] === 'superior') {
+          return { ...state, sectionThemes: { ...state.sectionThemes, '/speed-runs': DEFAULT_SECTION_THEMES['/speed-runs'] } } as PersistedUIState;
         }
         return state as PersistedUIState;
       },

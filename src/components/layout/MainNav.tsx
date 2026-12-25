@@ -8,7 +8,7 @@
 // Click any item to open its sub-menu (Gallery goes straight to its guide,
 // whose floating bar lists the Gallery's pages).
 //
-// Every icon wears its group's colour (Home, Armory, Gallery, Challenges, Seasonal),
+// Every icon wears its group's colour (Home, Armory, Gallery, Challenges, Seasonal, Speed Runs),
 // so a page that sits on the bar by itself still shows which group it is
 // in; its group icon is marked too. Group pop-ups always list every page
 // of the group. On desktop, hovering the book (home) icon opens a map of
@@ -46,6 +46,7 @@ import {
   Eye,
   UtensilsCrossed,
   ListChecks,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
@@ -262,6 +263,7 @@ export default function MainNav() {
   const armoryTheme = useUIStore((s) => s.sectionThemes['/armory'] ?? DEFAULT_SECTION_THEMES['/armory']);
   const galleryTheme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   const seasonalTheme = useUIStore((s) => s.sectionThemes['/seasonal'] ?? DEFAULT_SECTION_THEMES['/seasonal']);
+  const runsTheme = useUIStore((s) => s.sectionThemes['/speed-runs'] ?? DEFAULT_SECTION_THEMES['/speed-runs']);
   const pinnedNav = useUIStore((s) => s.pinnedNav);
   const pinsFirst = useUIStore((s) => s.pinsFirst);
   const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
@@ -365,11 +367,12 @@ export default function MainNav() {
 
   // You are somewhere in this group (before taking out pages that sit on the bar by themselves)
   const groupPathActive: Record<string, boolean> = {
-    home: pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname === '/spoilers',
+    home: pathname === '/' || pathname === '/updates' || pathname === '/settings' || pathname.startsWith('/profile/') || pathname === '/spoilers',
     armory: pathname.startsWith('/armory') || pathname.startsWith('/build-planner'),
     gallery: pathname.startsWith('/gallery'),
     challenges: pathname.startsWith('/challenges'),
     seasonal: pathname.startsWith('/seasonal'),
+    runs: pathname.startsWith('/speed-runs'),
   };
 
   const homeSection: NavSection = {
@@ -471,7 +474,21 @@ export default function MainNav() {
     ],
   };
 
-  const sections: NavSection[] = [homeSection, armorySection, gallerySection, challengesSection, seasonalSection];
+  const runsSection: NavSection = {
+    id: 'runs',
+    path: '/speed-runs',
+    label: 'Speed Runs',
+    description: 'Arena & Apex Challenge',
+    iconSrc: '/img/ui/AggPageIcon_Rank.png',
+    iconZoom: 0.85,
+    accent: themeToNavAccent(runsTheme),
+    active: groupPathActive.runs,
+    subItems: [
+      { id: 'runs-boards', label: 'Speed Runs', icon: Trophy, iconSrc: '/img/ui/AggPageIcon_Rank.png', iconZoom: 0.85, active: groupPathActive.runs, to: '/speed-runs' },
+    ],
+  };
+
+  const sections: NavSection[] = [homeSection, armorySection, gallerySection, challengesSection, seasonalSection, runsSection];
 
   // Any page in a group menu can be pinned (a group with a single page already
   // goes straight to it from its own icon, so there is nothing to pin there).

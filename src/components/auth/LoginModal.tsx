@@ -8,6 +8,7 @@ import { useAuthStore, type EquipmentGender } from '../../store/authStore';
 import HumanCheck, { useHumanCheck } from './HumanCheck';
 import EquipmentGenderPicker from './EquipmentGenderPicker';
 import { cn } from '../../lib/utils';
+import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../../lib/username';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -34,6 +35,8 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
+  const [checkingName, setCheckingName] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [equipmentGender, setEquipmentGender] = useState<EquipmentGender>('male');
@@ -81,8 +84,21 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError(null);
+    const problem = usernameProblem(username);
+    if (problem) {
+      setLocalError(`Username: ${problem}`);
+      return;
+    }
+    setCheckingName(true);
+    const taken = await isUsernameTaken(username);
+    setCheckingName(false);
+    if (taken) {
+      setLocalError(USERNAME_TAKEN);
+      return;
+    }
     if (!passHumanCheck()) return;
-    const { needsConfirmation } = await signUpWithEmail(email, password, equipmentGender);
+    const { needsConfirmation } = await signUpWithEmail(email, password, username.trim(), equipmentGender);
     if (needsConfirmation) {
       setSuccessMessage(`Check your inbox at ${email} for a confirmation link, then sign in.`);
     }
@@ -123,7 +139,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
-        className="fixed left-1/2 top-1/2 z-[120] w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-mh-slate-700 bg-mh-slate-900 shadow-2xl"
+        className="fixed left-1/2 top-1/2 z-[120] max-h-dvh w-full max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-mh-slate-700 bg-mh-slate-900 shadow-2xl"
       >
         {/* Close */}
         <button
@@ -302,6 +318,32 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
           {mode === 'signup' && !successMessage && (
             <form onSubmit={handleEmailSignUp} className="space-y-3">
               <div>
+                <label htmlFor="signup-username" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
+                  Username
+                </label>
+                <input
+                  id="signup-username"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  maxLength={USERNAME_MAX}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  aria-describedby="signup-username-help"
+                  className={cn(
+                    'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5',
+                    'text-sm text-mh-slate-200 placeholder-mh-slate-600',
+                    'outline-none transition-colors focus:border-mh-gold-500/60 focus:ring-1 focus:ring-mh-gold-500/30',
+                  )}
+                />
+                <p id="signup-username-help" className="mt-1 text-[10px] text-mh-slate-500">
+                  Shown on builds you share. {USERNAME_HINT} You can change it later.
+                </p>
+              </div>
+
+              <div>
                 <label htmlFor="signup-email" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
                   Email
                 </label>
@@ -350,9 +392,6 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
                 </div>
-                <p className="mt-1 text-[10px] text-mh-slate-600">
-                  Your username will be set from your email — you can change it in Settings.
-                </p>
               </div>
 
               <div>
@@ -375,7 +414,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
 
               <button
                 type="submit"
-                disabled={authLoading}
+                disabled={authLoading || checkingName}
                 className={cn(
                   'flex w-full items-center justify-center gap-2 rounded-xl',
                   'bg-mh-gold-500 px-4 py-2.5 text-sm font-bold text-mh-slate-900',
@@ -383,7 +422,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   'disabled:pointer-events-none disabled:opacity-50',
                 )}
               >
-                {authLoading && <Loader2 size={15} className="animate-spin" />}
+                {(authLoading || checkingName) && <Loader2 size={15} className="animate-spin" />}
                 Create account
               </button>
 

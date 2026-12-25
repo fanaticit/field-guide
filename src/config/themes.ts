@@ -82,6 +82,7 @@ export const SITE_SECTIONS: SectionDefinition[] = [
   { path: '/gallery', label: 'Gallery', description: 'Your Visage card toolkit: check, compare, sets', live: true },
   { path: '/challenges', label: 'Challenges', description: 'Hunter goals, adventurers, buddies, and weapons', live: true },
   { path: '/seasonal', label: 'Seasonal', description: 'This season\'s tools: Anonymous Request objectives', live: true },
+  { path: '/speed-runs', label: 'Speed Runs', description: 'Arena and Apex Challenge leaderboards', live: true },
 ];
 
 /** Default theme per section */
@@ -91,6 +92,7 @@ export const DEFAULT_SECTION_THEMES: Record<string, RarityTheme> = {
   '/gallery': 'superior',
   '/challenges': 'rare',
   '/seasonal': 'standard',
+  '/speed-runs': 'fine',
   '/admin': 'standard',
   '/settings': 'standard',
   '/investigation-notes': 'fine',
