@@ -2,9 +2,16 @@
 // runs.ts — Speed run boards: times, grades, places and names.
 // ─────────────────────────────────────────────────────────────
 
-export type RunMode = 'arena' | 'apex';
+export type RunMode = 'arena' | 'apex' | 'monster' | 'radiant';
 export type RunControls = 'touch' | 'controller' | 'keyboard';
 export type Grade = 'S' | 'A' | 'B' | 'C';
+
+export interface BoardMonster {
+  name: string;
+  icon: string | null;
+  weaknesses: string[] | null;
+  is_spoiler: boolean | null;
+}
 
 export interface RunBoard {
   id: string;
@@ -18,9 +25,14 @@ export interface RunBoard {
   a_ms: number;
   b_ms: number;
   limit_ms: number;
+  /** Arena: who hunters can play. Radiant Hunt: who earns bonus coins. */
   adventurer_ids: string[];
   note: string | null;
-  monster: { name: string; icon: string | null } | null;
+  monster_id: string | null;
+  monster: BoardMonster | null;
+  /** The second fight of a Monster Challenge tier */
+  monster_2_id: string | null;
+  monster_2: BoardMonster | null;
 }
 
 export interface BuildRef {
@@ -38,6 +50,15 @@ export interface Run {
   support_1_id: string | null;
   support_2_id: string | null;
   support_3_id: string | null;
+  /** Second squad (Monster Challenge) */
+  s2_adventurer_id: string | null;
+  s2_armour: string | null;
+  s2_support_1_id: string | null;
+  s2_support_2_id: string | null;
+  s2_support_3_id: string | null;
+  /** Radiant Hunt: difficulty 1-10 and how many Advanced Challenges (0-3). 0 elsewhere. */
+  difficulty: number;
+  modifiers: number;
   co_op: boolean;
   controls: RunControls | null;
   hunting_power: number | null;
@@ -51,20 +72,59 @@ export interface Run {
   support_1_build: BuildRef | null;
   support_2_build: BuildRef | null;
   support_3_build: BuildRef | null;
+  s2_build: BuildRef | null;
+  s2_support_1_build: BuildRef | null;
+  s2_support_2_build: BuildRef | null;
+  s2_support_3_build: BuildRef | null;
 }
 
-export const MODE_LABEL: Record<RunMode, string> = { arena: 'Arena', apex: 'Apex Challenge' };
-export const VARIANTS: Record<RunMode, { id: string; label: string }[]> = {
-  arena: [
-    { id: 'solo', label: 'Solo' },
-    { id: 'squad', label: 'Squad' },
-  ],
-  apex: [
-    { id: 'normal', label: 'Normal' },
-    { id: 'veteran', label: 'Veteran' },
-    { id: 'apex', label: 'Apex' },
-  ],
+interface ModeInfo {
+  label: string;
+  /** How a run is made up: 0 = the game picks everything, 1 or 2 squads of the hunter's own */
+  squads: 0 | 1 | 2;
+  /** How often new boards come: weeks and cycles are named by date, seasons by number */
+  period: 'week' | 'cycle' | 'season';
+  /** What the types below are called */
+  typeLabel: string;
+  /** Types in one period; a mode with one type shows no choice */
+  variants: { id: string; label: string; full?: string }[];
+}
+
+export const MODES: Record<RunMode, ModeInfo> = {
+  arena: {
+    label: 'Arena',
+    squads: 0,
+    period: 'week',
+    typeLabel: 'Arena type',
+    variants: [
+      { id: 'solo', label: 'Solo' },
+      { id: 'squad', label: 'Squad' },
+    ],
+  },
+  radiant: { label: 'Radiant Hunt', squads: 1, period: 'week', typeLabel: 'Type', variants: [{ id: 'solo', label: 'Weekly hunt' }] },
+  monster: {
+    label: 'Monster Challenge',
+    squads: 2,
+    period: 'cycle',
+    typeLabel: 'Master tier',
+    variants: [1, 2, 3, 4].map((t) => ({ id: `master-${t}`, label: `Tier ${t}`, full: `Master Tier ${t}` })),
+  },
+  apex: {
+    label: 'Apex Challenge',
+    squads: 1,
+    period: 'season',
+    typeLabel: 'Difficulty',
+    variants: [
+      { id: 'normal', label: 'Normal' },
+      { id: 'veteran', label: 'Veteran' },
+      { id: 'apex', label: 'Apex' },
+    ],
+  },
 };
+export const MODE_IDS = Object.keys(MODES) as RunMode[];
+export const PERIOD_LABEL = { week: 'Week', cycle: 'Cycle', season: 'Season' };
+/** Radiant Hunt ranks by difficulty first, and shows no S/A/B rank */
+export const MAX_DIFFICULTY = 10;
 export const CONTROLS: { id: RunControls; label: string }[] = [
   { id: 'touch', label: 'Touch' },
   { id: 'controller', label: 'Controller' },
@@ -106,35 +166,65 @@ export function gradeOf(board: Pick<RunBoard, 's_ms' | 'a_ms' | 'b_ms'>, ms: num
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-/** Arena: "21 Dec – 28 Dec". The week turns over at 05:00 game time, which is Sunday evening in UTC. */
+/** "21 Dec – 28 Dec". The week turns over at 05:00 game time, which is Sunday evening in UTC. */
 export function weekLabel(board: RunBoard): string {
   const shift = (iso: string) => new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
   return `${dayMonth(shift(board.starts_at))} – ${dayMonth(shift(board.ends_at))}`;
 }
 
-export const variantLabel = (b: Pick<RunBoard, 'mode' | 'variant'>) =>
-  VARIANTS[b.mode].find((v) => v.id === b.variant)?.label ?? b.variant;
+const variantOf = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode].variants.find((v) => v.id === b.variant);
 
-/** "Arena Solo" · "Apex Challenge: Veteran" */
-export const boardLabel = (b: RunBoard) =>
-  b.mode === 'arena' ? `Arena ${variantLabel(b)}` : `${MODE_LABEL.apex}: ${variantLabel(b)}`;
+/** "Arena Solo" · "Apex Challenge: Veteran" · "Monster Challenge: Master Tier 2" · "Radiant Hunt" */
+export function boardLabel(b: Pick<RunBoard, 'mode' | 'variant'>): string {
+  const { label, variants } = MODES[b.mode];
+  if (variants.length === 1) return label;
+  const v = variantOf(b);
+  return b.mode === 'arena' ? `${label} ${v?.label ?? b.variant}` : `${label}: ${v?.full ?? v?.label ?? b.variant}`;
+}
 
 /** When the board ran: "21 Dec – 28 Dec" · "Season 1" */
-export const boardPeriod = (b: RunBoard) => (b.mode === 'arena' ? weekLabel(b) : `Season ${b.season}`);
+export const boardPeriod = (b: RunBoard) => (b.week !== null ? weekLabel(b) : `Season ${b.season}`);
+
+export const isLive = (b: RunBoard) => Date.parse(b.ends_at) > Date.now();
+
+const samePeriod = (a: RunBoard, b: RunBoard) => a.mode === b.mode && a.season === b.season && a.week === b.week;
+
+/** One board for each week, cycle or season of a mode, in the order given */
+export function periodsOf(boards: RunBoard[], mode: RunMode): RunBoard[] {
+  const mine = boards.filter((b) => b.mode === mode);
+  return mine.filter((b, i) => mine.findIndex((x) => samePeriod(x, b)) === i);
+}
+
+/** The types that a board's week, cycle or season has */
+export const typesOf = (boards: RunBoard[], board: RunBoard) =>
+  MODES[board.mode].variants.filter((v) => boards.some((b) => samePeriod(b, board) && b.variant === v.id));
+
+/** The board of one type in the same week, cycle or season as `period`, or `period` itself if it has none */
+export const boardOfType = (boards: RunBoard[], period: RunBoard, variant: string) =>
+  boards.find((b) => samePeriod(b, period) && b.variant === variant) ?? period;
+
+/** "Rathian" · "Radiant Barroth, then Barroth" */
+export const boardMonsters = (b: RunBoard) =>
+  [b.monster?.name ?? 'Unknown monster', b.monster_2?.name].filter(Boolean).join(', then ');
 
 /** Opens the run on its board */
 export const runPath = (run: Pick<Run, 'board_id' | 'id' | 'co_op'>) =>
   `/speed-runs?board=${run.board_id}${run.co_op ? '&coop=1' : ''}&run=${run.id}`;
 
-/** Each hunter's best run, fastest first, with places (equal times share a place). */
+type Result = Pick<Run, 'time_ms' | 'difficulty' | 'modifiers'>;
+/** Better results first: higher difficulty, more Advanced Challenges, then the quicker time */
+export const compareResults = (a: Result, b: Result) =>
+  b.difficulty - a.difficulty || b.modifiers - a.modifiers || a.time_ms - b.time_ms;
+
+/** Each hunter's best run, best first, with places (equal results share a place). */
 export function rankRuns(runs: Run[]): { run: Run; place: number }[] {
   const best = new Map<string, Run>();
   for (const r of runs) {
     const b = best.get(r.author_id);
-    if (!r.hidden && (!b || r.time_ms < b.time_ms)) best.set(r.author_id, r);
+    if (!r.hidden && (!b || compareResults(r, b) < 0)) best.set(r.author_id, r);
   }
-  const sorted = [...best.values()].sort((a, b) => a.time_ms - b.time_ms || a.created_at.localeCompare(b.created_at));
-  return sorted.map((run) => ({ run, place: sorted.findIndex((r) => r.time_ms === run.time_ms) + 1 }));
+  const sorted = [...best.values()].sort((a, b) => compareResults(a, b) || a.created_at.localeCompare(b.created_at));
+  return sorted.map((run) => ({ run, place: sorted.findIndex((r) => compareResults(r, run) === 0) + 1 }));
 }
 
 export const ordinal = (n: number) => {
@@ -145,12 +235,35 @@ export const ordinal = (n: number) => {
 /** Opens a run's armour on the Armour page */
 export const armourPath = (armour: string) => `/armory/armour?${armour}`;
 
-/** The adventurers in a run, the one played first */
-export function runParty(run: Run): { adventurerId: string; build: BuildRef | null; played: boolean }[] {
+export interface PartyMember {
+  adventurerId: string;
+  build: BuildRef | null;
+  /** The one the hunter controlled */
+  played: boolean;
+}
+export interface RunSquad {
+  members: PartyMember[];
+  armour: string | null;
+}
+
+/** The squads in a run, the adventurer played first in each. One for most modes, two for Monster Challenge. */
+export function runSquads(r: Run): RunSquad[] {
+  const squad = (armour: string | null, members: [string | null, BuildRef | null][]): RunSquad => ({
+    armour,
+    members: members.flatMap(([adventurerId, build], i) => (adventurerId ? [{ adventurerId, build, played: i === 0 }] : [])),
+  });
   return [
-    { adventurerId: run.adventurer_id, build: run.build, played: true },
-    { adventurerId: run.support_1_id, build: run.support_1_build, played: false },
-    { adventurerId: run.support_2_id, build: run.support_2_build, played: false },
-    { adventurerId: run.support_3_id, build: run.support_3_build, played: false },
-  ].flatMap((m) => (m.adventurerId ? [{ ...m, adventurerId: m.adventurerId }] : []));
+    squad(r.armour, [
+      [r.adventurer_id, r.build],
+      [r.support_1_id, r.support_1_build],
+      [r.support_2_id, r.support_2_build],
+      [r.support_3_id, r.support_3_build],
+    ]),
+    squad(r.s2_armour, [
+      [r.s2_adventurer_id, r.s2_build],
+      [r.s2_support_1_id, r.s2_support_1_build],
+      [r.s2_support_2_id, r.s2_support_2_build],
+      [r.s2_support_3_id, r.s2_support_3_build],
+    ]),
+  ].filter((s) => s.members.length);
 }

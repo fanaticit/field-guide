@@ -1,6 +1,7 @@
 // Small pieces shared by the speed run board, its form and hunter profiles.
 import { User } from 'lucide-react';
-import { gradeOf, type Grade, type RunBoard } from '../../lib/runs';
+import { boardPeriod, formatTime, gradeOf, isLive, MODES, PERIOD_LABEL, type BoardMonster, type Grade, type Run, type RunBoard } from '../../lib/runs';
+import ElementIcon from '../ElementIcon';
 import { profileIconUrl } from '../../lib/profileImage';
 import type { RunAdventurer } from '../../hooks/useRuns';
 import { cn } from '../../lib/utils';
@@ -11,6 +12,46 @@ const GRADE_CLASS: Record<Grade, string> = {
   B: 'badge-rare',
   C: 'badge-fine',
 };
+
+type Result = Pick<Run, 'time_ms' | 'difficulty' | 'modifiers'>;
+
+/** "3:21", or "difficulty 10 +2 in 3:21" for Radiant Hunt */
+export const resultText = (r: Result) =>
+  r.difficulty ? `difficulty ${r.difficulty}${r.modifiers ? ` +${r.modifiers}` : ''} in ${formatTime(r.time_ms)}` : formatTime(r.time_ms);
+
+/** S/A/B/C rank, or the difficulty for Radiant Hunt */
+export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
+  if (!run.difficulty) return <GradeBadge board={board} ms={run.time_ms} />;
+  const title = `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}`;
+  return (
+    <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', run.modifiers ? 'badge-superior' : run.difficulty === 10 ? 'badge-epic' : 'badge-rare')}>
+      <span aria-hidden="true">
+        <span className="hidden sm:inline">Difficulty </span>
+        {run.difficulty}
+        {run.modifiers > 0 && ` +${run.modifiers}`}
+      </span>
+      <span className="sr-only">{title}</span>
+    </span>
+  );
+}
+
+/** A board's monster with what it is weak to */
+export function MonsterName({ monster, big }: { monster: BoardMonster | null; big?: boolean }) {
+  if (!monster) return null;
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      {monster.icon && <img src={monster.icon} alt="" loading="lazy" className={cn('shrink-0 object-contain', big ? 'h-16 w-16' : 'h-11 w-11')} />}
+      <span className="min-w-0">
+        <span className={cn('block font-display font-bold text-white', big ? 'text-xl sm:text-2xl' : 'text-base')}>{monster.name}</span>
+        {Boolean(monster.weaknesses?.length) && (
+          <span className="flex items-center gap-1.5 text-xs font-normal text-mh-slate-300">
+            Weak to {monster.weaknesses!.map((w) => <ElementIcon key={w} element={w} size={16} />)}
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
 
 export function GradeBadge({ board, ms }: { board: RunBoard; ms: number }) {
   const grade = gradeOf(board, ms);
@@ -88,5 +129,23 @@ export function Choice<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Picks a week, cycle or season */
+export function PeriodSelect({ id, periods, board, onChange, className }: { id?: string; periods: RunBoard[]; board: RunBoard; onChange: (period: RunBoard) => void; className: string }) {
+  const value = boardPeriod(board);
+  return (
+    <select
+      id={id}
+      aria-label={id ? undefined : PERIOD_LABEL[MODES[board.mode].period]}
+      value={value}
+      onChange={(e) => onChange(periods.find((b) => boardPeriod(b) === e.target.value) ?? board)}
+      className={className}
+    >
+      {periods.map((b) => (
+        <option key={b.id} value={boardPeriod(b)}>{boardPeriod(b)}{isLive(b) ? ' (now)' : ''}</option>
+      ))}
+    </select>
   );
 }

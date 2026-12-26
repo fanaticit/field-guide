@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { AlertTriangle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Trophy, X } from 'lucide-react';
 import {
   boardProblems,
+  hasAdventurers,
   useAdminRunBoards,
   useBoardMonsters,
   useRunBoardActions,
@@ -15,7 +16,7 @@ import {
   type BoardMonster,
 } from '../../../hooks/useAdminRunBoards';
 import { useRunAdventurers, type RunAdventurer } from '../../../hooks/useRuns';
-import { boardLabel, boardPeriod, formatTime, MODE_LABEL, parseTime, VARIANTS, type RunMode } from '../../../lib/runs';
+import { boardLabel, boardMonsters, boardPeriod, formatTime, MODE_IDS, MODES, parseTime, type RunMode } from '../../../lib/runs';
 import { AdventurerIcon } from '../../../components/runs/parts';
 import { useNow } from '../../../hooks/useNow';
 import { cn } from '../../../lib/utils';
@@ -29,20 +30,24 @@ const WEEK = 7 * 86_400_000;
 /** <input type="datetime-local"> holds UTC here, the same as the game schedule */
 const toField = (iso: string) => new Date(iso).toISOString().slice(0, 16);
 const fromField = (value: string) => (value ? `${value}:00Z` : '');
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
 /** The next board that isn't loaded yet, filled in from the last one of its kind */
 function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardInput {
-  const same = boards.filter((b) => b.mode === mode && b.variant === variant);
-  const last = same.at(-1) ?? boards.filter((b) => b.mode === mode).at(-1);
+  const last = boards.filter((b) => b.mode === mode && b.variant === variant).at(-1) ?? boards.filter((b) => b.mode === mode).at(-1);
+  const { period } = MODES[mode];
+  const numbered = period !== 'season';
+  const length = { week: 1, cycle: 2, season: 8 }[period] * WEEK;
   const starts = last ? last.ends_at : new Date().toISOString();
-  const length = mode === 'arena' ? WEEK : 8 * WEEK;
   const ends = new Date(Date.parse(starts) + length).toISOString();
-  const season = mode === 'apex' ? (last?.season ?? 0) + 1 : (last?.season ?? 1);
-  const week = mode === 'arena' ? (last?.week ?? 0) + 1 : null;
+  const season = (last?.season ?? 1) + (last && !numbered ? 1 : 0);
+  const week = numbered ? (last?.week ?? 0) + 1 : null;
   const seasonEnd = boards.find((b) => b.mode === 'apex' && b.season === season)?.ends_at;
-  const keep = mode === 'apex' ? new Date(Date.parse(ends) + length).toISOString() : seasonEnd && Date.parse(seasonEnd) > Date.parse(ends) ? seasonEnd : ends;
+  const later = [ends, seasonEnd ?? ends].sort((a, b) => Date.parse(a) - Date.parse(b))[1];
+  // Weekly boards go with their season; the others stay for one more
+  const keep = period === 'week' ? later : new Date(Date.parse(later) + 8 * WEEK).toISOString();
   return {
     id: '',
     mode,
@@ -50,6 +55,7 @@ function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardI
     season,
     week,
     monster_id: null,
+    monster_2_id: null,
     starts_at: starts,
     ends_at: ends,
     visible_until: keep,
@@ -64,7 +70,13 @@ function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardI
 }
 
 const boardId = (b: Pick<BoardInput, 'mode' | 'week' | 'season' | 'variant'>) =>
-  b.mode === 'arena' ? `arena-w${b.week}-${b.variant}` : `apex-s${b.season}-${b.variant}`;
+  b.mode === 'arena'
+    ? `arena-w${b.week}-${b.variant}`
+    : b.mode === 'radiant'
+      ? `radiant-w${b.week}`
+      : b.mode === 'monster'
+        ? `monster-c${b.week}-t${b.variant.split('-')[1]}`
+        : `apex-s${b.season}-${b.variant}`;
 
 function Field({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
   return (
@@ -99,13 +111,15 @@ function BoardForm({
     if (!board) return start(nextBoard(boards, 'arena', 'solo'));
     const input: Partial<AdminBoard> = { ...board };
     delete input.monster; // joined in for display, not columns
+    delete input.monster_2;
     delete input.runs;
     return start({ ...(input as BoardInput), locked: true });
   });
   const [error, setError] = useState<string | null>(null);
   const [askDelete, setAskDelete] = useState(false);
   const set = (next: Partial<typeof v>) => setV({ ...v, ...next });
-  const isSolo = v.mode === 'arena' && v.variant === 'solo';
+  const picks = hasAdventurers(v);
+  const numbered = MODES[v.mode].period !== 'season';
   const runCount = board?.runs[0]?.count ?? 0;
 
   useEffect(() => {
@@ -126,8 +140,9 @@ function BoardForm({
       return setError('The board has to end after it starts, and stay until at least then.');
     }
     if (!v.monster_id) return setError('Pick the monster.');
-    if (isSolo && !v.adventurer_ids.length) return setError('Pick the adventurers hunters can play.');
-    if (v.mode === 'arena' && !v.week) return setError('Enter the week number.');
+    if (v.mode === 'monster' && !v.monster_2_id) return setError('Pick the monster in the second fight.');
+    if (picks && !v.adventurer_ids.length) return setError('Pick the adventurers.');
+    if (numbered && !v.week) return setError('Enter the week or cycle number.');
     setError(null);
     save.mutate(
       {
@@ -135,8 +150,9 @@ function BoardForm({
         input: {
           ...rest,
           id: board?.id ?? boardId(v),
-          week: v.mode === 'arena' ? v.week : null,
-          adventurer_ids: isSolo ? v.adventurer_ids : [],
+          week: numbered ? v.week : null,
+          monster_2_id: v.mode === 'monster' ? v.monster_2_id : null,
+          adventurer_ids: picks ? v.adventurer_ids : [],
           note: v.note?.trim() || null,
           s_ms: s,
           a_ms: a,
@@ -163,34 +179,38 @@ function BoardForm({
           {!board && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Field label="Challenge">
-                <select value={v.mode} onChange={(e) => setV(start(nextBoard(boards, e.target.value as RunMode, VARIANTS[e.target.value as RunMode][0].id)))} className={INPUT}>
-                  {(['arena', 'apex'] as const).map((m) => <option key={m} value={m}>{MODE_LABEL[m]}</option>)}
+                <select value={v.mode} onChange={(e) => setV(start(nextBoard(boards, e.target.value as RunMode, MODES[e.target.value as RunMode].variants[0].id)))} className={INPUT}>
+                  {MODE_IDS.map((m) => <option key={m} value={m}>{MODES[m].label}</option>)}
                 </select>
               </Field>
               <Field label="Type">
                 <select value={v.variant} onChange={(e) => setV(start(nextBoard(boards, v.mode, e.target.value)))} className={INPUT}>
-                  {VARIANTS[v.mode].map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                  {MODES[v.mode].variants.map((x) => <option key={x.id} value={x.id}>{x.full ?? x.label}</option>)}
                 </select>
               </Field>
               <Field label="Season">
                 <input type="number" min={0} value={v.season} onChange={(e) => set({ season: Number(e.target.value) })} className={INPUT} />
               </Field>
-              {v.mode === 'arena' && (
-                <Field label="Week number">
+              {numbered && (
+                <Field label={v.mode === 'monster' ? 'Cycle number' : 'Week number'}>
                   <input type="number" min={1} value={v.week ?? ''} onChange={(e) => set({ week: Number(e.target.value) || null })} className={INPUT} />
                 </Field>
               )}
             </div>
           )}
-          <Field label="Monster">
-            <select value={v.monster_id ?? ''} onChange={(e) => set({ monster_id: e.target.value || null })} className={INPUT}>
-              <option value="">Choose</option>
-              {monsters.filter((m) => m.is_active || m.id === v.monster_id).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
-          </Field>
-          {isSolo && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(v.mode === 'monster' ? (['monster_id', 'monster_2_id'] as const) : (['monster_id'] as const)).map((key) => (
+              <Field key={key} label={v.mode !== 'monster' ? 'Monster' : key === 'monster_id' ? 'First fight' : 'Second fight'}>
+                <select value={v[key] ?? ''} onChange={(e) => set({ [key]: e.target.value || null })} className={INPUT}>
+                  <option value="">Choose</option>
+                  {monsters.filter((m) => m.is_active || m.id === v[key]).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </Field>
+            ))}
+          </div>
+          {picks && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-xs font-semibold text-mh-slate-300">Adventurers hunters can play ({v.adventurer_ids.length} picked, the game offers 3)</p>
+              <p className="text-xs font-semibold text-mh-slate-300">{v.mode === 'radiant' ? 'Adventurers who earn bonus coins' : 'Adventurers hunters can play'} ({v.adventurer_ids.length} picked, the game has 3)</p>
               <div role="group" aria-label="Adventurers" className="flex flex-wrap gap-1.5">
                 {[...adventurers.values()].map((a) => {
                   const on = v.adventurer_ids.includes(a.id);
@@ -275,7 +295,7 @@ function SeasonEnd({ season, end }: { season: number; end: string }) {
           <input type="datetime-local" aria-label={`Season ${season} ends (UTC)`} value={value} onChange={(e) => setValue(e.target.value)} className={cn(INPUT, '!w-auto [color-scheme:dark]')} />
           <button type="submit" disabled={!value || moveSeasonEnd.isPending} className={BUTTON}>Move the end</button>
           <button type="button" onClick={() => setValue(null)} className="px-2 text-xs font-semibold text-mh-slate-400 hover:text-white">Cancel</button>
-          <span className="basis-full text-xs text-mh-slate-400">Also moves how long this season’s boards stay, and the next season’s start.</span>
+          <span className="basis-full text-xs text-mh-slate-400">Also moves Monster Challenge, how long boards stay, and the next season’s start.</span>
         </form>
       ) : (
         <>
@@ -308,7 +328,11 @@ export default function RunBoardsManager() {
     season,
     end: boards.find((b) => b.mode === 'apex' && b.season === season)!.ends_at,
   }));
-  const lastArena = boards.filter((b) => b.mode === 'arena').at(-1);
+  // The last board loaded for each mode, so it's clear how far ahead the data goes
+  const loaded = MODE_IDS.flatMap((m) => {
+    const last = boards.filter((b) => b.mode === m).sort((a, b) => ends(a) - ends(b)).at(-1);
+    return last ? `${MODES[m].label} until ${shortDay(last.ends_at)}` : [];
+  });
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 p-4 lg:p-8">
@@ -345,8 +369,8 @@ export default function RunBoardsManager() {
               </ul>
             )}
             <p className="mt-2 text-xs text-mh-slate-400">
-              {lastArena && `The last Arena week loaded is ${boardPeriod(lastArena)}. `}
-              After a game update, run tools\data\build_run_boards.py to get the next weeks.
+              Loaded: {loaded.join(', ')}.{' '}
+              After a game update, run tools\data\build_run_boards.py to get the next boards.
             </p>
           </section>
 
@@ -370,7 +394,7 @@ export default function RunBoardsManager() {
                       <span className="flex min-w-0 flex-1 basis-56 items-center gap-3">
                         {b.monster?.icon ? <img src={b.monster.icon} alt="" loading="lazy" className="h-9 w-9 shrink-0 object-contain" /> : <span className="h-9 w-9 shrink-0" />}
                         <span className="min-w-0">
-                          <span className="block font-semibold text-white">{b.monster?.name ?? 'No monster'}</span>
+                          <span className="block font-semibold text-white">{boardMonsters(b)}</span>
                           <span className="block text-xs text-mh-slate-400">{boardLabel(b)} · {boardPeriod(b)}</span>
                         </span>
                       </span>

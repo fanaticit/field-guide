@@ -478,7 +478,7 @@ export default function MainNav() {
     id: 'runs',
     path: '/speed-runs',
     label: 'Speed Runs',
-    description: 'Arena & Apex Challenge',
+    description: 'Arena & challenge leaderboards',
     iconSrc: '/img/ui/AggPageIcon_Rank.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(runsTheme),

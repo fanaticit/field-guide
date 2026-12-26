@@ -8,41 +8,73 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { resolveAdventurerMedia } from '../data/schemas/adventurer';
-import type { Run, RunBoard, RunControls } from '../lib/runs';
+import { MODES, type BoardMonster, type Run, type RunBoard, type RunControls } from '../lib/runs';
 
 const RUN_COLUMNS = `
   id, board_id, author_id, time_ms, video_url, adventurer_id, support_1_id, support_2_id, support_3_id,
-  armour, co_op, controls, hunting_power, tips, hidden, created_at,
+  s2_adventurer_id, s2_support_1_id, s2_support_2_id, s2_support_3_id, armour, s2_armour,
+  difficulty, modifiers, co_op, controls, hunting_power, tips, hidden, created_at,
   author:profiles!runs_author_id_fkey(username, profile_image_at),
   build:mho_builds!runs_build_id_fkey(id, title),
   support_1_build:mho_builds!runs_support_1_build_id_fkey(id, title),
   support_2_build:mho_builds!runs_support_2_build_id_fkey(id, title),
-  support_3_build:mho_builds!runs_support_3_build_id_fkey(id, title)
+  support_3_build:mho_builds!runs_support_3_build_id_fkey(id, title),
+  s2_build:mho_builds!runs_s2_build_id_fkey(id, title),
+  s2_support_1_build:mho_builds!runs_s2_support_1_build_id_fkey(id, title),
+  s2_support_2_build:mho_builds!runs_s2_support_2_build_id_fkey(id, title),
+  s2_support_3_build:mho_builds!runs_s2_support_3_build_id_fkey(id, title)
 `;
 
-/** Every board that is open or still kept, newest first */
+const MONSTER_COLUMNS = 'name, icon, weaknesses, is_spoiler';
+
+/** Adds the second fight's monster to Monster Challenge boards (the table has no link the API could follow) */
+export async function withSecondMonsters<T extends { monster_2_id: string | null }>(boards: T[]): Promise<(T & { monster_2: BoardMonster | null })[]> {
+  const ids = [...new Set(boards.flatMap((b) => b.monster_2_id ?? []))];
+  const found = new Map<string, BoardMonster>();
+  if (ids.length) {
+    const { data, error } = await supabase.from('monsters').select(`id, ${MONSTER_COLUMNS}`).in('id', ids);
+    if (error) throw error;
+    for (const m of data as unknown as (BoardMonster & { id: string })[]) found.set(m.id, m);
+  }
+  return boards.map((b) => ({ ...b, monster_2: (b.monster_2_id && found.get(b.monster_2_id)) || null }));
+}
+
+/** The database shows weekly boards 7 days early and Monster Challenge cycles, which last longer, 21 days early */
+const PREVIEW_DAYS = 21;
+
+/**
+ * Boards that have started and are still kept, newest first, and each mode's
+ * next week, cycle or season once it can be seen.
+ */
 export function useRunBoards() {
   return useQuery({
     queryKey: ['run_boards'],
     queryFn: async () => {
-      // Admins are also sent upcoming and expired boards, for the admin panel
-      const now = new Date().toISOString();
+      // Admins are also sent later and expired boards, for the admin panel
+      const now = Date.now();
       const { data, error } = await supabase
         .from('run_boards')
         .select(
-          'id, mode, season, week, variant, starts_at, ends_at, s_ms, a_ms, b_ms, limit_ms, adventurer_ids, note, monster:monsters(name, icon)'
+          `id, mode, season, week, variant, starts_at, ends_at, s_ms, a_ms, b_ms, limit_ms, adventurer_ids, note, monster_id, monster_2_id, monster:monsters(${MONSTER_COLUMNS})`
         )
-        .lte('starts_at', now)
-        .gt('visible_until', now)
+        .lte('starts_at', new Date(now + PREVIEW_DAYS * 86_400_000).toISOString())
+        .gt('visible_until', new Date(now).toISOString())
         .order('starts_at', { ascending: false });
       if (error) throw error;
-      return data as unknown as RunBoard[];
+      const type = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode].variants.findIndex((v) => v.id === b.variant);
+      // Types the site doesn't cover are left out
+      const boards: RunBoard[] = (await withSecondMonsters(data as unknown as Omit<RunBoard, 'monster_2'>[])).filter((b) => type(b) >= 0);
+      boards.sort((a, b) => b.starts_at.localeCompare(a.starts_at) || type(a) - type(b));
+      const started = (b: RunBoard) => Date.parse(b.starts_at) <= now;
+      const coming = boards.filter((b) => !started(b));
+      const isNext = (b: RunBoard) => !coming.some((x) => x.mode === b.mode && x.starts_at < b.starts_at);
+      return { open: boards.filter(started), next: coming.filter(isNext) };
     },
     staleTime: 1000 * 60 * 5,
   });
 }
 
-/** Runs on one board, or by one hunter, fastest first */
+/** Runs on one board, or by one hunter */
 export function useRuns(by: { boardId?: string; authorId?: string }) {
   const { boardId, authorId } = by;
   return useQuery({
@@ -128,19 +160,23 @@ export function useBuildOptions(enabled: boolean) {
   });
 }
 
-export interface RunInput {
+type SquadInput = Pick<
+  Run,
+  | 'adventurer_id' | 'armour' | 'support_1_id' | 'support_2_id' | 'support_3_id'
+  | 's2_adventurer_id' | 's2_armour' | 's2_support_1_id' | 's2_support_2_id' | 's2_support_3_id'
+> &
+  Record<
+    | 'build_id' | 'support_1_build_id' | 'support_2_build_id' | 'support_3_build_id'
+    | 's2_build_id' | 's2_support_1_build_id' | 's2_support_2_build_id' | 's2_support_3_build_id',
+    string | null
+  >;
+
+export interface RunInput extends SquadInput {
   board_id: string;
   time_ms: number;
+  difficulty: number;
+  modifiers: number;
   video_url: string;
-  adventurer_id: string | null;
-  build_id: string | null;
-  armour: string | null;
-  support_1_id: string | null;
-  support_1_build_id: string | null;
-  support_2_id: string | null;
-  support_2_build_id: string | null;
-  support_3_id: string | null;
-  support_3_build_id: string | null;
   co_op: boolean;
   controls: RunControls | null;
   hunting_power: number | null;

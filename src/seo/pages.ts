@@ -217,12 +217,13 @@ export const PAGES = {
   },
   speedRuns: {
     path: '/speed-runs',
-    title: 'Speed Runs – Arena & Apex Challenge Leaderboards | Monster Hunter Outlanders',
+    title: 'Speed Runs – Arena, Radiant Hunt & Challenge Leaderboards | Monster Hunter Outlanders',
     heading: 'Speed Runs',
     description:
-      'Monster Hunter Outlanders speed run leaderboards for the weekly Arena and the Apex Challenge: watch the fastest clears, see each squad and build, and add your own time.',
+      'Monster Hunter Outlanders speed run leaderboards for Arena, Radiant Hunt, Monster Challenge and Apex Challenge: watch the fastest clears, see each squad and build, and add your own time.',
     intro: [
-      'The Arena changes every Monday. Each week has a Solo board, with a filter for every adventurer you can play, and a Squad board. Apex Challenge has a board for each difficulty, Solo and Co-op, with the builds each hunter used.',
+      'The Arena changes every Monday. Each week has a Solo board, with a filter for every adventurer you can play, and a Squad board. Radiant Hunt has a new Radiant monster every week, ranked by difficulty and then time. Monster Challenge (Master) changes every two weeks, with a board for each tier, and Apex Challenge has a board for each difficulty, Solo and Co-op. They show the squads and builds each hunter used.',
+      'Each page also shows what comes next, with weaknesses, so you can prepare.',
       'To add a run you need a video link and your clear time. Your place shows on your hunter profile.',
     ],
     related: [REFERENCE_LINKS.monsters, REFERENCE_LINKS.adventurers, { label: 'Community Builds', path: '/armory/' }],

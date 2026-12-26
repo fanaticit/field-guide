@@ -4,8 +4,8 @@
 // ─────────────────────────────────────────────────────────────
 import { Link } from 'react-router';
 import { useRunAdventurers, useRunBoards, useRunRanks, useRuns } from '../../hooks/useRuns';
-import { boardLabel, boardPeriod, formatTime, ordinal, runParty, runPath } from '../../lib/runs';
-import { AdventurerIcon, GradeBadge, Place } from './parts';
+import { boardLabel, boardMonsters, boardPeriod, formatTime, ordinal, runPath, runSquads } from '../../lib/runs';
+import { AdventurerIcon, Place, ResultBadge } from './parts';
 
 /** The hunter's runs with their board and place, best place first */
 export function useProfileRuns(authorId: string) {
@@ -14,7 +14,7 @@ export function useProfileRuns(authorId: string) {
   const ranks = useRunRanks(authorId);
   const list = (runs.data ?? [])
     .flatMap((run) => {
-      const board = boards.data?.find((b) => b.id === run.board_id);
+      const board = boards.data?.open.find((b) => b.id === run.board_id);
       const rank = ranks.data?.get(run.id);
       return board && rank ? [{ run, board, rank }] : [];
     })
@@ -57,7 +57,7 @@ export default function ProfileRuns({ list }: { list: ProfileRun[] }) {
             <Place place={rank.place} size={40} />
             {board.monster?.icon && <img src={board.monster.icon} alt="" loading="lazy" className="h-11 w-11 shrink-0 object-contain" />}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-white">{board.monster?.name}</span>
+              <span className="block truncate text-sm font-semibold text-white">{boardMonsters(board)}</span>
               <span className="block truncate text-xs text-mh-slate-300">
                 {boardLabel(board)}{run.co_op ? ', co-op' : ''}
               </span>
@@ -65,9 +65,11 @@ export default function ProfileRuns({ list }: { list: ProfileRun[] }) {
                 {boardPeriod(board)} · {ordinal(rank.place)} of {rank.hunters}
               </span>
             </span>
-            {runParty(run)[0] && <AdventurerIcon adventurer={adventurers.get(runParty(run)[0].adventurerId)} size={30} />}
+            {runSquads(run).map((s, i) => (
+              <AdventurerIcon key={i} adventurer={adventurers.get(s.members[0].adventurerId)} size={30} />
+            ))}
             <span className="font-display text-lg font-bold tabular-nums text-white">{formatTime(run.time_ms)}</span>
-            <GradeBadge board={board} ms={run.time_ms} />
+            <ResultBadge board={board} run={run} />
           </Link>
         </li>
       ))}

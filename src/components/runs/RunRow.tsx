@@ -8,12 +8,12 @@ import { ChevronDown, ExternalLink, EyeOff, Flag, Link2, Pencil, Play, Sword, Tr
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { submitFeedback } from '../../hooks/useAdminFeedback';
 import { useRunActions, type RunAdventurer } from '../../hooks/useRuns';
-import { boardLabel, CONTROLS, formatTime, runParty, runPath, type Run, type RunBoard } from '../../lib/runs';
+import { boardLabel, CONTROLS, formatTime, MODES, runPath, runSquads, type Run, type RunBoard } from '../../lib/runs';
 import { parseVideo } from '../../lib/video';
 import { cn } from '../../lib/utils';
 import AuthorLink from '../profile/AuthorLink';
 import ArmourSummary from './ArmourSummary';
-import { AdventurerIcon, GradeBadge, HunterIcon, Place } from './parts';
+import { AdventurerIcon, HunterIcon, Place, ResultBadge, resultText } from './parts';
 
 const ACTION =
   'inline-flex items-center gap-1.5 rounded-lg border border-mh-slate-600 px-3 py-2 text-xs font-semibold text-mh-slate-200 transition-colors hover:border-mh-slate-400 hover:text-white disabled:opacity-60';
@@ -28,7 +28,7 @@ function ReportForm({ run, board, onDone }: { run: Run; board: RunBoard; onDone:
       await submitFeedback({
         user_id: user?.id,
         feedback_type: 'data',
-        title: `Speed run report: ${boardLabel(board)}, ${formatTime(run.time_ms)}`,
+        title: `Speed run report: ${boardLabel(board)}, ${resultText(run)}`,
         description: `${text.trim()}\n\nRun by ${run.author?.username ?? run.author_id}: ${run.video_url}`,
         page_url: runPath(run),
       });
@@ -60,8 +60,9 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
   const [asking, setAsking] = useState<'delete' | 'report' | null>(null);
   const [copied, setCopied] = useState(false);
   const video = parseVideo(run.video_url);
-  const party = runParty(run);
+  const squads = runSquads(run);
   const facts = [
+    run.difficulty ? `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}` : null,
     run.hunting_power ? `Hunting Power ${run.hunting_power.toLocaleString('en-GB')}` : null,
     CONTROLS.find((c) => c.id === run.controls)?.label ?? null,
     `Added ${new Date(run.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
@@ -81,7 +82,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
     <div className="flex flex-col gap-4 border-t border-white/10 p-3 sm:p-4">
       <div className={cn('flex flex-col gap-4', video?.portrait ? 'sm:flex-row' : 'lg:flex-row')}>
         {video?.embedUrl && (
-          <div className={cn('w-full shrink-0 overflow-hidden rounded-lg bg-black', video.portrait ? 'mx-auto aspect-[9/16] max-w-[260px] sm:mx-0' : 'aspect-video lg:w-[55%]')}>
+          <div className={cn('w-full shrink-0 self-start overflow-hidden rounded-lg bg-black', video.portrait ? 'mx-auto aspect-[9/16] max-w-[260px] sm:mx-0' : 'aspect-video lg:w-[55%]')}>
             <iframe src={video.embedUrl} title={`${run.author?.username ?? 'Hunter'}’s run on ${video.site}`} className="h-full w-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
           </div>
         )}
@@ -92,27 +93,35 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
             </a>
           )}
           {run.tips && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-mh-slate-100">{run.tips}</p>}
-          {board.mode === 'apex' && (
-            <ul className="flex flex-col gap-1.5">
-              {party.map((m, i) => (
-                <li key={i} className="flex items-center gap-2.5 rounded-lg bg-black/25 px-2 py-1.5 text-sm">
-                  <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={34} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-mh-slate-100">
-                      {adventurers.get(m.adventurerId)?.name}
-                      {m.played && party.length > 1 && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">played</span>}
-                    </span>
-                    {m.build && (
-                      <Link to={`/armory/planner/${m.build.id}`} className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-                        <Sword size={11} className="shrink-0" /> <span className="truncate">{m.build.title}</span>
-                      </Link>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {board.mode === 'apex' && run.armour && <ArmourSummary armour={run.armour} link />}
+          {MODES[board.mode].squads > 0 &&
+            squads.map((squad, n) => (
+              <section key={n} className="flex flex-col gap-1.5">
+                {squads.length > 1 && (
+                  <h3 className="text-xs font-semibold text-mh-slate-300">
+                    {n ? 'Second' : 'First'} fight: {(n ? board.monster_2 : board.monster)?.name}
+                  </h3>
+                )}
+                <ul className="flex flex-col gap-1.5">
+                  {squad.members.map((m, i) => (
+                    <li key={i} className="flex items-center gap-2.5 rounded-lg bg-black/25 px-2 py-1.5 text-sm">
+                      <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={34} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-mh-slate-100">
+                          {adventurers.get(m.adventurerId)?.name}
+                          {m.played && squad.members.length > 1 && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">played</span>}
+                        </span>
+                        {m.build && (
+                          <Link to={`/armory/planner/${m.build.id}`} className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[var(--theme-accent)] hover:underline">
+                            <Sword size={11} className="shrink-0" /> <span className="truncate">{m.build.title}</span>
+                          </Link>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {squad.armour && <ArmourSummary armour={squad.armour} link />}
+              </section>
+            ))}
           <p className="text-xs text-mh-slate-400">{facts.join(' · ')}</p>
         </div>
       </div>
@@ -150,8 +159,8 @@ interface RunRowProps {
   run: Run;
   board: RunBoard;
   place?: number;
-  /** Fastest time on the board, to show the gap */
-  bestMs?: number;
+  /** First place on the board, to show the gap */
+  best?: Run;
   adventurers: Map<string, RunAdventurer>;
   open: boolean;
   /** Scroll here on arrival (opened from a link) */
@@ -160,7 +169,7 @@ interface RunRowProps {
   onEdit: () => void;
 }
 
-export default function RunRow({ run, board, place, bestMs, adventurers, open, arrive, onToggle, onEdit }: RunRowProps) {
+export default function RunRow({ run, board, place, best, adventurers, open, arrive, onToggle, onEdit }: RunRowProps) {
   const isMine = useAuthStore((s) => s.user?.id === run.author_id);
   const ref = useRef<HTMLLIElement>(null);
   const arriveOnce = useRef(arrive);
@@ -168,8 +177,12 @@ export default function RunRow({ run, board, place, bestMs, adventurers, open, a
     if (arriveOnce.current) ref.current?.scrollIntoView({ block: 'center' });
   }, []);
   const name = run.author?.username ?? 'Hunter';
-  const party = runParty(run);
-  const gap = bestMs !== undefined && run.time_ms > bestMs ? run.time_ms - bestMs : 0;
+  const squads = runSquads(run);
+  // One squad: everyone in it. Two squads: who the hunter played in each.
+  const shown = squads.length > 1 ? squads.map((s) => s.members[0]) : (squads[0]?.members ?? []);
+  // Behind first place, when both did the same difficulty
+  const sameFight = best && best.difficulty === run.difficulty && best.modifiers === run.modifiers;
+  const gap = sameFight ? Math.max(run.time_ms - best.time_ms, 0) : 0;
 
   return (
     <li ref={ref} data-run={run.id} className={cn('mho-panel overflow-hidden', isMine && '!border-[var(--theme-accent)]')}>
@@ -182,19 +195,21 @@ export default function RunRow({ run, board, place, bestMs, adventurers, open, a
             {isMine && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">you</span>}
           </p>
           <div className="mt-0.5 flex items-center gap-1">
-            {party.map((m, i) => (
+            {shown.map((m, i) => (
               <span key={i} title={adventurers.get(m.adventurerId)?.name}>
-                <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={i ? 18 : 22} />
+                <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={m.played ? 22 : 18} />
               </span>
             ))}
-            {party.length === 1 && <span className="truncate pl-0.5 text-xs text-mh-slate-400">{adventurers.get(party[0].adventurerId)?.name}</span>}
+            {(shown.length === 1 || squads.length > 1) && (
+              <span className="truncate pl-0.5 text-xs text-mh-slate-400">{shown.map((m) => adventurers.get(m.adventurerId)?.name).join(', ')}</span>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end">
           <p className="font-display text-lg font-bold leading-tight tabular-nums text-white sm:text-xl">{formatTime(run.time_ms)}</p>
           {gap > 0 && <p className="text-xs tabular-nums text-mh-slate-400">+{formatTime(gap)}</p>}
         </div>
-        <GradeBadge board={board} ms={run.time_ms} />
+        <ResultBadge board={board} run={run} />
         <button
           type="button"
           aria-expanded={open}

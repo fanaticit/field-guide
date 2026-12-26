@@ -1,5 +1,5 @@
 // Speed runs (/speed-runs). Read-only: uses whatever boards and runs are live.
-// Needs the migration 20261225000003_speed_runs.sql.
+// Needs the speed run migrations up to 20261226000001.
 import { test, expect } from './support/fixtures';
 
 test.describe('Speed runs', () => {
@@ -22,6 +22,24 @@ test.describe('Speed runs', () => {
     await expect(main.getByText('12:00', { exact: true })).toBeVisible();
     await main.getByRole('button', { name: 'Co-op' }).click();
     await expect(page).toHaveURL(/coop=1/);
+  });
+
+  test('Radiant Hunt shows its bonus adventurers, and Monster Challenge its tiers', async ({ page }) => {
+    await page.goto('/speed-runs');
+    const main = page.locator('#page-main');
+    await main.getByRole('button', { name: 'Radiant Hunt' }).click({ timeout: 30_000 });
+    await expect(page).toHaveURL(/board=radiant-w\d+/);
+    await expect(main.getByText('Bonus coins').first()).toBeVisible();
+
+    await main.getByRole('button', { name: 'Monster Challenge' }).click();
+    await expect(page).toHaveURL(/board=monster-c\d+-t1/);
+    const tiers = main.getByRole('group', { name: 'Master tier' }).getByRole('button');
+    await expect(tiers).toHaveCount(4);
+    // The next cycle is a spoiler, so visitors get a link to the setting instead
+    await expect(main.getByText('What’s coming next is hidden')).toBeVisible();
+    await expect(main.getByRole('link', { name: /Show Spoilers/ })).toHaveAttribute('href', '/settings');
+    await tiers.nth(3).click();
+    await expect(page).toHaveURL(/board=monster-c\d+-t4/);
   });
 
   test('Adding a run asks visitors to sign in', async ({ page }) => {

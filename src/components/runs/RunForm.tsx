@@ -1,149 +1,25 @@
 // ─────────────────────────────────────────────────────────────
 // RunForm — add or change a speed run. A video link and a time are enough for
-// Arena; Apex Challenge also needs a shared build or five armour pieces.
-// The board comes from the page, and the squad and builds come from the
-// hunter's last run on the same mode.
+// Arena; the other modes also need each adventurer the hunter played, with a
+// shared build or five armour pieces. The board comes from the page. Changing
+// the challenge changes the questions, and offers the squads from the hunter's
+// last run on that mode.
 // ─────────────────────────────────────────────────────────────
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { useBuildOptions, useRunActions, useRunAdventurers, type BuildOption, type RunAdventurer } from '../../hooks/useRuns';
-import { boardLabel, boardPeriod, CONTROLS, formatTime, gradeOf, parseTime, type Run, type RunBoard, type RunControls } from '../../lib/runs';
+import { useBuildOptions, useRunActions, useRunAdventurers, type RunInput } from '../../hooks/useRuns';
+import {
+  boardMonsters, boardOfType, compareResults, CONTROLS, formatTime, gradeOf, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
+  periodsOf, runSquads, typesOf, type Run, type RunBoard, type RunControls,
+} from '../../lib/runs';
 import { parseVideo, VIDEO_SITE_NAMES } from '../../lib/video';
 import { cn } from '../../lib/utils';
-import { decodeBuild, encodeBuild, LAB_SLOTS } from '../../features/armour-lab/logic';
-import { useArmourLabStore } from '../../features/armour-lab/store';
-import ArmourSummary from './ArmourSummary';
-import { AdventurerIcon, Choice } from './parts';
+import { AdventurerIcon, Choice, PeriodSelect, resultText } from './parts';
+import { Field, INPUT, SquadFields, squadFrom, squadIds, squadReady, squadValues, type Squad } from './SquadFields';
 
 const MIN_MS = 20_000;
 const MAX_TIPS = 600;
-const INPUT =
-  'w-full rounded-lg border border-mh-slate-600 bg-mh-slate-800 px-3 py-2.5 text-base text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none sm:text-sm';
-
-interface Slot {
-  adventurer: string;
-  build: string;
-}
-const EMPTY: Slot = { adventurer: '', build: '' };
-
-function Field({ id, label, optional, help, bad, children }: { id?: string; label: string; optional?: boolean; help?: ReactNode; bad?: boolean; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold text-mh-slate-100">
-        {label}
-        {optional && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">optional</span>}
-      </label>
-      {children}
-      {help && (
-        <p id={id && `${id}-help`} className={cn('text-xs', bad ? 'text-red-300' : 'text-mh-slate-400')}>
-          {help}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function BuildSelect({ label, slot, builds, userId, onChange }: { label: string; slot: Slot; builds: BuildOption[]; userId: string; onChange: (build: string) => void }) {
-  const fits = builds.filter((b) => b.adventurer_id === slot.adventurer);
-  const mine = fits.filter((b) => b.author_id === userId);
-  const others = fits.filter((b) => b.author_id !== userId);
-  return (
-    <select aria-label={label} value={slot.build} onChange={(e) => onChange(e.target.value)} disabled={!fits.length} className={cn(INPUT, 'disabled:opacity-60')}>
-      <option value="">{!slot.adventurer ? 'Build' : fits.length ? 'Choose a build' : 'No shared builds yet'}</option>
-      {mine.length > 0 && (
-        <optgroup label="Your builds">
-          {mine.map((b) => (
-            <option key={b.id} value={b.id}>{b.title}</option>
-          ))}
-        </optgroup>
-      )}
-      {others.length > 0 && (
-        <optgroup label="Community builds">
-          {others.map((b) => (
-            <option key={b.id} value={b.id}>{b.title}{b.author ? ` (${b.author.username})` : ''}</option>
-          ))}
-        </optgroup>
-      )}
-    </select>
-  );
-}
-
-function AdventurerSelect({ label, value, adventurers, taken, empty, onChange }: { label: string; value: string; adventurers: RunAdventurer[]; taken: string[]; empty: string; onChange: (id: string) => void }) {
-  return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={INPUT}>
-      <option value="">{empty}</option>
-      {adventurers
-        .filter((a) => a.id === value || (!a.is_spoiler && !taken.includes(a.id)))
-        .map((a) => (
-          <option key={a.id} value={a.id}>{a.name}</option>
-        ))}
-    </select>
-  );
-}
-
-/** An Armour page link (or only its query) as the text a run stores. Null unless it has all five pieces. */
-function armourFromLink(text: string): string | null {
-  const query = text.includes('?') ? text.slice(text.indexOf('?') + 1) : text;
-  const decoded = decodeBuild(new URLSearchParams(query.trim().split('#')[0]));
-  if (!decoded || !LAB_SLOTS.every((s) => decoded.build[s.id])) return null;
-  return encodeBuild(decoded.build, decoded.rarity);
-}
-
-function ArmourPicker({ value, bad, onChange }: { value: string | null; bad: boolean; onChange: (armour: string | null) => void }) {
-  const build = useArmourLabStore((s) => s.build);
-  const rarity = useArmourLabStore((s) => s.myRarity);
-  const [link, setLink] = useState('');
-  const pieces = LAB_SLOTS.filter((s) => build[s.id]).length;
-
-  // Armour chosen on the Armour page in another tab shows here on the way back
-  useEffect(() => {
-    const refresh = () => void useArmourLabStore.persist.rehydrate();
-    window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
-  }, []);
-
-  if (value) {
-    return (
-      <div className="flex flex-col gap-2">
-        <ArmourSummary armour={value} />
-        <button type="button" onClick={() => onChange(null)} className="self-start text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-          Use different armour
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      {pieces === LAB_SLOTS.length ? (
-        <button type="button" onClick={() => onChange(encodeBuild(build, rarity))} className="rounded-lg border border-[var(--theme-accent)] px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-          Use the set on my Armour page
-        </button>
-      ) : (
-        <p className="text-xs text-mh-slate-300">
-          Pick your five pieces on the{' '}
-          <Link to="/armory/armour" target="_blank" className="font-semibold text-[var(--theme-accent)] hover:underline">
-            Armour page
-          </Link>
-          , then come back here.{pieces > 0 && ` It has ${pieces} of 5 so far.`}
-        </p>
-      )}
-      <input
-        aria-label="Armour link"
-        value={link}
-        onChange={(e) => {
-          setLink(e.target.value);
-          const armour = armourFromLink(e.target.value);
-          if (armour) onChange(armour);
-        }}
-        aria-invalid={bad || link.trim().length > 12}
-        placeholder="Or paste a link from its Share link button"
-        className={INPUT}
-      />
-      {link.trim().length > 12 && <p className="text-xs text-red-300">That link doesn’t hold five armour pieces.</p>}
-    </div>
-  );
-}
+const DIFFICULTIES = Array.from({ length: MAX_DIFFICULTY }, (_, i) => MAX_DIFFICULTY - i);
 
 interface RunFormProps {
   userId: string;
@@ -166,24 +42,26 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
   const { data: builds = [] } = useBuildOptions(true);
 
   const newest = [...myRuns].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const lastApex = newest.find((r) => r.board_id.startsWith('apex'));
-  const from = run ?? lastApex;
-  const slotOf = (id?: string | null, build?: { id: string } | null): Slot => ({ adventurer: id ?? '', build: build?.id ?? '' });
-
   const [boardId, setBoardId] = useState(run?.board_id ?? startBoard);
+  const board = boards.find((b) => b.id === boardId) ?? boards[0];
+  const mode = MODES[board.mode];
+  const types = typesOf(boards, board);
+
+  // Offer the squads from the last run on this mode, or else the last run that had one
+  const modeOf = (r: Run) => boards.find((b) => b.id === r.board_id)?.mode;
+  const last = newest.find((r) => modeOf(r) === board.mode) ?? newest.find((r) => modeOf(r) !== 'arena' && r.adventurer_id);
+  const lastRadiant = newest.find((r) => r.difficulty > 0);
+  const [edited, setSquads] = useState<[Squad, Squad] | null>(null);
+  const from = run ?? last;
+  const [first, second] = from ? runSquads(from) : [];
+  const squads: [Squad, Squad] = edited ?? [squadFrom(first), squadFrom(second)];
+
   const [coOp, setCoOp] = useState(run?.co_op ?? startCoOp);
   const [video, setVideo] = useState(run?.video_url ?? '');
   const [time, setTime] = useState(run ? formatTime(run.time_ms) : '');
   const [arenaPick, setArenaPick] = useState(run?.adventurer_id ?? '');
-  const [main, setMain] = useState<Slot>(slotOf(from?.adventurer_id, from?.build));
-  // Apex Challenge runs show their gear: a shared build, or at least the armour
-  const [gear, setGear] = useState<'build' | 'armour'>(from?.armour && !from.build ? 'armour' : 'build');
-  const [armour, setArmour] = useState<string | null>(from?.armour ?? null);
-  const [supports, setSupports] = useState<Slot[]>([
-    slotOf(from?.support_1_id, from?.support_1_build),
-    slotOf(from?.support_2_id, from?.support_2_build),
-    slotOf(from?.support_3_id, from?.support_3_build),
-  ]);
+  const [difficulty, setDifficulty] = useState((run ?? lastRadiant)?.difficulty || MAX_DIFFICULTY);
+  const [modifiers, setModifiers] = useState((run ?? lastRadiant)?.modifiers ?? 0);
   const [power, setPower] = useState(run ? String(run.hunting_power ?? '') : '');
   const [controls, setControls] = useState<RunControls | null>((run ?? newest[0])?.controls ?? null);
   const [tips, setTips] = useState(run?.tips ?? '');
@@ -195,58 +73,64 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const board = boards.find((b) => b.id === boardId) ?? boards[0];
-  const isApex = board.mode === 'apex';
+  const isRadiant = board.mode === 'radiant';
+  const isCoOp = board.mode === 'apex' && coOp;
   const isSoloArena = board.mode === 'arena' && board.variant === 'solo';
   const adventurers = [...adventurerMap.values()];
-  const adventurerId = isApex ? main.adventurer : isSoloArena && board.adventurer_ids.includes(arenaPick) ? arenaPick : '';
+  const adventurerId = mode.squads ? squads[0].main.adventurer : isSoloArena && board.adventurer_ids.includes(arenaPick) ? arenaPick : '';
+  const twice = mode.squads === 2 ? squadIds(squads[0]).filter((id) => squadIds(squads[1]).includes(id)) : [];
 
   const parsedVideo = parseVideo(video);
   const videoBad = !parsedVideo && (tried || video.trim().length > 12);
   const ms = parseTime(time);
   const timeOk = ms !== null && ms >= MIN_MS && ms <= board.limit_ms;
   const timeBad = !timeOk && (tried || time.trim().length > 4);
-  const needsAdventurer = isApex || isSoloArena;
-  const hasGear = !isApex || Boolean(gear === 'build' ? main.build : armour);
-  const gearBad = tried && !hasGear;
+  const squadsOk = squads.slice(0, mode.squads).every(squadReady) && !twice.length && (!isSoloArena || Boolean(adventurerId));
 
-  // One run per hunter, board and adventurer: a new time goes over the old one
+  const result = { time_ms: ms ?? 0, difficulty: isRadiant ? difficulty : 0, modifiers: isRadiant && difficulty === MAX_DIFFICULTY ? modifiers : 0 };
+  // One run per hunter, board and adventurer: a new result goes over the old one
   const current = myRuns.find(
-    (r) => r.board_id === board.id && r.co_op === (isApex && coOp) && (r.adventurer_id ?? '') === adventurerId && r.id !== run?.id
+    (r) => r.board_id === board.id && r.co_op === isCoOp && (r.adventurer_id ?? '') === adventurerId && r.id !== run?.id
   );
   const replaces = !run && current ? current : null;
+  const isWorse = Boolean(replaces && timeOk && compareResults(result, replaces) > 0);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!parsedVideo || ms === null || !timeOk || (needsAdventurer && !adventurerId) || !hasGear) return;
-    const squad = isApex && !coOp ? supports : [EMPTY, EMPTY, EMPTY];
-    const [s1, s2, s3] = squad.map((s) => ({ id: s.adventurer || null, build: (s.adventurer && s.build) || null }));
-    const input = {
+    if (!parsedVideo || ms === null || !timeOk || !squadsOk) return;
+    const one = squadValues(mode.squads ? squads[0] : null, !isCoOp);
+    const two = squadValues(mode.squads === 2 ? squads[1] : null, true);
+    const input: RunInput = {
       board_id: board.id,
-      time_ms: ms,
+      ...result,
       video_url: parsedVideo.url,
       adventurer_id: adventurerId || null,
-      build_id: (isApex && gear === 'build' && main.build) || null,
-      armour: isApex && gear === 'armour' ? armour : null,
-      support_1_id: s1.id,
-      support_1_build_id: s1.build,
-      support_2_id: s2.id,
-      support_2_build_id: s2.build,
-      support_3_id: s3.id,
-      support_3_build_id: s3.build,
-      co_op: isApex && coOp,
+      build_id: one.build,
+      armour: one.armour,
+      support_1_id: one.supports[0].id,
+      support_1_build_id: one.supports[0].build,
+      support_2_id: one.supports[1].id,
+      support_2_build_id: one.supports[1].build,
+      support_3_id: one.supports[2].id,
+      support_3_build_id: one.supports[2].build,
+      s2_adventurer_id: two.adventurer,
+      s2_build_id: two.build,
+      s2_armour: two.armour,
+      s2_support_1_id: two.supports[0].id,
+      s2_support_1_build_id: two.supports[0].build,
+      s2_support_2_id: two.supports[1].id,
+      s2_support_2_build_id: two.supports[1].build,
+      s2_support_3_id: two.supports[2].id,
+      s2_support_3_build_id: two.supports[2].build,
+      co_op: isCoOp,
       controls,
-      hunting_power: (isApex && Number(power)) || null,
-      // A quicker time without new tips keeps the ones already there
+      hunting_power: (mode.squads > 0 && Number(power)) || null,
+      // A better result without new tips keeps the ones already there
       tips: tips.trim() || replaces?.tips || null,
     };
     save.mutate({ id: run?.id ?? replaces?.id, input }, { onSuccess: (id) => onSaved(board.id, id, input.co_op) });
   };
-
-  const boardGroups = [...new Set(boards.map((b) => (b.mode === 'arena' ? 'Arena' : `Apex Challenge, Season ${b.season}`)))];
-  const groupOf = (b: RunBoard) => (b.mode === 'arena' ? 'Arena' : `Apex Challenge, Season ${b.season}`);
-  const party = [main.adventurer, ...supports.map((s) => s.adventurer)].filter(Boolean);
 
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4">
@@ -268,6 +152,31 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
         </div>
 
         <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5">
+          <div className="flex flex-col gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id={`${uid}-mode`} label="Challenge">
+                <select id={`${uid}-mode`} value={board.mode} onChange={(e) => setBoardId(boards.find((b) => b.mode === e.target.value)?.id ?? board.id)} className={INPUT}>
+                  {MODE_IDS.filter((m) => boards.some((b) => b.mode === m)).map((m) => (
+                    <option key={m} value={m}>{MODES[m].label}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field id={`${uid}-period`} label={PERIOD_LABEL[mode.period]}>
+                <PeriodSelect id={`${uid}-period`} periods={periodsOf(boards, board.mode)} board={board} onChange={(to) => setBoardId(boardOfType(boards, to, board.variant).id)} className={INPUT} />
+              </Field>
+            </div>
+            {types.length > 1 && (
+              <Field label={mode.typeLabel}>
+                <div>
+                  <Choice label={mode.typeLabel} options={types} value={board.variant} onChange={(v) => setBoardId(boardOfType(boards, board, v).id)} />
+                </div>
+              </Field>
+            )}
+            <p aria-live="polite" className="text-sm text-mh-slate-300">
+              <span className="font-semibold text-white">{boardMonsters(board)}</span>. {!isRadiant && `S rank ${formatTime(board.s_ms)}, `}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
+            </p>
+          </div>
+
           <Field
             id={`${uid}-video`}
             label="Video link"
@@ -283,27 +192,13 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
             bad={timeBad}
             help={
               timeOk
-                ? `${formatTime(ms)}, ${gradeOf(board, ms)} rank.`
+                ? isRadiant ? `${formatTime(ms)}.` : `${formatTime(ms)}, ${gradeOf(board, ms)} rank.`
                 : timeBad
                   ? `Enter a time between 0:20 and ${formatTime(board.limit_ms)}, such as 3:21.45.`
-                  : 'Such as 3:21.45. Numbers alone work too: 32145.'
+                  : `${mode.squads === 2 ? 'Both fights together, such' : 'Such'} as 3:21.45. Numbers alone work too: 32145.`
             }
           >
             <input id={`${uid}-time`} value={time} onChange={(e) => setTime(e.target.value)} inputMode="decimal" autoComplete="off" aria-invalid={timeBad} aria-describedby={`${uid}-time-help`} placeholder="3:21.45" className={cn(INPUT, 'tabular-nums')} />
-          </Field>
-
-          <Field id={`${uid}-board`} label="Challenge">
-            <select id={`${uid}-board`} value={board.id} onChange={(e) => setBoardId(e.target.value)} className={INPUT}>
-              {boardGroups.map((g) => (
-                <optgroup key={g} label={g}>
-                  {boards.filter((b) => groupOf(b) === g).map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {boardLabel(b)}, {b.monster?.name ?? 'Unknown monster'}, {boardPeriod(b)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
           </Field>
 
           {isSoloArena && (
@@ -328,54 +223,58 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
             </Field>
           )}
 
-          {isApex && (
-            <>
-              <Field label="Hunters">
-                <div>
-                  <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
-                </div>
+          {isRadiant && (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <Field id={`${uid}-difficulty`} label="Difficulty" help="Higher difficulties rank above lower ones.">
+                <select id={`${uid}-difficulty`} aria-describedby={`${uid}-difficulty-help`} value={difficulty} onChange={(e) => setDifficulty(Number(e.target.value))} className={INPUT}>
+                  {DIFFICULTIES.map((d) => (
+                    <option key={d} value={d}>Difficulty {d}</option>
+                  ))}
+                </select>
               </Field>
-              <Field label="Adventurer you played" bad={tried && !adventurerId} help={tried && !adventurerId ? 'Pick who you played.' : undefined}>
-                <AdventurerSelect label="Adventurer you played" empty="Choose" value={main.adventurer} adventurers={adventurers} taken={coOp ? [] : party} onChange={(adventurer) => setMain({ adventurer, build: '' })} />
-              </Field>
-              <Field label="Your gear" bad={gearBad} help={gearBad ? (gear === 'build' ? 'Pick a shared build, or switch to armour only.' : 'Add your five armour pieces, or switch to a shared build.') : undefined}>
-                <div>
-                  <Choice label="Your gear" options={[{ id: 'build', label: 'Shared build' }, { id: 'armour', label: 'Armour only' }]} value={gear} onChange={setGear} />
-                </div>
-                {gear === 'build' ? (
-                  <>
-                    <BuildSelect label="Your build" slot={main} builds={builds} userId={userId} onChange={(build) => setMain({ ...main, build })} />
-                    <p className="text-xs text-mh-slate-400">
-                      Not here?{' '}
-                      <Link to="/armory/planner" target="_blank" className="font-semibold text-[var(--theme-accent)] hover:underline">
-                        Share it from the Build Planner
-                      </Link>{' '}
-                      or use armour only.
-                    </p>
-                  </>
-                ) : (
-                  <ArmourPicker value={armour} bad={gearBad} onChange={setArmour} />
-                )}
-              </Field>
-              {!coOp && (
-                <Field label="Support adventurers" optional>
-                  <div className="flex flex-col gap-2">
-                    {supports.map((s, i) => {
-                      const set = (next: Slot) => setSupports(supports.map((x, j) => (j === i ? next : x)));
-                      return (
-                        <div key={i} className="grid grid-cols-2 gap-2">
-                          <AdventurerSelect label={`Support ${i + 1}`} empty={`Support ${i + 1}`} value={s.adventurer} adventurers={adventurers} taken={party} onChange={(adventurer) => set({ adventurer, build: '' })} />
-                          <BuildSelect label={`Build for support ${i + 1}`} slot={s} builds={builds} userId={userId} onChange={(build) => set({ ...s, build })} />
-                        </div>
-                      );
-                    })}
+              {difficulty === MAX_DIFFICULTY && (
+                <Field label="Advanced Challenges">
+                  <div>
+                    <Choice label="Advanced Challenges" options={['0', '1', '2', '3'].map((n) => ({ id: n, label: n }))} value={String(modifiers)} onChange={(n) => setModifiers(Number(n))} />
                   </div>
                 </Field>
               )}
-              <Field id={`${uid}-power`} label="Hunting Power" optional>
-                <input id={`${uid}-power`} value={power} onChange={(e) => setPower(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="11200" className={cn(INPUT, 'max-w-40 tabular-nums')} />
-              </Field>
-            </>
+            </div>
+          )}
+
+          {board.mode === 'apex' && (
+            <Field label="Hunters">
+              <div>
+                <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
+              </div>
+            </Field>
+          )}
+
+          {mode.squads > 0 &&
+            squads.slice(0, mode.squads).map((squad, i) => (
+              <SquadFields
+                key={i}
+                title={mode.squads === 2 ? `${i ? 'Second' : 'First'} fight: ${(i ? board.monster_2 : board.monster)?.name ?? ''}` : undefined}
+                squad={squad}
+                onChange={(next) => setSquads(i ? [squads[0], next] : [next, squads[1]])}
+                usedElsewhere={mode.squads === 2 ? squadIds(squads[1 - i]) : []}
+                withSupports={!isCoOp}
+                tried={tried}
+                adventurers={adventurers}
+                builds={builds}
+                userId={userId}
+              />
+            ))}
+          {twice.length > 0 && (
+            <p role="alert" className="text-sm text-red-300">
+              {twice.map((id) => adventurerMap.get(id)?.name).join(' and ')} can’t be in both squads.
+            </p>
+          )}
+
+          {mode.squads > 0 && (
+            <Field id={`${uid}-power`} label="Hunting Power" optional>
+              <input id={`${uid}-power`} value={power} onChange={(e) => setPower(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="11200" className={cn(INPUT, 'max-w-40 tabular-nums')} />
+            </Field>
           )}
 
           <Field label="Controls" optional>
@@ -394,10 +293,8 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
             {save.isError ? (
               <span className="text-red-300">{save.error.message}</span>
             ) : replaces ? (
-              <span className={ms !== null && ms > replaces.time_ms ? 'text-amber-300' : 'text-mh-slate-300'}>
-                {ms !== null && ms > replaces.time_ms
-                  ? `This is slower than your ${formatTime(replaces.time_ms)}, and will replace it.`
-                  : `This will replace your ${formatTime(replaces.time_ms)}.`}
+              <span className={isWorse ? 'text-amber-300' : 'text-mh-slate-300'}>
+                {isWorse ? `Your ${resultText(replaces)} ranks higher, and this will replace it.` : `This will replace your ${resultText(replaces)}.`}
               </span>
             ) : null}
           </div>
