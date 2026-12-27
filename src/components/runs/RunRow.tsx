@@ -4,16 +4,16 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronDown, ExternalLink, EyeOff, Flag, Link2, Pencil, Play, Sword, Trash2 } from 'lucide-react';
+import { ChevronDown, ExternalLink, EyeOff, Flag, Link2, Pencil, Play, Trash2 } from 'lucide-react';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { submitFeedback } from '../../hooks/useAdminFeedback';
 import { useRunActions, type RunAdventurer } from '../../hooks/useRuns';
-import { boardLabel, CONTROLS, formatTime, MODES, runPath, runSquads, type Run, type RunBoard } from '../../lib/runs';
+import { boardLabel, CONTROLS, formatTime, linkedGear, MODES, runPath, runSquads, type Run, type RunBoard } from '../../lib/runs';
 import { parseVideo } from '../../lib/video';
 import { cn } from '../../lib/utils';
 import AuthorLink from '../profile/AuthorLink';
 import ArmourSummary from './ArmourSummary';
-import { AdventurerIcon, HunterIcon, Place, ResultBadge, resultText } from './parts';
+import { AdventurerIcon, GearIcon, GearLinks, HunterIcon, Place, ResultBadge, resultText } from './parts';
 
 const ACTION =
   'inline-flex items-center gap-1.5 rounded-lg border border-mh-slate-600 px-3 py-2 text-xs font-semibold text-mh-slate-200 transition-colors hover:border-mh-slate-400 hover:text-white disabled:opacity-60';
@@ -61,6 +61,8 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
   const [copied, setCopied] = useState(false);
   const video = parseVideo(run.video_url);
   const squads = runSquads(run);
+  // Gear is optional, so a hunter who left it out is asked again on their own run
+  const gearMissing = isMine && !run.hidden && MODES[board.mode].squads > linkedGear(run).length;
   const facts = [
     run.difficulty ? `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}` : null,
     run.hunting_power ? `Hunting Power ${run.hunting_power.toLocaleString('en-GB')}` : null,
@@ -93,6 +95,18 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
             </a>
           )}
           {run.tips && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-mh-slate-100">{run.tips}</p>}
+          {gearMissing && (
+            <button type="button" onClick={onEdit} className="flex items-center gap-3 rounded-lg border border-[var(--theme-accent)] bg-white/5 p-3 text-left hover:bg-white/10">
+              <span className="flex shrink-0 gap-1">
+                <GearIcon kind="build" className="h-7 w-7" />
+                <GearIcon kind="armour" className="h-7 w-7" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-white">Link your build or armour</span>
+                <span className="block text-xs text-mh-slate-300">Other hunters can then open it from your run.</span>
+              </span>
+            </button>
+          )}
           {MODES[board.mode].squads > 0 &&
             squads.map((squad, n) => (
               <section key={n} className="flex flex-col gap-1.5">
@@ -112,7 +126,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
                         </span>
                         {m.build && (
                           <Link to={`/armory/planner/${m.build.id}`} className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-                            <Sword size={11} className="shrink-0" /> <span className="truncate">{m.build.title}</span>
+                            <GearIcon kind="build" className="h-4 w-4 shrink-0" /> <span className="truncate">{m.build.title}</span>
                           </Link>
                         )}
                       </span>
@@ -203,6 +217,9 @@ export default function RunRow({ run, board, place, best, adventurers, open, arr
             {(shown.length === 1 || squads.length > 1) && (
               <span className="truncate pl-0.5 text-xs text-mh-slate-400">{shown.map((m) => adventurers.get(m.adventurerId)?.name).join(', ')}</span>
             )}
+            <span className="flex shrink-0 gap-1 pl-1">
+              <GearLinks run={run} name={name} />
+            </span>
           </div>
         </div>
         <div className="flex flex-col items-end">

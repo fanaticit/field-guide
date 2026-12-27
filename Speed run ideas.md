@@ -13,7 +13,7 @@ So the first job is to fill the boards. A visitor who finds them empty has littl
 
 **Built:** when somebody overtakes a hunter, the game's orange dot appears on their Speed Runs icon and on the challenge it happened in. Opening that challenge clears it and says who beat them.
 
-**Built, 27 December:** Extreme Free Hunts, level 15 and above, Solo and Co-op. They don't change every week, so runs stay useful. The page opens on them and shows which hunts nobody has a time for.
+**Built, 27 December:** Extreme Free Hunts, level 15 and above, Solo and Co-op. They don't change every week, so runs stay useful. Their page shows which hunts nobody has a time for.
 
 **Next, by hand:** Brian adds a run of every type to start the boards off.
 

@@ -87,6 +87,8 @@ interface ModeInfo {
   period: 'week' | 'cycle' | 'season' | 'hunt';
   /** Solo and co-op runs are ranked apart */
   coOp?: boolean;
+  /** The type a visitor sees first, when it isn't the first one below */
+  startOn?: string;
   /** What the types below are called */
   typeLabel: string;
   /** Types in one period; a mode with one type shows no choice */
@@ -128,6 +130,7 @@ export const MODES: Record<RunMode, ModeInfo> = {
     squads: 1,
     period: 'season',
     coOp: true,
+    startOn: 'apex',
     typeLabel: 'Difficulty',
     variants: [
       { id: 'normal', label: 'Normal' },
@@ -226,6 +229,12 @@ export const boardOfType = (boards: RunBoard[], period: RunBoard, variant: strin
 export const boardMonsters = (b: RunBoard) =>
   [b.monster?.name ?? 'Unknown monster', b.monster_2?.name].filter(Boolean).join(', then ');
 
+/** Where a mode opens: its newest week, cycle or season, on the type it starts on */
+export function firstBoard(boards: RunBoard[], mode: RunMode): RunBoard | undefined {
+  const newest = boards.find((b) => b.mode === mode); // newest first, then in order of type
+  return newest && boardOfType(boards, newest, MODES[mode].startOn ?? newest.variant);
+}
+
 /** Names one board in a sentence: "Arena Solo, 21 Dec – 28 Dec" · "Extreme Free Hunt: Zinogre, co-op" */
 export const boardName = (b: RunBoard, coOp: boolean) =>
   [isHunt(b.mode) ? `${boardLabel(b)}: ${boardMonsters(b)}` : boardLabel(b), coOp && 'co-op', !isHunt(b.mode) && boardPeriod(b)].filter(Boolean).join(', ');
@@ -254,6 +263,18 @@ export const ordinal = (n: number) => {
   const teen = n % 100 >= 11 && n % 100 <= 13;
   return `${n}${teen ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 };
+
+export interface LinkedGear {
+  kind: 'build' | 'armour';
+  path: string;
+}
+/** What each adventurer the hunter played is linked to: a shared build, or armour */
+export const linkedGear = (r: Run): LinkedGear[] =>
+  runSquads(r).flatMap(({ members, armour }): LinkedGear[] => {
+    const build = members.find((m) => m.played)?.build;
+    if (build) return [{ kind: 'build', path: `/armory/planner/${build.id}` }];
+    return armour ? [{ kind: 'armour', path: armourPath(armour) }] : [];
+  });
 
 /** Opens a run's armour on the Armour page */
 export const armourPath = (armour: string) => `/armory/armour?${armour}`;

@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // RunForm — add or change a speed run. A video link and a time are enough for
-// Arena; the other modes also need each adventurer the hunter played, with a
-// shared build or five armour pieces. The board comes from the page. Changing
+// Arena; the other modes also need each adventurer the hunter played, and ask for
+// a shared build or five armour pieces without requiring them. The board comes from the page. Changing
 // the challenge changes the questions, and offers the squads from the hunter's
 // last run on that mode. Free Hunts have many boards, so their monster has to be
 // picked unless its board was on screen.
@@ -10,13 +10,13 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { useBuildOptions, useRunActions, useRunAdventurers, type RunInput } from '../../hooks/useRuns';
 import {
-  boardMonsters, boardOfType, compareResults, CONTROLS, formatTime, gradeOf, isHunt, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
+  boardMonsters, boardOfType, compareResults, CONTROLS, firstBoard, formatTime, gradeOf, isHunt, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
   periodsOf, runSquads, typesOf, type Run, type RunBoard, type RunControls, type RunMode,
 } from '../../lib/runs';
 import { parseVideo, VIDEO_SITE_NAMES } from '../../lib/video';
 import { cn } from '../../lib/utils';
 import { AdventurerIcon, Choice, PeriodSelect, resultText } from './parts';
-import { Field, INPUT, SquadFields, squadFrom, squadIds, squadReady, squadValues, type Squad } from './SquadFields';
+import { Field, INPUT, SquadFields, squadFrom, squadIds, squadValues, type Squad } from './SquadFields';
 
 const MIN_MS = 20_000;
 const MAX_TIPS = 600;
@@ -51,7 +51,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
   const board = picked ?? boards.find((b) => b.mode === emptyMode) ?? boards[0];
   const changeMode = (to: RunMode) => {
     setEmptyMode(to);
-    setBoardId(isHunt(to) ? undefined : boards.find((b) => b.mode === to)?.id);
+    setBoardId(isHunt(to) ? undefined : firstBoard(boards, to)?.id);
   };
   const mode = MODES[board.mode];
   const types = typesOf(boards, board);
@@ -94,7 +94,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
   const ms = parseTime(time);
   const timeOk = ms !== null && ms >= MIN_MS && ms <= board.limit_ms;
   const timeBad = !timeOk && (tried || time.trim().length > 4);
-  const squadsOk = squads.slice(0, mode.squads).every(squadReady) && !twice.length && (!isSoloArena || Boolean(adventurerId));
+  const squadsOk = squads.slice(0, mode.squads).every((s) => s.main.adventurer) && !twice.length && (!isSoloArena || Boolean(adventurerId));
 
   const result = { time_ms: ms ?? 0, difficulty: isRadiant ? difficulty : 0, modifiers: isRadiant && difficulty === MAX_DIFFICULTY ? modifiers : 0 };
   // One run per hunter, board and adventurer: a new result goes over the old one

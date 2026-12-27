@@ -1,16 +1,18 @@
 // ─────────────────────────────────────────────────────────────
-// SquadFields — one squad in the speed run form: who the hunter played with
-// their gear (a shared build, or five armour pieces), and up to three supports.
+// SquadFields — one squad in the speed run form: who the hunter played, a prompt
+// to link their gear (a shared build, or five armour pieces), and up to three
+// supports. Only the adventurer is required.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Check } from 'lucide-react';
 import type { BuildOption, RunAdventurer } from '../../hooks/useRuns';
 import { cn } from '../../lib/utils';
 import { decodeBuild, encodeBuild, LAB_SLOTS } from '../../features/armour-lab/logic';
 import { useArmourLabStore } from '../../features/armour-lab/store';
 import type { RunSquad } from '../../lib/runs';
 import ArmourSummary from './ArmourSummary';
-import { Choice } from './parts';
+import { Choice, GearIcon } from './parts';
 
 export const INPUT =
   'w-full rounded-lg border border-mh-slate-600 bg-mh-slate-800 px-3 py-2.5 text-base text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none sm:text-sm';
@@ -84,7 +86,7 @@ function armourFromLink(text: string): string | null {
   return encodeBuild(decoded.build, decoded.rarity);
 }
 
-function ArmourPicker({ value, bad, onChange }: { value: string | null; bad: boolean; onChange: (armour: string | null) => void }) {
+function ArmourPicker({ value, onChange }: { value: string | null; onChange: (armour: string | null) => void }) {
   const build = useArmourLabStore((s) => s.build);
   const rarity = useArmourLabStore((s) => s.myRarity);
   const [link, setLink] = useState('');
@@ -130,7 +132,7 @@ function ArmourPicker({ value, bad, onChange }: { value: string | null; bad: boo
           const armour = armourFromLink(e.target.value);
           if (armour) onChange(armour);
         }}
-        aria-invalid={bad || link.trim().length > 12}
+        aria-invalid={link.trim().length > 12}
         placeholder="Or paste a link from its Share link button"
         className={INPUT}
       />
@@ -157,7 +159,6 @@ export function squadFrom(squad: RunSquad | undefined): Squad {
 }
 
 export const squadIds = (s: Squad) => [s.main, ...s.supports].map((x) => x.adventurer).filter(Boolean);
-export const squadReady = (s: Squad) => Boolean(s.main.adventurer && (s.gear === 'build' ? s.main.build : s.armour));
 
 /** A squad as the values the runs table holds, in the order main, support 1-3 */
 export function squadValues(s: Squad | null, withSupports: boolean) {
@@ -190,7 +191,7 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
   const set = (next: Partial<Squad>) => onChange({ ...squad, ...next });
   const taken = [...usedElsewhere, ...(withSupports ? squadIds(squad) : [])];
   const adventurerBad = tried && !main.adventurer;
-  const gearBad = tried && !(gear === 'build' ? main.build : armour);
+  const linked = Boolean(gear === 'build' ? main.build : armour);
 
   return (
     <fieldset className={cn('flex min-w-0 flex-col gap-5', title && 'rounded-xl border border-mh-slate-700 p-3 sm:p-4')}>
@@ -198,7 +199,25 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
       <Field label="Adventurer you played" bad={adventurerBad} help={adventurerBad ? 'Pick who you played.' : undefined}>
         <AdventurerSelect label="Adventurer you played" empty="Choose" value={main.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => set({ main: { adventurer, build: '' } })} />
       </Field>
-      <Field label="Your gear" bad={gearBad} help={gearBad ? (gear === 'build' ? 'Pick a shared build, or switch to armour only.' : 'Add your five armour pieces, or switch to a shared build.') : undefined}>
+      <div data-gear-linked={linked} className={cn('flex flex-col gap-3 rounded-xl border p-3 sm:p-4', linked ? 'border-mh-slate-700' : 'border-[var(--theme-accent)] bg-white/5')}>
+        <div className="flex items-center gap-3">
+          <span className="flex shrink-0 gap-1">
+            <GearIcon kind="build" className="h-8 w-8" />
+            <GearIcon kind="armour" className="h-8 w-8" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-white">
+              Link your build or armour<span className="ml-1.5 text-xs font-normal text-mh-slate-400">optional</span>
+            </p>
+            <p className="text-xs text-mh-slate-300">
+              {linked ? (
+                <span className="inline-flex items-center gap-1 text-[var(--theme-accent)]"><Check size={13} /> Linked. Your run will show its icon.</span>
+              ) : (
+                'Your run gets an icon that lets other hunters see what you used.'
+              )}
+            </p>
+          </div>
+        </div>
         <div>
           <Choice label="Your gear" options={[{ id: 'build', label: 'Shared build' }, { id: 'armour', label: 'Armour only' }]} value={gear} onChange={(g) => set({ gear: g })} />
         </div>
@@ -214,9 +233,9 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
             </p>
           </>
         ) : (
-          <ArmourPicker value={armour} bad={gearBad} onChange={(a) => set({ armour: a })} />
+          <ArmourPicker value={armour} onChange={(a) => set({ armour: a })} />
         )}
-      </Field>
+      </div>
       {withSupports && (
         <Field label="Support adventurers" optional>
           <div className="flex flex-col gap-2">

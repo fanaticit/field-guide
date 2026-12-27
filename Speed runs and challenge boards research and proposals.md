@@ -47,12 +47,12 @@ The in-game boards show a name and a time, then vanish: Arena titles last one we
 
 Most of the parts exist already:
 
-* **Armory builds** (`mho\_builds`) already carry a `youtube\_url`, votes and a "Has video guide" badge. A run can point at one build per adventurer.
-* **The adventurer collection** (`user\_adventurer\_collection`) plus the new community stats RPC means the site knows who owns which adventurers, so it can filter runs to ones a visitor can copy.
+* **Armory builds** (`mho\\\_builds`) already carry a `youtube\\\_url`, votes and a "Has video guide" badge. A run can point at one build per adventurer.
+* **The adventurer collection** (`user\\\_adventurer\\\_collection`) plus the new community stats RPC means the site knows who owns which adventurers, so it can filter runs to ones a visitor can copy.
 * **`src/lib/youtube.ts`** already parses links, shorts and timestamps and builds privacy-friendly embeds.
 * **The Challenges area** (personal challenge tracker, challenge projects, Monster Study) is where "S rank every Master tier this cycle" goals naturally sit.
 * **Profiles are publicly readable**, so a public hunter page needs no RLS change, only new columns.
-* **The legacy `community\_challenges` table** (MHN era) already models fan-made challenges with votes and adoptions; it could be revived for Outlanders rather than rebuilt.
+* **The legacy `community\\\_challenges` table** (MHN era) already models fan-made challenges with votes and adoptions; it could be revived for Outlanders rather than rebuilt.
 
 ## Feature proposals
 
@@ -65,7 +65,7 @@ Ten ideas, from the core board outwards. The first five make a complete launch; 
 5. **This week's Arena page.** A page per Arena week with the monster, the designated adventurers, the S/A/B/C times, the best videos and short tips. It changes every Monday, gives people a reason to return weekly, and is the page that ranks in search for "MHO arena this week".
 6. **Clear reports for walls.** A lighter, no-video form: "I cleared Trial Expedition stage 22 / Apex Veteran with this power, these adventurers, Apex weapon rarity X." Aggregated like the adventurer community stats (withheld under a minimum count), it answers "how strong do I need to be?" with real numbers.
 7. **Share cards.** An image of a run (time, rank, team portraits, site URL), reusing the build image export. Creators drop it into TikTok and X posts or use it as a video end card.
-8. **Community challenges and monthly cups.** Fan rule sets such as "Fated Adventurer only", "SR adventurers only Apex clear" or "no Ultimates", voted up by the community. Once a month, pick one as the Cup with its own board. The old `community\_challenges` table already has votes and adoptions.
+8. **Community challenges and monthly cups.** Fan rule sets such as "Fated Adventurer only", "SR adventurers only Apex clear" or "no Ultimates", voted up by the community. Once a month, pick one as the Cup with its own board. The old `community\\\_challenges` table already has votes and adoptions.
 9. **Season Hall of Fame.** When a season closes, freeze each board's top runs into an archive page. In-game titles expire; the Hall of Fame does not.
 10. **Squad finder (later).** A post-a-squad board for co-op events like Nergigante Approaches and Apex parties. Useful, but it needs moderation and in-game IDs, so it belongs after the rest is stable.
 
@@ -106,66 +106,66 @@ Four new tables and a few profile columns cover the first five ideas, following 
 
 ```sql
 -- One board: mode + cycle + monster + difficulty (+ designated adventurer for Solo Arena)
-create table public.run\_categories (
-  id              uuid primary key default gen\_random\_uuid(),
+create table public.run\\\_categories (
+  id              uuid primary key default gen\\\_random\\\_uuid(),
   slug            text unique not null,          -- e.g. 'arena-solo-2026-12-15-rathian-pepper'
-  mode            text not null check (mode in ('arena\_solo','arena\_squad','monster\_challenge\_master',
-                    'monster\_challenge\_normal','apex','radiant\_hunt','event','trial\_expedition','community')),
+  mode            text not null check (mode in ('arena\\\_solo','arena\\\_squad','monster\\\_challenge\\\_master',
+                    'monster\\\_challenge\\\_normal','apex','radiant\\\_hunt','event','trial\\\_expedition','community')),
   season          text not null,                 -- 'S0', 'S1'
-  starts\_at       timestamptz, ends\_at timestamptz,
-  monster\_id      text references public.monsters(id),
+  starts\\\_at       timestamptz, ends\\\_at timestamptz,
+  monster\\\_id      text references public.monsters(id),
   difficulty      text,                          -- 'Normal' | 'Veteran' | 'Apex' | 'Master'
   tier            int, stage int,
-  designated\_adventurer\_id text references public.adventurers(id),
-  scoring         text not null check (scoring in ('time','tier\_then\_time','points')),
-  rank\_thresholds jsonb,                         -- {"S":210000,"A":240000,...} in ms
-  floor\_ms        int,                           -- faster than this = auto-held
+  designated\\\_adventurer\\\_id text references public.adventurers(id),
+  scoring         text not null check (scoring in ('time','tier\\\_then\\\_time','points')),
+  rank\\\_thresholds jsonb,                         -- {"S":210000,"A":240000,...} in ms
+  floor\\\_ms        int,                           -- faster than this = auto-held
   rules           text,
-  is\_active       boolean not null default true
+  is\\\_active       boolean not null default true
 );
 
 create table public.runs (
-  id            uuid primary key default gen\_random\_uuid(),
-  category\_id   uuid not null references public.run\_categories(id) on delete cascade,
-  author\_id     uuid not null references public.profiles(id) on delete cascade,
-  time\_ms       int, points int, tier\_reached int,
-  hunting\_power int,
-  input\_method  text check (input\_method in ('touch','controller')),
-  control\_mode  text check (control\_mode in ('starter','adventure')),
-  video\_url     text, video\_platform text check (video\_platform in ('youtube','tiktok','twitch','other')),
-  proof\_image   text,                          -- storage path
+  id            uuid primary key default gen\\\_random\\\_uuid(),
+  category\\\_id   uuid not null references public.run\\\_categories(id) on delete cascade,
+  author\\\_id     uuid not null references public.profiles(id) on delete cascade,
+  time\\\_ms       int, points int, tier\\\_reached int,
+  hunting\\\_power int,
+  input\\\_method  text check (input\\\_method in ('touch','controller')),
+  control\\\_mode  text check (control\\\_mode in ('starter','adventure')),
+  video\\\_url     text, video\\\_platform text check (video\\\_platform in ('youtube','tiktok','twitch','other')),
+  proof\\\_image   text,                          -- storage path
   verification  text not null default 'self'
                 check (verification in ('self','screenshot','video','verified','rejected')),
-  verified\_by   uuid references public.profiles(id), verified\_at timestamptz,
+  verified\\\_by   uuid references public.profiles(id), verified\\\_at timestamptz,
   notes         text,
-  created\_at    timestamptz not null default now()
+  created\\\_at    timestamptz not null default now()
 );
 
 -- Who was in the run; squad 2 only for two-squad Monster Challenge tiers
-create table public.run\_party (
-  run\_id        uuid references public.runs(id) on delete cascade,
+create table public.run\\\_party (
+  run\\\_id        uuid references public.runs(id) on delete cascade,
   squad         smallint not null check (squad in (1,2)),
   slot          smallint not null check (slot between 1 and 4),
-  adventurer\_id text not null references public.adventurers(id),
-  build\_id      uuid references public.mho\_builds(id) on delete set null,
-  is\_controlled boolean not null default false,
-  primary key (run\_id, squad, slot)
+  adventurer\\\_id text not null references public.adventurers(id),
+  build\\\_id      uuid references public.mho\\\_builds(id) on delete set null,
+  is\\\_controlled boolean not null default false,
+  primary key (run\\\_id, squad, slot)
 );
 
-create table public.run\_reports (
-  run\_id uuid references public.runs(id) on delete cascade,
-  reporter\_id uuid references public.profiles(id) on delete cascade,
-  reason text, created\_at timestamptz default now(),
-  primary key (run\_id, reporter\_id)
+create table public.run\\\_reports (
+  run\\\_id uuid references public.runs(id) on delete cascade,
+  reporter\\\_id uuid references public.profiles(id) on delete cascade,
+  reason text, created\\\_at timestamptz default now(),
+  primary key (run\\\_id, reporter\\\_id)
 );
 
 alter table public.profiles
-  add column youtube\_url text, add column tiktok\_url text, add column twitch\_url text,
-  add column in\_game\_name text;
+  add column youtube\\\_url text, add column tiktok\\\_url text, add column twitch\\\_url text,
+  add column in\\\_game\\\_name text;
 ```
 
 * **RLS:** anyone reads runs that are not `self` or `rejected`; authors insert their own with `verification` limited to `self`, `screenshot` or `video`; only admins set `verified` or `rejected`.
-* **RPCs:** `category\_leaderboard(category\_id)` returns each author's best eligible run using the category's scoring rule; `clear\_report\_stats(category\_id)` returns median and quartile Hunting Power with the same minimum-count withholding as `adventurer\_community\_stats()`.
+* **RPCs:** `category\\\_leaderboard(category\\\_id)` returns each author's best eligible run using the category's scoring rule; `clear\\\_report\\\_stats(category\\\_id)` returns median and quartile Hunting Power with the same minimum-count withholding as `adventurer\\\_community\\\_stats()`.
 * **Routes:** `/runs` (hub), `/runs/:slug` (a board), `/runs/submit`, `/hunters/:username`, `/arena` (this week). Pre-render only the hub and the Arena page summary, as the README already does for tool pages; board data loads in the browser.
 * **Video:** extend `src/lib/youtube.ts` into a `video.ts` that also recognises TikTok and Twitch links and picks the right embed.
 
@@ -173,7 +173,7 @@ alter table public.profiles
 
 Ship a small Arena-only board before Season 1, then add the team-heavy modes once the new season starts and the boards are fresh.
 
-1. **By 24 December (Season 0 finale).** Social links on profiles and a public hunter page; `video.ts` for YouTube and TikTok; the `run\_categories`, `runs` and `run\_party` tables; an admin form to open a category; Solo and Squad Arena boards with submission and embeds. Seed it with your own runs and invite a handful of the creators already posting Outlanders Arena, Apex and Monster Challenge videos.
+1. **By 24 December (Season 0 finale).** Social links on profiles and a public hunter page; `video.ts` for YouTube and TikTok; the `run\\\_categories`, `runs` and `run\\\_party` tables; an admin form to open a category; Solo and Squad Arena boards with submission and embeds. Seed it with your own runs and invite a handful of the creators already posting Outlanders Arena, Apex and Monster Challenge videos.
 2. **25 December to mid January (Season 1 opens).** Master Monster Challenge boards with two squads, Season 1 Apex boards by difficulty, Proven builds, the "Runs I can copy" toggle, the weekly Arena page and share cards.
 3. **Mid January to late February.** Clear reports for Trial Expedition and Apex walls, event boards scored by points and Omens, community challenges and the first monthly Cup.
 4. **End of Season 1 (around late February).** Freeze the first Hall of Fame, review which boards got used, and decide on the squad finder.

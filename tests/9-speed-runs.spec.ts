@@ -1,10 +1,16 @@
 // Speed runs (/speed-runs). Read-only: uses whatever boards and runs are live.
-// Needs the speed run migrations up to 20261227000002.
+// Needs the speed run migrations up to 20261227000003.
 import { test, expect } from './support/fixtures';
 
 test.describe('Speed runs', () => {
-  test('Opens on every Extreme Free Hunt, and each one has its own board', async ({ page }) => {
+  test('Opens on a board with a run on it', async ({ page }) => {
     await page.goto('/speed-runs');
+    // The board that got a run most recently, or every hunt while there are no runs at all
+    await expect(page.locator('#page-main').locator('[data-run], [data-hunt]').first()).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('Every Extreme Free Hunt is listed, and each one has its own board', async ({ page }) => {
+    await page.goto('/speed-runs?board=extreme');
     const main = page.locator('#page-main');
     const hunts = main.locator('[data-hunt]');
     await expect(hunts.first()).toBeVisible({ timeout: 30_000 });
@@ -33,7 +39,8 @@ test.describe('Speed runs', () => {
     await expect(page).toHaveURL(/board=arena-w\d+-squad/);
 
     await main.getByRole('button', { name: 'Apex Challenge' }).click();
-    await expect(page).toHaveURL(/board=apex-s\d+-normal/);
+    // Apex Challenge opens on its hardest difficulty
+    await expect(page).toHaveURL(/board=apex-s\d+-apex/);
     await expect(main.getByText('12:00', { exact: true })).toBeVisible();
     await main.getByRole('button', { name: 'Co-op' }).click();
     await expect(page).toHaveURL(/coop=1/);

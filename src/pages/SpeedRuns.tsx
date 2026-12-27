@@ -1,10 +1,11 @@
 // ─────────────────────────────────────────────────────────────
 // SpeedRuns — leaderboards for Extreme Free Hunts, Arena, Radiant Hunt, Monster
 // Challenge and Apex Challenge (/speed-runs).
-// It opens on the Extreme Free Hunts, which don't change, with every hunt's
-// fastest time. The address holds the board (?board=arena-w9-solo), co-op
-// (&coop=1), the adventurer (&adventurer=…) and an open run (&run=…), so any view
-// can be shared.
+// It opens on the board that got a run most recently, even if its week is over, so
+// there is always a run to see. The address holds the board (?board=arena-w9-solo,
+// or only a mode such as ?board=arena), co-op (&coop=1), the adventurer
+// (&adventurer=…) and an open run (&run=…), so any view can be shared.
+// ?board=extreme shows every Extreme Free Hunt with its fastest time.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -17,11 +18,11 @@ import NextBoards from '../components/runs/NextBoards';
 import OvertakenNotice from '../components/runs/OvertakenNotice';
 import RunRow from '../components/runs/RunRow';
 import { AdventurerIcon, Choice, MonsterName, PeriodSelect } from '../components/runs/parts';
-import { useRunAdventurers, useRunBoards, useRuns } from '../hooks/useRuns';
+import { useRunAdventurers, useLatestRuns, useRunBoards, useRuns } from '../hooks/useRuns';
 import { useOvertakenModes } from '../hooks/useOvertaken';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
-import { boardOfType, boardPeriod, formatTime, isHunt, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
+import { boardOfType, boardPeriod, firstBoard, formatTime, isHunt, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
 import { cn } from '../lib/utils';
 
 const INTRO_HIDDEN_KEY = 'speed-runs-intro-hidden';
@@ -50,8 +51,8 @@ function Targets({ board }: { board: RunBoard }) {
 /** The run form: closed, adding a run, or changing one */
 type FormState = { run?: Run } | null;
 
-/** Changes the address; anything not named is dropped, except the board and co-op. A null board shows every hunt. */
-type Go = (next: { board?: string | null; coop?: boolean; adventurer?: string | null; run?: string | null }) => void;
+/** Changes the address; anything not named is dropped, except the board and co-op. */
+type Go = (next: { board?: string; coop?: boolean; adventurer?: string | null; run?: string | null }) => void;
 
 const HUNTERS = [{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }];
 const HuntersChoice = ({ coOp, go }: { coOp: boolean; go: Go }) => (
@@ -223,27 +224,27 @@ export default function SpeedRuns() {
 
   const wanted = params.get('board');
   const hunts = (boards ?? []).filter((b) => isHunt(b.mode));
-  // An old address opens the newest board of the same mode. Without a board the page shows every hunt.
-  const wantedMode = MODE_IDS.find((m) => wanted?.startsWith(`${m}-`));
+  // Without a board in the address: where the newest run is
+  const { data: latestRuns, isFetching: latestLoading } = useLatestRuns(!wanted);
+  const latest = wanted ? undefined : latestRuns?.find((r) => boards?.some((b) => b.id === r.board_id));
+  // A mode, or an old address, opens the newest board of that mode. With no runs yet the page shows every hunt.
+  const wantedMode = MODE_IDS.find((m) => wanted === m || wanted?.startsWith(`${m}-`));
   const board =
-    boards?.find((b) => b.id === wanted) ??
-    (wantedMode && !isHunt(wantedMode) ? boards?.find((b) => b.mode === wantedMode) : undefined) ??
+    boards?.find((b) => b.id === (wanted ?? latest?.board_id)) ??
+    (boards && wantedMode && !isHunt(wantedMode) ? firstBoard(boards, wantedMode) : undefined) ??
     (hunts.length ? undefined : (boards?.find((b) => b.mode === 'arena') ?? boards?.[0]));
   const mode: RunMode = board?.mode ?? 'extreme';
-  const coOp = Boolean(MODES[mode].coOp) && params.get('coop') === '1';
+  const coOp = Boolean(MODES[mode].coOp) && (latest ? latest.co_op : params.get('coop') === '1');
 
   const go: Go = (next) => {
-    const id = next.board === undefined ? board?.id : next.board;
-    const p = new URLSearchParams(id ? { board: id } : {});
+    const p = new URLSearchParams({ board: next.board ?? board?.id ?? 'extreme' });
     if (next.coop ?? coOp) p.set('coop', '1');
     if (next.adventurer) p.set('adventurer', next.adventurer);
     if (next.run) p.set('run', next.run);
     setParams(p, { replace: true, preventScrollReset: true });
   };
-  const goMode = (to: RunMode) => {
-    if (isHunt(to)) go({ board: null, coop: false });
-    else if (to !== mode) go({ board: boards?.find((b) => b.mode === to)?.id, coop: false }); // newest first, then in order of type
-  };
+  // The tab on screen goes back to the start of its mode
+  const goMode = (to: RunMode) => go({ board: isHunt(to) ? to : boards && firstBoard(boards, to)?.id, coop: false });
 
   return (
     <div data-rarity-theme={theme} className="section-theme mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-5 lg:px-6 lg:pt-7">
@@ -266,13 +267,13 @@ export default function SpeedRuns() {
       </PageTitlePanel>
       {isError ? (
         <p role="alert" className="text-sm text-mh-slate-300">The boards couldn’t be loaded. Refresh the page to try again.</p>
-      ) : isLoading ? (
+      ) : isLoading || (!wanted && latestLoading) ? (
         <p className="text-sm text-mh-slate-400">Loading boards…</p>
       ) : !data?.open.length ? (
         <p className="text-sm text-mh-slate-300">No boards are open right now.</p>
       ) : (
         <>
-          {wanted && wanted !== board?.id && (
+          {wanted && wanted !== board?.id && wanted !== wantedMode && (
             <p role="status" className="text-sm text-mh-slate-300">
               That board isn’t open. {board ? 'Boards are cleared after their season. Here’s the latest one.' : 'Pick a hunt or another challenge.'}
             </p>
@@ -293,7 +294,7 @@ export default function SpeedRuns() {
               periods={periodsOf(data.open, mode)}
               board={board ?? null}
               emptyLabel={isHunt(mode) ? 'All hunts' : undefined}
-              onChange={(to) => go({ board: to ? boardOfType(data.open, to, board?.variant ?? to.variant).id : null })}
+              onChange={(to) => go({ board: to ? boardOfType(data.open, to, board?.variant ?? to.variant).id : 'extreme' })}
               className={SELECT}
             />
           </div>

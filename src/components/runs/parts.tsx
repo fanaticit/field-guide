@@ -1,7 +1,8 @@
 // Small pieces shared by the speed run board, its form and hunter profiles.
+import { Link } from 'react-router';
 import { User } from 'lucide-react';
 import {
-  boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, MODES, PERIOD_LABEL, samePeriod,
+  boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, linkedGear, MODES, PERIOD_LABEL, samePeriod,
   type BoardMonster, type Grade, type Run, type RunBoard, type RunMode,
 } from '../../lib/runs';
 import ElementIcon from '../ElementIcon';
@@ -106,6 +107,32 @@ export function AdventurerIcon({ adventurer, size = 28 }: { adventurer: RunAdven
 /** The game's orange reminder dot */
 export function ReminderDot({ className }: { className?: string }) {
   return <img src="/img/ui/Common_Reddot.png" alt="" draggable={false} className={cn('h-4 w-4 object-contain', className)} />;
+}
+
+/** The menu's own icons for the two kinds of gear a run can link to */
+const GEAR = {
+  // This picture has more empty space around it
+  build: { icon: '/img/ui/build_planner.png', label: 'Build Planner build', zoom: 'scale-[1.35]' },
+  armour: { icon: '/img/ui/Equipment%20Icon.png', label: 'Armour', zoom: '' },
+};
+export const GearIcon = ({ kind, className }: { kind: keyof typeof GEAR; className?: string }) => (
+  <img src={GEAR[kind].icon} alt="" draggable={false} className={cn('h-5 w-5 object-contain', GEAR[kind].zoom, className)} />
+);
+
+/** Links on a run's row to the gear it was done with */
+export function GearLinks({ run, name }: { run: Run; name: string }) {
+  return linkedGear(run).map(({ kind, path }, i) => (
+    <Link
+      key={i}
+      to={path}
+      title={`See the ${kind === 'build' ? 'build' : 'armour'}`}
+      aria-label={`${name}’s ${GEAR[kind].label}`}
+      onClick={(e) => e.stopPropagation()}
+      className="shrink-0 rounded-md border border-[var(--theme-accent)] bg-black/30 p-0.5 transition-colors hover:bg-white/15"
+    >
+      <GearIcon kind={kind} />
+    </Link>
+  ));
 }
 
 /** A row of buttons where one is chosen. `news` puts a reminder dot on an option and says why to screen readers. */

@@ -95,6 +95,32 @@ export function useRuns(by: { boardId?: string; authorId?: string }) {
   });
 }
 
+/**
+ * The boards that got a run most recently, newest first. It is asked for again on
+ * each visit, but not while the page is open, so a new run can't change the board
+ * a visitor is reading.
+ */
+export function useLatestRuns(enabled: boolean) {
+  return useQuery({
+    queryKey: ['runs', 'latest'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('runs')
+        .select('board_id, co_op')
+        .eq('hidden', false)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return data as Pick<Run, 'board_id' | 'co_op'>[];
+    },
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
 export interface RunRank {
   run_id: string;
   place: number;
