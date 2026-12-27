@@ -17,6 +17,17 @@
 // Kadachi Set -> Tobi-Kadachi Set, and rarity up to R17 (was R14).
 // Checked against import/MHO_armour.json and MHO_armour_upgrades.csv.
 //
+// Updated 2026-12-27 for the Season 1 armour skills (Rarity 15-17, game data
+// 1.1.7.2): R15-17 now add season-only skills, so every "Upgrading from R…"
+// line that used to say "No more skill changes" now names the R15/R16 change,
+// and the "every rarity" tables gain those skills in their R15-17 columns.
+// Skills, defence and set bonuses at each build's own rarity are unchanged.
+// Worked out with the page's own logic.ts from the live tables.
+// At the end of Season 1 (18 Feb 2027) run
+// supabase/season-end/S1_downgrade_season_rarity.sql; these lines go back to
+// "No more skill changes" until Season 2's armour data is imported
+// (tests/10-season-end.spec.ts fails as a reminder until the script has run).
+//
 // WHEN ARMOUR OR SKILLS ARE UPDATED these numbers will change. Run the
 // tests, check in the report that every change is one you expect from
 // the update, then update the numbers here in the same commit.
@@ -51,9 +62,6 @@ export interface ArmourBuild {
   expected: ArmourExpected;
 }
 
-// Pieces upgrade to R17 since Season 1, but none of these builds gains a skill after R14.
-const NOT_ABOVE = 'No more skill changes above R14.';
-
 /** Together these show every skill armour can give. */
 export const SPREAD_BUILDS: ArmourBuild[] = [
   {
@@ -76,7 +84,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Vespoid Set I (2/2) +1 Paralysis Resistance',
         'Kulu-Ya-Ku Set I (1/2) 1 more for +1 All-In',
       ],
-      next: NOT_ABOVE,
+      next: 'Next skill change at R16: Relentless Pursuit 1→3, Insight 0→1',
       locked: [],
       table: null,
       change: null,
@@ -102,7 +110,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Radiant Jyuratodus Set II (2/2) +1 Water Resistance',
         'Radiant Kulu-Ya-Ku Set II (1/2) 1 more for +1 Insight',
       ],
-      next: NOT_ABOVE,
+      next: 'Next skill change at R16: Battle Spirit 1→3',
       locked: [],
       table: null,
       change: null,
@@ -128,7 +136,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Diablos Set III (2/2) +1 Tremor Resistance',
         'Anjanath Set I (1/3) 2 more for +1 Fire Damage Up',
       ],
-      next: NOT_ABOVE,
+      next: 'Next skill change at R16: Flawless 1→2, Weakspot Follow-Up 1→2',
       locked: [],
       table: null,
       change: null,
@@ -153,7 +161,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Tobi-Kadachi Set II (2/2) +1 Thunder Resistance',
         'Radiant Anjanath Set II (1/2) 1 more for +1 Breaker',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Battle Spirit 0→1',
       locked: [],
       table: null,
       change: null,
@@ -179,7 +187,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Odogaron Set III (2/2) +1 Bleeding Resistance',
         'Baan Set III (1/2) 1 more for +1 Iron Skin',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Fearless 1→2, Windproof 1→2',
       locked: [],
       table: null,
       change: null,
@@ -205,7 +213,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Radiant Great Girros Set III (2/2) +1 Buddy Boost',
         'Radiant Paolumu Set IV (1/2) 1 more for +1 Grace Under Pressure',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Weakspot Follow-Up 0→1',
       locked: [],
       table: null,
       change: null,
@@ -231,7 +239,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Radiant Pink Rathian Set V (2/2) +1 Radiant Frenzy',
         'Hornetaur Set I (1/2) 1 more for +1 Dragon Resistance',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Critical Element 0→1',
       locked: [],
       table: null,
       change: null,
@@ -257,7 +265,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Barroth Set I (2/2) +1 Muck Resistance',
         'Rathalos Set II (1/3) 2 more for +1 Weakspot Exploit',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Recovery Booster 0→1, Weakspot Follow-Up 0→1',
       locked: [],
       table: null,
       change: null,
@@ -283,7 +291,7 @@ export const SPREAD_BUILDS: ArmourBuild[] = [
         'Hunter Set I (2/2) +1 Specimen Expert',
         'Tzitzi-Ya-Ku Set III (1/3) 2 more for +1 Relentless Pursuit',
       ],
-      next: NOT_ABOVE,
+      next: 'At R15: Improviser 1→2, Weakspot Exploit 1→2',
       locked: [],
       table: null,
       change: null,
@@ -332,12 +340,13 @@ export const RULE_BUILDS: ArmourBuild[] = [
         from: 6,
         to: 17,
         rows: [
-          ['Breaker', [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['All-In', [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]],
+          ['Breaker', [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3]],
           ['Fire Damage Up', [3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
           ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
-          ['Health Cycle', [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Health Cycle', [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3]],
           ['Intimidator', [1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
-          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]],
           ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
         ],
       },
@@ -375,7 +384,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
         ['Health Boost', 2, 0], ['Health Cycle', 2, 0], ['All-In', 1, 0], ['Relentless Pursuit', 1, 0],
       ],
       setBonuses: ['Radiant Odogaron Set IV (2/2) +1 Rejuvenation'],
-      next: 'No more skill changes above R10.',
+      next: 'Next skill change at R15: Bleeding Resistance 0→1, Hunting Instinct 0→1',
       locked: [],
       table: null,
       change: null,
@@ -405,15 +414,18 @@ export const RULE_BUILDS: ArmourBuild[] = [
         from: 6,
         to: 17,
         rows: [
-          ['Breaker', [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]],
-          ['Fearless', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['All-In', [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]],
+          ['Breaker', [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2]],
+          ['Fearless', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]],
           ['Fire Resistance', [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]],
-          ['Guard Technique', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
+          ['Guard Technique', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]],
+          ['Health Cycle', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]],
           ['Intimidator', [1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
           ['Morph Boost', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
           ['Sturdy Guard', [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]],
-          ['Tremor Resistance', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
-          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]],
+          ['Tremor Resistance', [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3]],
+          ['Weakspot Exploit', [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]],
+          ['Weakspot Follow-Up', [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]],
           ['Wrecker', [2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]],
         ],
       },
@@ -434,7 +446,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
         ['Intimidator', 2, 0], ['Weakspot Exploit', 2, 0], ['Health Cycle', 1, 0],
       ],
       setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit'],
-      next: NOT_ABOVE,
+      next: 'At R15: All-In 0→1',
       locked: [],
       table: null,
       change: null,
@@ -455,7 +467,7 @@ export const RULE_BUILDS: ArmourBuild[] = [
         ['Intimidator', 1, 0], ['Relentless Pursuit', 1, 0], ['Roar Resistance', 1, 0],
       ],
       setBonuses: ['Rathian Set II (2/2) +1 Health Boost', 'Rathalos Set II (2/3) 1 more for +1 Weakspot Exploit'],
-      next: 'No more skill changes above R12.',
+      next: 'Next skill change at R15: Botanical Expert 1→2',
       locked: [],
       table: null,
       change: null,
@@ -479,7 +491,7 @@ export const RATHALOS_R10: ArmourBuild = {
       ['Breaker', 2, 0], ['Weakspot Exploit', 2, 0], ['Health Cycle', 1, 0],
     ],
     setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit'],
-    next: 'No more skill changes above R10.',
+    next: 'Next skill change at R15: All-In 0→1',
     locked: [],
     table: null,
     change: 'R8 → R10: Breaker 1→2 · Fire Damage Up 3→4 · Wrecker 3→4 · Defence +135',
@@ -506,7 +518,7 @@ export const CLICKED_BUILD: ArmourBuild & { clicks: { search: string; buttons: s
       ['Health Cycle', 1, 0], ['Weakspot Exploit', 1, 0],
     ],
     setBonuses: ['Rathalos Set II (3/3) +1 Weakspot Exploit', 'Rathian Set II (2/2) +1 Health Boost'],
-    next: 'No more skill changes above R10.',
+    next: 'Next skill change at R15: All-In 0→1, Botanical Expert 0→1, Hunting Instinct 0→1',
     locked: [],
     table: null,
     change: null,

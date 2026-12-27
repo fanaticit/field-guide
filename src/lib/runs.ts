@@ -2,7 +2,7 @@
 // runs.ts — Speed run boards: times, grades, places and names.
 // ─────────────────────────────────────────────────────────────
 
-export type RunMode = 'arena' | 'apex' | 'monster' | 'radiant';
+export type RunMode = 'extreme' | 'arena' | 'apex' | 'monster' | 'radiant';
 export type RunControls = 'touch' | 'controller' | 'keyboard';
 export type Grade = 'S' | 'A' | 'B' | 'C';
 
@@ -11,6 +11,7 @@ export interface BoardMonster {
   icon: string | null;
   weaknesses: string[] | null;
   is_spoiler: boolean | null;
+  sort_order?: number | null;
 }
 
 export interface RunBoard {
@@ -82,8 +83,10 @@ interface ModeInfo {
   label: string;
   /** How a run is made up: 0 = the game picks everything, 1 or 2 squads of the hunter's own */
   squads: 0 | 1 | 2;
-  /** How often new boards come: weeks and cycles are named by date, seasons by number */
-  period: 'week' | 'cycle' | 'season';
+  /** How often new boards come: weeks and cycles are named by date, seasons by number. Hunts never change, and have a board per monster. */
+  period: 'week' | 'cycle' | 'season' | 'hunt';
+  /** Solo and co-op runs are ranked apart */
+  coOp?: boolean;
   /** What the types below are called */
   typeLabel: string;
   /** Types in one period; a mode with one type shows no choice */
@@ -91,6 +94,17 @@ interface ModeInfo {
 }
 
 export const MODES: Record<RunMode, ModeInfo> = {
+  extreme: {
+    label: 'Extreme Free Hunt',
+    squads: 1,
+    period: 'hunt',
+    coOp: true,
+    typeLabel: 'Level',
+    variants: [
+      { id: 'lv16', label: 'Level 16' },
+      { id: 'lv15', label: 'Level 15' },
+    ],
+  },
   arena: {
     label: 'Arena',
     squads: 0,
@@ -113,6 +127,7 @@ export const MODES: Record<RunMode, ModeInfo> = {
     label: 'Apex Challenge',
     squads: 1,
     period: 'season',
+    coOp: true,
     typeLabel: 'Difficulty',
     variants: [
       { id: 'normal', label: 'Normal' },
@@ -122,7 +137,9 @@ export const MODES: Record<RunMode, ModeInfo> = {
   },
 };
 export const MODE_IDS = Object.keys(MODES) as RunMode[];
-export const PERIOD_LABEL = { week: 'Week', cycle: 'Cycle', season: 'Season' };
+export const PERIOD_LABEL = { week: 'Week', cycle: 'Cycle', season: 'Season', hunt: 'Monster' };
+/** Hunts have one board per monster, which never closes */
+export const isHunt = (mode: RunMode) => MODES[mode].period === 'hunt';
 /** Radiant Hunt ranks by difficulty first, and shows no S/A/B rank */
 export const MAX_DIFFICULTY = 10;
 export const CONTROLS: { id: RunControls; label: string }[] = [
@@ -174,22 +191,24 @@ export function weekLabel(board: RunBoard): string {
 
 const variantOf = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode].variants.find((v) => v.id === b.variant);
 
-/** "Arena Solo" · "Apex Challenge: Veteran" · "Monster Challenge: Master Tier 2" · "Radiant Hunt" */
+/** "Arena Solo" · "Apex Challenge: Veteran" · "Monster Challenge: Master Tier 2" · "Radiant Hunt" · "Extreme Free Hunt" */
 export function boardLabel(b: Pick<RunBoard, 'mode' | 'variant'>): string {
   const { label, variants } = MODES[b.mode];
-  if (variants.length === 1) return label;
+  if (variants.length === 1 || isHunt(b.mode)) return label;
   const v = variantOf(b);
   return b.mode === 'arena' ? `${label} ${v?.label ?? b.variant}` : `${label}: ${v?.full ?? v?.label ?? b.variant}`;
 }
 
-/** When the board ran: "21 Dec – 28 Dec" · "Season 1" */
-export const boardPeriod = (b: RunBoard) => (b.week !== null ? weekLabel(b) : `Season ${b.season}`);
+/** When the board ran: "21 Dec – 28 Dec" · "Season 1". A hunt has its level instead: "Level 16" */
+export const boardPeriod = (b: RunBoard) =>
+  isHunt(b.mode) ? (variantOf(b)?.label ?? b.variant) : b.week !== null ? weekLabel(b) : `Season ${b.season}`;
 
 export const isLive = (b: RunBoard) => Date.parse(b.ends_at) > Date.now();
 
-const samePeriod = (a: RunBoard, b: RunBoard) => a.mode === b.mode && a.season === b.season && a.week === b.week;
+export const samePeriod = (a: RunBoard, b: RunBoard) =>
+  a.mode === b.mode && (isHunt(a.mode) ? a.monster_id === b.monster_id : a.season === b.season && a.week === b.week);
 
-/** One board for each week, cycle or season of a mode, in the order given */
+/** One board for each week, cycle, season or hunt of a mode, in the order given */
 export function periodsOf(boards: RunBoard[], mode: RunMode): RunBoard[] {
   const mine = boards.filter((b) => b.mode === mode);
   return mine.filter((b, i) => mine.findIndex((x) => samePeriod(x, b)) === i);
@@ -206,6 +225,10 @@ export const boardOfType = (boards: RunBoard[], period: RunBoard, variant: strin
 /** "Rathian" · "Radiant Barroth, then Barroth" */
 export const boardMonsters = (b: RunBoard) =>
   [b.monster?.name ?? 'Unknown monster', b.monster_2?.name].filter(Boolean).join(', then ');
+
+/** Names one board in a sentence: "Arena Solo, 21 Dec – 28 Dec" · "Extreme Free Hunt: Zinogre, co-op" */
+export const boardName = (b: RunBoard, coOp: boolean) =>
+  [isHunt(b.mode) ? `${boardLabel(b)}: ${boardMonsters(b)}` : boardLabel(b), coOp && 'co-op', !isHunt(b.mode) && boardPeriod(b)].filter(Boolean).join(', ');
 
 /** Opens the run on its board */
 export const runPath = (run: Pick<Run, 'board_id' | 'id' | 'co_op'>) =>

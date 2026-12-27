@@ -16,7 +16,7 @@ import {
   type BoardMonster,
 } from '../../../hooks/useAdminRunBoards';
 import { useRunAdventurers, type RunAdventurer } from '../../../hooks/useRuns';
-import { boardLabel, boardMonsters, boardPeriod, formatTime, MODE_IDS, MODES, parseTime, type RunMode } from '../../../lib/runs';
+import { boardLabel, boardMonsters, boardPeriod, formatTime, isHunt, MODE_IDS, MODES, parseTime, type RunMode } from '../../../lib/runs';
 import { AdventurerIcon } from '../../../components/runs/parts';
 import { useNow } from '../../../hooks/useNow';
 import { cn } from '../../../lib/utils';
@@ -34,20 +34,24 @@ const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { da
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
+/** Hunts don't close. The database needs a date, so theirs is far away. */
+const NEVER = '2099-12-31T00:00:00Z';
+
 /** The next board that isn't loaded yet, filled in from the last one of its kind */
 function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardInput {
   const last = boards.filter((b) => b.mode === mode && b.variant === variant).at(-1) ?? boards.filter((b) => b.mode === mode).at(-1);
   const { period } = MODES[mode];
-  const numbered = period !== 'season';
-  const length = { week: 1, cycle: 2, season: 8 }[period] * WEEK;
-  const starts = last ? last.ends_at : new Date().toISOString();
-  const ends = new Date(Date.parse(starts) + length).toISOString();
-  const season = (last?.season ?? 1) + (last && !numbered ? 1 : 0);
+  const numbered = period === 'week' || period === 'cycle';
+  const hunt = isHunt(mode);
+  const length = { week: 1, cycle: 2, season: 8, hunt: 0 }[period] * WEEK;
+  const starts = last && !hunt ? last.ends_at : new Date().toISOString();
+  const ends = hunt ? NEVER : new Date(Date.parse(starts) + length).toISOString();
+  const season = hunt ? 0 : (last?.season ?? 1) + (last && !numbered ? 1 : 0);
   const week = numbered ? (last?.week ?? 0) + 1 : null;
   const seasonEnd = boards.find((b) => b.mode === 'apex' && b.season === season)?.ends_at;
   const later = [ends, seasonEnd ?? ends].sort((a, b) => Date.parse(a) - Date.parse(b))[1];
   // Weekly boards go with their season; the others stay for one more
-  const keep = period === 'week' ? later : new Date(Date.parse(later) + 8 * WEEK).toISOString();
+  const keep = hunt ? NEVER : period === 'week' ? later : new Date(Date.parse(later) + 8 * WEEK).toISOString();
   return {
     id: '',
     mode,
@@ -69,14 +73,16 @@ function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardI
   };
 }
 
-const boardId = (b: Pick<BoardInput, 'mode' | 'week' | 'season' | 'variant'>) =>
+const boardId = (b: Pick<BoardInput, 'mode' | 'week' | 'season' | 'variant' | 'monster_id'>) =>
   b.mode === 'arena'
     ? `arena-w${b.week}-${b.variant}`
     : b.mode === 'radiant'
       ? `radiant-w${b.week}`
       : b.mode === 'monster'
         ? `monster-c${b.week}-t${b.variant.split('-')[1]}`
-        : `apex-s${b.season}-${b.variant}`;
+        : b.mode === 'extreme'
+          ? `extreme-${b.monster_id}`
+          : `apex-s${b.season}-${b.variant}`;
 
 function Field({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
   return (
@@ -119,7 +125,7 @@ function BoardForm({
   const [askDelete, setAskDelete] = useState(false);
   const set = (next: Partial<typeof v>) => setV({ ...v, ...next });
   const picks = hasAdventurers(v);
-  const numbered = MODES[v.mode].period !== 'season';
+  const numbered = ['week', 'cycle'].includes(MODES[v.mode].period);
   const runCount = board?.runs[0]?.count ?? 0;
 
   useEffect(() => {
@@ -188,9 +194,11 @@ function BoardForm({
                   {MODES[v.mode].variants.map((x) => <option key={x.id} value={x.id}>{x.full ?? x.label}</option>)}
                 </select>
               </Field>
-              <Field label="Season">
-                <input type="number" min={0} value={v.season} onChange={(e) => set({ season: Number(e.target.value) })} className={INPUT} />
-              </Field>
+              {!isHunt(v.mode) && (
+                <Field label="Season">
+                  <input type="number" min={0} value={v.season} onChange={(e) => set({ season: Number(e.target.value) })} className={INPUT} />
+                </Field>
+              )}
               {numbered && (
                 <Field label={v.mode === 'monster' ? 'Cycle number' : 'Week number'}>
                   <input type="number" min={1} value={v.week ?? ''} onChange={(e) => set({ week: Number(e.target.value) || null })} className={INPUT} />
@@ -319,7 +327,8 @@ export default function RunBoardsManager() {
   const starts = (b: AdminBoard) => Date.parse(b.starts_at);
   const ends = (b: AdminBoard) => Date.parse(b.ends_at);
   const groups = [
-    { title: 'Live now', list: boards.filter((b) => starts(b) <= now && now < ends(b)) },
+    { title: 'Live now', list: boards.filter((b) => !isHunt(b.mode) && starts(b) <= now && now < ends(b)) },
+    { title: 'Always open', list: boards.filter((b) => isHunt(b.mode) && starts(b) <= now && now < ends(b)) },
     { title: 'Coming up', list: boards.filter((b) => starts(b) > now) },
     { title: 'Finished, still on the site', list: boards.filter((b) => ends(b) <= now && Date.parse(b.visible_until) > now).reverse() },
     { title: 'Off the site', list: boards.filter((b) => Date.parse(b.visible_until) <= now).reverse() },
@@ -329,7 +338,7 @@ export default function RunBoardsManager() {
     end: boards.find((b) => b.mode === 'apex' && b.season === season)!.ends_at,
   }));
   // The last board loaded for each mode, so it's clear how far ahead the data goes
-  const loaded = MODE_IDS.flatMap((m) => {
+  const loaded = MODE_IDS.filter((m) => !isHunt(m)).flatMap((m) => {
     const last = boards.filter((b) => b.mode === m).sort((a, b) => ends(a) - ends(b)).at(-1);
     return last ? `${MODES[m].label} until ${shortDay(last.ends_at)}` : [];
   });

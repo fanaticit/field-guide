@@ -1,11 +1,26 @@
 // Speed runs (/speed-runs). Read-only: uses whatever boards and runs are live.
-// Needs the speed run migrations up to 20261226000001.
+// Needs the speed run migrations up to 20261227000002.
 import { test, expect } from './support/fixtures';
 
 test.describe('Speed runs', () => {
-  test('Opens on this week’s Arena, and switches to Squad and Apex Challenge', async ({ page }) => {
+  test('Opens on every Extreme Free Hunt, and each one has its own board', async ({ page }) => {
     await page.goto('/speed-runs');
     const main = page.locator('#page-main');
+    const hunts = main.locator('[data-hunt]');
+    await expect(hunts.first()).toBeVisible({ timeout: 30_000 });
+    expect(await hunts.count()).toBeGreaterThan(20);
+    await hunts.first().getByRole('link').first().click();
+    await expect(page).toHaveURL(/board=extreme-\d+/);
+    await expect(main.getByText('1:30', { exact: true })).toBeVisible();
+    // The tab goes back to all of them
+    await main.getByRole('button', { name: 'Extreme Free Hunt' }).click();
+    await expect(hunts.first()).toBeVisible();
+  });
+
+  test('Arena shows this week, and switches to Squad and Apex Challenge', async ({ page }) => {
+    await page.goto('/speed-runs');
+    const main = page.locator('#page-main');
+    await main.getByRole('button', { name: 'Arena' }).click({ timeout: 30_000 });
     await expect(main.getByRole('group', { name: 'Arena type' })).toBeVisible({ timeout: 30_000 });
     await expect(main.getByRole('button', { name: 'Solo' })).toHaveAttribute('aria-pressed', 'true');
     // S rank and the time limit come from the game data

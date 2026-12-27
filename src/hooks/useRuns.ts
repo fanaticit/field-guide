@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
 import { resolveAdventurerMedia } from '../data/schemas/adventurer';
-import { MODES, type BoardMonster, type Run, type RunBoard, type RunControls } from '../lib/runs';
+import { isHunt, MODES, type BoardMonster, type Run, type RunBoard, type RunControls } from '../lib/runs';
 
 const RUN_COLUMNS = `
   id, board_id, author_id, time_ms, video_url, adventurer_id, support_1_id, support_2_id, support_3_id,
@@ -25,7 +25,7 @@ const RUN_COLUMNS = `
   s2_support_3_build:mho_builds!runs_s2_support_3_build_id_fkey(id, title)
 `;
 
-const MONSTER_COLUMNS = 'name, icon, weaknesses, is_spoiler';
+const MONSTER_COLUMNS = 'name, icon, weaknesses, is_spoiler, sort_order';
 
 /** Adds the second fight's monster to Monster Challenge boards (the table has no link the API could follow) */
 export async function withSecondMonsters<T extends { monster_2_id: string | null }>(boards: T[]): Promise<(T & { monster_2: BoardMonster | null })[]> {
@@ -44,7 +44,8 @@ const PREVIEW_DAYS = 21;
 
 /**
  * Boards that have started and are still kept, newest first, and each mode's
- * next week, cycle or season once it can be seen.
+ * next week, cycle or season once it can be seen. A hunt whose monster is marked
+ * as a spoiler isn't in the game yet, so it is left out until that is cleared.
  */
 export function useRunBoards() {
   return useQuery({
@@ -61,10 +62,13 @@ export function useRunBoards() {
         .gt('visible_until', new Date(now).toISOString())
         .order('starts_at', { ascending: false });
       if (error) throw error;
-      const type = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode].variants.findIndex((v) => v.id === b.variant);
-      // Types the site doesn't cover are left out
-      const boards: RunBoard[] = (await withSecondMonsters(data as unknown as Omit<RunBoard, 'monster_2'>[])).filter((b) => type(b) >= 0);
-      boards.sort((a, b) => b.starts_at.localeCompare(a.starts_at) || type(a) - type(b));
+      const type = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode]?.variants.findIndex((v) => v.id === b.variant) ?? -1;
+      // Modes and types the site doesn't cover are left out
+      const boards: RunBoard[] = (await withSecondMonsters(data as unknown as Omit<RunBoard, 'monster_2'>[])).filter(
+        (b) => type(b) >= 0 && !(isHunt(b.mode) && b.monster?.is_spoiler)
+      );
+      const order = (b: RunBoard) => b.monster?.sort_order ?? 0;
+      boards.sort((a, b) => b.starts_at.localeCompare(a.starts_at) || type(a) - type(b) || order(a) - order(b));
       const started = (b: RunBoard) => Date.parse(b.starts_at) <= now;
       const coming = boards.filter((b) => !started(b));
       const isNext = (b: RunBoard) => !coming.some((x) => x.mode === b.mode && x.starts_at < b.starts_at);
@@ -108,6 +112,36 @@ export function useRunRanks(authorId: string) {
     },
   });
 }
+
+export interface BoardRecord {
+  board_id: string;
+  co_op: boolean;
+  time_ms: number;
+  author_id: string;
+  author: { username: string } | null;
+}
+
+/** Who is 1st on each of these boards, by board ID and co-op */
+export function useBoardRecords(boardIds: string[]) {
+  return useQuery({
+    queryKey: ['runs', 'records', boardIds],
+    enabled: boardIds.length > 0,
+    queryFn: async () => {
+      const first = await supabase.from('run_ranks').select('run_id').eq('place', 1).in('board_id', boardIds);
+      if (first.error) throw first.error;
+      if (!first.data.length) return new Map<string, BoardRecord>();
+      const { data, error } = await supabase
+        .from('runs')
+        .select('board_id, co_op, time_ms, author_id, author:profiles!runs_author_id_fkey(username)')
+        .in('id', first.data.map((r) => r.run_id))
+        .order('created_at', { ascending: false }); // of two equal times, the first one posted is kept
+      if (error) throw error;
+      return new Map((data as unknown as BoardRecord[]).map((r) => [recordKey(r.board_id, r.co_op), r]));
+    },
+  });
+}
+
+export const recordKey = (boardId: string, coOp: boolean) => `${boardId}|${coOp}`;
 
 export interface RunAdventurer {
   id: string;

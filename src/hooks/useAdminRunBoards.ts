@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { boardLabel, boardPeriod, MODE_IDS, MODES, type RunBoard, type RunMode } from '../lib/runs';
+import { boardLabel, boardPeriod, isHunt, MODE_IDS, MODES, type RunBoard, type RunMode } from '../lib/runs';
 import { withSecondMonsters } from './useRuns';
 
 export interface AdminBoard extends RunBoard {
@@ -127,8 +127,8 @@ export function boardProblems(
   const start = (b: RunBoard) => Date.parse(b.starts_at);
   const end = (b: RunBoard) => Date.parse(b.ends_at);
 
-  // Boards that follow on from each other
-  for (const mode of MODE_IDS) {
+  // Boards that follow on from each other (hunts don't change)
+  for (const mode of MODE_IDS.filter((m) => !isHunt(m))) {
     const { label: name, period, variants } = MODES[mode];
     const unit = period === 'season' ? period : `${period}s`;
     const mine = boards.filter((b) => b.mode === mode);
@@ -168,7 +168,8 @@ export function boardProblems(
       const monster = monsters.find((m) => m.id === id);
       if (!id) out.push({ boardId: b.id, text: `${label}: no monster is set.` });
       else if (monsters.length && !monster?.is_active) notReady(b, label, id, monster?.name ?? `Monster ${id}`, 'is not active');
-      else if (monster?.is_spoiler) notReady(b, label, id, monster.name, 'is marked as a spoiler');
+      // The page leaves out hunts whose monster is a spoiler, so those need nothing
+      else if (monster?.is_spoiler && !isHunt(b.mode)) notReady(b, label, id, monster.name, 'is marked as a spoiler');
     }
     if (hasAdventurers(b)) {
       if (b.adventurer_ids.length !== 3) out.push({ boardId: b.id, text: `${label}: has ${b.adventurer_ids.length} adventurers, not 3.` });

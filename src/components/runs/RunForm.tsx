@@ -3,14 +3,15 @@
 // Arena; the other modes also need each adventurer the hunter played, with a
 // shared build or five armour pieces. The board comes from the page. Changing
 // the challenge changes the questions, and offers the squads from the hunter's
-// last run on that mode.
+// last run on that mode. Free Hunts have many boards, so their monster has to be
+// picked unless its board was on screen.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { useBuildOptions, useRunActions, useRunAdventurers, type RunInput } from '../../hooks/useRuns';
 import {
-  boardMonsters, boardOfType, compareResults, CONTROLS, formatTime, gradeOf, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
-  periodsOf, runSquads, typesOf, type Run, type RunBoard, type RunControls,
+  boardMonsters, boardOfType, compareResults, CONTROLS, formatTime, gradeOf, isHunt, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
+  periodsOf, runSquads, typesOf, type Run, type RunBoard, type RunControls, type RunMode,
 } from '../../lib/runs';
 import { parseVideo, VIDEO_SITE_NAMES } from '../../lib/video';
 import { cn } from '../../lib/utils';
@@ -24,8 +25,9 @@ const DIFFICULTIES = Array.from({ length: MAX_DIFFICULTY }, (_, i) => MAX_DIFFIC
 interface RunFormProps {
   userId: string;
   boards: RunBoard[];
-  /** The board on screen */
-  boardId: string;
+  /** The board on screen, or only its mode when all of a mode's boards are */
+  mode: RunMode;
+  boardId?: string;
   coOp: boolean;
   /** The hunter's own runs, newest details are offered again */
   myRuns: Run[];
@@ -35,7 +37,7 @@ interface RunFormProps {
   onSaved: (boardId: string, runId: string, coOp: boolean) => void;
 }
 
-export default function RunForm({ userId, boards, boardId: startBoard, coOp: startCoOp, myRuns, run, onClose, onSaved }: RunFormProps) {
+export default function RunForm({ userId, boards, mode: startMode, boardId: startBoard, coOp: startCoOp, myRuns, run, onClose, onSaved }: RunFormProps) {
   const uid = useId();
   const { save } = useRunActions();
   const adventurerMap = useRunAdventurers();
@@ -43,7 +45,14 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
 
   const newest = [...myRuns].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const [boardId, setBoardId] = useState(run?.board_id ?? startBoard);
-  const board = boards.find((b) => b.id === boardId) ?? boards[0];
+  const [emptyMode, setEmptyMode] = useState(startMode);
+  const picked = boards.find((b) => b.id === boardId);
+  // Before a monster is picked, any board of the mode has the right questions and times
+  const board = picked ?? boards.find((b) => b.mode === emptyMode) ?? boards[0];
+  const changeMode = (to: RunMode) => {
+    setEmptyMode(to);
+    setBoardId(isHunt(to) ? undefined : boards.find((b) => b.mode === to)?.id);
+  };
   const mode = MODES[board.mode];
   const types = typesOf(boards, board);
 
@@ -74,7 +83,7 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
   }, [onClose]);
 
   const isRadiant = board.mode === 'radiant';
-  const isCoOp = board.mode === 'apex' && coOp;
+  const isCoOp = Boolean(mode.coOp) && coOp;
   const isSoloArena = board.mode === 'arena' && board.variant === 'solo';
   const adventurers = [...adventurerMap.values()];
   const adventurerId = mode.squads ? squads[0].main.adventurer : isSoloArena && board.adventurer_ids.includes(arenaPick) ? arenaPick : '';
@@ -90,7 +99,7 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
   const result = { time_ms: ms ?? 0, difficulty: isRadiant ? difficulty : 0, modifiers: isRadiant && difficulty === MAX_DIFFICULTY ? modifiers : 0 };
   // One run per hunter, board and adventurer: a new result goes over the old one
   const current = myRuns.find(
-    (r) => r.board_id === board.id && r.co_op === isCoOp && (r.adventurer_id ?? '') === adventurerId && r.id !== run?.id
+    (r) => picked && r.board_id === board.id && r.co_op === isCoOp && (r.adventurer_id ?? '') === adventurerId && r.id !== run?.id
   );
   const replaces = !run && current ? current : null;
   const isWorse = Boolean(replaces && timeOk && compareResults(result, replaces) > 0);
@@ -98,7 +107,7 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!parsedVideo || ms === null || !timeOk || !squadsOk) return;
+    if (!picked || !parsedVideo || ms === null || !timeOk || !squadsOk) return;
     const one = squadValues(mode.squads ? squads[0] : null, !isCoOp);
     const two = squadValues(mode.squads === 2 ? squads[1] : null, true);
     const input: RunInput = {
@@ -155,14 +164,23 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
           <div className="flex flex-col gap-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field id={`${uid}-mode`} label="Challenge">
-                <select id={`${uid}-mode`} value={board.mode} onChange={(e) => setBoardId(boards.find((b) => b.mode === e.target.value)?.id ?? board.id)} className={INPUT}>
+                <select id={`${uid}-mode`} value={board.mode} onChange={(e) => changeMode(e.target.value as RunMode)} className={INPUT}>
                   {MODE_IDS.filter((m) => boards.some((b) => b.mode === m)).map((m) => (
                     <option key={m} value={m}>{MODES[m].label}</option>
                   ))}
                 </select>
               </Field>
-              <Field id={`${uid}-period`} label={PERIOD_LABEL[mode.period]}>
-                <PeriodSelect id={`${uid}-period`} periods={periodsOf(boards, board.mode)} board={board} onChange={(to) => setBoardId(boardOfType(boards, to, board.variant).id)} className={INPUT} />
+              <Field id={`${uid}-period`} label={PERIOD_LABEL[mode.period]} bad={tried && !picked} help={tried && !picked ? 'Pick the monster you hunted.' : undefined}>
+                <PeriodSelect
+                  id={`${uid}-period`}
+                  mode={board.mode}
+                  periods={periodsOf(boards, board.mode)}
+                  board={picked ?? null}
+                  emptyLabel={picked ? undefined : 'Choose'}
+                  invalid={tried && !picked}
+                  onChange={(to) => setBoardId(to ? boardOfType(boards, to, board.variant).id : undefined)}
+                  className={INPUT}
+                />
               </Field>
             </div>
             {types.length > 1 && (
@@ -173,7 +191,7 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
               </Field>
             )}
             <p aria-live="polite" className="text-sm text-mh-slate-300">
-              <span className="font-semibold text-white">{boardMonsters(board)}</span>. {!isRadiant && `S rank ${formatTime(board.s_ms)}, `}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
+              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{!isRadiant && `S rank ${formatTime(board.s_ms)}, `}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
             </p>
           </div>
 
@@ -242,7 +260,7 @@ export default function RunForm({ userId, boards, boardId: startBoard, coOp: sta
             </div>
           )}
 
-          {board.mode === 'apex' && (
+          {mode.coOp && (
             <Field label="Hunters">
               <div>
                 <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />

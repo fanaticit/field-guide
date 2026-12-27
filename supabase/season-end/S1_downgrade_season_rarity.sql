@@ -6,6 +6,8 @@
 -- season-only armour skills (Rarity 15-17) expire.
 --
 -- Run it once in the Supabase SQL editor. UPDATEs only, nothing is deleted; safe to re-run.
+-- Needs migration 20261227000001_season_end_runs.sql (it records the run there, which
+-- tests/10-season-end.spec.ts checks).
 -- ============================================================
 BEGIN;
 
@@ -63,5 +65,10 @@ UPDATE public.challenge_projects SET weapon_target_rarity = 14, updated_at = now
 UPDATE public.challenge_project_items SET target_level = 14 WHERE slot = 'weapon' AND target_level > 14;
 UPDATE public.user_weapon_collection SET rarity = 14, updated_at = now() WHERE rarity > 14;
 */
+
+-- ── Done: record the run (tests/10-season-end.spec.ts checks this) ──
+INSERT INTO public.season_end_runs (season, script)
+VALUES ('S1', 'supabase/season-end/S1_downgrade_season_rarity.sql')
+ON CONFLICT (season) DO NOTHING;
 
 COMMIT;

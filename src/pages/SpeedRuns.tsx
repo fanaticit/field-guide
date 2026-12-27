@@ -1,8 +1,10 @@
 // ─────────────────────────────────────────────────────────────
-// SpeedRuns — leaderboards for Arena, Radiant Hunt, Monster Challenge and Apex
-// Challenge (/speed-runs).
-// The address holds the board (?board=arena-w9-solo), co-op (&coop=1), the
-// adventurer (&adventurer=…) and an open run (&run=…), so any view can be shared.
+// SpeedRuns — leaderboards for Extreme Free Hunts, Arena, Radiant Hunt, Monster
+// Challenge and Apex Challenge (/speed-runs).
+// It opens on the Extreme Free Hunts, which don't change, with every hunt's
+// fastest time. The address holds the board (?board=arena-w9-solo), co-op
+// (&coop=1), the adventurer (&adventurer=…) and an open run (&run=…), so any view
+// can be shared.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -10,13 +12,16 @@ import { Plus } from 'lucide-react';
 import PageTitlePanel from '../components/layout/PageTitlePanel';
 import LoginModal from '../components/auth/LoginModal';
 import RunForm from '../components/runs/RunForm';
+import HuntGrid from '../components/runs/HuntGrid';
 import NextBoards from '../components/runs/NextBoards';
+import OvertakenNotice from '../components/runs/OvertakenNotice';
 import RunRow from '../components/runs/RunRow';
 import { AdventurerIcon, Choice, MonsterName, PeriodSelect } from '../components/runs/parts';
 import { useRunAdventurers, useRunBoards, useRuns } from '../hooks/useRuns';
+import { useOvertakenModes } from '../hooks/useOvertaken';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
-import { boardOfType, formatTime, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
+import { boardOfType, boardPeriod, formatTime, isHunt, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
 import { cn } from '../lib/utils';
 
 const INTRO_HIDDEN_KEY = 'speed-runs-intro-hidden';
@@ -45,33 +50,23 @@ function Targets({ board }: { board: RunBoard }) {
 /** The run form: closed, adding a run, or changing one */
 type FormState = { run?: Run } | null;
 
-function Board({ boards, next, board, form, setForm }: { boards: RunBoard[]; next: RunBoard[]; board: RunBoard; form: FormState; setForm: (form: FormState) => void }) {
-  const user = useAuthStore((s) => s.user);
-  const [params, setParams] = useSearchParams();
+/** Changes the address; anything not named is dropped, except the board and co-op. A null board shows every hunt. */
+type Go = (next: { board?: string | null; coop?: boolean; adventurer?: string | null; run?: string | null }) => void;
+
+const HUNTERS = [{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }];
+const HuntersChoice = ({ coOp, go }: { coOp: boolean; go: Go }) => (
+  <Choice label="Hunters" options={HUNTERS} value={coOp ? 'coop' : 'solo'} onChange={(v) => go({ coop: v === 'coop' })} />
+);
+
+function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; next: RunBoard[]; board: RunBoard; coOp: boolean; go: Go; onEdit: (run: Run) => void }) {
+  const [params] = useSearchParams();
   const adventurers = useRunAdventurers();
   const { data: allRuns = [], isLoading, isError } = useRuns({ boardId: board.id });
-  const { data: myRuns = [] } = useRuns({ authorId: user?.id });
 
-  const coOp = board.mode === 'apex' && params.get('coop') === '1';
   const adventurerId = params.get('adventurer');
   const openRun = params.get('run');
-
-  /** Changes the address; anything not named is dropped, except the board and co-op */
-  const go = (next: { board?: string; coop?: boolean; adventurer?: string | null; run?: string | null }) => {
-    const p = new URLSearchParams({ board: next.board ?? board.id });
-    if (next.coop ?? coOp) p.set('coop', '1');
-    if (next.adventurer) p.set('adventurer', next.adventurer);
-    if (next.run) p.set('run', next.run);
-    setParams(p, { replace: true, preventScrollReset: true });
-  };
-
   const mode = MODES[board.mode];
-  const periods = periodsOf(boards, board.mode);
   const types = typesOf(boards, board);
-  const goMode = (to: RunMode) => {
-    const first = boards.find((b) => b.mode === to); // newest first, then in order of type
-    if (first && to !== board.mode) go({ board: first.id, coop: false });
-  };
 
   const runs = allRuns.filter((r) => r.co_op === coOp);
   const played = (r: Run) => [r.adventurer_id, r.s2_adventurer_id].filter((id): id is string => Boolean(id));
@@ -91,22 +86,12 @@ function Board({ boards, next, board, form, setForm }: { boards: RunBoard[]; nex
       open={openRun === run.id}
       arrive={openRun === run.id}
       onToggle={() => go({ adventurer: adventurerId, run: openRun === run.id ? null : run.id })}
-      onEdit={() => setForm({ run })}
+      onEdit={() => onEdit(run)}
     />
   );
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <Choice
-          label="Challenge"
-          options={MODE_IDS.filter((m) => boards.some((b) => b.mode === m)).map((m) => ({ id: m, label: MODES[m].label }))}
-          value={board.mode}
-          onChange={goMode}
-        />
-        <PeriodSelect periods={periods} board={board} onChange={(to) => go({ board: boardOfType(boards, to, board.variant).id })} className={SELECT} />
-      </div>
-
       <section className="mho-panel mho-card-rarity flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           <h2 className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
@@ -118,15 +103,14 @@ function Board({ boards, next, board, form, setForm }: { boards: RunBoard[]; nex
             <Targets board={board} />
           </div>
         </div>
-        {(types.length > 1 || board.mode === 'apex') && (
+        {(types.length > 1 || mode.coOp) && (
           <div className="flex flex-wrap items-center gap-2">
             {board.mode === 'monster' && <span className="text-sm font-semibold text-mh-slate-200">Master</span>}
+            {isHunt(board.mode) && <span className="text-sm font-semibold text-mh-slate-200">{boardPeriod(board)}</span>}
             {types.length > 1 && (
               <Choice label={mode.typeLabel} options={types} value={board.variant} onChange={(v) => go({ board: boardOfType(boards, board, v).id })} />
             )}
-            {board.mode === 'apex' && (
-              <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => go({ coop: v === 'coop' })} />
-            )}
+            {mode.coOp && <HuntersChoice coOp={coOp} go={go} />}
           </div>
         )}
         {board.mode === 'radiant' && (
@@ -165,7 +149,7 @@ function Board({ boards, next, board, form, setForm }: { boards: RunBoard[]; nex
         )}
       </section>
 
-      {!ended && <NextBoards key={board.mode} boards={next.filter((b) => b.mode === board.mode)} adventurers={adventurers} />}
+      {!ended && <NextBoards key={`next-${board.mode}`} boards={next.filter((b) => b.mode === board.mode)} adventurers={adventurers} />}
 
       {isError ? (
         <p role="alert" className="text-sm text-mh-slate-300">The runs couldn’t be loaded. Refresh the page to try again.</p>
@@ -191,33 +175,34 @@ function Board({ boards, next, board, form, setForm }: { boards: RunBoard[]; nex
           <ul className="flex flex-col gap-2">{hidden.map((r) => row(r))}</ul>
         </section>
       )}
+    </>
+  );
+}
 
-      {form && user && (
-        <RunForm
-          userId={user.id}
-          boards={boards}
-          boardId={board.id}
-          coOp={coOp}
-          myRuns={myRuns}
-          run={form.run}
-          onClose={() => setForm(null)}
-          onSaved={(savedBoard, run, savedCoOp) => {
-            setForm(null);
-            go({ board: savedBoard, coop: savedCoOp, run });
-          }}
-        />
-      )}
+/** Every hunt that never changes, with its fastest time */
+function Hunts({ boards, coOp, go }: { boards: RunBoard[]; coOp: boolean; go: Go }) {
+  return (
+    <>
+      <section className="mho-panel mho-card-rarity flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 className="font-display text-lg font-bold text-white">Extreme Free Hunts</h2>
+          <p className="text-sm text-mh-slate-300">These hunts stay the same every week and season, so your time stays on the board.</p>
+        </div>
+        <HuntersChoice coOp={coOp} go={go} />
+      </section>
+      <HuntGrid boards={boards} coOp={coOp} />
     </>
   );
 }
 
 export default function SpeedRuns() {
   const theme = useUIStore((s) => s.getThemeForPath('/speed-runs'));
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { data, isLoading, isError } = useRunBoards();
   const boards = data?.open;
   const user = useAuthStore((s) => s.user);
-  const { isLoading: myRunsLoading } = useRuns({ authorId: user?.id }); // the form starts from these
+  const { data: myRuns = [], isLoading: myRunsLoading } = useRuns({ authorId: user?.id }); // the form starts from these
+  const overtaken = useOvertakenModes();
   const [form, setForm] = useState<FormState>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [introHidden, setIntroHidden] = useState(() => {
@@ -237,9 +222,28 @@ export default function SpeedRuns() {
   };
 
   const wanted = params.get('board');
-  // Newest Arena week, Solo, unless the address names a board
+  const hunts = (boards ?? []).filter((b) => isHunt(b.mode));
+  // An old address opens the newest board of the same mode. Without a board the page shows every hunt.
+  const wantedMode = MODE_IDS.find((m) => wanted?.startsWith(`${m}-`));
   const board =
-    boards?.find((b) => b.id === wanted) ?? boards?.find((b) => b.mode === 'arena' && b.variant === 'solo') ?? boards?.[0];
+    boards?.find((b) => b.id === wanted) ??
+    (wantedMode && !isHunt(wantedMode) ? boards?.find((b) => b.mode === wantedMode) : undefined) ??
+    (hunts.length ? undefined : (boards?.find((b) => b.mode === 'arena') ?? boards?.[0]));
+  const mode: RunMode = board?.mode ?? 'extreme';
+  const coOp = Boolean(MODES[mode].coOp) && params.get('coop') === '1';
+
+  const go: Go = (next) => {
+    const id = next.board === undefined ? board?.id : next.board;
+    const p = new URLSearchParams(id ? { board: id } : {});
+    if (next.coop ?? coOp) p.set('coop', '1');
+    if (next.adventurer) p.set('adventurer', next.adventurer);
+    if (next.run) p.set('run', next.run);
+    setParams(p, { replace: true, preventScrollReset: true });
+  };
+  const goMode = (to: RunMode) => {
+    if (isHunt(to)) go({ board: null, coop: false });
+    else if (to !== mode) go({ board: boards?.find((b) => b.mode === to)?.id, coop: false }); // newest first, then in order of type
+  };
 
   return (
     <div data-rarity-theme={theme} className="section-theme mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-5 lg:px-6 lg:pt-7">
@@ -253,7 +257,7 @@ export default function SpeedRuns() {
         <button
           type="button"
           onClick={() => (user ? setForm({}) : setLoginOpen(true))}
-          disabled={!board || (Boolean(user) && myRunsLoading)}
+          disabled={!boards?.length || (Boolean(user) && myRunsLoading)}
           className="btn-mho-gold shrink-0 !px-3 !py-1.5 !text-xs"
         >
           <Plus size={15} />
@@ -264,14 +268,57 @@ export default function SpeedRuns() {
         <p role="alert" className="text-sm text-mh-slate-300">The boards couldn’t be loaded. Refresh the page to try again.</p>
       ) : isLoading ? (
         <p className="text-sm text-mh-slate-400">Loading boards…</p>
-      ) : !board || !data ? (
+      ) : !data?.open.length ? (
         <p className="text-sm text-mh-slate-300">No boards are open right now.</p>
       ) : (
         <>
-          {wanted && wanted !== board.id && (
-            <p role="status" className="text-sm text-mh-slate-300">That board isn’t open. Boards are cleared after their season. Here’s the latest one.</p>
+          {wanted && wanted !== board?.id && (
+            <p role="status" className="text-sm text-mh-slate-300">
+              That board isn’t open. {board ? 'Boards are cleared after their season. Here’s the latest one.' : 'Pick a hunt or another challenge.'}
+            </p>
           )}
-          <Board boards={data.open} next={data.next} board={board} form={form} setForm={setForm} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Choice
+              label="Challenge"
+              options={MODE_IDS.filter((m) => data.open.some((b) => b.mode === m)).map((m) => ({
+                id: m,
+                label: MODES[m].label,
+                news: m !== mode && overtaken.has(m) ? 'someone has overtaken you' : undefined,
+              }))}
+              value={mode}
+              onChange={goMode}
+            />
+            <PeriodSelect
+              mode={mode}
+              periods={periodsOf(data.open, mode)}
+              board={board ?? null}
+              emptyLabel={isHunt(mode) ? 'All hunts' : undefined}
+              onChange={(to) => go({ board: to ? boardOfType(data.open, to, board?.variant ?? to.variant).id : null })}
+              className={SELECT}
+            />
+          </div>
+          {user && <OvertakenNotice key={mode} mode={mode} boards={data.open} />}
+          {board ? (
+            <Board boards={data.open} next={data.next} board={board} coOp={coOp} go={go} onEdit={(run) => setForm({ run })} />
+          ) : (
+            <Hunts boards={hunts} coOp={coOp} go={go} />
+          )}
+          {form && user && (
+            <RunForm
+              userId={user.id}
+              boards={data.open}
+              mode={mode}
+              boardId={board?.id}
+              coOp={coOp}
+              myRuns={myRuns}
+              run={form.run}
+              onClose={() => setForm(null)}
+              onSaved={(savedBoard, run, savedCoOp) => {
+                setForm(null);
+                go({ board: savedBoard, coop: savedCoOp, run });
+              }}
+            />
+          )}
         </>
       )}
       <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />

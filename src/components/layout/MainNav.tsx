@@ -61,6 +61,8 @@ import { linkPath } from '../../seo/site';
 import LoginModal from '../auth/LoginModal';
 import FeedbackModal from '../feedback/FeedbackModal';
 import { useAdminFeedbackCount, useUserFeedbackCount } from '../../hooks/useAdminFeedback';
+import { useOvertakenModes } from '../../hooks/useOvertaken';
+import { ReminderDot } from '../runs/parts';
 import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
 import { ALBUM_PAGE_ID, GALLERY_PAGES } from '../../lib/galleryPages';
 
@@ -92,6 +94,8 @@ interface NavSection {
   accent: 'superior' | 'epic' | 'fine' | 'rare';
   active: boolean;
   subItems: SubNavItem[];
+  /** What's new, shown as a reminder dot on the icon */
+  news?: string;
   /** The icon goes straight to `path` (no pop-up list); its pages can still be pinned */
   direct?: boolean;
 }
@@ -280,6 +284,7 @@ export default function MainNav() {
   const lastPathRef = useRef<string | null>(null);
   const { data: unreadCount = 0 } = useAdminFeedbackCount();
   const { data: userUnreadCount = 0 } = useUserFeedbackCount();
+  const overtaken = useOvertakenModes();
   const [openId, setOpenId] = useState<string | null>(null);
   const [anchorY, setAnchorY] = useState(0);
   const buttonRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -483,6 +488,7 @@ export default function MainNav() {
     iconZoom: 0.85,
     accent: themeToNavAccent(runsTheme),
     active: groupPathActive.runs,
+    news: overtaken.size ? 'Someone has overtaken you' : undefined,
     subItems: [
       { id: 'runs-boards', label: 'Speed Runs', icon: Trophy, iconSrc: '/img/ui/AggPageIcon_Rank.png', iconZoom: 0.85, active: groupPathActive.runs, to: '/speed-runs' },
     ],
@@ -641,6 +647,7 @@ export default function MainNav() {
           >
           <ul className="main-nav__group-items">
           {g.items.map((item) => {
+            const news = item.section?.news;
             const direct = Boolean(item.section?.direct);
             const hasSubmenu = Boolean(item.section && item.section.subItems.length > 1 && !direct);
             const single = item.section && !direct && item.section.subItems.length === 1 ? item.section.subItems[0] : null;
@@ -664,9 +671,10 @@ export default function MainNav() {
                       aria-hidden="true"
                     />
                   )}
+                  {news && <ReminderDot className="absolute -right-0.5 -top-0.5 z-20" />}
                 </span>
                 <span className="main-nav__tip" role="tooltip">
-                  {!item.section ? `${g.label} › ${item.label}` : item.label}
+                  {!item.section ? `${g.label} › ${item.label}` : item.label}{news && `: ${news.toLowerCase()}`}
                 </span>
               </>
             );
@@ -677,7 +685,7 @@ export default function MainNav() {
               'data-section': item.section ? true : undefined,
               'data-child-active': item.section ? g.childActive : undefined,
               'data-accent': item.accent,
-              'aria-label': item.label,
+              'aria-label': news ? `${item.label}: ${news.toLowerCase()}` : item.label,
               'aria-current': item.active ? ('page' as const) : undefined,
               onContextMenu: (e: ReactMouseEvent) => e.preventDefault(),
             };

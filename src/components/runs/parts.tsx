@@ -1,6 +1,9 @@
 // Small pieces shared by the speed run board, its form and hunter profiles.
 import { User } from 'lucide-react';
-import { boardPeriod, formatTime, gradeOf, isLive, MODES, PERIOD_LABEL, type BoardMonster, type Grade, type Run, type RunBoard } from '../../lib/runs';
+import {
+  boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, MODES, PERIOD_LABEL, samePeriod,
+  type BoardMonster, type Grade, type Run, type RunBoard, type RunMode,
+} from '../../lib/runs';
 import ElementIcon from '../ElementIcon';
 import { profileIconUrl } from '../../lib/profileImage';
 import type { RunAdventurer } from '../../hooks/useRuns';
@@ -100,7 +103,12 @@ export function AdventurerIcon({ adventurer, size = 28 }: { adventurer: RunAdven
   );
 }
 
-/** A row of buttons where one is chosen */
+/** The game's orange reminder dot */
+export function ReminderDot({ className }: { className?: string }) {
+  return <img src="/img/ui/Common_Reddot.png" alt="" draggable={false} className={cn('h-4 w-4 object-contain', className)} />;
+}
+
+/** A row of buttons where one is chosen. `news` puts a reminder dot on an option and says why to screen readers. */
 export function Choice<T extends string>({
   label,
   options,
@@ -108,7 +116,7 @@ export function Choice<T extends string>({
   onChange,
 }: {
   label: string;
-  options: { id: T; label: string }[];
+  options: { id: T; label: string; news?: string }[];
   value: T | null;
   onChange: (id: T) => void;
 }) {
@@ -121,31 +129,63 @@ export function Choice<T extends string>({
           aria-pressed={o.id === value}
           onClick={() => onChange(o.id)}
           className={cn(
-            'rounded-md px-3 py-1.5 text-sm font-semibold transition-colors',
+            'relative rounded-md px-3 py-1.5 text-sm font-semibold transition-colors',
             o.id === value ? 'bg-[var(--theme-accent)] text-[var(--theme-on-accent)]' : 'text-mh-slate-300 hover:bg-white/10'
           )}
         >
           {o.label}
+          {o.news && (
+            <>
+              <ReminderDot className="absolute -right-1 -top-1" />
+              <span className="sr-only">, {o.news}</span>
+            </>
+          )}
         </button>
       ))}
     </div>
   );
 }
 
-/** Picks a week, cycle or season */
-export function PeriodSelect({ id, periods, board, onChange, className }: { id?: string; periods: RunBoard[]; board: RunBoard; onChange: (period: RunBoard) => void; className: string }) {
-  const value = boardPeriod(board);
+/** Picks a week, cycle, season or hunt. `emptyLabel` adds an option for none, which is chosen while there is no board. */
+export function PeriodSelect({
+  id,
+  mode,
+  periods,
+  board,
+  emptyLabel,
+  onChange,
+  className,
+  invalid,
+}: {
+  id?: string;
+  mode: RunMode;
+  periods: RunBoard[];
+  board: RunBoard | null;
+  emptyLabel?: string;
+  onChange: (period: RunBoard | null) => void;
+  className: string;
+  invalid?: boolean;
+}) {
+  const option = (b: RunBoard) => (
+    <option key={b.id} value={b.id}>
+      {isHunt(mode) ? boardMonsters(b) : `${boardPeriod(b)}${isLive(b) ? ' (now)' : ''}`}
+    </option>
+  );
   return (
     <select
       id={id}
-      aria-label={id ? undefined : PERIOD_LABEL[MODES[board.mode].period]}
-      value={value}
-      onChange={(e) => onChange(periods.find((b) => boardPeriod(b) === e.target.value) ?? board)}
+      aria-label={id ? undefined : PERIOD_LABEL[MODES[mode].period]}
+      aria-invalid={invalid}
+      value={(board && periods.find((b) => samePeriod(b, board))?.id) ?? ''}
+      onChange={(e) => onChange(periods.find((b) => b.id === e.target.value) ?? null)}
       className={className}
     >
-      {periods.map((b) => (
-        <option key={b.id} value={boardPeriod(b)}>{boardPeriod(b)}{isLive(b) ? ' (now)' : ''}</option>
-      ))}
+      {emptyLabel && <option value="">{emptyLabel}</option>}
+      {isHunt(mode)
+        ? MODES[mode].variants.map((v) => (
+            <optgroup key={v.id} label={v.label}>{periods.filter((b) => b.variant === v.id).map(option)}</optgroup>
+          ))
+        : periods.map(option)}
     </select>
   );
 }
