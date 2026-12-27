@@ -1,6 +1,7 @@
-import { Save, Copy, ArrowLeft, ThumbsUp, RotateCcw, CheckCircle2, Package, Globe, Video, ExternalLink } from 'lucide-react';
+import { Save, Copy, ArrowLeft, ThumbsUp, RotateCcw, CheckCircle2, Package, Globe, Video, ExternalLink, ScanLine, Film } from 'lucide-react';
 import { getYouTubeEmbedUrl } from '../lib/youtube';
 import { useEffect, useState, useRef } from 'react';
+import { useFitBar } from '../hooks/useFitBar';
 import { useParams, useNavigate, useLocation, Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/authStore';
@@ -13,6 +14,7 @@ import { VisageSelector } from '../components/build-planner/VisageSelector';
 import { SkillSummaryPanel } from '../components/build-planner/SkillSummaryPanel';
 import { ExportBuildImageButton } from '../components/build-planner/ExportBuildImageButton';
 import { AddBuildToChallengesButton } from '../components/build-planner/AddBuildToChallengesButton';
+import { LoadoutScanModal, type LoadoutScanMode } from '../components/build-planner/LoadoutScanModal';
 import { clearBuildDraft } from '../store/buildDraftCookie';
 import { supabase } from '../lib/supabase';
 import { useSkillCatalogLoader } from '../hooks/useSkillCatalog';
@@ -28,6 +30,7 @@ export default function BuildPlanner() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const headerBarRef = useFitBar<HTMLDivElement>();
   useSkillCatalogLoader();
 
   const [isLoading, setIsLoading] = useState(!!buildId);
@@ -36,6 +39,8 @@ export default function BuildPlanner() {
   const [isUpvoteAnimating, setIsUpvoteAnimating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isJustSaved, setIsJustSaved] = useState(false);
+  /** The loadout scan window (screenshots or a video of the game's Adventurer screens) */
+  const [scanMode, setScanMode] = useState<LoadoutScanMode | null>(null);
 
   // Selection Feedback Toast
   const [selectionFeedback, setSelectionFeedback] = useState<string | null>(null);
@@ -448,6 +453,17 @@ export default function BuildPlanner() {
 
   const isAuthor = user && store.author_id === user.id;
   const isSavedBuild = !!store.buildId;
+  // A new build with nothing picked yet: the scan is offered up front
+  const isEmptyBuild =
+    !isSavedBuild &&
+    !store.weapon &&
+    !store.helm &&
+    !store.chest &&
+    !store.gloves &&
+    !store.waist &&
+    !store.greaves &&
+    !store.buddy &&
+    !store.coreVisage;
 
 
 
@@ -458,37 +474,38 @@ export default function BuildPlanner() {
   return (
     <div data-rarity-theme={theme} className="section-theme flex flex-col gap-4 p-4 lg:p-6 max-w-[1600px] mx-auto w-full">
       
-      {/* 1. Very Top Row: Back to Community Collections (Left), Centered Title (Center), Action Buttons (Right) */}
-      <div className="mho-panel mho-card-rarity @container px-3 sm:px-5 py-3 shadow-xl">
-        <div className="flex flex-wrap items-center gap-2 @2xl:gap-4">
+      {/* 1. Very Top Row: Back (left), title (centre), action buttons (right). The row stays on one
+          line: as it narrows the button labels drop to icons with tooltips, then the title text
+          (hooks/useFitBar.ts). */}
+      <div className="mho-panel mho-card-rarity relative z-20 px-3 sm:px-5 py-3 shadow-xl">
+        <div ref={headerBarRef} className="fit-bar gap-x-3 gap-y-2">
         {/* Left: Back to Community Collections */}
-        <div className="flex items-center shrink-0">
-          <Link
-            to="/armory"
-            className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
-            title="Back to Community Collections"
-          >
-            <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
-            <span className="hidden @4xl:inline">Community Collections</span>
-            <span className="@4xl:hidden">Back</span>
-          </Link>
-        </div>
+        <Link
+          to="/armory"
+          className="btn-mho-panel group whitespace-nowrap !px-2.5 sm:!px-3 !py-1.5 !text-xs"
+          data-tip="Back to Community Collections"
+          data-tip-label="Community Collections"
+          aria-label="Back to Community Collections"
+        >
+          <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
+          <span className="fit-label-minor">Community Collections</span>
+        </Link>
 
-        {/* Center: Build Planner Title */}
-        <div className="flex flex-1 min-w-0 items-center justify-center">
-          <h1 className="inline-flex items-center gap-2 font-display text-sm @2xl:text-lg font-bold tracking-wide text-white uppercase whitespace-nowrap">
+        {/* Centre: Build Planner title */}
+        <div className="flex flex-1 items-center justify-center">
+          <h1 className="inline-flex items-center gap-2 font-display text-sm sm:text-lg font-bold tracking-wide text-white uppercase whitespace-nowrap" title="Build Planner">
             <img
               src="/img/ui/Equipment%20Icon.png"
               alt=""
               draggable={false}
               className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 object-contain"
             />
-            Build Planner
+            <span className="fit-title-text">Build Planner</span>
           </h1>
         </div>
 
-        {/* Right: Action Buttons (Upvote, Save Changes, Clone, Clear/Start New) */}
-        <div className="flex flex-wrap items-center gap-1.5 @2xl:gap-2 justify-center @lg:justify-end basis-full @lg:basis-auto">
+        {/* Right: action buttons */}
+        <div className="fit-bar__actions flex items-center gap-1.5 sm:gap-2 justify-end">
           {/* Upvote Button (only if saved build) */}
           {isSavedBuild && (
             <button
@@ -500,7 +517,9 @@ export default function BuildPlanner() {
                   ? 'bg-[var(--bg-superior)] text-[var(--theme-accent)] border-[var(--border-active)] cursor-default'
                   : 'bg-black/30 hover:bg-white/10 text-white border-[var(--border-subtle)] hover:border-[var(--theme-accent)] active:scale-95 cursor-pointer'
               }`}
-              title={hasUpvoted ? 'You have upvoted this build' : 'Upvote this build'}
+              data-tip={hasUpvoted ? 'You have upvoted this build' : 'Upvote this build'}
+              data-tip-label={hasUpvoted ? 'Upvoted' : 'Upvote'}
+              aria-label={hasUpvoted ? 'Upvoted' : 'Upvote'}
             >
               {isUpvoteAnimating && (
                 <span className="absolute -top-3.5 right-1 text-xs font-black text-amber-300 pointer-events-none animate-bounce drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]">
@@ -513,7 +532,7 @@ export default function BuildPlanner() {
                   isUpvoteAnimating ? 'scale-125 rotate-[-12deg]' : ''
                 } ${hasUpvoted ? 'text-amber-400 fill-amber-400/40' : 'text-[var(--text-secondary)]'}`}
               />
-              <span className="hidden @5xl:inline">{hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
+              <span className="fit-label-minor">{hasUpvoted ? 'Upvoted' : 'Upvote'}</span>
               <span
                 className={`rounded px-1.5 py-0.2 text-[11px] font-bold transition-all duration-300 ${
                   isUpvoteAnimating ? 'scale-125 text-amber-200 bg-amber-500/40' : ''
@@ -539,14 +558,16 @@ export default function BuildPlanner() {
                   ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)] scale-105'
                   : 'btn-mho-gold !px-2.5 sm:!px-3.5 !py-1.5 !text-xs sm:!text-sm'
               }`}
-              title={isSavedBuild ? 'Save Changes' : 'Save Build'}
+              data-tip={isSavedBuild ? 'Save your changes to this build' : 'Save this build to your collection'}
+              data-tip-label={isSavedBuild ? 'Save Changes' : 'Save Build'}
+              aria-label={isSavedBuild ? 'Save Changes' : 'Save Build'}
             >
               {isJustSaved ? (
                 <CheckCircle2 size={14} className="text-emerald-400 animate-pulse" />
               ) : (
                 <Save size={14} />
               )}
-              <span className="hidden @2xl:inline">
+              <span className="fit-label">
                 {isJustSaved ? 'Saved!' : isSavedBuild ? 'Save Changes' : 'Save Build'}
               </span>
             </button>
@@ -558,12 +579,41 @@ export default function BuildPlanner() {
               type="button"
               onClick={handleClone}
               className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
-              title="Clone build to create a new copy"
+              data-tip="Clone build to create a new copy"
+              data-tip-label="Clone"
+              aria-label="Clone"
             >
               <Copy size={14} />
-              <span className="hidden @3xl:inline">Clone</span>
+              <span className="fit-label-minor">Clone</span>
             </button>
           )}
+
+          {/* New: fill the planner from the game's Adventurer screens (screenshots or a screen
+              recording). Fine-theme green so the new feature stands out. */}
+          <button
+            type="button"
+            onClick={() => setScanMode('images')}
+            className="btn-mho-panel btn-mho-new whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
+            data-tip="Fill the planner from screenshots of the game's Adventurer screens"
+            data-tip-label="Scan Screenshots"
+            aria-label="Scan Screenshots"
+            data-testid="scan-loadout-images"
+          >
+            <ScanLine size={14} />
+            <span className="fit-label">Scan Screenshots</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setScanMode('video')}
+            className="btn-mho-panel btn-mho-new whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
+            data-tip="Fill the planner from a screen recording of the game's Adventurer screens"
+            data-tip-label="Scan Video"
+            aria-label="Scan Video"
+            data-testid="scan-loadout-video"
+          >
+            <Film size={14} />
+            <span className="fit-label">Scan Video</span>
+          </button>
 
           {/* Put the whole build into the hunter's challenges as a project */}
           <AddBuildToChallengesButton />
@@ -576,15 +626,61 @@ export default function BuildPlanner() {
             type="button"
             onClick={handleClearStartNew}
             className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
-            title="Clear all selections and start a new build"
+            data-tip="Clear all selections and start a new build"
+            data-tip-label="Clear / Start New"
+            aria-label="Clear / Start New"
           >
             <RotateCcw size={14} />
-            <span className="hidden @5xl:inline">Clear / Start New</span>
-            <span className="hidden @2xl:inline @5xl:hidden">New</span>
+            <span className="fit-label-minor">Clear / Start New</span>
           </button>
         </div>
         </div>
       </div>
+
+      {/* New, empty build: offer the scan up front, big, in the fine theme */}
+      {isEmptyBuild && (
+        <div
+          className="section-theme mho-panel scan-start flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 p-4 sm:p-5"
+          data-rarity-theme="fine"
+          data-testid="scan-start"
+        >
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full border border-[var(--theme-accent)] bg-[var(--bg-superior)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">
+                New
+              </span>
+              <h2 className="font-display text-base sm:text-lg font-bold text-white">Start from your game</h2>
+            </div>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+              Take screenshots of your Adventurer screens (attributes, equipment, visage, buddy), or
+              record a short video scrolling through them. We fill in what we can read, and you can
+              fix anything we miss.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:w-[26rem] shrink-0">
+            <button
+              type="button"
+              onClick={() => setScanMode('images')}
+              className="scan-start__btn"
+              data-testid="scan-start-images"
+            >
+              <ScanLine size={28} />
+              <span className="font-display text-sm sm:text-base font-bold">Scan Screenshots</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">One or more images</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScanMode('video')}
+              className="scan-start__btn"
+              data-testid="scan-start-video"
+            >
+              <Film size={28} />
+              <span className="font-display text-sm sm:text-base font-bold">Scan Video</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">Up to 3 minutes</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 2. Second Row: Build Meta & Tactical Loadout Dock */}
       <div className="mho-panel has-[[data-dropdown-open]]:relative has-[[data-dropdown-open]]:z-30 flex flex-col gap-3.5 p-3.5 shadow-md">
@@ -748,6 +844,8 @@ export default function BuildPlanner() {
           </div>
         </div>
       )}
+
+      {scanMode && <LoadoutScanModal mode={scanMode} onClose={() => setScanMode(null)} onApplied={(m) => window.setTimeout(() => triggerFeedback(m), 60)} />}
 
       {/* Selection Feedback Notification Toast */}
       {selectionFeedback && (

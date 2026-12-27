@@ -161,10 +161,12 @@ export function AddBuildToChallengesButton() {
         type="button"
         onClick={openDialog}
         className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
-        title={existingProject ? `Update the "${existingProject.name}" challenge project` : 'Add the whole build to your challenges as a project'}
+        data-tip={existingProject ? `Update the "${existingProject.name}" challenge project` : 'Add the whole build to your challenges as a project'}
+        data-tip-label={existingProject ? 'Update Challenges' : 'Add to Challenges'}
+        aria-label={existingProject ? 'Update Challenges' : 'Add to Challenges'}
       >
         <Target size={14} />
-        <span className="hidden @3xl:inline">{existingProject ? 'Update Challenges' : 'Add to Challenges'}</span>
+        <span className="fit-label-minor">{existingProject ? 'Update Challenges' : 'Add to Challenges'}</span>
       </button>
 
       {open && createPortal(

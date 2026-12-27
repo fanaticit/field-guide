@@ -9,12 +9,23 @@
 //             colour (white, gold, green, blue) becomes dark text on light. Used first.
 //   'gold'  — the dimmest channel, inverted: gold / yellow backgrounds drop away, so white or
 //             grey text on them (the card popup's title and ink) comes through.
+//   'mean'  — the average of the channels, inverted: dimmed grey text on dark tiles (the
+//             loadout scan's equipment names).
+// readRegion reads one part of a screen at a set scale and page mode (the loadout scan).
 // ─────────────────────────────────────────────────────────────
 import type { OcrLine } from './visageScan';
 
 const BASE = '/tesseract';
 
-export type ScanPass = 'light' | 'gold';
+export type ScanPass = 'light' | 'gold' | 'mean';
+
+/** Part of an image, in pixels */
+export interface ReadRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 interface TesseractLine {
   text: string;
@@ -154,12 +165,19 @@ export async function releaseScanReader() {
   }
 }
 
-/** Light text of any colour → dark text on light, contrast stretched; small images enlarged. */
-async function prepare(file: Blob | HTMLCanvasElement, pass: ScanPass): Promise<HTMLCanvasElement> {
+/**
+ * Light text of any colour → dark text on light, contrast stretched; small images enlarged.
+ * `crop` reads only that part; `fixedScale` replaces the usual enlarging (to ~2400 px wide).
+ */
+async function prepare(file: Blob | HTMLCanvasElement, pass: ScanPass, crop?: ReadRect, fixedScale?: number): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(file);
-  const scale = bmp.width < 2000 ? 2400 / bmp.width : bmp.width > 3200 ? 2600 / bmp.width : 1;
-  const W = Math.round(bmp.width * scale);
-  const H = Math.round(bmp.height * scale);
+  const sx = crop ? Math.max(0, Math.round(crop.x)) : 0;
+  const sy = crop ? Math.max(0, Math.round(crop.y)) : 0;
+  const sw = crop ? Math.max(1, Math.min(bmp.width - sx, Math.round(crop.w))) : bmp.width;
+  const sh = crop ? Math.max(1, Math.min(bmp.height - sy, Math.round(crop.h))) : bmp.height;
+  const scale = fixedScale ?? (sw < 2000 ? 2400 / sw : sw > 3200 ? 2600 / sw : 1);
+  const W = Math.round(sw * scale);
+  const H = Math.round(sh * scale);
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -167,7 +185,7 @@ async function prepare(file: Blob | HTMLCanvasElement, pass: ScanPass): Promise<
   if (!ctx) throw new Error('This browser cannot read images.');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bmp, 0, 0, W, H);
+  ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, W, H);
   bmp.close();
 
   const img = ctx.getImageData(0, 0, W, H);
@@ -175,7 +193,13 @@ async function prepare(file: Blob | HTMLCanvasElement, pass: ScanPass): Promise<
   const grey = new Uint8Array(W * H);
   const hist = new Uint32Array(256);
   for (let p = 0, i = 0; p < grey.length; p += 1, i += 4) {
-    const v = 255 - (pass === 'gold' ? Math.min(d[i], d[i + 1], d[i + 2]) : Math.max(d[i], d[i + 1], d[i + 2]));
+    const v =
+      255 -
+      (pass === 'gold'
+        ? Math.min(d[i], d[i + 1], d[i + 2])
+        : pass === 'mean'
+          ? Math.round((d[i] + d[i + 1] + d[i + 2]) / 3)
+          : Math.max(d[i], d[i + 1], d[i + 2]));
     grey[p] = v;
     hist[v] += 1;
   }
@@ -224,5 +248,34 @@ export async function readScreenshot(
     return { lines, width: canvas.width };
   } finally {
     onProgress = null;
+  }
+}
+
+/**
+ * Read one part of a screen (the loadout scan). `scale` enlarges the part by that much
+ * (default: to ~2400 px wide); `psm` is Tesseract's page mode: '11' sparse labels (the
+ * default), '6' one block of text such as an equipment tile. Lines are in the read
+ * part's own pixels; `height` is the read part's height.
+ */
+export async function readRegion(
+  file: Blob | HTMLCanvasElement,
+  rect: ReadRect,
+  { pass = 'light', scale, psm = '11' }: { pass?: ScanPass; scale?: number; psm?: '6' | '11' } = {},
+): Promise<{ lines: OcrLine[]; width: number; height: number }> {
+  const [worker, canvas] = await Promise.all([getWorker(), prepare(file, pass, rect, scale)]);
+  if (psm !== '11') await worker.setParameters({ tessedit_pageseg_mode: psm });
+  try {
+    const { data } = await worker.recognize(canvas, {}, { blocks: true });
+    const lines: OcrLine[] = [];
+    for (const b of data.blocks ?? []) {
+      for (const p of b.paragraphs) {
+        for (const l of p.lines) {
+          lines.push({ text: l.text.trim(), x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, conf: l.confidence });
+        }
+      }
+    }
+    return { lines, width: canvas.width, height: canvas.height };
+  } finally {
+    if (psm !== '11') await worker.setParameters({ tessedit_pageseg_mode: '11' });
   }
 }

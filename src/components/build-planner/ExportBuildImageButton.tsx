@@ -251,10 +251,12 @@ export function ExportBuildImageButton() {
         type="button"
         onClick={generate}
         className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
-        title="Export this build as an image to share"
+        data-tip="Export this build as an image to share"
+        data-tip-label="Export Image"
+        aria-label="Export Image"
       >
         <ImageDown size={14} />
-        <span className="hidden @3xl:inline">Export Image</span>
+        <span className="fit-label-minor">Export Image</span>
       </button>
 
       {open && createPortal(
