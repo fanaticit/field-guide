@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // MyVisageCardsPage — /gallery/my-cards
-// Every copy of a Visage card the hunter has saved (signed in, up to 150): lock the
+// Every copy of a Visage card the hunter has saved (signed in, up to 300): lock the
 // ones to keep (as in game), note which set each is in, add notes, and send cards
 // to the compare list. Updating a card = scan it again, save the new copy and
 // remove the old one. "Remove unlocked" clears an ink before scanning it again.
