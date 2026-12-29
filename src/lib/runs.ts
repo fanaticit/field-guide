@@ -186,7 +186,7 @@ export function gradeOf(board: Pick<RunBoard, 's_ms' | 'a_ms' | 'b_ms'>, ms: num
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-/** "21 Dec – 28 Dec". The week turns over at 05:00 game time, which is Sunday evening in UTC. */
+/** "21 Dec – 28 Dec". Weeks turn over on Monday 05:00 UTC, Monster Challenge cycles on Sunday 20:00 UTC (already Monday in game). */
 export function weekLabel(board: RunBoard): string {
   const shift = (iso: string) => new Date(Date.parse(iso) + 9 * 3_600_000).toISOString().slice(0, 10);
   return `${dayMonth(shift(board.starts_at))} – ${dayMonth(shift(board.ends_at))}`;
