@@ -245,7 +245,11 @@ export interface CompareGroup {
   entryIds: string[];
 }
 
-/** Groups of two or more cards that can be compared, by mode. */
+/**
+ * Groups of cards that can be compared, by mode. Same card: two or more copies. Same ink
+ * & cost: every ink and cost, even with one card, so a card alone at its cost (e.g. the
+ * only 4 pt card) still gets its own group and its lock / keep / meld advice.
+ */
 export function buildGroups(entries: CompareEntry[], visages: DBVisage[], mode: CompareMode): CompareGroup[] {
   const map = new Map<string, CompareGroup>();
   for (const e of entries) {
@@ -270,7 +274,7 @@ export function buildGroups(entries: CompareEntry[], visages: DBVisage[], mode: 
     g.entryIds.push(e.id);
   }
   return [...map.values()]
-    .filter((g) => g.entryIds.length > 1)
+    .filter((g) => g.entryIds.length > 1 || mode === 'ink')
     .sort((a, b) => a.ink.localeCompare(b.ink) || (b.points ?? 0) - (a.points ?? 0) || a.label.localeCompare(b.label));
 }
 

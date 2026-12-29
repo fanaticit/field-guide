@@ -85,7 +85,7 @@ export function frameSignature(data: Uint8ClampedArray, w: number, h: number): F
 }
 
 /** Where each region's values start in a signature */
-const REGION_START = REGIONS.reduce<number[]>((acc, r, i) => [...acc, i === 0 ? 0 : acc[i - 1] + REGIONS[i - 1].gw * REGIONS[i - 1].gh], []);
+const REGION_START = REGIONS.map((_, i) => REGIONS.slice(0, i).reduce((n, r) => n + r.gw * r.gh, 0));
 
 const meanAbsDiff = (a: Float32Array, b: Float32Array, from = 0, to = a.length) => {
   let s = 0;

@@ -72,6 +72,7 @@ import CompareBar from '../../components/visage/CompareBar';
 import { useCompareStore } from '../../store/visageCompareStore';
 import { sameStats, type CardStats } from '../../lib/visageCompare';
 import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import CardLockToggle from '../../components/visage/CardLockToggle';
 import LoginModal from '../../components/auth/LoginModal';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
@@ -1721,6 +1722,12 @@ export default function VisageCardChecker() {
                 <span className="flex-1">
                   Editing your saved copy from <strong>My Cards</strong>. Save updates it.
                 </span>
+                <CardLockToggle
+                  compact
+                  className="shrink-0"
+                  locked={editingRow.is_locked}
+                  onChange={(next) => updateCard.mutateAsync({ id: editingRow.id, patch: { is_locked: next } })}
+                />
                 <button
                   type="button"
                   onClick={() => {
