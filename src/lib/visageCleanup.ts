@@ -6,6 +6,8 @@
 //   • ASSIGN cards that help a current build to that adventurer, left at Lv 1.
 //   • VISAGE MELD → QUICK ADD takes everything that isn't locked or assigned.
 // So each card gets one action, with the reason and anything to watch out for.
+// A card in an adventurer's active set still gets its real advice (usually Meld, once a
+// better card replaces it); being assigned is shown beside it, since Quick Add skips it.
 // ─────────────────────────────────────────────────────────────
 import type { CardStats } from './visageCompare';
 import type { CardAnalysis } from './visageCompare';
@@ -18,6 +20,8 @@ export interface CleanupAdvice {
   reason: string;
   /** Something to do before Quick Add (null: nothing) */
   warning: string | null;
+  /** The adventurer's active set it's assigned to, e.g. "Mina’s set" (null: none) */
+  assigned: string | null;
 }
 
 export interface CleanupInput {
@@ -31,7 +35,12 @@ export interface CleanupInput {
   bestCopy: boolean;
 }
 
-export function cleanupAdvice({ stats, analysis, locked, inSet, bestCopy }: CleanupInput): CleanupAdvice {
+export function cleanupAdvice(input: CleanupInput): CleanupAdvice {
+  return { ...cardAdvice(input), assigned: input.inSet };
+}
+
+/** What to do with the card itself, whether or not it's assigned */
+function cardAdvice({ stats, analysis, locked, inSet, bestCopy }: CleanupInput): Omit<CleanupAdvice, 'assigned'> {
   const kind = analysis.verdict?.kind ?? null;
   const highTier = kind === 'must_keep' || kind === 'high';
 
@@ -55,17 +64,12 @@ export function cleanupAdvice({ stats, analysis, locked, inSet, bestCopy }: Clea
   if (kind === 'fixed' && bestCopy) {
     return { action: 'lock', reason: 'Best copy of a fixed-base card', warning: locked ? null : 'Lock it in the game so Quick Add skips it' };
   }
-  // Helps a current build: assigned, left at Lv 1, swapped out later
-  if (inSet) {
-    return {
-      action: 'keep',
-      reason: `In ${inSet}`,
-      warning: 'Assign it to that adventurer in the game so Quick Add skips it',
-    };
-  }
+  // Not worth keeping for itself. In a set it stays assigned (Quick Add skips it) until a
+  // better card replaces it, then it's melded.
+  const base = kind === null ? 'Base effects not known' : analysis.verdict?.shortLabel ?? 'Low base';
   return {
     action: 'meld',
-    reason: kind === null ? 'Base effects not known' : `${analysis.verdict?.shortLabel ?? 'Low base'}, not in a set`,
+    reason: inSet ? `${base}: meld it once a better card replaces it` : `${base}, not in a set`,
     warning: null,
   };
 }
