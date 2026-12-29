@@ -5,6 +5,7 @@
 import { getInkConfig } from '../../data/schemas/visage';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export default function SupportSlotTile({
   ink,
@@ -18,17 +19,18 @@ export default function SupportSlotTile({
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }) {
+  const t = useT();
   const cfg = getInkConfig(ink);
   return (
     <div
       className={cn('flex h-full w-full flex-col items-center justify-center gap-0.5 border', cfg.bg, cfg.border, cfg.text, className)}
-      title={`Any ${points}-point ${cfg.name} card`}
+      title={t('Any {points}-point {name} card', { points, name: cfg.name })}
       data-support-slot={`${cfg.id}:${points}`}
     >
       <InkIconComponent iconName={cfg.iconName} size={size === 'sm' ? 12 : size === 'md' ? 16 : 26} />
       <span className={cn('font-display font-black leading-none tabular-nums', size === 'sm' ? 'text-[9px]' : size === 'md' ? 'text-[11px]' : 'text-sm')}>
         {points}
-        <span className={cn('font-sans font-bold', size === 'lg' ? 'text-[10px]' : 'text-[8px]')}> pt{points === 1 ? '' : 's'}</span>
+        <span className={cn('font-sans font-bold', size === 'lg' ? 'text-[10px]' : 'text-[8px]')}>{' '}{t('pt')}{points === 1 ? '' : 's'}</span>
       </span>
     </div>
   );

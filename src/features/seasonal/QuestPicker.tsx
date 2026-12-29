@@ -21,6 +21,7 @@ import {
   type MonsterLite,
   type QuestIndex,
 } from './objectivesLogic';
+import { useT } from '../../i18n/useT';
 
 type Tone = 'hunt' | 'capture' | 'radiant';
 
@@ -132,6 +133,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
   onAdd: (r: AddRequest) => void;
   onBlocked?: (reason: string) => void;
 }) {
+  const tx = useT();
   const [q, setQ] = useState('');
   const { openMonster } = useMonsterInfo();
   const counts = useMemo(() => {
@@ -172,7 +174,7 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
         <button
           type="button"
           onClick={() => openMonster(m.id)}
-          title={`Open ${m.name}`}
+          title={tx('Open {name}', { name: m.name })}
           className="shrink-0 rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
         >
           <img src={m.icon ?? undefined} alt={m.name} className="h-9 w-9 object-contain" draggable={false} />
@@ -185,10 +187,10 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
             <div className="min-w-0 flex-1">
               <AddBox
                 tone={m.is_radiant ? 'radiant' : 'hunt'}
-                label="Hunt"
+                label={tx('Hunt')}
                 held={nh}
                 blocked={freeHuntBlock(idx, m, 'hunt', difficulty, full)}
-                title={`Add: Hunt ${m.name}`}
+                title={tx('Add: Hunt {name}', { name: m.name })}
                 onBlocked={onBlocked}
                 onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'hunt' })}
               />
@@ -198,10 +200,10 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
               <div className="min-w-0 flex-1">
                 <AddBox
                   tone="capture"
-                  label="Capture"
+                  label={tx('Capture')}
                   held={nc}
                   blocked={freeHuntBlock(idx, m, 'capture', difficulty, full)}
-                  title={`Add: Capture ${m.name}`}
+                  title={tx('Add: Capture {name}', { name: m.name })}
                   onBlocked={onBlocked}
                   onClick={() => onAdd({ kind: 'free_hunt', monsterId: m.id, action: 'capture' })}
                 />
@@ -221,17 +223,17 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Find a monster"
+            placeholder={tx('Find a monster')}
             className="h-8 w-full rounded-lg border border-mh-slate-700 bg-mh-slate-950 pl-7 pr-2 text-xs text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none"
           />
         </label>
         <p className="text-[11px] text-mh-slate-400">
-          Each monster has its Radiant beside it. Showing Difficulty <strong className="text-white">{ROMAN[difficulty]}</strong> quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.
+          {tx('Each monster has its Radiant beside it. Showing Difficulty')}{' '}<strong className="text-white">{ROMAN[difficulty]}</strong>{' '}{tx('quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.')}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
         {shown.flatMap(([base, twin], i) => [cell(base, `b${i}`), cell(twin, `r${i}`)])}
-        {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">No monster matches “{q}”.</p>}
+        {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">{tx('No monster matches “')}{q}”.</p>}
       </div>
     </div>
   );
@@ -271,6 +273,7 @@ function StackCell({ items, counts, full, onBackdrop, onAdd, onBlocked }: {
   onAdd: (r: AddRequest) => void;
   onBlocked?: (reason: string) => void;
 }) {
+  const tx = useT();
   const anyPresent = items.some((it) => Boolean(it.quest));
   if (!anyPresent) {
     return (
@@ -286,12 +289,12 @@ function StackCell({ items, counts, full, onBackdrop, onAdd, onBlocked }: {
           <AddBox
             key={it.label}
             tone={it.tone}
-            label={it.label}
+            label={tx(it.label)}
             icon={it.icon}
             held={counts.get(it.quest.id) ?? 0}
             blocked={full ? fullReason : null}
             onBackdrop={onBackdrop}
-            title={`Add: ${it.quest.objective}`}
+            title={tx('Add: {objective}', { objective: it.quest.objective })}
             onBlocked={onBlocked}
             onClick={() => onAdd({ kind: 'field', questId: it.quest!.id })}
           />
@@ -317,6 +320,7 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
   onAdd: (r: AddRequest) => void;
   onBlocked?: (reason: string) => void;
 }) {
+  const tx = useT();
   const counts = useMemo(() => {
     const m = new Map<string, number>();
     for (const h of held) if (h.kind === 'field') m.set(h.questId, (m.get(h.questId) ?? 0) + 1);
@@ -348,16 +352,16 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mh-slate-400">
-        <span>Pick the area row, then tap the monster type.</span>
+        <span>{tx('Pick the area row, then tap the monster type.')}</span>
         <span className="inline-flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Hunt
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />{' '}{tx('Hunt')}
           </span>
           <span className="inline-flex items-center gap-1 text-sky-300">
-            <span className="h-2 w-2 rounded-full bg-sky-400" /> Capture
+            <span className="h-2 w-2 rounded-full bg-sky-400" />{' '}{tx('Capture')}
           </span>
           <span className="inline-flex items-center gap-1 text-amber-300">
-            <span className="h-2 w-2 rounded-full bg-amber-400" /> Radiant
+            <span className="h-2 w-2 rounded-full bg-amber-400" />{' '}{tx('Radiant')}
           </span>
         </span>
       </div>
@@ -367,7 +371,7 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
           {/* ── Monster type column headers ── */}
           <div className="grid items-end gap-1.5 px-2.5 pb-0.5" style={gridTemplate}>
             <div className="sticky left-0 z-10 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-              Area / Condition
+              {tx('Area / Condition')}
             </div>
             {colsUsed.map((col) => (
               <div
@@ -402,11 +406,11 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
                 <img src="/img/ui/weapons.png" alt="" className="h-full w-full object-contain" draggable={false} />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-[13px] font-bold leading-tight text-white">Weapon</p>
-                <p className="text-[10px] font-medium text-purple-200/85">Any region</p>
+                <p className="truncate text-[13px] font-bold leading-tight text-white">{tx('Weapon')}</p>
+                <p className="text-[10px] font-medium text-purple-200/85">{tx('Any region')}</p>
                 {weaponHeld > 0 && (
                   <span className="mt-0.5 inline-block rounded-full border border-purple-400/45 bg-purple-500/25 px-1.5 text-[9px] font-bold text-purple-100">
-                    {weaponHeld} held
+                    {weaponHeld}{' '}{tx('held')}
                   </span>
                 )}
               </div>
@@ -486,7 +490,7 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
                     </p>
                     {regionHeld > 0 && (
                       <span className={cn('mt-1 inline-block rounded-full border px-1.5 text-[9px] font-bold leading-[15px]', visual.badge)}>
-                        {regionHeld} held
+                        {regionHeld}{' '}{tx('held')}
                       </span>
                     )}
                   </div>
@@ -534,13 +538,14 @@ export default function QuestPicker({ idx, difficulty, held, areasByName, onAdd,
   /** Called with a plain-English reason when a faded (unavailable) box is tapped */
   onBlocked?: (reason: string) => void;
 }) {
+  const tx = useT();
   const [tab, setTab] = useState<'free_hunt' | 'field'>('free_hunt');
   const full = held.length >= MAX_HELD;
   return (
     <section id="add-quests" className="mho-panel flex scroll-mt-3 flex-col gap-3 px-3 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
-          <span className="text-[var(--theme-accent)]">❖</span> Add quests
+          <span className="text-[var(--theme-accent)]">❖</span>{' '}{tx('Add quests')}
         </h2>
         <div className="flex rounded-xl border border-mh-slate-700 bg-mh-slate-900/90 p-1 text-xs">
           {(['free_hunt', 'field'] as const).map((t) => (
@@ -553,12 +558,12 @@ export default function QuestPicker({ idx, difficulty, held, areasByName, onAdd,
                 tab === t ? 'bg-[var(--theme-accent)] font-bold text-[var(--theme-on-accent)]' : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              {t === 'free_hunt' ? 'Free Hunt' : 'Field'}
+              {t === 'free_hunt' ? tx('Free Hunt') : 'Field'}
             </button>
           ))}
         </div>
         <span className={cn('ml-auto text-[11px] font-semibold', full ? 'text-red-300' : 'text-mh-slate-400')}>
-          {full ? `You hold ${MAX_HELD}: complete one to add more` : `Tap a box to add it · ${held.length}/${MAX_HELD}`}
+          {full ? tx('You hold {MAX_HELD}: complete one to add more', { MAX_HELD }) : tx('Tap a box to add it · {count}/{MAX_HELD}', { count: held.length, MAX_HELD })}
         </span>
       </div>
       {tab === 'free_hunt' ? (

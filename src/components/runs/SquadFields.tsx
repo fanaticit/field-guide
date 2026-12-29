@@ -4,7 +4,7 @@
 // supports. Only the adventurer is required.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Check } from 'lucide-react';
 import type { BuildOption, RunAdventurer } from '../../hooks/useRuns';
 import { cn } from '../../lib/utils';
@@ -13,6 +13,7 @@ import { useArmourLabStore } from '../../features/armour-lab/store';
 import type { RunSquad } from '../../lib/runs';
 import ArmourSummary from './ArmourSummary';
 import { Choice, GearIcon } from './parts';
+import { useT } from '../../i18n/useT';
 
 export const INPUT =
   'w-full rounded-lg border border-mh-slate-600 bg-mh-slate-800 px-3 py-2.5 text-base text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none sm:text-sm';
@@ -24,11 +25,12 @@ export interface Slot {
 const EMPTY: Slot = { adventurer: '', build: '' };
 
 export function Field({ id, label, optional, help, bad, children }: { id?: string; label: string; optional?: boolean; help?: ReactNode; bad?: boolean; children: ReactNode }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-mh-slate-100">
         {label}
-        {optional && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">optional</span>}
+        {optional && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('optional')}</span>}
       </label>
       {children}
       {help && (
@@ -41,23 +43,24 @@ export function Field({ id, label, optional, help, bad, children }: { id?: strin
 }
 
 function BuildSelect({ label, slot, builds, userId, onChange }: { label: string; slot: Slot; builds: BuildOption[]; userId: string; onChange: (build: string) => void }) {
+  const t = useT();
   const fits = builds.filter((b) => b.adventurer_id === slot.adventurer);
   const mine = fits.filter((b) => b.author_id === userId);
   const others = fits.filter((b) => b.author_id !== userId);
   return (
     <select aria-label={label} value={slot.build} onChange={(e) => onChange(e.target.value)} disabled={!fits.length} className={cn(INPUT, 'disabled:opacity-60')}>
-      <option value="">{!slot.adventurer ? 'Build' : fits.length ? 'Choose a build' : 'No shared builds yet'}</option>
+      <option value="">{!slot.adventurer ? 'Build' : fits.length ? t('Choose a build') : t('No shared builds yet')}</option>
       {mine.length > 0 && (
-        <optgroup label="Your builds">
+        <optgroup label={t('Your builds')}>
           {mine.map((b) => (
-            <option key={b.id} value={b.id}>{b.title}</option>
+            <option key={b.id} value={b.id}>{t(b.title)}</option>
           ))}
         </optgroup>
       )}
       {others.length > 0 && (
-        <optgroup label="Community builds">
+        <optgroup label={t('Community builds')}>
           {others.map((b) => (
-            <option key={b.id} value={b.id}>{b.title}{b.author ? ` (${b.author.username})` : ''}</option>
+            <option key={b.id} value={b.id}>{t(b.title)}{b.author ? ` (${b.author.username})` : ''}</option>
           ))}
         </optgroup>
       )}
@@ -87,6 +90,7 @@ function armourFromLink(text: string): string | null {
 }
 
 function ArmourPicker({ value, onChange }: { value: string | null; onChange: (armour: string | null) => void }) {
+  const t = useT();
   const build = useArmourLabStore((s) => s.build);
   const rarity = useArmourLabStore((s) => s.myRarity);
   const [link, setLink] = useState('');
@@ -104,7 +108,7 @@ function ArmourPicker({ value, onChange }: { value: string | null; onChange: (ar
       <div className="flex flex-col gap-2">
         <ArmourSummary armour={value} />
         <button type="button" onClick={() => onChange(null)} className="self-start text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-          Use different armour
+          {t('Use different armour')}
         </button>
       </div>
     );
@@ -113,19 +117,19 @@ function ArmourPicker({ value, onChange }: { value: string | null; onChange: (ar
     <div className="flex flex-col gap-2">
       {pieces === LAB_SLOTS.length ? (
         <button type="button" onClick={() => onChange(encodeBuild(build, rarity))} className="rounded-lg border border-[var(--theme-accent)] px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-          Use the set on my Armour page
+          {t('Use the set on my Armour page')}
         </button>
       ) : (
         <p className="text-xs text-mh-slate-300">
-          Pick your five pieces on the{' '}
+          {t('Pick your five pieces on the')}{' '}
           <Link to="/armory/armour" target="_blank" className="font-semibold text-[var(--theme-accent)] hover:underline">
-            Armour page
+            {t('Armour page')}
           </Link>
-          , then come back here.{pieces > 0 && ` It has ${pieces} of 5 so far.`}
+          {t(', then come back here.')}{pieces > 0 && t(' It has {pieces} of 5 so far.', { pieces })}
         </p>
       )}
       <input
-        aria-label="Armour link"
+        aria-label={t('Armour link')}
         value={link}
         onChange={(e) => {
           setLink(e.target.value);
@@ -133,10 +137,10 @@ function ArmourPicker({ value, onChange }: { value: string | null; onChange: (ar
           if (armour) onChange(armour);
         }}
         aria-invalid={link.trim().length > 12}
-        placeholder="Or paste a link from its Share link button"
+        placeholder={t('Or paste a link from its Share link button')}
         className={INPUT}
       />
-      {link.trim().length > 12 && <p className="text-xs text-red-300">That link doesn’t hold five armour pieces.</p>}
+      {link.trim().length > 12 && <p className="text-xs text-red-300">{t('That link doesn’t hold five armour pieces.')}</p>}
     </div>
   );
 }
@@ -187,6 +191,7 @@ interface SquadFieldsProps {
 }
 
 export function SquadFields({ title, squad, onChange, usedElsewhere, withSupports, tried, adventurers, builds, userId }: SquadFieldsProps) {
+  const t = useT();
   const { main, gear, armour, supports } = squad;
   const set = (next: Partial<Squad>) => onChange({ ...squad, ...next });
   const taken = [...usedElsewhere, ...(withSupports ? squadIds(squad) : [])];
@@ -196,8 +201,8 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
   return (
     <fieldset className={cn('flex min-w-0 flex-col gap-5', title && 'rounded-xl border border-mh-slate-700 p-3 sm:p-4')}>
       {title && <legend className="px-1.5 font-display text-sm font-bold text-white">{title}</legend>}
-      <Field label="Adventurer you played" bad={adventurerBad} help={adventurerBad ? 'Pick who you played.' : undefined}>
-        <AdventurerSelect label="Adventurer you played" empty="Choose" value={main.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => set({ main: { adventurer, build: '' } })} />
+      <Field label={t('Adventurer you played')} bad={adventurerBad} help={adventurerBad ? 'Pick who you played.' : undefined}>
+        <AdventurerSelect label={t('Adventurer you played')} empty="Choose" value={main.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => set({ main: { adventurer, build: '' } })} />
       </Field>
       <div data-gear-linked={linked} className={cn('flex flex-col gap-3 rounded-xl border p-3 sm:p-4', linked ? 'border-mh-slate-700' : 'border-[var(--theme-accent)] bg-white/5')}>
         <div className="flex items-center gap-3">
@@ -207,29 +212,29 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-white">
-              Link your build or armour<span className="ml-1.5 text-xs font-normal text-mh-slate-400">optional</span>
+              {t('Link your build or armour')}<span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('optional')}</span>
             </p>
             <p className="text-xs text-mh-slate-300">
               {linked ? (
-                <span className="inline-flex items-center gap-1 text-[var(--theme-accent)]"><Check size={13} /> Linked. Your run will show its icon.</span>
+                <span className="inline-flex items-center gap-1 text-[var(--theme-accent)]"><Check size={13} />{' '}{t('Linked. Your run will show its icon.')}</span>
               ) : (
-                'Your run gets an icon that lets other hunters see what you used.'
+                t('Your run gets an icon that lets other hunters see what you used.')
               )}
             </p>
           </div>
         </div>
         <div>
-          <Choice label="Your gear" options={[{ id: 'build', label: 'Shared build' }, { id: 'armour', label: 'Armour only' }]} value={gear} onChange={(g) => set({ gear: g })} />
+          <Choice label={t('Your gear')} options={[{ id: 'build', label: 'Shared build' }, { id: 'armour', label: 'Armour only' }]} value={gear} onChange={(g) => set({ gear: g })} />
         </div>
         {gear === 'build' ? (
           <>
-            <BuildSelect label="Your build" slot={main} builds={builds} userId={userId} onChange={(build) => set({ main: { ...main, build } })} />
+            <BuildSelect label={t('Your build')} slot={main} builds={builds} userId={userId} onChange={(build) => set({ main: { ...main, build } })} />
             <p className="text-xs text-mh-slate-400">
-              Not here?{' '}
+              {t('Not here?')}{' '}
               <Link to="/armory/planner" target="_blank" className="font-semibold text-[var(--theme-accent)] hover:underline">
-                Share it from the Build Planner
+                {t('Share it from the Build Planner')}
               </Link>{' '}
-              or use armour only.
+              {t('or use armour only.')}
             </p>
           </>
         ) : (
@@ -237,14 +242,14 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
         )}
       </div>
       {withSupports && (
-        <Field label="Support adventurers" optional>
+        <Field label={t('Support adventurers')} optional>
           <div className="flex flex-col gap-2">
             {supports.map((s, i) => {
               const setSupport = (next: Slot) => set({ supports: supports.map((x, j) => (j === i ? next : x)) });
               return (
                 <div key={i} className="grid grid-cols-2 gap-2">
-                  <AdventurerSelect label={`Support ${i + 1}`} empty={`Support ${i + 1}`} value={s.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => setSupport({ adventurer, build: '' })} />
-                  <BuildSelect label={`Build for support ${i + 1}`} slot={s} builds={builds} userId={userId} onChange={(build) => setSupport({ ...s, build })} />
+                  <AdventurerSelect label={t('Support {value}', { value: i + 1 })} empty={`Support ${i + 1}`} value={s.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => setSupport({ adventurer, build: '' })} />
+                  <BuildSelect label={t('Build for support {value}', { value: i + 1 })} slot={s} builds={builds} userId={userId} onChange={(build) => setSupport({ ...s, build })} />
                 </div>
               );
             })}

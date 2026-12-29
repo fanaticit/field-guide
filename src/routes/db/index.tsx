@@ -3,8 +3,8 @@
 // /buddies/, /visages/. Pre-rendered with public game data at build
 // time; client-side navigation loads the same data from Supabase.
 // ─────────────────────────────────────────────────────────────
-import { Link, data, useLoaderData, useLocation } from 'react-router';
-import type { LoaderFunctionArgs, MetaArgs } from 'react-router';
+import { Link, data, useLoaderData, useLocation } from '../../i18n/router';
+import type { LoaderFunctionArgs, MetaArgs } from '../../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { publicData, type IndexEntry, type WeaponsGuideData } from '../../seo/publicData';
 import { REFERENCE, type ReferenceKind } from '../../seo/pages';
@@ -15,26 +15,68 @@ import ReferenceShell, { Section } from '../../components/reference/ReferenceShe
 import { TopWeaponsTable, WeaponsFaqSection } from '../../components/guides/WeaponsPageGuide';
 import { buildWeaponFaqs } from '../../components/guides/weaponGuideFaq';
 import NotFoundView from '../../components/seo/NotFoundView';
+import { localeFromPath, localeInfo, withLocale } from '../../i18n/locales';
+import { GameNamesProvider, gameNamesFor, type GameNames } from '../../i18n/gameNames';
+import { textFor, useText, type Text } from '../../i18n/text';
+import { getMetaLocale } from '../../seo/meta';
+import { msg } from '../../i18n/translate';
+import { canonicalPath } from '../../seo/site';
+
+// Group headings and facts that publicData writes in English; shown translated.
+msg('Other'); msg('Small monster cards'); msg('Large monster cards'); msg('{tier} buddies');
+
+/** An index entry's group heading in the page's language. */
+function groupLabel(group: string, kind: ReferenceKind, x: Text): string {
+  if (x.locale === 'en') return group;
+  const tierBuddies = group.match(/^(.+) buddies$/);
+  if (kind === 'buddies' && tierBuddies) return x.t('{tier} buddies', { tier: tierBuddies[1] });
+  return x.name(group) !== group ? x.name(group) : x.t(group);
+}
+
+/** An entry's short facts ("Weak to Fire, Poison", "Rarity 1–6") in the page's language. */
+function factLabel(fact: string, x: Text): string {
+  if (x.locale === 'en') return fact;
+  const sep = '、';
+  let m = fact.match(/^Weak to (.+)$/);
+  if (m) return x.t('Weak to {list}', { list: m[1].split(', ').map(x.label).join(sep) });
+  m = fact.match(/^(.+) tier$/);
+  if (m) return x.t('{tier} tier', { tier: x.label(m[1]) });
+  m = fact.match(/^Rarity (.+)$/);
+  if (m) return x.t('Rarity {range}', { range: m[1] });
+  if (/^\d+ pt$/.test(fact)) return fact;
+  if (fact.includes(', ')) return fact.split(', ').map(x.label).join(sep);
+  return x.name(fact) !== fact ? x.name(fact) : x.label(fact);
+}
+import { useT } from '../../i18n/useT';
 
 interface IndexData {
   kind: ReferenceKind;
   entries: IndexEntry[];
   weaponGuide?: WeaponsGuideData | null;
   fetchedAt: string;
+  /** Game names the page uses, in its language (none for English) */
+  names?: GameNames;
 }
 
 async function loadIndex(args: LoaderFunctionArgs): Promise<IndexData> {
-  const kind = kindFromPath(loaderPath(args));
+  const path = loaderPath(args);
+  const kind = kindFromPath(path);
   if (!kind) throw data('Not found', { status: 404 });
+  const locale = localeFromPath(path);
+  let out: IndexData;
   if (kind === 'weapons') {
     const [entries, weaponGuide] = await Promise.all([
       publicData().index(kind),
       publicData().weaponsGuide().catch(() => null),
     ]);
-    return { kind, entries, weaponGuide, fetchedAt: new Date().toISOString() };
+    out = { kind, entries, weaponGuide, fetchedAt: new Date().toISOString() };
+  } else {
+    const entries = await publicData().index(kind);
+    out = { kind, entries, fetchedAt: new Date().toISOString() };
   }
-  const entries = await publicData().index(kind);
-  return { kind, entries, fetchedAt: new Date().toISOString() };
+  if (locale === 'en') return out;
+  const facts = out.entries.flatMap((e) => [e.group, ...e.facts.flatMap((f) => f.replace(/^Weak to /, '').split(', '))]);
+  return { ...out, names: await gameNamesFor(locale, [out, facts]) };
 }
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -50,13 +92,16 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
   const ref = REFERENCE[kind];
   const path = `/${kind}`;
   const entries = loaderData?.entries ?? [];
+  const x = textFor(getMetaLocale(), loaderData?.names);
+  const here = (p: string) => absoluteUrl(canonicalPath(withLocale(p, x.locale)));
   const jsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: ref.title,
-      description: ref.description,
-      url: absoluteUrl(`${path}/`),
+      name: x.t(ref.title),
+      description: x.t(ref.description),
+      url: here(path),
+      inLanguage: localeInfo(x.locale).htmlLang,
       about: { '@type': 'VideoGame', name: 'Monster Hunter Outlanders' },
       mainEntity: {
         '@type': 'ItemList',
@@ -64,14 +109,14 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
         itemListElement: entries.map((e, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          name: e.name,
-          url: absoluteUrl(`/${kind}/${e.slug}/`),
+          name: x.name(e.name),
+          url: here(`/${kind}/${e.slug}`),
         })),
       },
     },
     breadcrumbJsonLd([
-      { name: 'Home', path: '/' },
-      { name: ref.plural, path },
+      { name: x.t('Home'), path: '/' },
+      { name: x.t(ref.plural), path },
     ]),
   ];
 
@@ -80,7 +125,7 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
     jsonLd.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      url: absoluteUrl(`${path}/`),
+      url: here(path),
       mainEntity: faqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
@@ -99,7 +144,8 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
 }
 
 export function HydrateFallback() {
-  return <div className="p-8 text-center text-sm text-mh-slate-500">Loading…</div>;
+  const t = useT();
+  return <div className="p-8 text-center text-sm text-mh-slate-500">{t('Loading…')}</div>;
 }
 
 export function ErrorBoundary() {
@@ -108,6 +154,16 @@ export function ErrorBoundary() {
 
 export default function ReferenceIndex() {
   const initial = useLoaderData<typeof loader>();
+  return (
+    <GameNamesProvider names={initial.names}>
+      <ReferenceIndexView initial={initial} />
+    </GameNamesProvider>
+  );
+}
+
+function ReferenceIndexView({ initial }: { initial: IndexData }) {
+  const t = useT();
+  const x = useText();
   const { pathname } = useLocation();
   const kind = initial.kind ?? kindFromPath(pathname);
   const ref = REFERENCE[kind];
@@ -140,35 +196,38 @@ export default function ReferenceIndex() {
   return (
     <ReferenceShell
       crumbs={[
-        { label: 'Home', path: '/' },
-        { label: ref.plural, path: `/${kind}` },
+        { label: t('Home'), path: '/' },
+        { label: t(ref.plural), path: `/${kind}` },
       ]}
-      title={`${ref.plural} in Monster Hunter Outlanders`}
-      subtitle={`${entries.length} ${entries.length === 1 ? ref.singular : ref.plural.toLowerCase()} · ${ref.description}`}
-      tool={{ label: ref.toolLabel, path: ref.toolPath }}
+      title={t('{plural} in Monster Hunter Outlanders', { plural: t(ref.plural) })}
+      subtitle={
+        x.locale === 'en'
+          ? `${entries.length} ${entries.length === 1 ? ref.singular : ref.plural.toLowerCase()} · ${ref.description}`
+          : `${t('{count} entries', { count: entries.length })} · ${t(ref.description)}`
+      }
+      tool={{ label: t(ref.toolLabel), path: ref.toolPath }}
       updatedAt={initial.fetchedAt}
     >
       {kind === 'monsters' && (
         <p className="px-1 text-xs text-mh-slate-400">
-          Some monsters are hidden until you progress the{' '}
-          <Link to="/investigation-journey/" className="text-sky-300 underline hover:text-white">Investigation Journey</Link> — see how to
-          unlock each one.
+          {t('Some monsters are hidden until you progress the')}{' '}
+          <Link to="/investigation-journey/" className="text-sky-300 underline hover:text-white">{t('Investigation Journey')}</Link>{' '}{t('— see how to unlock each one.')}
         </p>
       )}
       {kind === 'weapons' && (
         <>
           <p className="px-1 text-xs text-mh-slate-400">
-            Want to compare two weapons and see their damage at every rarity level? Open the interactive{' '}
+            {t('Want to compare two weapons and see their damage at every rarity level? Open the interactive')}{' '}
             <Link to="/challenges/weapons/" className="text-sky-300 underline hover:text-white">
-              Weapons Collection &amp; Compare tool
+              {t('Weapons Collection & Compare tool')}
             </Link>
-            , or jump to{' '}
+            {t(', or jump to')}{' '}
             <a href="#top-weapons-by-type" className="text-sky-300 underline hover:text-white">
-              highest-damage weapons by type
+              {t('highest-damage weapons by type')}
             </a>{' '}
-            and the{' '}
+            {t('and the')}{' '}
             <a href="#faq" className="text-sky-300 underline hover:text-white">
-              weapons FAQ
+              {t('weapons FAQ')}
             </a>
             .
           </p>
@@ -176,7 +235,7 @@ export default function ReferenceIndex() {
         </>
       )}
       {[...groups.entries()].map(([group, items]) => (
-        <Section key={group} title={`${group} (${items.length})`}>
+        <Section key={group} title={`${groupLabel(group, kind, x)} (${items.length})`}>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((e) => (
               <li key={e.id}>
@@ -190,9 +249,9 @@ export default function ReferenceIndex() {
                     <span className="h-10 w-10 shrink-0 rounded bg-white/5" aria-hidden="true" />
                   )}
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-white">{e.name}</span>
+                    <span className="block truncate text-sm font-semibold text-white">{x.name(e.name)}</span>
                     {e.facts.length > 0 && (
-                      <span className="block truncate text-[11px] text-mh-slate-400">{e.facts.join(' · ')}</span>
+                      <span className="block truncate text-[11px] text-mh-slate-400">{e.facts.map((f) => factLabel(f, x)).join(' · ')}</span>
                     )}
                   </span>
                 </Link>

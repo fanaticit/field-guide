@@ -8,6 +8,7 @@ import { type DBMeal, SKILL_LINE_CONFIG, UNLOCK_TYPE_CONFIG } from '../../data/s
 import { MealIcon, MealSkillChip, MealUnlockToggle } from './MealCard';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface MealModalProps {
   meal: DBMeal | null;
@@ -23,26 +24,27 @@ interface MealModalProps {
 }
 
 function UnlockSteps({ meal }: { meal: DBMeal }) {
+  const t = useT();
   if (meal.unlock_type === 'start') {
-    return <p className="text-xs text-mh-slate-300">You know this recipe from the start. Order it at the canteen.</p>;
+    return <p className="text-xs text-mh-slate-300">{t('You know this recipe from the start. Order it at the canteen.')}</p>;
   }
   const isConsume = meal.unlock_type === 'consume';
   const steps: ReactNode[] = isConsume
     ? [
         <>
-          Collect <strong className="text-white">{meal.unlock_count} {meal.unlock_item}</strong>
-          {meal.unlock_sources.length > 0 && ' from any of the places below.'}
+          {t('Collect')}{' '}<strong className="text-white">{meal.unlock_count} {meal.unlock_item}</strong>
+          {meal.unlock_sources.length > 0 && t(' from any of the places below.')}
         </>,
-        <>Eat all {meal.unlock_count} of them. The recipe unlocks when you reach the total.</>,
-        <>Order {meal.name} at the canteen.</>,
+        <>{t('Eat all')}{' '}{meal.unlock_count}{' '}{t('of them. The recipe unlocks when you reach the total.')}</>,
+        <>{t('Order')}{' '}{meal.name}{' '}{t('at the canteen.')}</>,
       ]
     : [
         <>
-          Get the <strong className="text-white">{meal.unlock_item ?? 'recipe scroll'}</strong>
-          {meal.unlock_sources.length > 0 && ' from any of the sources below.'}
+          {t('Get the')}{' '}<strong className="text-white">{meal.unlock_item ?? t('recipe scroll')}</strong>
+          {meal.unlock_sources.length > 0 && t(' from any of the sources below.')}
         </>,
-        <>Use the scroll to learn the recipe.</>,
-        <>Order {meal.name} at the canteen.</>,
+        <>{t('Use the scroll to learn the recipe.')}</>,
+        <>{t('Order')}{' '}{meal.name}{' '}{t('at the canteen.')}</>,
       ];
   return (
     <div className="space-y-3">
@@ -61,7 +63,7 @@ function UnlockSteps({ meal }: { meal: DBMeal }) {
           {meal.unlock_item_icon && <img src={meal.unlock_item_icon} alt="" className="h-8 w-8 shrink-0 object-contain" />}
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">
-              {isConsume ? `Where to find ${meal.unlock_item}` : `Where to get the scroll`}
+              {isConsume ? t('Where to find {unlock_item}', { unlock_item: meal.unlock_item }) : t('Where to get the scroll')}
             </div>
             <ul className="mt-1 space-y-0.5 text-xs text-mh-slate-200">
               {meal.unlock_sources.map((s) => (
@@ -91,6 +93,7 @@ function Panel({ icon: Icon, title, children }: { icon: typeof Info; title: stri
 }
 
 export default function MealModal({ meal, tier, next, onClose, onSelect, unlocked, onToggleUnlocked, challengeButton }: MealModalProps) {
+  const t = useT();
   useEffect(() => {
     if (!meal) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -114,7 +117,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="absolute right-3 top-3 rounded-lg bg-black/60 p-1.5 text-mh-slate-300 backdrop-blur-sm hover:bg-black/80 hover:text-white"
           >
             <X size={18} />
@@ -129,7 +132,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
                 <MealSkillChip meal={meal} />
                 {tier && (
                   <span className="rounded-md bg-black/50 px-1.5 py-0.5 text-[10px] font-bold text-mh-slate-300">
-                    {cfg.label} tier {tier.tier} of {tier.of}
+                    {t(cfg.label)}{' '}{t('tier')}{' '}{tier.tier}{' '}{t('of')}{' '}{tier.of}
                   </span>
                 )}
               </div>
@@ -155,13 +158,13 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
               <div key={s.label} className="rounded-xl border border-mh-slate-800 bg-mh-slate-900/70 px-2 py-2">
                 <s.icon size={14} className={cn('mx-auto', s.color)} />
                 <div className="mt-1 font-display text-sm font-bold text-white">{s.value}</div>
-                <div className="text-[10px] uppercase tracking-wider text-mh-slate-500">{s.label}</div>
+                <div className="text-[10px] uppercase tracking-wider text-mh-slate-500">{t(s.label)}</div>
               </div>
             ))}
           </div>
 
           {meal.skill_line !== 'none' && (
-            <Panel icon={Sparkles} title="Meal skill">
+            <Panel icon={Sparkles} title={t('Meal skill')}>
               <div className="flex items-start gap-2">
                 {meal.skill_icon && <img src={meal.skill_icon} alt="" className="h-8 w-8 shrink-0 object-contain" />}
                 <div className="text-xs">
@@ -172,11 +175,11 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
             </Panel>
           )}
 
-          <Panel icon={meal.unlock_type === 'consume' ? Leaf : meal.unlock_type === 'scroll' ? ScrollText : Sparkles} title={`How to unlock · ${UNLOCK_TYPE_CONFIG[meal.unlock_type].label}`}>
+          <Panel icon={meal.unlock_type === 'consume' ? Leaf : meal.unlock_type === 'scroll' ? ScrollText : Sparkles} title={t('How to unlock · {label}', { label: UNLOCK_TYPE_CONFIG[meal.unlock_type].label })}>
             <UnlockSteps meal={meal} />
           </Panel>
 
-          <Panel icon={Utensils} title={meal.cost_type === 'research_points' ? 'Cost per meal' : 'Ingredients per meal'}>
+          <Panel icon={Utensils} title={meal.cost_type === 'research_points' ? t('Cost per meal') : t('Ingredients per meal')}>
             <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {meal.cost_items.map((c) => (
                 <li key={c.name} className="flex items-center gap-2 rounded-lg border border-mh-slate-800 bg-black/30 px-2 py-1.5 text-xs">
@@ -196,7 +199,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
             >
               <MealIcon src={next.icon} name={next.name} className="h-10 w-10 shrink-0" />
               <div className="min-w-0 flex-1 text-xs">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">Stronger meal</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">{t('Stronger meal')}</div>
                 <div className="font-bold text-white">{next.name}</div>
                 <div className={cfg.text}>{`${cfg.label} ${cfg.sign}${next.skill_value}%`}</div>
               </div>
@@ -204,15 +207,15 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
           )}
 
           {meal.description && (
-            <p className="text-xs italic leading-relaxed text-mh-slate-400">{meal.description}</p>
+            <p className="text-xs italic leading-relaxed text-mh-slate-400">{t(meal.description)}</p>
           )}
 
           {embedUrl && (
-            <Panel icon={ExternalLink} title="Video guide">
+            <Panel icon={ExternalLink} title={t('Video guide')}>
               <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-mh-slate-800 bg-black">
                 <iframe
                   src={embedUrl}
-                  title={`${meal.name} guide`}
+                  title={t('{name} guide', { name: meal.name })}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   className="absolute inset-0 h-full w-full border-0"
@@ -222,7 +225,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
           )}
 
           {meal.notes && (
-            <Panel icon={Info} title="Field Guide notes">
+            <Panel icon={Info} title={t('Field Guide notes')}>
               <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-300">{meal.notes}</p>
             </Panel>
           )}

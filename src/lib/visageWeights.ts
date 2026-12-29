@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { toPowerElement, type ElementName } from './visagePower';
 import type { ResketchPoolEntry } from './visageCalc';
+import { msg } from '../i18n/translate';
 
 /** Weights used when an adventurer is picked: their element's Attack 85%, Damage / Defense / Physical 5% each. */
 export const elementPresetId = (el: ElementName) => `element:${el}`;
@@ -33,7 +34,7 @@ export interface WeightPreset {
 export const WEIGHT_PRESETS: WeightPreset[] = [
   {
     id: 'physical',
-    label: 'Physical Attack',
+    label: msg('Physical Attack'),
     weights: {
       'Physical Attack': 40,
       Damage: 40,
@@ -42,7 +43,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'elemental',
-    label: 'Elemental Attack',
+    label: msg('Elemental Attack'),
     weights: {
       'Water Attack': 12,
       'Fire Attack': 12,
@@ -55,7 +56,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'all_attack',
-    label: 'All Offensive',
+    label: msg('All Offensive'),
     weights: {
       'Physical Attack': 10,
       'Water Attack': 10,
@@ -69,7 +70,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'max_damage',
-    label: 'Max Damage',
+    label: msg('Max Damage'),
     weights: {
       Damage: 60,
       'Physical Attack': 25,
@@ -78,7 +79,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'elem_crit',
-    label: 'Elem. Crit Focus',
+    label: msg('Elem. Crit Focus'),
     weights: {
       'Elemental Critical Damage': 50,
       Damage: 30,
@@ -87,7 +88,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'balanced',
-    label: 'Balanced (incl. Defense)',
+    label: msg('Balanced (incl. Defense)'),
     weights: {
       'Physical Attack': 35,
       Damage: 30,
@@ -97,7 +98,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'survival',
-    label: 'Defense Focus',
+    label: msg('Defense Focus'),
     weights: {
       Defense: 60,
       Damage: 20,
@@ -110,7 +111,7 @@ export const WEIGHT_PRESETS: WeightPreset[] = [
 export const BASE_WEIGHT_PRESETS: WeightPreset[] = [
   {
     id: 'base_elem_aff',
-    label: 'Elemental 90 / Affinity 10',
+    label: msg('Elemental 90 / Affinity 10'),
     weights: {
       'Elemental damage': 90,
       Affinity: 10,
@@ -118,21 +119,21 @@ export const BASE_WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'base_double_elem',
-    label: '2× Elemental Damage',
+    label: msg('2× Elemental Damage'),
     weights: {
       'Elemental damage': 100,
     },
   },
   {
     id: 'base_double_aff',
-    label: '2× Affinity',
+    label: msg('2× Affinity'),
     weights: {
       Affinity: 100,
     },
   },
   {
     id: 'base_aff_elem',
-    label: 'Affinity 70 / Elemental 30',
+    label: msg('Affinity 70 / Elemental 30'),
     weights: {
       Affinity: 70,
       'Elemental damage': 30,
@@ -140,7 +141,7 @@ export const BASE_WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'base_aff_ult',
-    label: 'Affinity 80 / Ult 20',
+    label: msg('Affinity 80 / Ult 20'),
     weights: {
       Affinity: 80,
       'Ultimate Charge Rate': 20,
@@ -148,14 +149,14 @@ export const BASE_WEIGHT_PRESETS: WeightPreset[] = [
   },
   {
     id: 'base_double_ult',
-    label: '2× Ult. Charge',
+    label: msg('2× Ult. Charge'),
     weights: {
       'Ultimate Charge Rate': 100,
     },
   },
   {
     id: 'base_balanced',
-    label: 'Balanced Base',
+    label: msg('Balanced Base'),
     weights: {
       'Elemental damage': 35,
       Affinity: 35,

@@ -1,13 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // ArmourSummary — the five armour pieces linked to a run, grouped by set.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { Shield } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { decodeBuild, LAB_SLOTS } from '../../features/armour-lab/logic';
 import { armourPath } from '../../lib/runs';
+import { useT } from '../../i18n/useT';
 
 interface Piece {
   id: string;
@@ -18,6 +19,7 @@ interface Piece {
 }
 
 export default function ArmourSummary({ armour, link }: { armour: string; link?: boolean }) {
+  const t = useT();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const decoded = decodeBuild(new URLSearchParams(armour));
   const worn = LAB_SLOTS.flatMap((slot) => {
@@ -63,7 +65,7 @@ export default function ArmourSummary({ armour, link }: { armour: string; link?:
       )}
       {link && (
         <Link to={armourPath(armour)} className="inline-flex items-center gap-1 self-start text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-          <Shield size={11} /> Open on the Armour page
+          <Shield size={11} />{' '}{t('Open on the Armour page')}
         </Link>
       )}
     </div>

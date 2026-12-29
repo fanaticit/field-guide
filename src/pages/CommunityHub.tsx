@@ -1,25 +1,28 @@
 import { Users, ThumbsUp, Globe, Plus } from 'lucide-react';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 const stats = [
   { label: 'Challenges', value: '0', icon: Globe, color: 'text-rarity-4' },
-  { label: 'Upvotes Given', value: '0', icon: ThumbsUp, color: 'text-rarity-2' },
-  { label: 'Hunters Active', value: '—', icon: Users, color: 'text-rarity-3' },
+  { label: msg('Upvotes Given'), value: '0', icon: ThumbsUp, color: 'text-rarity-2' },
+  { label: msg('Hunters Active'), value: '—', icon: Users, color: 'text-rarity-3' },
 ];
 
 export default function CommunityHub() {
+  const t = useT();
   return (
     <div className="flex flex-col gap-8 p-6 lg:p-8">
       {/* Page header */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <Users size={20} className="text-rarity-4" />
-          <span className="rarity-badge rarity-4">Community Hub</span>
+          <span className="rarity-badge rarity-4">{t('Community Hub')}</span>
         </div>
         <h1 className="font-display text-2xl font-bold text-mh-slate-100 lg:text-3xl">
-          Hunter's Gathering Hall
+          {t('Hunter\'s Gathering Hall')}
         </h1>
         <p className="text-sm text-mh-slate-500">
-          Discover, adopt, and share challenges with the Monster Hunter Outlanders community.
+          {t('Discover, adopt, and share challenges with the Monster Hunter Outlanders community.')}
         </p>
       </div>
 
@@ -44,15 +47,14 @@ export default function CommunityHub() {
           <Globe size={28} className="text-rarity-4" />
         </div>
         <div>
-          <h2 className="font-display text-lg font-bold text-mh-slate-200">Community Challenges</h2>
+          <h2 className="font-display text-lg font-bold text-mh-slate-200">{t('Community Challenges')}</h2>
           <p className="mt-1 max-w-sm text-sm text-mh-slate-500">
-            Browse story, build, and custom challenges from hunters worldwide.
-            Vote, adopt, and prove your skills.
+            {t('Browse story, build, and custom challenges from hunters worldwide. Vote, adopt, and prove your skills.')}
           </p>
         </div>
         <button className="btn-mh mt-2">
           <Plus size={16} />
-          Submit Challenge
+          {t('Submit Challenge')}
         </button>
       </div>
     </div>

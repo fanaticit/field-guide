@@ -7,6 +7,7 @@ import type { DBVisage } from '../../data/schemas/visage';
 import type { VisageBuildRow } from '../../lib/visageBuild';
 import { rowToLoadout } from '../../lib/visageBuild';
 import VisageLoadoutStrip from './VisageLoadoutStrip';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   open: boolean;
@@ -29,6 +30,7 @@ export default function DuplicateBuildModal({
   onFavoriteExisting,
   onSaveCustomAnyway,
 }: Props) {
+  const t = useT();
   if (!open || !duplicate) return null;
 
   const duplicateLoadout = rowToLoadout(duplicate, visagesById);
@@ -50,10 +52,10 @@ export default function DuplicateBuildModal({
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-mh-slate-100">
-                Matching Set Already Exists
+                {t('Matching Set Already Exists')}
               </h3>
               <p className="text-xs text-mh-slate-400">
-                An identical combination of cards and ink types is in the directory.
+                {t('An identical combination of cards and ink types is in the directory.')}
               </p>
             </div>
           </div>
@@ -70,13 +72,13 @@ export default function DuplicateBuildModal({
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
-                Existing Shared Build
+                {t('Existing Shared Build')}
               </div>
               <h4 className="font-display text-base font-bold text-mh-slate-100">
-                {duplicate.title}
+                {t(duplicate.title)}
               </h4>
               <div className="text-xs text-mh-slate-400">
-                Created by{' '}
+                {t('Created by')}{' '}
                 <span className="text-mh-slate-200 font-semibold">
                   {duplicate.author?.username || 'Hunter'}
                 </span>
@@ -84,13 +86,13 @@ export default function DuplicateBuildModal({
             </div>
 
             <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-mh-slate-800 text-mh-slate-300 border border-mh-slate-700">
-              {duplicate.total_points} pts
+              {duplicate.total_points}{' '}{t('pts')}
             </span>
           </div>
 
           {duplicate.description && (
             <p className="text-xs text-mh-slate-400 line-clamp-2 italic">
-              "{duplicate.description}"
+              "{t(duplicate.description)}"
             </p>
           )}
 
@@ -101,9 +103,7 @@ export default function DuplicateBuildModal({
         </div>
 
         <p className="text-xs text-mh-slate-300 leading-relaxed">
-          Would you like to <span className="font-semibold text-mh-gold-400">favorite</span> this
-          existing set for your collection and builds? You can still choose to save your own custom
-          title and description if preferred.
+          {t('Would you like to')}{' '}<span className="font-semibold text-mh-gold-400">{t('favorite')}</span>{' '}{t('this existing set for your collection and builds? You can still choose to save your own custom title and description if preferred.')}
         </p>
 
         {/* Action Buttons */}
@@ -113,7 +113,7 @@ export default function DuplicateBuildModal({
             onClick={onClose}
             className="rounded-xl px-3 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white transition-colors text-center"
           >
-            Cancel
+            {t('Cancel')}
           </button>
 
           <button
@@ -121,7 +121,7 @@ export default function DuplicateBuildModal({
             onClick={onSaveCustomAnyway}
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800/80 px-3.5 py-2 text-xs font-semibold text-mh-slate-200 hover:text-white hover:bg-mh-slate-700 transition-all text-center"
           >
-            Save Custom Version
+            {t('Save Custom Version')}
           </button>
 
           <button
@@ -137,7 +137,7 @@ export default function DuplicateBuildModal({
             ) : (
               <Star size={14} className="fill-slate-950 text-slate-950" />
             )}
-            <span>{isFavorite ? 'Already in Favorites' : 'Favorite Existing Set'}</span>
+            <span>{isFavorite ? t('Already in Favorites') : t('Favorite Existing Set')}</span>
           </button>
         </div>
       </div>

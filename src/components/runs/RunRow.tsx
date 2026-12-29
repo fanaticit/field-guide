@@ -3,7 +3,7 @@
 // with their builds, and tips.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ChevronDown, ExternalLink, EyeOff, Flag, Link2, Pencil, Play, Trash2 } from 'lucide-react';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { submitFeedback } from '../../hooks/useAdminFeedback';
@@ -14,11 +14,13 @@ import { cn } from '../../lib/utils';
 import AuthorLink from '../profile/AuthorLink';
 import ArmourSummary from './ArmourSummary';
 import { AdventurerIcon, GearIcon, GearLinks, HunterIcon, Place, ResultBadge, resultText } from './parts';
+import { useT } from '../../i18n/useT';
 
 const ACTION =
   'inline-flex items-center gap-1.5 rounded-lg border border-mh-slate-600 px-3 py-2 text-xs font-semibold text-mh-slate-200 transition-colors hover:border-mh-slate-400 hover:text-white disabled:opacity-60';
 
 function ReportForm({ run, board, onDone }: { run: Run; board: RunBoard; onDone: () => void }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const [text, setText] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
@@ -37,23 +39,24 @@ function ReportForm({ run, board, onDone }: { run: Run; board: RunBoard; onDone:
       setState('failed');
     }
   };
-  if (state === 'sent') return <p role="status" className="text-sm text-mh-slate-300">Thanks. An admin will look at this run.</p>;
+  if (state === 'sent') return <p role="status" className="text-sm text-mh-slate-300">{t('Thanks. An admin will look at this run.')}</p>;
   return (
     <div className="flex max-w-lg flex-col gap-2">
       <label className="flex flex-col gap-1.5 text-sm font-semibold text-mh-slate-100">
-        What’s wrong with this run?
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={500} autoFocus placeholder="The video shows a different time" className="rounded-lg border border-mh-slate-600 bg-mh-slate-800 px-3 py-2 text-base font-normal text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none sm:text-sm" />
+        {t('What’s wrong with this run?')}
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={500} autoFocus placeholder={t('The video shows a different time')} className="rounded-lg border border-mh-slate-600 bg-mh-slate-800 px-3 py-2 text-base font-normal text-white placeholder:text-mh-slate-500 focus:border-[var(--theme-accent)] focus:outline-none sm:text-sm" />
       </label>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={ACTION} disabled={!text.trim() || state === 'sending'} onClick={send}>Send report</button>
-        <button type="button" className="px-2 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white" onClick={onDone}>Cancel</button>
-        {state === 'failed' && <span role="alert" className="text-xs text-red-300">The report couldn’t be sent. Try again.</span>}
+        <button type="button" className={ACTION} disabled={!text.trim() || state === 'sending'} onClick={send}>{t('Send report')}</button>
+        <button type="button" className="px-2 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white" onClick={onDone}>{t('Cancel')}</button>
+        {state === 'failed' && <span role="alert" className="text-xs text-red-300">{t('The report couldn’t be sent. Try again.')}</span>}
       </div>
     </div>
   );
 }
 
 function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunBoard; adventurers: Map<string, RunAdventurer>; onEdit: () => void }) {
+  const t = useT();
   const isMine = useAuthStore((s) => s.user?.id === run.author_id);
   const isAdmin = useAuthStore(selectIsAdmin);
   const { remove, setHidden } = useRunActions();
@@ -85,13 +88,13 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
       <div className={cn('flex flex-col gap-4', video?.portrait ? 'sm:flex-row' : 'lg:flex-row')}>
         {video?.embedUrl && (
           <div className={cn('w-full shrink-0 self-start overflow-hidden rounded-lg bg-black', video.portrait ? 'mx-auto aspect-[9/16] max-w-[260px] sm:mx-0' : 'aspect-video lg:w-[55%]')}>
-            <iframe src={video.embedUrl} title={`${run.author?.username ?? 'Hunter'}’s run on ${video.site}`} className="h-full w-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
+            <iframe src={video.embedUrl} title={t('{value}’s run on {site}', { value: run.author?.username ?? 'Hunter', site: video.site })} className="h-full w-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           {video && (
             <a href={video.url} target="_blank" rel="noopener noreferrer nofollow" className={cn(ACTION, 'self-start', !video.embedUrl && 'border-[var(--theme-accent)]')}>
-              {video.embedUrl ? <ExternalLink size={13} /> : <Play size={13} />} Watch on {video.site}
+              {video.embedUrl ? <ExternalLink size={13} /> : <Play size={13} />}{' '}{t('Watch on')}{' '}{video.site}
             </a>
           )}
           {run.tips && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-mh-slate-100">{run.tips}</p>}
@@ -102,8 +105,8 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
                 <GearIcon kind="armour" className="h-7 w-7" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-white">Link your build or armour</span>
-                <span className="block text-xs text-mh-slate-300">Other hunters can then open it from your run.</span>
+                <span className="block text-sm font-semibold text-white">{t('Link your build or armour')}</span>
+                <span className="block text-xs text-mh-slate-300">{t('Other hunters can then open it from your run.')}</span>
               </span>
             </button>
           )}
@@ -112,7 +115,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
               <section key={n} className="flex flex-col gap-1.5">
                 {squads.length > 1 && (
                   <h3 className="text-xs font-semibold text-mh-slate-300">
-                    {n ? 'Second' : 'First'} fight: {(n ? board.monster_2 : board.monster)?.name}
+                    {n ? 'Second' : 'First'}{' '}{t('fight:')}{' '}{(n ? board.monster_2 : board.monster)?.name}
                   </h3>
                 )}
                 <ul className="flex flex-col gap-1.5">
@@ -122,11 +125,11 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-mh-slate-100">
                           {adventurers.get(m.adventurerId)?.name}
-                          {m.played && squad.members.length > 1 && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">played</span>}
+                          {m.played && squad.members.length > 1 && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('played')}</span>}
                         </span>
                         {m.build && (
                           <Link to={`/armory/planner/${m.build.id}`} className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-[var(--theme-accent)] hover:underline">
-                            <GearIcon kind="build" className="h-4 w-4 shrink-0" /> <span className="truncate">{m.build.title}</span>
+                            <GearIcon kind="build" className="h-4 w-4 shrink-0" /> <span className="truncate">{t(m.build.title)}</span>
                           </Link>
                         )}
                       </span>
@@ -144,25 +147,25 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
         <ReportForm run={run} board={board} onDone={() => setAsking(null)} />
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={copy} className={ACTION}><Link2 size={13} /> {copied ? 'Link copied' : 'Copy link'}</button>
-          {isMine && !run.hidden && <button type="button" onClick={onEdit} className={ACTION}><Pencil size={13} /> Edit</button>}
+          <button type="button" onClick={copy} className={ACTION}><Link2 size={13} /> {copied ? t('Link copied') : t('Copy link')}</button>
+          {isMine && !run.hidden && <button type="button" onClick={onEdit} className={ACTION}><Pencil size={13} />{' '}{t('Edit')}</button>}
           {(isMine && !run.hidden) || isAdmin ? (
             asking === 'delete' ? (
               <>
-                <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(run.id)} className={cn(ACTION, '!border-red-400/60 !text-red-300')}><Trash2 size={13} /> Delete this run for good</button>
-                <button type="button" onClick={() => setAsking(null)} className="px-2 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white">Keep it</button>
+                <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(run.id)} className={cn(ACTION, '!border-red-400/60 !text-red-300')}><Trash2 size={13} />{' '}{t('Delete this run for good')}</button>
+                <button type="button" onClick={() => setAsking(null)} className="px-2 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white">{t('Keep it')}</button>
               </>
             ) : (
-              <button type="button" onClick={() => setAsking('delete')} className={ACTION}><Trash2 size={13} /> Delete</button>
+              <button type="button" onClick={() => setAsking('delete')} className={ACTION}><Trash2 size={13} />{' '}{t('Delete')}</button>
             )
           ) : null}
           {isAdmin && (
             <button type="button" disabled={setHidden.isPending} onClick={() => setHidden.mutate({ id: run.id, hidden: !run.hidden })} className={ACTION}>
-              <EyeOff size={13} /> {run.hidden ? 'Show on the board' : 'Hide from the board'}
+              <EyeOff size={13} /> {run.hidden ? t('Show on the board') : t('Hide from the board')}
             </button>
           )}
-          {!isMine && !isAdmin && <button type="button" onClick={() => setAsking('report')} className={ACTION}><Flag size={13} /> Report</button>}
-          {(remove.isError || setHidden.isError) && <span role="alert" className="text-xs text-red-300">That didn’t work. Try again.</span>}
+          {!isMine && !isAdmin && <button type="button" onClick={() => setAsking('report')} className={ACTION}><Flag size={13} />{' '}{t('Report')}</button>}
+          {(remove.isError || setHidden.isError) && <span role="alert" className="text-xs text-red-300">{t('That didn’t work. Try again.')}</span>}
         </div>
       )}
     </div>
@@ -184,6 +187,7 @@ interface RunRowProps {
 }
 
 export default function RunRow({ run, board, place, best, adventurers, open, arrive, onToggle, onEdit }: RunRowProps) {
+  const t = useT();
   const isMine = useAuthStore((s) => s.user?.id === run.author_id);
   const ref = useRef<HTMLLIElement>(null);
   const arriveOnce = useRef(arrive);
@@ -206,7 +210,7 @@ export default function RunRow({ run, board, place, best, adventurers, open, arr
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white sm:text-base">
             <AuthorLink userId={run.author_id} name={name} />
-            {isMine && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">you</span>}
+            {isMine && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('you')}</span>}
           </p>
           <div className="mt-0.5 flex items-center gap-1">
             {shown.map((m, i) => (
@@ -230,7 +234,7 @@ export default function RunRow({ run, board, place, best, adventurers, open, arr
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`${open ? 'Close' : 'Watch'} ${name}’s run, ${formatTime(run.time_ms)}`}
+          aria-label={t('{value} {name}’s run, {value2}', { value: open ? 'Close' : 'Watch', name, value2: formatTime(run.time_ms) })}
           onClick={(e) => {
             e.stopPropagation();
             onToggle();

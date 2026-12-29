@@ -2,7 +2,7 @@
 // VisageModal — Detailed card inspect view for MHO Visage Cards
 // ─────────────────────────────────────────────────────────────
 import { X, Sparkles, Trash2, CheckCircle2, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import type { DBVisage, VisageRarity } from '../../data/schemas/visage';
 import {
   INK_CONFIG,
@@ -21,6 +21,7 @@ import { VisageRollChallengeButton, VisageRollEffectsInfo } from './VisageRollCh
 import { VisageInkRollButton } from './VisageInkRollChallenge';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
+import { useT } from '../../i18n/useT';
 
 interface VisageModalProps {
   card: DBVisage | null;
@@ -48,6 +49,7 @@ export default function VisageModal({
   onRemoveFromCollection,
   challengeActions,
 }: VisageModalProps) {
+  const t = useT();
 
   if (!open || !card) return null;
 
@@ -99,7 +101,7 @@ export default function VisageModal({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-display text-base font-bold text-mh-slate-100">
-                  Visage: {card.name}
+                  {t('Visage:')}{' '}{card.name}
                 </h3>
                 {card.name_ja && (
                   <span className="text-xs text-mh-slate-400">({card.name_ja})</span>
@@ -107,9 +109,9 @@ export default function VisageModal({
                 {(card.status === 'not_in_game' || card.is_spoiler) && (
                   <span
                     className="rounded-lg px-2 py-0.5 text-[10px] font-bold border border-amber-500/50 bg-amber-500/20 text-amber-300"
-                    title={card.status_reason ?? 'Coming — Not in game yet'}
+                    title={card.status_reason ?? t('Coming — Not in game yet')}
                   >
-                    Coming{card.status_reason ? ` — ${card.status_reason}` : ''}
+                    {t('Coming')}{card.status_reason ? ` — ${card.status_reason}` : ''}
                   </span>
                 )}
               </div>
@@ -157,7 +159,7 @@ export default function VisageModal({
                 <div className="flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 border border-amber-500/40 text-white">
                   <InkIconComponent iconName={inkCfg.iconName} size={12} className={inkCfg.text} />
                   <span className="font-display text-xs font-bold text-amber-300">
-                    {card.points} Pts
+                    {card.points}{' '}{t('Pts')}
                   </span>
                 </div>
                 <span className="rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-200">
@@ -171,16 +173,16 @@ export default function VisageModal({
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg bg-mh-slate-800/80 p-2.5 border border-mh-slate-750">
                   <span className="block text-[10px] uppercase font-bold text-mh-slate-400">
-                    Points Cost
+                    {t('Points Cost')}
                   </span>
                   <span className="font-display text-lg font-bold text-mh-gold-400">
-                    {card.points} Points
+                    {card.points}{' '}{t('Points')}
                   </span>
                 </div>
 
                 <div className="rounded-lg bg-mh-slate-800/80 p-2.5 border border-mh-slate-750">
                   <span className="block text-[10px] uppercase font-bold text-mh-slate-400">
-                    Max Level
+                    {t('Max Level')}
                   </span>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-mh-slate-300">
                     {card.max_levels.length === 0 && <span>—</span>}
@@ -199,11 +201,11 @@ export default function VisageModal({
               {/* Possible Ink Rolls Pool */}
               <div className="rounded-lg bg-mh-slate-800/80 p-2.5 border border-mh-slate-750">
                 <span className="block text-[10px] uppercase font-bold text-mh-slate-400 mb-1.5">
-                  Ink Type
+                  {t('Ink Type')}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {card.ink_types.length === 0 && (
-                    <span className="text-[11px] text-mh-slate-500">None</span>
+                    <span className="text-[11px] text-mh-slate-500">{t('None')}</span>
                   )}
                   {card.ink_types.map((ink) => {
                     const cfg = INK_CONFIG[ink] || getInkConfig(ink);
@@ -231,10 +233,10 @@ export default function VisageModal({
           <div className="rounded-xl bg-gradient-to-b from-mh-slate-950 to-mh-slate-900 p-4 border border-mh-gold-500/30 space-y-1.5">
             <div className="flex items-center gap-1.5 text-xs font-bold text-mh-gold-400">
               <Sparkles size={14} />
-              <span>Core Inherent Effect</span>
+              <span>{t('Core Inherent Effect')}</span>
             </div>
             <p className="text-sm text-mh-slate-200 leading-relaxed font-sans">
-              {card.core_effect || 'Increases hunter capabilities and boosts set resonance in Aesoland hunts.'}
+              {card.core_effect || t('Increases hunter capabilities and boosts set resonance in Aesoland hunts.')}
             </p>
           </div>
 
@@ -242,14 +244,14 @@ export default function VisageModal({
           <div className="rounded-xl bg-mh-slate-950/90 p-4 border border-mh-slate-800 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">
-                {onSetRarity ? 'Hunter Collection Status' : 'My Cards Status'}
+                {onSetRarity ? t('Hunter Collection Status') : t('My Cards Status')}
               </span>
               {isOwned && rarityCfg ? (
                 <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-bold border', rarityCfg.badgeClass)}>
                   {rarityCfg.name} ({currentQty >= 5 ? '5+' : `${currentQty}x`})
                 </span>
               ) : !onSetRarity ? (
-                <span className="text-[11px] font-medium text-mh-slate-500">Not in My Cards</span>
+                <span className="text-[11px] font-medium text-mh-slate-500">{t('Not in My Cards')}</span>
               ) : null}
             </div>
 
@@ -282,15 +284,15 @@ export default function VisageModal({
               <div className="flex items-center justify-between gap-2 text-xs text-mh-slate-400">
                 <span>
                   {isOwned
-                    ? `Saved in My Cards (${currentQty >= 5 ? '5+' : currentQty} ${currentQty === 1 ? 'copy' : 'copies'}).`
-                    : 'Add cards from Check my Card or scan them into My Cards.'}
+                    ? t('Saved in My Cards ({value} {value2}).', { value: currentQty >= 5 ? '5+' : currentQty, value2: currentQty === 1 ? 'copy' : 'copies' })
+                    : t('Add cards from Check my Card or scan them into My Cards.')}
                 </span>
                 <Link
                   to="/gallery/my-cards"
                   onClick={onClose}
                   className="inline-flex items-center gap-1 shrink-0 font-bold text-mh-gold-400 hover:text-mh-gold-300"
                 >
-                  <span>Open My Cards</span>
+                  <span>{t('Open My Cards')}</span>
                   <ExternalLink size={11} />
                 </Link>
               </div>
@@ -306,15 +308,15 @@ export default function VisageModal({
                   className="h-7 w-7 shrink-0 object-contain"
                 />
                 <div>
-                  <p className="text-xs font-bold text-mh-slate-200">Personal Hunter's Challenge</p>
+                  <p className="text-xs font-bold text-mh-slate-200">{t('Personal Hunter\'s Challenge')}</p>
                   <p className="text-[10px] text-mh-slate-400">
                     {isMaxed
                       ? challengeActions
-                        ? 'You have it at Superior — hunt a new copy with the base effects you want'
-                        : 'Already found maximum Superior card'
+                        ? t('You have it at Superior — hunt a new copy with the base effects you want')
+                        : t('Already found maximum Superior card')
                       : isTracked
-                      ? `Currently searching: Goal ${nextRarityName}`
-                      : `Set goal to search for next card: ${nextRarityName}`}
+                      ? t('Currently searching: Goal {nextRarityName}', { nextRarityName })
+                      : t('Set goal to search for next card: {nextRarityName}', { nextRarityName })}
                   </p>
                 </div>
               </div>
@@ -329,7 +331,7 @@ export default function VisageModal({
               ) : isMaxed ? (
                 <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300">
                   <CheckCircle2 size={13} className="text-emerald-400" />
-                  <span>Found (Superior)</span>
+                  <span>{t('Found (Superior)')}</span>
                 </span>
               ) : challengeActions ? (
                 <VisageChallengeButton
@@ -347,23 +349,23 @@ export default function VisageModal({
             {challengeActions && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-mh-slate-400">Hunt a base effect roll on any {inkCfg.shortName} card</p>
+                  <p className="text-[10px] text-mh-slate-400">{t('Hunt a base effect roll on any')}{' '}{inkCfg.shortName}{' '}{t('card')}</p>
                   <VisageInkRollButton
                     ink={primaryInk}
                     variant="standard"
                     onRequireLogin={challengeActions.onRequireLogin}
-                    label={<span>Hunt <strong className="font-extrabold text-white">Whole {inkCfg.shortName} set</strong></span>}
+                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('Whole')}{' '}{inkCfg.shortName}{' '}{t('set')}</strong></span>}
                     className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-mh-slate-400">…or only the {card.points}-point {inkCfg.shortName} cards</p>
+                  <p className="text-[10px] text-mh-slate-400">{t('…or only the')}{' '}{card.points}{t('-point')}{' '}{inkCfg.shortName}{' '}{t('cards')}</p>
                   <VisageInkRollButton
                     ink={primaryInk}
                     points={card.points}
                     variant="standard"
                     onRequireLogin={challengeActions.onRequireLogin}
-                    label={<span>Hunt <strong className="font-extrabold text-white">All {card.points}-point {inkCfg.shortName} cards</strong></span>}
+                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('All')}{' '}{card.points}{t('-point')}{' '}{inkCfg.shortName}{' '}{t('cards')}</strong></span>}
                     className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
                   />
                 </div>
@@ -376,7 +378,7 @@ export default function VisageModal({
             {isOwned && onSetQuantity && (
               <div className="flex items-center justify-between pt-2 border-t border-mh-slate-800/80">
                 <span className="text-xs text-mh-slate-400 font-medium">
-                  Count Owned (1 - 5+):
+                  {t('Count Owned (1 - 5+):')}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map((q) => (
@@ -397,7 +399,7 @@ export default function VisageModal({
                   <button
                     type="button"
                     onClick={() => onRemoveFromCollection?.()}
-                    title="Remove from collection"
+                    title={t('Remove from collection')}
                     className="ml-2 p-1.5 rounded-md text-rose-400 hover:bg-rose-500/20 transition-colors"
                   >
                     <Trash2 size={14} />
@@ -415,7 +417,7 @@ export default function VisageModal({
             onClick={onClose}
             className="rounded-lg bg-mh-slate-800 px-5 py-2 text-xs font-bold text-mh-slate-200 hover:bg-mh-slate-700 hover:text-white transition-colors"
           >
-            Close
+            {t('Close')}
           </button>
         </div>
       </div>

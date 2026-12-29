@@ -62,6 +62,8 @@ import { monsterStudyCount } from '../../hooks/useInvestigationJourney';
 
 // The full Monster view, loaded only when a hunter opens a monster
 import type { MonsterModalTab } from '../investigation-notes/MonsterModal';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 const MonsterModal = lazy(() => import('../investigation-notes/MonsterModal'));
 
 const INTRO_KEY = 'fg-seasonal-objectives-intro-hidden';
@@ -69,12 +71,12 @@ const INTRO_KEY = 'fg-seasonal-objectives-intro-hidden';
 /** Study tasks in the order the monster page lists them (labels match study challenges' notes) */
 const STUDY_TASKS: { key: StandardStudyKey; label: string; icon?: string }[] = [
   { key: 'unlocked', label: 'Unlocked', icon: '/img/ui/lock.png' },
-  { key: 'first_field_hunt', label: 'Hunt in field for the first time' },
-  { key: 'photo_taken', label: 'Photo Taken', icon: '/img/ui/camera.png' },
-  { key: 'witnessed_behavior', label: 'Witness ecological behavior', icon: '/img/ui/eye.png' },
-  { key: 'hunted_10_plus', label: 'Hunted 10+' },
-  { key: 'miniature_crown', label: 'Miniature Gold Crown', icon: '/img/ui/Crown_Miniature_Gold.png' },
-  { key: 'giant_crown', label: 'Giant Gold Crown', icon: '/img/ui/Crown_Giant_Gold.png' },
+  { key: 'first_field_hunt', label: msg('Hunt in field for the first time') },
+  { key: 'photo_taken', label: msg('Photo Taken'), icon: '/img/ui/camera.png' },
+  { key: 'witnessed_behavior', label: msg('Witness ecological behavior'), icon: '/img/ui/eye.png' },
+  { key: 'hunted_10_plus', label: msg('Hunted 10+') },
+  { key: 'miniature_crown', label: msg('Miniature Gold Crown'), icon: '/img/ui/Crown_Miniature_Gold.png' },
+  { key: 'giant_crown', label: msg('Giant Gold Crown'), icon: '/img/ui/Crown_Giant_Gold.png' },
   { key: 'finished', label: 'Finished', icon: '/img/ui/my_challenges_selected.png' },
 ];
 /** Shown in place of the Weapon / Armour icon when its next step needs a tail */
@@ -111,6 +113,7 @@ function useLocalFlag(key: string, initial: string) {
 }
 
 export default function SeasonalObjectives() {
+  const tx = useT();
   const theme = useUIStore((s) => s.sectionThemes['/seasonal'] ?? DEFAULT_SECTION_THEMES['/seasonal']);
   const [introHidden, setIntroHidden] = useLocalFlag(INTRO_KEY, '0');
   const [view, setView] = useLocalFlag(VIEW_KEY, 'combine');
@@ -575,13 +578,12 @@ export default function SeasonalObjectives() {
     <div data-rarity-theme={theme} className="section-theme mx-auto flex w-full max-w-7xl flex-col gap-3 px-2 pb-24 pt-1 text-white sm:px-3 lg:pb-8">
       <PageTitlePanel
         icon="/img/ui/Objective.png"
-        title="Objectives"
+        title={tx('Objectives')}
         hidden={introHidden === '1'}
         onToggleHidden={() => setIntroHidden(introHidden === '1' ? '0' : '1')}
         description={
           <>
-            Add the Anonymous Requests you hold (up to 10). We group the ones you can clear in the same hunt and flag duplicates. Tap ✓ when a
-            quest is done, then add the new ones you buy.
+            {tx('Add the Anonymous Requests you hold (up to 10). We group the ones you can clear in the same hunt and flag duplicates. Tap ✓ when a quest is done, then add the new ones you buy.')}
           </>
         }
       >
@@ -602,19 +604,19 @@ export default function SeasonalObjectives() {
           type="button"
           onClick={() => setDiffOpen((o) => !o)}
           aria-expanded={diffOpen}
-          title="Change your Free Hunt difficulty"
+          title={tx('Change your Free Hunt difficulty')}
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
             diffOpen ? 'border-[var(--theme-accent)] text-white' : 'border-mh-slate-600 text-mh-slate-300 hover:border-[var(--theme-accent)] hover:text-white',
           )}
         >
-          Free Hunt
+          {tx('Free Hunt')}
           <span className={cn('rounded border px-2 py-0.5 font-mono text-xs font-bold', DIFF_STYLE[difficulty])}>{ROMAN[difficulty]}</span>
           <ChevronDown size={13} className={cn('transition-transform', diffOpen && 'rotate-180')} />
         </button>
-        <span className="flex items-center gap-1 text-[10px] text-mh-slate-500" title={signedIn ? 'Saved to your account' : 'Saved in this browser only. Log in to keep it on every device.'}>
+        <span className="flex items-center gap-1 text-[10px] text-mh-slate-500" title={signedIn ? tx('Saved to your account') : tx('Saved in this browser only. Log in to keep it on every device.')}>
           {signedIn ? <Cloud size={12} /> : <HardDrive size={12} />}
-          {saveError ? <span className="text-red-300">Not saved</span> : <span className="hidden sm:inline">{saving ? 'Saving…' : signedIn ? 'Saved' : 'This browser'}</span>}
+          {saveError ? <span className="text-red-300">{tx('Not saved')}</span> : <span className="hidden sm:inline">{saving ? tx('Saving…') : signedIn ? 'Saved' : tx('This browser')}</span>}
         </span>
       </PageTitlePanel>
 
@@ -622,12 +624,12 @@ export default function SeasonalObjectives() {
         <div className="rounded-2xl border border-[var(--theme-accent)]/50 bg-mh-slate-900/95 px-3 py-2.5 shadow-xl">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="shrink-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">Free Hunt difficulty</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">{tx('Free Hunt difficulty')}</p>
               <p className="text-[11px] text-mh-slate-400">
-                {savedDifficulty === 0 ? 'Pick the difficulty your Free Hunt quests are at' : 'All your Free Hunt quests use this difficulty'}
+                {savedDifficulty === 0 ? tx('Pick the difficulty your Free Hunt quests are at') : tx('All your Free Hunt quests use this difficulty')}
               </p>
             </div>
-            <div className="flex min-w-[240px] flex-1 gap-1" role="radiogroup" aria-label="Free Hunt difficulty">
+            <div className="flex min-w-[240px] flex-1 gap-1" role="radiogroup" aria-label={tx('Free Hunt difficulty')}>
               {DIFFICULTIES.map((d) => (
                 <button
                   key={d}
@@ -646,7 +648,7 @@ export default function SeasonalObjectives() {
             </div>
             {savedDifficulty !== 0 && (
               <button type="button" onClick={() => setDiffOpen(false)} className="rounded-lg bg-[var(--theme-accent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-on-accent)]">
-                Done
+                {tx('Done')}
               </button>
             )}
           </div>
@@ -688,7 +690,7 @@ export default function SeasonalObjectives() {
       <section className="mho-panel flex flex-col gap-3 px-3 py-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
-            <span className="text-[var(--theme-accent)]">❖</span> My quests{' '}
+            <span className="text-[var(--theme-accent)]">❖</span>{' '}{tx('My quests')}{' '}
             <span className={cn('font-mono', state.held.length >= MAX_HELD ? 'text-red-300' : 'text-mh-slate-400')}>
               {state.held.length}/{MAX_HELD}
             </span>
@@ -696,8 +698,8 @@ export default function SeasonalObjectives() {
           <button
             type="button"
             onClick={() => document.getElementById('add-quests')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            title="Add quests"
-            aria-label="Go to Add quests"
+            title={tx('Add quests')}
+            aria-label={tx('Go to Add quests')}
             className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--theme-accent)] text-[var(--theme-on-accent)] shadow transition-transform hover:scale-110 active:scale-95"
           >
             <Plus size={16} strokeWidth={3} />
@@ -705,15 +707,15 @@ export default function SeasonalObjectives() {
           {state.held.length > 0 && (
             <span className="text-[11px] text-mh-slate-300">
               {hunts === state.held.length ? (
-                <>{hunts} separate hunts</>
+                <>{hunts}{' '}{tx('separate hunts')}</>
               ) : (
                 <>
-                  <strong className="text-[var(--theme-accent)]">{hunts} hunts</strong> clear all {state.held.length}
+                  <strong className="text-[var(--theme-accent)]">{hunts}{' '}{tx('hunts')}</strong>{' '}{tx('clear all')}{' '}{state.held.length}
                 </>
               )}
               {dupTotal > 0 && (
                 <span className="ml-2 inline-flex items-center gap-1 rounded bg-emerald-600 px-1.5 text-[10px] font-bold text-white">
-                  <Copy size={10} /> {dupTotal} duplicate{dupTotal > 1 ? 's' : ''}
+                  <Copy size={10} /> {dupTotal}{' '}{tx('duplicate')}{dupTotal > 1 ? 's' : ''}
                 </span>
               )}
             </span>
@@ -743,14 +745,14 @@ export default function SeasonalObjectives() {
               (confirmClear ? (
                 <span className="flex items-center gap-1">
                   <button type="button" onClick={clearAll} className="rounded-lg bg-red-500 px-2 py-1 text-xs font-bold text-white">
-                    Clear all
+                    {tx('Clear all')}
                   </button>
                   <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg border border-mh-slate-600 px-2 py-1 text-xs text-mh-slate-300">
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                 </span>
               ) : (
-                <button type="button" onClick={() => setConfirmClear(true)} title="Clear your quest list" className="rounded-lg border border-mh-slate-700 p-1.5 text-mh-slate-400 hover:border-red-400 hover:text-red-300">
+                <button type="button" onClick={() => setConfirmClear(true)} title={tx('Clear your quest list')} className="rounded-lg border border-mh-slate-700 p-1.5 text-mh-slate-400 hover:border-red-400 hover:text-red-300">
                   <Trash2 size={14} />
                 </button>
               ))}
@@ -759,15 +761,15 @@ export default function SeasonalObjectives() {
 
         {isLoading || !idx ? (
           error ? (
-            <p className="rounded-xl bg-red-500/10 p-4 text-xs text-red-200">Couldn’t load the Anonymous Requests. Please refresh the page.</p>
+            <p className="rounded-xl bg-red-500/10 p-4 text-xs text-red-200">{tx('Couldn’t load the Anonymous Requests. Please refresh the page.')}</p>
           ) : (
-            <p className="p-4 text-xs text-mh-slate-400">Loading quests…</p>
+            <p className="p-4 text-xs text-mh-slate-400">{tx('Loading quests…')}</p>
           )
         ) : state.held.length === 0 ? (
           <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-white/15 p-6 text-center">
             <img src="/img/ui/Objective.png" alt="" className="h-10 w-10 object-contain opacity-80" />
-            <p className="text-sm font-bold text-white">No quests yet</p>
-            <p className="text-xs text-mh-slate-400">Tap the quests you hold in “Add quests” below.</p>
+            <p className="text-sm font-bold text-white">{tx('No quests yet')}</p>
+            <p className="text-xs text-mh-slate-400">{tx('Tap the quests you hold in “Add quests” below.')}</p>
           </div>
         ) : view === 'area' ? (
           <AreaView areas={areas} targetsByUid={targetsByUid} dupCount={dupCount} flash={flash} difficulty={difficulty} areasByName={areasByName} onDone={completeQuests} />
@@ -779,7 +781,7 @@ export default function SeasonalObjectives() {
       {idx && <QuestPicker idx={idx} difficulty={difficulty} held={state.held} areasByName={areasByName} onAdd={addQuest} onBlocked={(text) => showToast({ tone: 'info', text })} />}
 
       {rewardPrompt && (
-        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Did you get a reward?">
+        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label={tx('Did you get a reward?')}>
           <DailyRewards
             superior={state.superior}
             epic={state.epic}
@@ -798,7 +800,7 @@ export default function SeasonalObjectives() {
       )}
 
       {appearancePrompt && activeAppearanceRewards.length > 0 && (
-        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label="Which appearance part did you get?">
+        <div className="fixed inset-x-2 bottom-24 z-50 mx-auto max-w-3xl shadow-2xl lg:bottom-6" role="dialog" aria-label={tx('Which appearance part did you get?')}>
           <AppearanceRewards
             rewards={activeAppearanceRewards}
             ownedIds={ownedAppearanceSet}
@@ -844,10 +846,10 @@ export default function SeasonalObjectives() {
               }}
               className="flex items-center gap-1 rounded-lg bg-white/15 px-2 py-1 font-bold hover:bg-white/25"
             >
-              <Undo2 size={13} /> Undo
+              <Undo2 size={13} />{' '}{tx('Undo')}
             </button>
           )}
-          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="text-white/60 hover:text-white">
+          <button type="button" onClick={() => setToast(null)} aria-label={tx('Dismiss')} className="text-white/60 hover:text-white">
             <X size={14} />
           </button>
         </div>

@@ -4,10 +4,11 @@
 // (matching the Monster page's spoiler indicator — no one-click toggle).
 //  • Nothing to show either way: renders nothing.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   /** Spoiler items currently shown (used when spoilers are on). */
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export default function SpoilerIndicator({ shown, hidden, noun = 'unreleased items', className, compact }: Props) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const spoilersOn = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
 
@@ -38,23 +40,23 @@ export default function SpoilerIndicator({ shown, hidden, noun = 'unreleased ite
       )}
       title={
         spoilersOn
-          ? `Showing ${count} ${noun}. Change this in your Profile & Settings.`
-          : `${count} ${noun} hidden. Change this in your Profile & Settings.`
+          ? t('Showing {count} {noun}. Change this in your Profile & Settings.', { count, noun })
+          : t('{count} {noun} hidden. Change this in your Profile & Settings.', { count, noun })
       }
     >
       {spoilersOn ? <Eye size={11} /> : <EyeOff size={11} />}
       <span>
         {compact
-          ? `Spoilers ${spoilersOn ? 'on' : 'off'}`
+          ? t('Spoilers {value}', { value: spoilersOn ? 'on' : 'off' })
           : spoilersOn
-            ? `Spoilers on · ${count} ${noun} shown`
-            : `Spoilers off · ${count} ${noun} hidden`}
+            ? t('Spoilers on · {count} {noun} shown', { count, noun })
+            : t('Spoilers off · {count} {noun} hidden', { count, noun })}
       </span>
       <Link
         to="/settings"
         className="ml-1 text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white"
       >
-        {user ? 'Change in profile' : 'Sign in to change'}
+        {user ? t('Change in profile') : t('Sign in to change')}
       </Link>
     </span>
   );

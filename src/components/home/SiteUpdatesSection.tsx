@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ArrowRight, Calendar, History, Play, ExternalLink } from 'lucide-react';
 import { siteMetadata, type SiteChangeItem } from '../../data/siteMetadata';
 import { getYouTubeEmbedUrl } from '../../lib/youtube';
 import { useUIStore } from '../../store/uiStore';
 import { resolveSectionTheme } from '../../config/themes';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export default function SiteUpdatesSection() {
+  const t = useT();
   const sectionThemes = useUIStore((s) => s.sectionThemes);
   const galleryTheme = resolveSectionTheme('/gallery', sectionThemes);
 
@@ -49,7 +51,7 @@ export default function SiteUpdatesSection() {
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-rarity-current)] border border-[var(--border-rarity-current)] shadow-inner">
               <img
                 src="/img/ui/Visage%20Icon.png"
-                alt="Visage Gallery"
+                alt={t('Visage Gallery')}
                 className="w-6 h-6 object-contain drop-shadow"
               />
             </div>
@@ -60,7 +62,7 @@ export default function SiteUpdatesSection() {
                   className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white"
                 >
                   <span className="text-[var(--rarity-current)] mr-2 text-base">❖</span>
-                  What's New On Field Guide
+                  {t('What\'s New On Field Guide')}
                 </h2>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--bg-rarity-current)] text-[var(--rarity-current)] border border-[var(--border-rarity-current)]">
                   v{currentRelease.version}
@@ -68,7 +70,7 @@ export default function SiteUpdatesSection() {
               </div>
               <div className="flex items-center gap-2.5 flex-wrap mt-0.5">
                 <p className="text-xs sm:text-sm text-[#A3A3A3] truncate">
-                  {currentRelease.title}
+                  {t(currentRelease.title)}
                 </p>
                 {/* YouTube Link directly next to/underneath text in header */}
                 {currentRelease.youtube_url && (
@@ -77,10 +79,10 @@ export default function SiteUpdatesSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 hover:bg-red-600/30 hover:text-red-300 transition-colors text-[11px] font-semibold shrink-0 shadow-sm"
-                    title="Watch update video on YouTube"
+                    title={t('Watch update video on YouTube')}
                   >
                     <Play size={11} fill="currentColor" />
-                    <span>Watch Video</span>
+                    <span>{t('Watch Video')}</span>
                     <ExternalLink size={10} className="opacity-75" />
                   </a>
                 )}
@@ -110,7 +112,7 @@ export default function SiteUpdatesSection() {
                       v{rel.version}
                       {idx === 0 && (
                         <span className="ml-1 text-[9px] opacity-75 font-normal hidden md:inline">
-                          (Latest)
+                          {t('(Latest)')}
                         </span>
                       )}
                     </button>
@@ -138,7 +140,7 @@ export default function SiteUpdatesSection() {
                 <div className="w-full max-w-[280px] aspect-[9/16] rounded-2xl overflow-hidden border-2 border-[var(--border-rarity-current)] bg-black/90 shadow-2xl relative ring-1 ring-white/10">
                   <iframe
                     src={embedUrl}
-                    title={`${currentRelease.title} - Video Shorts`}
+                    title={t('{title} - Video Shorts', { title: currentRelease.title })}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     className="absolute inset-0 h-full w-full border-0"
@@ -152,7 +154,7 @@ export default function SiteUpdatesSection() {
                     className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rarity-current)] hover:underline"
                   >
                     <Play size={11} fill="currentColor" />
-                    <span>Watch Shorts on YouTube</span>
+                    <span>{t('Watch Shorts on YouTube')}</span>
                     <ExternalLink size={11} />
                   </a>
                 )}
@@ -173,7 +175,7 @@ export default function SiteUpdatesSection() {
                   <div className="w-full max-w-[600px] aspect-video rounded-xl overflow-hidden border border-[var(--border-rarity-current)] bg-black/60 shadow-2xl relative">
                     <iframe
                       src={embedUrl}
-                      title={`${currentRelease.title} - Video Walkthrough`}
+                      title={t('{title} - Video Walkthrough', { title: currentRelease.title })}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
                       className="absolute inset-0 h-full w-full border-0"
@@ -187,7 +189,7 @@ export default function SiteUpdatesSection() {
                       className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--rarity-current)] hover:underline"
                     >
                       <Play size={11} fill="currentColor" />
-                      <span>Watch on YouTube</span>
+                      <span>{t('Watch on YouTube')}</span>
                       <ExternalLink size={11} />
                     </a>
                   )}
@@ -209,27 +211,28 @@ export default function SiteUpdatesSection() {
 }
 
 function ChangeCard({ item }: { item: SiteChangeItem }) {
+  const t = useT();
   return (
     <div className="flex flex-col justify-between p-3.5 sm:p-4 rounded-xl border border-white/10 bg-black/30 hover:border-[var(--border-rarity-current)] hover:bg-black/40 transition-all group shadow-sm">
       <div className="space-y-1.5">
         <h3 className="font-display text-sm font-bold text-white group-hover:text-[var(--rarity-current)] transition-colors">
-          {item.title}
+          {t(item.title)}
         </h3>
         <p className="text-xs text-mh-slate-300 leading-relaxed">
-          {item.description}
+          {t(item.description)}
         </p>
       </div>
 
       {item.page_url && (
         <div className="pt-2.5 mt-2 border-t border-white/5 flex items-center justify-between">
           <span className="text-[10px] text-mh-slate-400 uppercase tracking-wider font-semibold">
-            Feature Link
+            {t('Feature Link')}
           </span>
           <Link
             to={item.page_url}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--rarity-current)] hover:text-white group/link transition-colors"
           >
-            <span>{item.page_label || 'View Page'}</span>
+            <span>{item.page_label || t('View Page')}</span>
             <ArrowRight size={13} className="transition-transform group-hover/link:translate-x-1" />
           </Link>
         </div>

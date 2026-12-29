@@ -41,6 +41,7 @@ import {
   type VisageLoadout,
   type VisageMatchedCardIds,
 } from './visageBuild';
+import { msg } from '../i18n/translate';
 
 export interface AutoMatchOptions {
   /** When true, each support slot must match the exact point cost of the blueprint slot. */
@@ -758,7 +759,7 @@ export function autoMatchVisageSet(params: {
           matched: matchedCore,
           missing: false,
           swapped: false,
-          note: 'Exact Core match from My Cards',
+          note: msg('Exact Core match from My Cards'),
         });
       } else {
         slots.push({
@@ -935,7 +936,7 @@ export function summarizeAssignedCards(params: {
           swapped: true,
           inkMismatch: false,
           pointsMismatch: false,
-          note: 'Manual placeholder from My Cards',
+          note: msg('Manual placeholder from My Cards'),
         });
       } else {
         slots.push({

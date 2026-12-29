@@ -11,7 +11,7 @@
 //             support-slot matching options.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import {
   AlertTriangle,
   ArrowDown,
@@ -67,6 +67,7 @@ import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageIcon from '../visage/VisageIcon';
 import VisageStatIcon from './VisageStatIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const OPTS_STORAGE_KEY = 'visage-automatch-options-v1';
 const ASSIGNED_RING_ICON = '/img/ui/RoleAmulet_Ring_Enabled.png';
@@ -145,6 +146,7 @@ export default function VisageAutoMatchPanel({
   onRequireLogin,
   onFocusSlot,
 }: Props) {
+  const tx = useT();
   const { calc, resketchDataset } = useVisageCalculatorEngine();
 
   const [filterPrefs, setFilterPrefs] = useState<MatchFilterPrefs>(() =>
@@ -353,8 +355,8 @@ export default function VisageAutoMatchPanel({
           {assignedCount > 0 ? (
             <img
               src={ASSIGNED_RING_ICON}
-              alt="My Cards Linked"
-              title={`${assignedCount} cards linked from My Cards`}
+              alt={tx('My Cards Linked')}
+              title={tx('{assignedCount} cards linked from My Cards', { assignedCount })}
               className="w-6 h-6 object-contain shrink-0 drop-shadow"
             />
           ) : (
@@ -363,15 +365,15 @@ export default function VisageAutoMatchPanel({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
-                Match My Cards
+                {tx('Match My Cards')}
               </h2>
               {assignedCount > 0 ? (
                 <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                  {assignedCount}/{filledCount || 5} linked
+                  {assignedCount}/{filledCount || 5}{' '}{tx('linked')}
                 </span>
               ) : (
                 <span className="rounded-md border border-white/10 bg-black/35 px-1.5 py-0.5 text-[10px] font-semibold text-mh-slate-300">
-                  {isSignedIn ? `${myCards.length} in My Cards` : 'Sign in required'}
+                  {isSignedIn ? tx('{count} in My Cards', { count: myCards.length }) : tx('Sign in required')}
                 </span>
               )}
             </div>
@@ -386,24 +388,24 @@ export default function VisageAutoMatchPanel({
             onClick={handleMatchOrRematch}
             title={
               assignedCount > 0
-                ? 'Clear current selection and search My Cards for a better match'
-                : 'Auto-match the best cards from My Cards for this set'
+                ? tx('Clear current selection and search My Cards for a better match')
+                : tx('Auto-match the best cards from My Cards for this set')
             }
             className="inline-flex items-center gap-1.5 rounded-lg bg-mh-gold-500 hover:bg-mh-gold-400 px-2.5 py-1 text-xs font-bold text-black shadow transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {assignedCount > 0 ? <RefreshCw size={12} /> : <Sparkles size={13} />}
-            <span>{assignedCount > 0 ? 'Re-Match' : 'Auto Match'}</span>
+            <span>{assignedCount > 0 ? 'Re-Match' : tx('Auto Match')}</span>
           </button>
 
           <button
             type="button"
             disabled={assignedCount === 0 || isCommunityView}
             onClick={handleClearSelection}
-            title="Unset assigned My Cards from this set"
+            title={tx('Unset assigned My Cards from this set')}
             className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-mh-slate-200 hover:bg-rose-500/15 hover:border-rose-400/40 hover:text-rose-200 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <RotateCcw size={12} />
-            <span>Clear</span>
+            <span>{tx('Clear')}</span>
           </button>
 
           {undoSnapshot && (
@@ -411,10 +413,10 @@ export default function VisageAutoMatchPanel({
               type="button"
               onClick={handleUndo}
               className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-xs font-bold text-mh-slate-200 hover:bg-white/10 hover:text-white cursor-pointer"
-              title="Undo last Match / Clear action"
+              title={tx('Undo last Match / Clear action')}
             >
               <Undo2 size={12} />
-              <span className="hidden sm:inline">Undo</span>
+              <span className="hidden sm:inline">{tx('Undo')}</span>
             </button>
           )}
 
@@ -424,18 +426,18 @@ export default function VisageAutoMatchPanel({
               disabled={isSaving}
               onClick={() => void handleSaveCurrent()}
               className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
-              title="Save assigned My Cards onto this set"
+              title={tx('Save assigned My Cards onto this set')}
             >
               {isSaving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />}
-              <span>Save Set</span>
+              <span>{tx('Save Set')}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Hide Match My Cards"
-            title="Exit Match My Cards and return to full builder"
+            aria-label={tx('Hide Match My Cards')}
+            title={tx('Exit Match My Cards and return to full builder')}
             className="rounded-lg p-1 text-mh-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X size={15} />
@@ -447,29 +449,29 @@ export default function VisageAutoMatchPanel({
       {!isSignedIn ? (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-amber-100">
-            Sign in to load your saved Superior cards from <strong>My Cards</strong> and match this set.
+            {tx('Sign in to load your saved Superior cards from')}{' '}<strong>{tx('My Cards')}</strong>{' '}{tx('and match this set.')}
           </p>
           <button
             type="button"
             onClick={onRequireLogin}
             className="btn-mho-gold !px-3 !py-1 !text-xs cursor-pointer"
           >
-            Sign In
+            {tx('Sign In')}
           </button>
         </div>
       ) : myCards.length === 0 ? (
         <div className="rounded-xl border border-white/10 bg-black/30 p-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-mh-slate-300">
-            You don&apos;t have any saved cards in <strong>My Cards</strong> yet. Scan or save your Superior cards first so Match My Cards can pick the best ones.
+            {tx('You don\'t have any saved cards in')}{' '}<strong>{tx('My Cards')}</strong>{' '}{tx('yet. Scan or save your Superior cards first so Match My Cards can pick the best ones.')}
           </p>
           <Link to="/gallery/my-cards" className="btn-mho-gold !px-3 !py-1 !text-xs inline-flex items-center gap-1">
-            <span>Open My Cards</span>
+            <span>{tx('Open My Cards')}</span>
             <ExternalLink size={11} />
           </Link>
         </div>
       ) : filledCount === 0 ? (
         <div className="rounded-xl border border-dashed border-white/15 bg-black/25 p-3 text-xs text-mh-slate-300">
-          Add a <strong>Core</strong> card (and support Ink placeholders) to your set first, or open an existing Visage Set, then click <strong>Auto Match</strong> to pick your best copies.
+          {tx('Add a')}{' '}<strong>{tx('Core')}</strong>{' '}{tx('card (and support Ink placeholders) to your set first, or open an existing Visage Set, then click')}{' '}<strong>{tx('Auto Match')}</strong>{' '}{tx('to pick your best copies.')}
         </div>
       ) : displayedResult ? (
         <div className="space-y-2.5">
@@ -480,7 +482,7 @@ export default function VisageAutoMatchPanel({
                 type="button"
                 onClick={() => setStatusMessage(null)}
                 className="text-emerald-300 hover:text-white cursor-pointer"
-                aria-label="Dismiss notice"
+                aria-label={tx('Dismiss notice')}
               >
                 <X size={13} />
               </button>
@@ -492,7 +494,7 @@ export default function VisageAutoMatchPanel({
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles size={13} className="text-amber-300 shrink-0" />
                 <span>
-                  A stronger match is available in <strong>My Cards</strong> for your current Target Attributes!
+                  {tx('A stronger match is available in')}{' '}<strong>{tx('My Cards')}</strong>{' '}{tx('for your current Target Attributes!')}
                 </span>
               </span>
               <button
@@ -501,7 +503,7 @@ export default function VisageAutoMatchPanel({
                 className="inline-flex items-center gap-1 rounded-md bg-amber-400 hover:bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-black cursor-pointer"
               >
                 <RefreshCw size={11} />
-                <span>Re-Match Now</span>
+                <span>{tx('Re-Match Now')}</span>
               </button>
             </div>
           )}
@@ -525,20 +527,20 @@ export default function VisageAutoMatchPanel({
                 <p className="text-xs font-bold text-white">
                   {assignedCount > 0
                     ? displayedResult.missingSlots.length === 0
-                      ? `Linked ${displayedResult.matchedCount}/${displayedResult.requiredCount} cards from My Cards`
-                      : `Linked ${displayedResult.matchedCount}/${displayedResult.requiredCount} cards · ${displayedResult.missingSlots.length} missing`
+                      ? tx('Linked {matchedCount}/{requiredCount} cards from My Cards', { matchedCount: displayedResult.matchedCount, requiredCount: displayedResult.requiredCount })
+                      : tx('Linked {matchedCount}/{requiredCount} cards · {count} missing', { matchedCount: displayedResult.matchedCount, requiredCount: displayedResult.requiredCount, count: displayedResult.missingSlots.length })
                     : displayedResult.missingSlots.length === 0
-                      ? `Best match ready: ${displayedResult.matchedCount}/${displayedResult.requiredCount} cards in My Cards`
-                      : `Preview: ${displayedResult.matchedCount}/${displayedResult.requiredCount} cards found · ${displayedResult.missingSlots.length} missing`}
+                      ? tx('Best match ready: {matchedCount}/{requiredCount} cards in My Cards', { matchedCount: displayedResult.matchedCount, requiredCount: displayedResult.requiredCount })
+                      : tx('Preview: {matchedCount}/{requiredCount} cards found · {count} missing', { matchedCount: displayedResult.matchedCount, requiredCount: displayedResult.requiredCount, count: displayedResult.missingSlots.length })}
                 </p>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-mh-slate-300">
                   <span>
-                    Points: <strong className="text-amber-300">{displayedResult.totalPoints}/{VISAGE_POINT_CAP}</strong>
+                    {tx('Points:')}{' '}<strong className="text-amber-300">{displayedResult.totalPoints}/{VISAGE_POINT_CAP}</strong>
                   </span>
                   <span>·</span>
                   <span className="inline-flex items-center gap-1">
                     <img src={POWER_ICON} alt="" draggable={false} className="w-3.5 h-3.5 object-contain shrink-0" />
-                    <span>Power:</span>
+                    <span>{tx('Power:')}</span>
                     <strong className="text-sky-300">{Math.round(displayedResult.totalPower).toLocaleString()}</strong>
                   </span>
                 </div>
@@ -547,7 +549,7 @@ export default function VisageAutoMatchPanel({
 
             {assignedCount === 0 && (
               <span className="text-[11px] text-amber-200/90 font-semibold">
-                Click <strong>Auto Match</strong> above to link these cards
+                {tx('Click')}{' '}<strong>{tx('Auto Match')}</strong>{' '}{tx('above to link these cards')}
               </span>
             )}
           </div>
@@ -558,13 +560,13 @@ export default function VisageAutoMatchPanel({
             <div className="rounded-xl border border-white/10 bg-black/30 p-2.5 sm:p-3 space-y-2">
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
                 <h3 className="font-display text-xs font-bold uppercase tracking-wider text-mh-gold-300">
-                  {assignedCount > 0 ? 'Linked Cards from My Cards' : 'Recommended Cards from My Cards'}
+                  {assignedCount > 0 ? tx('Linked Cards from My Cards') : tx('Recommended Cards from My Cards')}
                 </h3>
                 <Link
                   to="/gallery/my-cards"
                   className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:text-sky-300"
                 >
-                  <span>My Cards</span>
+                  <span>{tx('My Cards')}</span>
                   <ExternalLink size={10} />
                 </Link>
               </div>
@@ -590,7 +592,7 @@ export default function VisageAutoMatchPanel({
                             if (!onFocusSlot || (e.target as HTMLElement).closest('button, a')) return;
                             onFocusSlot(item.slot);
                           }}
-                          title={onFocusSlot ? `Find a card for ${slotLabel(item.slot)} in My Cards below` : undefined}
+                          title={onFocusSlot ? tx('Find a card for {value} in My Cards below', { value: slotLabel(item.slot) }) : undefined}
                           className={cn(
                             'rounded-xl border border-dashed border-amber-500/50 bg-amber-500/5 p-2 flex items-start gap-2.5',
                             onFocusSlot && 'cursor-pointer hover:border-amber-400 hover:bg-amber-500/10 transition-colors',
@@ -607,7 +609,7 @@ export default function VisageAutoMatchPanel({
                               <InkIconComponent iconName={inkCfg.iconName} size={20} />
                             )}
                             <span
-                              title={`Requires ${item.blueprintPoints} point${item.blueprintPoints === 1 ? '' : 's'}`}
+                              title={tx('Requires {blueprintPoints} point{value}', { blueprintPoints: item.blueprintPoints, value: item.blueprintPoints === 1 ? '' : 's' })}
                               className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-amber-400 text-slate-950 border border-black/80 font-display text-[11px] font-black leading-none flex items-center justify-center shadow"
                             >
                               {item.blueprintPoints}
@@ -637,7 +639,7 @@ export default function VisageAutoMatchPanel({
                               <span className="inline-flex items-center rounded-md border border-amber-400/70 bg-amber-500/20 px-2 py-0.5 font-display text-xs font-black text-amber-200 tabular-nums shadow-sm">
                                 {item.blueprintPoints} {item.blueprintPoints === 1 ? 'pt' : 'pts'}
                               </span>
-                              <span className="text-[11px] font-bold text-amber-200/90">Missing</span>
+                              <span className="text-[11px] font-bold text-amber-200/90">{tx('Missing')}</span>
                             </div>
                             <p className="text-[11px] text-amber-100/85 leading-snug">{item.note}</p>
 
@@ -649,7 +651,7 @@ export default function VisageAutoMatchPanel({
                                   data-find-below=""
                                   className="inline-flex items-center gap-1 rounded-md border border-mh-gold-400/60 bg-mh-gold-500/15 px-2 py-0.5 text-[11px] font-bold text-mh-gold-200 hover:bg-mh-gold-500/25"
                                 >
-                                  <ArrowDown size={11} /> Find in My Cards
+                                  <ArrowDown size={11} />{' '}{tx('Find in My Cards')}
                                 </button>
                               )}
                               {placeholderCard && (
@@ -658,7 +660,7 @@ export default function VisageAutoMatchPanel({
                                   ink={ink}
                                   challenge={existingChallenge}
                                   actions={challengeActions}
-                                  label="Challenge"
+                                  label={tx('Challenge')}
                                 />
                               )}
                               {!isCore && (
@@ -667,7 +669,7 @@ export default function VisageAutoMatchPanel({
                                   points={item.blueprintPoints}
                                   variant="standard"
                                   onRequireLogin={onRequireLogin}
-                                  label={`Roll ${item.blueprintPoints}pt ${inkCfg.shortName}`}
+                                  label={tx('Roll {blueprintPoints}pt {shortName}', { blueprintPoints: item.blueprintPoints, shortName: inkCfg.shortName })}
                                 />
                               )}
                             </div>
@@ -692,7 +694,7 @@ export default function VisageAutoMatchPanel({
                             className="rounded-lg border border-amber-400/40"
                           />
                           <span
-                            title={`${m.visage.points} point${m.visage.points === 1 ? '' : 's'}`}
+                            title={tx('{points} point{value}', { points: m.visage.points, value: m.visage.points === 1 ? '' : 's' })}
                             className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-md bg-amber-400 text-slate-950 border border-black/80 font-display text-[11px] font-black leading-none flex items-center justify-center shadow"
                           >
                             {m.visage.points}
@@ -712,17 +714,17 @@ export default function VisageAutoMatchPanel({
                               </span>
                               <span className="text-xs font-bold text-white truncate">{m.visage.name}</span>
                               <span className="rounded bg-black/50 border border-white/10 px-1.5 py-0.2 font-mono text-[10px] font-bold text-amber-200">
-                                Lv.{m.row.level}
+                                {tx('Lv.')}{m.row.level}
                               </span>
                               {m.row.is_locked && (
-                                <span title="Locked in My Cards">
+                                <span title={tx('Locked in My Cards')}>
                                   <Lock size={11} className="text-amber-400 shrink-0" />
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               <span className="inline-flex items-center rounded border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.2 font-display text-[11px] font-black text-amber-200 tabular-nums shrink-0">
-                                {m.visage.points}pt
+                                {m.visage.points}{tx('pt')}
                               </span>
                               <span
                                 className={cn(
@@ -742,8 +744,8 @@ export default function VisageAutoMatchPanel({
                                     setUndoSnapshot(snapshotCurrent());
                                     onUnlinkSlot(item.slot);
                                   }}
-                                  title={`Unlink ${m.visage.name} from ${slotLabel(item.slot)}`}
-                                  aria-label={`Unlink ${slotLabel(item.slot)}`}
+                                  title={tx('Unlink {name} from {value}', { name: m.visage.name, value: slotLabel(item.slot) })}
+                                  aria-label={tx('Unlink {value}', { value: slotLabel(item.slot) })}
                                   className="p-0.5 rounded text-mh-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors cursor-pointer"
                                 >
                                   <X size={12} />
@@ -756,8 +758,8 @@ export default function VisageAutoMatchPanel({
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300 flex-wrap">
                               <AlertTriangle size={10} className="shrink-0" />
                               <span>
-                                Placeholder for {item.blueprintVisage ? `${item.blueprintVisage.name} ` : 'a '}({item.blueprintPoints}pt{' '}
-                                {getInkConfig(item.blueprintInk).shortName}{item.blueprintVisage ? '' : ' card'})
+                                {tx('Placeholder for')}{' '}{item.blueprintVisage ? `${item.blueprintVisage.name} ` : 'a '}({item.blueprintPoints}{tx('pt')}{' '}
+                                {getInkConfig(item.blueprintInk).shortName}{item.blueprintVisage ? '' : tx(' card')})
                               </span>
                             </div>
                           ) : item.swapped && item.blueprintVisage ? (
@@ -765,14 +767,14 @@ export default function VisageAutoMatchPanel({
                               <ArrowRightLeft size={10} />
                               <span>
                                 {assignedSummary
-                                  ? `In place of ${item.blueprintVisage.name} (${item.blueprintPoints}pt)`
-                                  : `Replaces ${item.blueprintVisage.name} (${item.blueprintPoints}pt) for better stats`}
+                                  ? tx('In place of {name} ({blueprintPoints}pt)', { name: item.blueprintVisage.name, blueprintPoints: item.blueprintPoints })
+                                  : tx('Replaces {name} ({blueprintPoints}pt) for better stats', { name: item.blueprintVisage.name, blueprintPoints: item.blueprintPoints })}
                               </span>
                             </div>
                           ) : !item.blueprintInk ? (
                             <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300">
                               <AlertTriangle size={10} className="shrink-0" />
-                              <span>Manual placeholder from My Cards</span>
+                              <span>{tx('Manual placeholder from My Cards')}</span>
                             </div>
                           ) : null}
 
@@ -792,7 +794,7 @@ export default function VisageAutoMatchPanel({
                             return (
                               <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-1.5 py-1" data-replacement-challenge="">
                                 <span className="text-[10px] text-amber-100/90">
-                                  Want the planned {isCore && bp ? bp.name.replace(/^Visage:\s*/, '') : `${item.blueprintPoints}pt ${bpInkCfg.shortName} card`}?
+                                  {tx('Want the planned')}{' '}{isCore && bp ? bp.name.replace(/^Visage:\s*/, '') : tx('{blueprintPoints}pt {shortName} card', { blueprintPoints: item.blueprintPoints, shortName: bpInkCfg.shortName })}?
                                 </span>
                                 {/* The Core: a challenge for that card. Slots 2–5: any card of the ink and points */}
                                 {isCore && bp ? (
@@ -801,7 +803,7 @@ export default function VisageAutoMatchPanel({
                                     ink={bpInk}
                                     challenge={getVisageChallenge(challenges, bp.id, bpInk)}
                                     actions={challengeActions}
-                                    label="Challenge"
+                                    label={tx('Challenge')}
                                   />
                                 ) : (
                                   <VisageInkRollButton
@@ -809,7 +811,7 @@ export default function VisageAutoMatchPanel({
                                     points={item.blueprintPoints}
                                     variant="standard"
                                     onRequireLogin={onRequireLogin}
-                                    label={`Roll ${item.blueprintPoints}pt ${bpInkCfg.shortName}`}
+                                    label={tx('Roll {blueprintPoints}pt {shortName}', { blueprintPoints: item.blueprintPoints, shortName: bpInkCfg.shortName })}
                                   />
                                 )}
                               </div>
@@ -818,7 +820,7 @@ export default function VisageAutoMatchPanel({
 
                           {m.row.notes && (
                             <p className="text-[10px] italic text-mh-slate-400 truncate" title={m.row.notes}>
-                              Note: {m.row.notes}
+                              {tx('Note:')}{' '}{m.row.notes}
                             </p>
                           )}
 
@@ -863,7 +865,7 @@ export default function VisageAutoMatchPanel({
                             </div>
                           ) : (
                             <p className="text-[10px] text-mh-slate-500">
-                              No unlocked resketch slots at Lv.{m.row.level}
+                              {tx('No unlocked resketch slots at Lv.')}{m.row.level}
                             </p>
                           )}
                         </div>
@@ -883,7 +885,7 @@ export default function VisageAutoMatchPanel({
                     draggable={false}
                     className="w-4 h-4 object-contain shrink-0 drop-shadow"
                   />
-                  <span>Total Set Benefit</span>
+                  <span>{tx('Total Set Benefit')}</span>
                 </h3>
                 <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-sky-300">
                   <img
@@ -892,7 +894,7 @@ export default function VisageAutoMatchPanel({
                     draggable={false}
                     className="w-4 h-4 object-contain shrink-0 drop-shadow"
                   />
-                  <span>Power {Math.round(displayedResult.totalPower).toLocaleString()}</span>
+                  <span>{tx('Power')}{' '}{Math.round(displayedResult.totalPower).toLocaleString()}</span>
                 </span>
               </div>
 
@@ -900,7 +902,7 @@ export default function VisageAutoMatchPanel({
                 <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2 space-y-1">
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
-                      ⭐ Core Effect · {displayedResult.coreCardName}
+                      {tx('⭐ Core Effect ·')}{' '}{displayedResult.coreCardName}
                     </span>
                     <span
                       className={cn(
@@ -910,11 +912,11 @@ export default function VisageAutoMatchPanel({
                           : 'bg-amber-500/20 text-amber-300',
                       )}
                     >
-                      {displayedResult.coreOwned ? 'In My Cards' : 'Needed'}
+                      {displayedResult.coreOwned ? tx('In My Cards') : 'Needed'}
                     </span>
                   </div>
                   <p className="text-[11px] text-mh-slate-100 leading-snug">
-                    {displayedResult.coreEffect || 'No core effect listed.'}
+                    {displayedResult.coreEffect || tx('No core effect listed.')}
                   </p>
                 </div>
               )}
@@ -923,17 +925,17 @@ export default function VisageAutoMatchPanel({
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-                    Total Attributes (Cards + Set Bonuses)
+                    {tx('Total Attributes (Cards + Set Bonuses)')}
                   </span>
                   <div className="flex items-center gap-2 text-[10px]">
                     {displayedResult.totalAttributes.some((a) => a.setBonusConditional > 0) && (
-                      <span className="text-sky-300/85" title="Includes conditional or stacked Ink Set Bonuses when triggered">
-                        ~ conditional
+                      <span className="text-sky-300/85" title={tx('Includes conditional or stacked Ink Set Bonuses when triggered')}>
+                        {tx('~ conditional')}
                       </span>
                     )}
                     {displayedResult.missingSlots.length > 0 && (
                       <span className="text-amber-300/90">
-                        {displayedResult.matchedCount} matched card{displayedResult.matchedCount === 1 ? '' : 's'}
+                        {displayedResult.matchedCount}{' '}{tx('matched card')}{displayedResult.matchedCount === 1 ? '' : 's'}
                       </span>
                     )}
                   </div>
@@ -941,7 +943,7 @@ export default function VisageAutoMatchPanel({
 
                 {displayedResult.totalAttributes.length === 0 ? (
                   <p className="text-xs text-mh-slate-500 italic">
-                    No card attributes or active Ink set bonuses recorded yet.
+                    {tx('No card attributes or active Ink set bonuses recorded yet.')}
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -1004,7 +1006,7 @@ export default function VisageAutoMatchPanel({
                                 {attr.setBonusConditional > 0 && (
                                   <div
                                     className="font-mono text-[10px] font-bold text-sky-300 tabular-nums"
-                                    title="Up to this total when conditional Ink Set Bonus is active"
+                                    title={tx('Up to this total when conditional Ink Set Bonus is active')}
                                   >
                                     ~{formatAttributeValue(attr.totalUpTo, attr.isPercent)}
                                   </div>
@@ -1013,7 +1015,7 @@ export default function VisageAutoMatchPanel({
                             ) : (
                               <div
                                 className="font-mono text-xs font-black text-sky-300 tabular-nums"
-                                title="Conditional Ink Set Bonus"
+                                title={tx('Conditional Ink Set Bonus')}
                               >
                                 ~{formatAttributeValue(attr.setBonusConditional, attr.isPercent)}
                               </div>
@@ -1030,7 +1032,7 @@ export default function VisageAutoMatchPanel({
               {displayedResult.activeBonuses.length > 0 && (
                 <div className="space-y-1.5 pt-1 border-t border-white/10">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-                    Ink Set Bonuses
+                    {tx('Ink Set Bonuses')}
                   </span>
                   <div className="space-y-1.5">
                     {displayedResult.activeBonuses.map((bonus) => {
@@ -1047,7 +1049,7 @@ export default function VisageAutoMatchPanel({
                               <span>{bonus.name}</span>
                             </span>
                             <span className="font-mono text-[10px] font-bold text-mh-slate-300">
-                              {bonus.count} pc{bonus.count === 1 ? '' : 's'}
+                              {bonus.count}{' '}{tx('pc')}{bonus.count === 1 ? '' : 's'}
                             </span>
                           </div>
                           {activeTiers.length > 0 ? (
@@ -1055,7 +1057,7 @@ export default function VisageAutoMatchPanel({
                               {activeTiers.map((t) => (
                                 <p key={t.pieces} className="text-[11px] text-mh-slate-100 leading-snug">
                                   <span className="font-display font-bold text-mh-gold-300 mr-1">
-                                    [{t.pieces}pc]
+                                    [{t.pieces}{tx('pc]')}
                                   </span>
                                   {t.description}
                                 </p>
@@ -1063,7 +1065,7 @@ export default function VisageAutoMatchPanel({
                             </div>
                           ) : (
                             <p className="text-[10px] text-mh-slate-500">
-                              No tier threshold active yet ({bonus.count} card{bonus.count === 1 ? '' : 's'}).
+                              {tx('No tier threshold active yet (')}{bonus.count}{' '}{tx('card')}{bonus.count === 1 ? '' : 's'}).
                             </p>
                           )}
                         </div>
@@ -1083,7 +1085,7 @@ export default function VisageAutoMatchPanel({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
           {activeBaseEntries.length > 0 && (
             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">Base:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300">{tx('Base:')}</span>
               {activeBaseEntries.map(([stat, pct]) => (
                 <span key={`base-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
                   <VisageStatIcon effect={stat} size={15} box={12} />
@@ -1100,7 +1102,7 @@ export default function VisageAutoMatchPanel({
 
           {activeResketchEntries.length > 0 && (
             <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Rolls:</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">{tx('Rolls:')}</span>
               {activeResketchEntries.map(([stat, pct]) => (
                 <span key={`roll-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
                   <VisageStatIcon effect={stat} size={15} box={12} />
@@ -1122,9 +1124,9 @@ export default function VisageAutoMatchPanel({
                 'px-2 py-0.5 rounded cursor-pointer transition-colors',
                 !filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
               )}
-              title="Match each support slot's Ink using any point split that stays within the 12-point cap"
+              title={tx('Match each support slot\'s Ink using any point split that stays within the 12-point cap')}
             >
-              Same Ink · ≤{VISAGE_POINT_CAP} pts
+              {tx('Same Ink · ≤')}{VISAGE_POINT_CAP}{' '}{tx('pts')}
             </button>
             <button
               type="button"
@@ -1133,9 +1135,9 @@ export default function VisageAutoMatchPanel({
                 'px-2 py-0.5 rounded cursor-pointer transition-colors',
                 filterPrefs.exactPoints ? 'bg-amber-400 text-black' : 'text-mh-slate-400 hover:text-white',
               )}
-              title="Match each support slot's exact Ink AND exact point cost"
+              title={tx('Match each support slot\'s exact Ink AND exact point cost')}
             >
-              Exact slot points
+              {tx('Exact slot points')}
             </button>
           </div>
 
@@ -1147,7 +1149,7 @@ export default function VisageAutoMatchPanel({
               className="accent-amber-400 rounded cursor-pointer"
             />
             <Lock size={10} className="text-amber-300" />
-            <span>Locked only</span>
+            <span>{tx('Locked only')}</span>
           </label>
         </div>
       </div>

@@ -4,7 +4,7 @@
 // the piece popup and sign-in for challenge tracking.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from '../../i18n/router';
 import { CheckCircle2, TrendingUp, X } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
@@ -15,6 +15,7 @@ import { useArmourLabData } from './useArmourLabData';
 import { plannerArmour, useSendToPlanner, useTrackPiece } from './hooks';
 import { LabStatus, useStickyFriendlyRoot } from './ui';
 import { PieceActions, PieceInspector } from './inspector';
+import { useT } from '../../i18n/useT';
 
 export interface RarityChange {
   from: number;
@@ -129,6 +130,7 @@ export type LabPage = ReturnType<typeof useLabPage>;
 
 /** Notices under the header: shared-link / import messages and what a rarity change did */
 export function LabNotices({ lab }: { lab: LabPage }) {
+  const tx = useT();
   return (
     <>
       {lab.change && (
@@ -140,7 +142,7 @@ export function LabNotices({ lab }: { lab: LabPage }) {
             </b>{' '}
             {lab.change.text.join(' · ')}
           </span>
-          <button type="button" onClick={() => lab.setChange(null)} className="ml-auto text-sky-300 hover:text-white" aria-label="Dismiss">
+          <button type="button" onClick={() => lab.setChange(null)} className="ml-auto text-sky-300 hover:text-white" aria-label={tx('Dismiss')}>
             <X size={13} />
           </button>
         </div>
@@ -148,7 +150,7 @@ export function LabNotices({ lab }: { lab: LabPage }) {
       {lab.notice && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200" role="status">
           <CheckCircle2 size={14} /> {lab.notice}
-          <button type="button" onClick={() => lab.setNotice(null)} className="ml-auto" aria-label="Dismiss">
+          <button type="button" onClick={() => lab.setNotice(null)} className="ml-auto" aria-label={tx('Dismiss')}>
             <X size={13} />
           </button>
         </div>

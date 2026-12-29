@@ -45,6 +45,26 @@
 /gallery/set/:buildId     /__spa-fallback   200
 /reset-password           /__spa-fallback   200
 
+# The same browser-only pages in the other languages (/zh-hans/, /zh-hant/, /ja/)
+/zh-hans/settings                 /__spa-fallback   200
+/zh-hans/profile/:userId          /__spa-fallback   200
+/zh-hans/spoilers                 /__spa-fallback   200
+/zh-hans/admin/:subPage           /__spa-fallback   200
+/zh-hans/armory/planner/:buildId  /__spa-fallback   200
+/zh-hans/gallery/set/:buildId     /__spa-fallback   200
+/zh-hant/settings                 /__spa-fallback   200
+/zh-hant/profile/:userId          /__spa-fallback   200
+/zh-hant/spoilers                 /__spa-fallback   200
+/zh-hant/admin/:subPage           /__spa-fallback   200
+/zh-hant/armory/planner/:buildId  /__spa-fallback   200
+/zh-hant/gallery/set/:buildId     /__spa-fallback   200
+/ja/settings                      /__spa-fallback   200
+/ja/profile/:userId               /__spa-fallback   200
+/ja/spoilers                      /__spa-fallback   200
+/ja/admin/:subPage                /__spa-fallback   200
+/ja/armory/planner/:buildId       /__spa-fallback   200
+/ja/gallery/set/:buildId          /__spa-fallback   200
+
 # Any other unknown URL gets 404.html (a copy of the app shell, made at the
 # end of the build), so it shows the in-app "Page not found" page with a real
 # 404 status. Reference pages added since the last build also load from there.

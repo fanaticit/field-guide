@@ -4,7 +4,7 @@
 // sortable table for comparing value. Click a meal for its details.
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from '../../i18n/router';
 import { Search, LayoutGrid, List, Utensils, ArrowUpDown, ArrowUp, ArrowDown, BookOpen } from 'lucide-react';
 import { usePublicMeals } from '../../hooks/useMeals';
 import { useUserMealCollection } from '../../hooks/useUserMealCollection';
@@ -36,20 +36,22 @@ import MealCard, { MealCost, MealIcon, MealSkillChip, MealUnlockToggle, UNLOCK_I
 import MealLadders from './MealLadders';
 import MealModal from './MealModal';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const INTRO_HIDDEN_KEY = 'meals-intro-hidden';
 type ViewMode = 'grid' | 'table';
 type SortKey = 'name' | 'skill' | 'health' | 'stamina' | 'unlock' | 'cost' | 'value';
 
 const SKILL_FILTERS: { id: MealSkillLine | 'all'; label: string }[] = [
-  { id: 'all', label: 'All buffs' },
+  { id: 'all', label: msg('All buffs') },
   ...[...MEAL_LADDERS, 'special' as const].map((id) => ({ id, label: SKILL_LINE_CONFIG[id].short })),
 ];
 const UNLOCK_FILTERS: { id: MealUnlockType | 'all'; label: string }[] = [
-  { id: 'all', label: 'Any unlock' },
-  { id: 'start', label: 'From start' },
+  { id: 'all', label: msg('Any unlock') },
+  { id: 'start', label: msg('From start') },
   { id: 'scroll', label: 'Scroll' },
-  { id: 'consume', label: 'Eat ingredient' },
+  { id: 'consume', label: msg('Eat ingredient') },
 ];
 const OWNERSHIP_FILTERS: { id: 'all' | 'unlocked' | 'locked'; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -66,6 +68,7 @@ function rpPerPercent(m: DBMeal): number | null {
 }
 
 function FilterGroup<T extends string>({ items, value, onChange }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  const tx = useT();
   return (
     <div className="flex flex-wrap items-center rounded-xl border border-mh-slate-700 bg-mh-slate-900/90 p-1 text-xs">
       {items.map((it) => (
@@ -78,7 +81,7 @@ function FilterGroup<T extends string>({ items, value, onChange }: { items: { id
             value === it.id ? 'bg-mh-gold-500 font-bold text-slate-950 shadow-sm' : 'text-mh-slate-400 hover:text-white',
           )}
         >
-          {it.label}
+          {tx(it.label)}
         </button>
       ))}
     </div>
@@ -86,6 +89,7 @@ function FilterGroup<T extends string>({ items, value, onChange }: { items: { id
 }
 
 export default function MealGuide() {
+  const tx = useT();
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
   const [introHidden, setIntroHidden] = useState(() => typeof window !== 'undefined' && localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
   const toggleIntro = () => {
@@ -142,7 +146,7 @@ export default function MealGuide() {
         }}
         onRemove={active ? () => deleteChallenge.mutateAsync(active.id) : undefined}
         onRequireLogin={() => setLoginOpen(true)}
-        label="Challenge"
+        label={tx('Challenge')}
         trackedLabel="In Challenges"
         className={className}
       />
@@ -253,26 +257,24 @@ export default function MealGuide() {
     <div data-rarity-theme={theme} className="challenges-theme mx-auto flex w-full max-w-7xl flex-col gap-6 px-3 pb-6 pt-2 text-white sm:px-6 lg:px-8 lg:pb-8 lg:pt-3">
       <PageTitlePanel
         icon="/img/ui/meal.png"
-        title="Meals"
+        title={tx('Meals')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Every canteen meal in Aesoland: what it does, how to unlock the recipe, and what it costs to order. Each meal buff
-            (damage, damage taken, healing and part break) has stronger meals to unlock in any order, so start with the{' '}
-            <span className="font-semibold text-mh-slate-200">meal ladders</span> to see what to chase next. Switch to the table
-            to sort by buff, stats, unlock or Research Point value, or read the{' '}
+            {tx('Every canteen meal in Aesoland: what it does, how to unlock the recipe, and what it costs to order. Each meal buff (damage, damage taken, healing and part break) has stronger meals to unlock in any order, so start with the')}{' '}
+            <span className="font-semibold text-mh-slate-200">{tx('meal ladders')}</span>{' '}{tx('to see what to chase next. Switch to the table to sort by buff, stats, unlock or Research Point value, or read the')}{' '}
             <Link to="/meals/" className="inline-flex items-center gap-1 font-semibold text-sky-300 underline decoration-sky-400/40 underline-offset-2 hover:text-white">
               <BookOpen size={12} aria-hidden="true" />
-              full Meals Guide &amp; FAQ
+              {tx('full Meals Guide & FAQ')}
             </Link>
             .
           </>
         }
       >
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/30 p-1">
-          <div className="border-r border-[var(--border-subtle)] px-2.5 py-0.5 text-center" title="Meals you have unlocked (including the ones known from the start)">
-            <div className="text-[9px] font-bold uppercase text-[var(--theme-accent)]">Unlocked</div>
+          <div className="border-r border-[var(--border-subtle)] px-2.5 py-0.5 text-center" title={tx('Meals you have unlocked (including the ones known from the start)')}>
+            <div className="text-[9px] font-bold uppercase text-[var(--theme-accent)]">{tx('Unlocked')}</div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{unlockedCount}</span>
               <span className="text-[10px] text-mh-slate-500">/ {meals.length}</span>
@@ -281,8 +283,8 @@ export default function MealGuide() {
               )}
             </div>
           </div>
-          <div className="px-2.5 py-0.5 text-center" title="Recipes still to unlock">
-            <div className="text-[9px] font-bold uppercase text-[var(--theme-accent)]">To unlock</div>
+          <div className="px-2.5 py-0.5 text-center" title={tx('Recipes still to unlock')}>
+            <div className="text-[9px] font-bold uppercase text-[var(--theme-accent)]">{tx('To unlock')}</div>
             <div className="font-display text-sm font-black text-white">{Math.max(0, meals.length - unlockedCount)}</div>
           </div>
         </div>
@@ -300,7 +302,7 @@ export default function MealGuide() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search meals, buffs, ingredients or unlock quests…"
+            placeholder={tx('Search meals, buffs, ingredients or unlock quests…')}
             className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-900/90 py-2.5 pl-10 pr-4 text-xs text-mh-slate-100 placeholder-mh-slate-500 shadow-inner outline-none focus:border-mh-gold-500/50"
           />
         </div>
@@ -316,8 +318,8 @@ export default function MealGuide() {
                   key={v}
                   type="button"
                   onClick={() => setViewMode(v)}
-                  title={v === 'grid' ? 'Card grid view' : 'Table view'}
-                  aria-label={v === 'grid' ? 'Card grid view' : 'Table view'}
+                  title={v === 'grid' ? tx('Card grid view') : tx('Table view')}
+                  aria-label={v === 'grid' ? tx('Card grid view') : tx('Table view')}
                   className={cn('rounded-lg p-1.5 transition-all', viewMode === v ? 'bg-mh-slate-700 text-mh-gold-400 shadow-sm' : 'text-mh-slate-400 hover:text-white')}
                 >
                   <Icon size={16} />
@@ -336,13 +338,13 @@ export default function MealGuide() {
           ))}
         </div>
       ) : error ? (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300">Couldn't load the meals. Try again in a moment.</p>
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300">{tx('Couldn\'t load the meals. Try again in a moment.')}</p>
       ) : filtered.length === 0 ? (
         <div className="flex min-h-[260px] flex-col items-center justify-center p-12 text-center text-mh-slate-500">
           <Utensils size={44} className="mb-3 text-mh-gold-400 opacity-30" />
-          <h3 className="font-display text-base font-bold text-mh-slate-300">No meals found</h3>
+          <h3 className="font-display text-base font-bold text-mh-slate-300">{tx('No meals found')}</h3>
           <p className="mt-1 max-w-md text-xs text-mh-slate-400">
-            {meals.length ? 'No meals match your search and filters.' : 'No meals have been added to the database yet.'}
+            {meals.length ? tx('No meals match your search and filters.') : tx('No meals have been added to the database yet.')}
           </p>
         </div>
       ) : viewMode === 'grid' ? (
@@ -366,16 +368,16 @@ export default function MealGuide() {
           <table className="w-full min-w-[980px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-mh-slate-800 text-[10px] uppercase tracking-wider text-mh-slate-400">
-                <SortHeader k="name" label="Meal" className="pl-3" />
-                <SortHeader k="skill" label="Meal skill" />
-                <SortHeader k="health" label="Health" className="text-right" />
-                <SortHeader k="stamina" label="Stamina" className="text-right" />
-                <SortHeader k="unlock" label="How to unlock" />
-                <SortHeader k="cost" label="Cost" />
-                <th scope="col" className="px-2 py-2 font-semibold">Status</th>
-                <th scope="col" className="px-2 py-2 pr-3 font-semibold" title="Research Points per 1% of buff — lower is better value">
+                <SortHeader k="name" label={tx('Meal')} className="pl-3" />
+                <SortHeader k="skill" label={tx('Meal skill')} />
+                <SortHeader k="health" label={tx('Health')} className="text-right" />
+                <SortHeader k="stamina" label={tx('Stamina')} className="text-right" />
+                <SortHeader k="unlock" label={tx('How to unlock')} />
+                <SortHeader k="cost" label={tx('Cost')} />
+                <th scope="col" className="px-2 py-2 font-semibold">{tx('Status')}</th>
+                <th scope="col" className="px-2 py-2 pr-3 font-semibold" title={tx('Research Points per 1% of buff — lower is better value')}>
                   <button type="button" onClick={() => setSortKey('value')} className="inline-flex items-center gap-1 hover:text-white">
-                    RP per 1%
+                    {tx('RP per 1%')}
                     {sort.key === 'value' ? (sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />) : <ArrowUpDown size={11} className="opacity-40" />}
                   </button>
                 </th>
@@ -396,7 +398,7 @@ export default function MealGuide() {
                         <MealIcon src={m.icon} name={m.name} className="h-9 w-9 shrink-0" />
                         <div className="min-w-0">
                           <div className="font-semibold text-white">{m.name}</div>
-                          {bestIds.has(m.id) && <div className="text-[10px] font-bold text-mh-gold-400">Best {SKILL_LINE_CONFIG[m.skill_line].label.toLowerCase()} meal</div>}
+                          {bestIds.has(m.id) && <div className="text-[10px] font-bold text-mh-gold-400">{tx('Best')}{' '}{SKILL_LINE_CONFIG[m.skill_line].label.toLowerCase()}{' '}{tx('meal')}</div>}
                         </div>
                       </div>
                     </td>
@@ -412,7 +414,7 @@ export default function MealGuide() {
                       <div className="flex items-start gap-1.5" title={m.unlock_text ?? undefined}>
                         <UnlockIcon size={12} className="mt-0.5 shrink-0 text-mh-gold-400" />
                         <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{UNLOCK_TYPE_CONFIG[m.unlock_type].label}</div>
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{tx(UNLOCK_TYPE_CONFIG[m.unlock_type].label)}</div>
                           <div>{mealUnlockShort(m)}</div>
                         </div>
                       </div>
@@ -433,7 +435,7 @@ export default function MealGuide() {
             </tbody>
           </table>
           <p className="border-t border-mh-slate-800 px-3 py-2 text-[10px] text-mh-slate-500">
-            RP per 1%: Research Points for each 1% of buff, for meals paid with Research Points. Lower is better value.
+            {tx('RP per 1%: Research Points for each 1% of buff, for meals paid with Research Points. Lower is better value.')}
           </p>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // objectivesLogic.ts — Rules engine for the Seasonal › Objectives page.
 //
@@ -24,7 +25,7 @@ export const SEASON = 'S1';
  * end with it. Season 1 runs 24 Dec 2026 – 18 Feb 2027 (ends 19:59 UTC, from the game's
  * season table), so we count whole days. Update this when a new season starts (null hides the countdown).
  */
-export const SEASON_END: { date: string; label: string } | null = { date: '2027-02-18', label: '18 Feb 2027' };
+export const SEASON_END: { date: string; label: string } | null = { date: '2027-02-18', label: msg('18 Feb 2027') };
 
 /** Whole days from today until the season's last day: 0 on the last day, negative once it has ended. */
 export function seasonDaysLeft(now: number = Date.now()): number | null {
@@ -438,8 +439,8 @@ export interface AreaSection {
 export function buildAreas(items: Resolved[], idx: QuestIndex): AreaSection[] {
   const sorted = [...items].sort((a, b) => itemSort(a, b, idx));
   const sections: AreaSection[] = [
-    { id: 'free_hunt', label: 'Free Hunts', items: sorted.filter((i) => i.req.mode === 'free_hunt') },
-    { id: 'any', label: 'Field · Any region', items: sorted.filter((i) => i.req.mode === 'field' && !i.req.region) },
+    { id: 'free_hunt', label: msg('Free Hunts'), items: sorted.filter((i) => i.req.mode === 'free_hunt') },
+    { id: 'any', label: msg('Field · Any region'), items: sorted.filter((i) => i.req.mode === 'field' && !i.req.region) },
     ...REGIONS.map((r) => ({ id: r, label: `Field · ${r}`, items: sorted.filter((i) => i.req.mode === 'field' && i.req.region === r) })),
   ];
   return sections.filter((s) => s.items.length > 0);

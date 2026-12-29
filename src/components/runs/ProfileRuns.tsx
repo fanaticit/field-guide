@@ -2,10 +2,11 @@
 // ProfileRuns — a hunter's speed runs on their profile: their place on every
 // board they are on, best places first. Each one opens the run on its board.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { useRunAdventurers, useRunBoards, useRunRanks, useRuns } from '../../hooks/useRuns';
 import { boardLabel, boardMonsters, boardPeriod, formatTime, ordinal, runPath, runSquads } from '../../lib/runs';
 import { AdventurerIcon, Place, ResultBadge } from './parts';
+import { useT } from '../../i18n/useT';
 
 /** The hunter's runs with their board and place, best place first */
 export function useProfileRuns(authorId: string) {
@@ -30,16 +31,17 @@ export type ProfileRun = ReturnType<typeof useProfileRuns>['list'][number];
 
 /** Medals for the top of the profile: how many 1st, 2nd and 3rd places */
 export function RunMedals({ list }: { list: ProfileRun[] }) {
+  const t = useT();
   const counts = [1, 2, 3].map((p) => list.filter((r) => r.rank.place === p).length);
   if (!counts.some(Boolean)) return null;
   return (
-    <ul className="flex items-center gap-3" aria-label="Speed run medals">
+    <ul className="flex items-center gap-3" aria-label={t('Speed run medals')}>
       {counts.map((n, i) =>
         n ? (
-          <li key={i} className="flex items-center gap-1.5 text-sm font-bold text-white" title={`${ordinal(i + 1)} place on ${n} ${n === 1 ? 'board' : 'boards'}`}>
+          <li key={i} className="flex items-center gap-1.5 text-sm font-bold text-white" title={t('{value} place on {n} {value2}', { value: ordinal(i + 1), n, value2: n === 1 ? 'board' : 'boards' })}>
             <Place place={i + 1} size={26} />
             <span aria-hidden="true">×{n}</span>
-            <span className="sr-only">{ordinal(i + 1)} place on {n} {n === 1 ? 'board' : 'boards'}</span>
+            <span className="sr-only">{ordinal(i + 1)}{' '}{t('place on')}{' '}{n} {n === 1 ? 'board' : 'boards'}</span>
           </li>
         ) : null
       )}
@@ -48,6 +50,7 @@ export function RunMedals({ list }: { list: ProfileRun[] }) {
 }
 
 export default function ProfileRuns({ list }: { list: ProfileRun[] }) {
+  const t = useT();
   const adventurers = useRunAdventurers();
   return (
     <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -59,10 +62,10 @@ export default function ProfileRuns({ list }: { list: ProfileRun[] }) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-white">{boardMonsters(board)}</span>
               <span className="block truncate text-xs text-mh-slate-300">
-                {boardLabel(board)}{run.co_op ? ', co-op' : ''}
+                {boardLabel(board)}{run.co_op ? t(', co-op') : ''}
               </span>
               <span className="block truncate text-xs text-mh-slate-400">
-                {boardPeriod(board)} · {ordinal(rank.place)} of {rank.hunters}
+                {boardPeriod(board)} · {ordinal(rank.place)}{' '}{t('of')}{' '}{rank.hunters}
               </span>
             </span>
             {runSquads(run).map((s, i) => (

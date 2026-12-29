@@ -4,6 +4,8 @@
 import type { DBBuddy } from '../../data/schemas/buddy';
 import type { HunterChallenge } from '../../hooks/useHunterChallenges';
 import { SendToChallengesButton, type ChallengeGoalOption } from '../../components/challenges/SendToChallengesButton';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 export interface BuddyChallengeActions {
   userId: string | null | undefined;
@@ -17,8 +19,8 @@ export interface BuddyChallengeActions {
 function buddyGoalOptions(currentLevel: number): ChallengeGoalOption[] {
   const goals: ChallengeGoalOption[] = [];
   if (currentLevel < 0) goals.push({ value: 1, label: 'Recruit', badge: 'Tier 0' });
-  if (currentLevel < 1) goals.push({ value: 2, label: 'Tier 1', badge: 'Upgrade' });
-  if (currentLevel < 2) goals.push({ value: 3, label: 'Tier 2', badge: 'Max' });
+  if (currentLevel < 1) goals.push({ value: 2, label: msg('Tier 1'), badge: 'Upgrade' });
+  if (currentLevel < 2) goals.push({ value: 3, label: msg('Tier 2'), badge: 'Max' });
   return goals;
 }
 
@@ -36,6 +38,7 @@ export function BuddyChallengeButton({
   actions: BuddyChallengeActions;
   className?: string;
 }) {
+  const t = useT();
   // A finished or dropped challenge can be set up again with a new goal
   const active = challenge && (challenge.status === 'crafting' || challenge.status === 'upgrading') ? challenge : null;
   const goals = buddyGoalOptions(currentLevel);
@@ -50,7 +53,7 @@ export function BuddyChallengeButton({
       onRemove={active ? () => actions.onRemove(active) : undefined}
       onChangeGoal={active && goals.length > 1 ? (goal) => actions.onChangeGoal(active, goal) : undefined}
       onRequireLogin={actions.onRequireLogin}
-      label="Challenge"
+      label={t('Challenge')}
       trackedLabel="In Challenges"
       className={className}
     />

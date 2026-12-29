@@ -38,6 +38,7 @@ import {
   Settings,
   LogIn,
   LogOut,
+  Languages,
   LayoutGrid,
   ChevronUp,
   Pin,
@@ -49,7 +50,7 @@ import {
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation } from '../../i18n/router';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
@@ -65,6 +66,9 @@ import { useOvertakenModes } from '../../hooks/useOvertaken';
 import { ReminderDot } from '../runs/parts';
 import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
 import { ALBUM_PAGE_ID, GALLERY_PAGES } from '../../lib/galleryPages';
+import { useT } from '../../i18n/useT';
+import { LanguageModal } from '../i18n/LanguageSwitcher';
+import { ENABLED_LOCALES } from '../../i18n/locales';
 
 interface SubNavItem {
   id: string;
@@ -198,6 +202,7 @@ function setCookie(name: string, value: string, days = 365) {
 
 /** Pin / unpin a page to the bar */
 function PinButton({ label, pinned, onToggle, small }: { label: string; pinned: boolean; onToggle: () => void; small?: boolean }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -207,8 +212,8 @@ function PinButton({ label, pinned, onToggle, small }: { label: string; pinned: 
         onToggle();
       }}
       aria-pressed={pinned}
-      aria-label={pinned ? `Unpin ${label} from the bar` : `Pin ${label} to the bar`}
-      title={pinned ? 'Unpin from the bar' : 'Pin to the bar'}
+      aria-label={pinned ? t('Unpin {page} from the bar', { page: label }) : t('Pin {page} to the bar', { page: label })}
+      title={pinned ? t('Unpin from the bar') : t('Pin to the bar')}
       className={cn(
         'flex shrink-0 items-center justify-center rounded-md transition-colors cursor-pointer',
         small ? 'h-6 w-6' : 'h-7 w-7',
@@ -234,6 +239,7 @@ function PinButton({ label, pinned, onToggle, small }: { label: string; pinned: 
  * in a 128px image), so it is scaled up to match the open eye.
  */
 function PinsFirstToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -243,8 +249,8 @@ function PinsFirstToggle({ on, onToggle }: { on: boolean; onToggle: () => void }
         onToggle();
       }}
       aria-pressed={on}
-      aria-label={on ? 'Stop showing pinned pages first' : 'Show pinned pages first'}
-      title={on ? 'Stop showing pinned pages first' : 'Show pinned pages first'}
+      aria-label={on ? t('Stop showing pinned pages first') : t('Show pinned pages first')}
+      title={on ? t('Stop showing pinned pages first') : t('Show pinned pages first')}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-white/10 cursor-pointer"
     >
       <img
@@ -259,6 +265,8 @@ function PinsFirstToggle({ on, onToggle }: { on: boolean; onToggle: () => void }
 }
 
 export default function MainNav() {
+  const t = useT();
+  const [languageOpen, setLanguageOpen] = useState(false);
   const { pathname } = useLocation();
   const { user, profile, signOut } = useAuthStore();
   const isAdmin = useAuthStore(selectIsAdmin);
@@ -344,7 +352,7 @@ export default function MainNav() {
   };
 
   const isLoggedIn = !!user;
-  const displayName = profile?.display_name ?? profile?.username ?? user?.email?.split('@')[0] ?? 'Hunter';
+  const displayName = profile?.display_name ?? profile?.username ?? user?.email?.split('@')[0] ?? t('Hunter');
 
   // Return to the build the hunter is working on, if any.
   const plannerBuildId = useBuildPlannerStore((s) => s.buildId);
@@ -383,22 +391,25 @@ export default function MainNav() {
   const homeSection: NavSection = {
     id: 'home',
     path: '/',
-    label: 'Home',
-    description: isLoggedIn ? displayName : 'Welcome to Field Guide',
+    label: t('Home'),
+    description: isLoggedIn ? displayName : t('Welcome to Field Guide'),
     iconSrc: '/img/ui/Home%20Icon.png',
     iconZoom: 1,
     accent: themeToNavAccent(homeTheme),
     active: groupPathActive.home,
     subItems: [
-      { id: 'home-updates', label: 'Game Updates', icon: ScrollText, iconSrc: '/img/ui/game_updates.png', active: isUpdatesActive, to: '/updates' },
+      { id: 'home-updates', label: t('Game Updates'), icon: ScrollText, iconSrc: '/img/ui/game_updates.png', active: isUpdatesActive, to: '/updates' },
       ...(isLoggedIn
-        ? [{ id: 'home-settings', label: 'Profile & Settings', icon: Settings, iconSrc: '/img/ui/profile_and_settings.png', active: pathname === '/settings', to: '/settings' }]
-        : [{ id: 'home-login', label: 'Login', icon: LogIn, iconSrc: '/img/ui/logout.png', active: false, onSelect: () => setLoginModalOpen(true) }]),
+        ? [{ id: 'home-settings', label: t('Profile & Settings'), icon: Settings, iconSrc: '/img/ui/profile_and_settings.png', active: pathname === '/settings', to: '/settings' }]
+        : [{ id: 'home-login', label: t('Login'), icon: LogIn, iconSrc: '/img/ui/logout.png', active: false, onSelect: () => setLoginModalOpen(true) }]),
       ...(isLoggedIn && profile?.show_spoilers
-        ? [{ id: 'home-spoilers', label: 'Spoilers', icon: Eye, iconSrc: '/img/ui/AggPageIcon_Recruit.png', iconZoom: 0.85, active: pathname === '/spoilers', to: '/spoilers' }]
+        ? [{ id: 'home-spoilers', label: t('Spoilers'), icon: Eye, iconSrc: '/img/ui/AggPageIcon_Recruit.png', iconZoom: 0.85, active: pathname === '/spoilers', to: '/spoilers' }]
+        : []),
+      ...(ENABLED_LOCALES.length > 1
+        ? [{ id: 'home-language', label: t('Language'), icon: Languages, active: false, onSelect: () => setLanguageOpen(true) }]
         : []),
       ...(isLoggedIn
-        ? [{ id: 'home-logout', label: 'Logout', icon: LogOut, iconSrc: '/img/ui/logout.png', active: false, onSelect: () => signOut() }]
+        ? [{ id: 'home-logout', label: t('Logout'), icon: LogOut, iconSrc: '/img/ui/logout.png', active: false, onSelect: () => signOut() }]
         : []),
     ],
   };
@@ -406,16 +417,16 @@ export default function MainNav() {
   const armorySection: NavSection = {
     id: 'armory',
     path: '/armory',
-    label: 'Armory',
-    description: 'Builds, Planner & Armour',
+    label: t('Armory'),
+    description: t('Builds, Planner & Armour'),
     iconSrc: '/img/ui/community_builds.png',
     iconZoom: 1.275,
     accent: themeToNavAccent(armoryTheme),
     active: groupPathActive.armory,
     subItems: [
-      { id: 'armory-builds', label: 'Community Builds', icon: LayoutGrid, iconSrc: '/img/ui/community_builds.png', iconZoom: 1.275, active: pathname === '/armory' || pathname === '/armory/builds', to: '/armory' },
-      { id: 'armory-armour', label: 'Armour', icon: Shield, iconSrc: '/img/ui/Equipment%20Icon.png', iconZoom: 0.75, active: isArmourActive, to: '/armory/armour' },
-      { id: 'armory-planner', label: 'Build Planner', icon: Sword, iconSrc: '/img/ui/build_planner.png', active: isBuildPlannerActive, to: plannerPath },
+      { id: 'armory-builds', label: t('Community Builds'), icon: LayoutGrid, iconSrc: '/img/ui/community_builds.png', iconZoom: 1.275, active: pathname === '/armory' || pathname === '/armory/builds', to: '/armory' },
+      { id: 'armory-armour', label: t('Armour'), icon: Shield, iconSrc: '/img/ui/Equipment%20Icon.png', iconZoom: 0.75, active: isArmourActive, to: '/armory/armour' },
+      { id: 'armory-planner', label: t('Build Planner'), icon: Sword, iconSrc: '/img/ui/build_planner.png', active: isBuildPlannerActive, to: plannerPath },
     ],
   };
 
@@ -426,8 +437,8 @@ export default function MainNav() {
   const gallerySection: NavSection = {
     id: 'gallery',
     path: '/gallery',
-    label: 'Gallery',
-    description: 'Guide, Check my Card, My Cards & Sets',
+    label: t('Gallery'),
+    description: t('Guide, Check my Card, My Cards & Sets'),
     iconSrc: '/img/ui/TabIcon_Role_Amulet.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(galleryTheme),
@@ -435,7 +446,7 @@ export default function MainNav() {
     direct: true,
     subItems: GALLERY_PAGES.filter((p) => p.id !== ALBUM_PAGE_ID || !albumLv25At || pinnedNav.includes(p.id)).map((p) => ({
       id: p.id,
-      label: p.label,
+      label: t(p.label),
       icon: Sparkles,
       iconSrc: p.icon,
       iconZoom: p.iconZoom,
@@ -447,19 +458,19 @@ export default function MainNav() {
   const challengesSection: NavSection = {
     id: 'challenges',
     path: '/challenges',
-    label: 'Challenges',
-    description: 'Hunter Goals & Records',
+    label: t('Challenges'),
+    description: t('Hunter Goals & Records'),
     iconSrc: '/img/ui/Challenge%20Icon.png',
     iconZoom: 1,
     accent: themeToNavAccent(challengesTheme),
     active: groupPathActive.challenges,
     subItems: [
-      { id: 'challenges-my', label: 'My Challenges', icon: Target, iconSrc: '/img/ui/my_challenges.png', active: pathname === '/challenges', to: '/challenges' },
-      { id: 'challenges-adventurers', label: 'Adventurer', icon: UserCheck, iconSrc: '/img/ui/Adventurer%20Icon.png', active: isAdventurerActive, to: '/challenges/adventurers' },
-      { id: 'challenges-buddies', label: 'Buddies', icon: Cat, iconSrc: '/img/ui/Buddy%20Icon.png', iconZoom: 0.75, active: isBuddiesActive, to: '/challenges/buddies' },
-      { id: 'challenges-monsters', label: 'Monsters', icon: Footprints, iconSrc: '/img/ui/monster.png', iconZoom: 0.85, active: isMonstersActive, to: '/challenges/monsters' },
-      { id: 'challenges-weapons', label: 'Weapons', icon: Sword, iconSrc: '/img/ui/Weapons%20Icon.png', iconZoom: 0.75, active: isWeaponsActive, to: '/challenges/weapons' },
-      { id: 'challenges-meals', label: 'Meals', icon: UtensilsCrossed, iconSrc: '/img/ui/meal.png', iconZoom: 0.85, active: pathname.startsWith('/challenges/meals'), to: '/challenges/meals' },
+      { id: 'challenges-my', label: t('My Challenges'), icon: Target, iconSrc: '/img/ui/my_challenges.png', active: pathname === '/challenges', to: '/challenges' },
+      { id: 'challenges-adventurers', label: t('Adventurer'), icon: UserCheck, iconSrc: '/img/ui/Adventurer%20Icon.png', active: isAdventurerActive, to: '/challenges/adventurers' },
+      { id: 'challenges-buddies', label: t('Buddies'), icon: Cat, iconSrc: '/img/ui/Buddy%20Icon.png', iconZoom: 0.75, active: isBuddiesActive, to: '/challenges/buddies' },
+      { id: 'challenges-monsters', label: t('Monsters'), icon: Footprints, iconSrc: '/img/ui/monster.png', iconZoom: 0.85, active: isMonstersActive, to: '/challenges/monsters' },
+      { id: 'challenges-weapons', label: t('Weapons'), icon: Sword, iconSrc: '/img/ui/Weapons%20Icon.png', iconZoom: 0.75, active: isWeaponsActive, to: '/challenges/weapons' },
+      { id: 'challenges-meals', label: t('Meals'), icon: UtensilsCrossed, iconSrc: '/img/ui/meal.png', iconZoom: 0.85, active: pathname.startsWith('/challenges/meals'), to: '/challenges/meals' },
     ],
   };
 
@@ -468,29 +479,29 @@ export default function MainNav() {
   const seasonalSection: NavSection = {
     id: 'seasonal',
     path: '/seasonal/objectives',
-    label: 'Seasonal',
-    description: 'This season\'s tools',
+    label: t('Seasonal'),
+    description: t('This season\'s tools'),
     iconSrc: SEASON_ICON,
     iconZoom: 0.9,
     accent: themeToNavAccent(seasonalTheme),
     active: groupPathActive.seasonal,
     subItems: [
-      { id: 'seasonal-objectives', label: 'Objectives', icon: ListChecks, iconSrc: '/img/ui/Objective.png', iconZoom: 0.85, active: pathname.startsWith('/seasonal/objectives'), to: '/seasonal/objectives' },
+      { id: 'seasonal-objectives', label: t('Objectives'), icon: ListChecks, iconSrc: '/img/ui/Objective.png', iconZoom: 0.85, active: pathname.startsWith('/seasonal/objectives'), to: '/seasonal/objectives' },
     ],
   };
 
   const runsSection: NavSection = {
     id: 'runs',
     path: '/speed-runs',
-    label: 'Speed Runs',
-    description: 'Arena & challenge leaderboards',
+    label: t('Speed Runs'),
+    description: t('Arena & challenge leaderboards'),
     iconSrc: '/img/ui/AggPageIcon_Rank.png',
     iconZoom: 0.85,
     accent: themeToNavAccent(runsTheme),
     active: groupPathActive.runs,
-    news: overtaken.size ? 'Someone has overtaken you' : undefined,
+    news: overtaken.size ? t('Someone has overtaken you') : undefined,
     subItems: [
-      { id: 'runs-boards', label: 'Speed Runs', icon: Trophy, iconSrc: '/img/ui/AggPageIcon_Rank.png', iconZoom: 0.85, active: groupPathActive.runs, to: '/speed-runs' },
+      { id: 'runs-boards', label: t('Speed Runs'), icon: Trophy, iconSrc: '/img/ui/AggPageIcon_Rank.png', iconZoom: 0.85, active: groupPathActive.runs, to: '/speed-runs' },
     ],
   };
 
@@ -612,7 +623,7 @@ export default function MainNav() {
       <nav
         ref={navRef}
         className="main-nav"
-        aria-label="Main navigation"
+        aria-label={t('Main navigation')}
         data-map-open={mapOpen}
       >
         <span className="main-nav__surface" aria-hidden="true" />
@@ -621,7 +632,7 @@ export default function MainNav() {
           to="/"
           state={{ fromNav: true }}
           className="main-nav__brand"
-          aria-label="Field Guide home"
+          aria-label={t('Field Guide home')}
           onClick={() => {
             setOpenId(null);
             setMapOpen(false);
@@ -631,7 +642,7 @@ export default function MainNav() {
         >
           <img
             src="/images/ui/field-guide-icon-removebg-preview.png"
-            alt="Field Guide"
+            alt={t('Field Guide')}
             className="h-10 w-10 object-contain drop-shadow-md transition-transform duration-200 hover:scale-110 active:scale-95"
           />
         </Link>
@@ -674,7 +685,7 @@ export default function MainNav() {
                   {news && <ReminderDot className="absolute -right-0.5 -top-0.5 z-20" />}
                 </span>
                 <span className="main-nav__tip" role="tooltip">
-                  {!item.section ? `${g.label} › ${item.label}` : item.label}{news && `: ${news.toLowerCase()}`}
+                  {!item.section ? `${g.label} › ${item.label}` : t(item.label)}{news && `: ${news.toLowerCase()}`}
                 </span>
               </>
             );
@@ -741,13 +752,13 @@ export default function MainNav() {
               className="main-nav__btn"
               data-active={pathname.startsWith('/admin')}
               data-accent="rare"
-              aria-label="Admin Panel"
+              aria-label={t('Admin Panel')}
             >
               <span className="main-nav__bubble">
                 <span className="main-nav__icon">
                   <img
                     src="/img/ui/adminpanel.png"
-                    alt="Admin Panel"
+                    alt={t('Admin Panel')}
                     draggable={false}
                     style={{ transform: 'scale(0.85)' }}
                   />
@@ -755,14 +766,14 @@ export default function MainNav() {
                 {unreadCount > 0 && (
                   <span
                     className="absolute -top-1 -right-1 z-20 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow-md ring-2 ring-[#232328] animate-pulse"
-                    title={`${unreadCount} new feedback message${unreadCount > 1 ? 's' : ''}`}
+                    title={unreadCount > 1 ? t('{count} new feedback messages', { count: unreadCount }) : t('{count} new feedback message', { count: unreadCount })}
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </span>
               <span className="main-nav__tip" role="tooltip">
-                Admin Panel
+                {t('Admin Panel')}
               </span>
             </Link>
           ) : (
@@ -772,14 +783,14 @@ export default function MainNav() {
               className="main-nav__btn"
               data-active={feedbackModalOpen}
               data-accent="rare"
-              aria-label="Send Feedback & Bug Reports"
+              aria-label={t('Send Feedback & Bug Reports')}
               onClick={handleFeedbackButtonClick}
             >
               <span className="main-nav__bubble">
                 <span className="main-nav__icon">
                   <img
                     src="/img/ui/BtnIcon_Chat.png"
-                    alt="Feedback"
+                    alt={t('Feedback')}
                     draggable={false}
                     style={{ transform: 'scale(0.85)' }}
                   />
@@ -787,14 +798,14 @@ export default function MainNav() {
                 {userUnreadCount > 0 && (
                   <span
                     className="absolute -top-1 -right-1 z-20 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow-md ring-2 ring-[#232328] animate-pulse"
-                    title={`${userUnreadCount} update${userUnreadCount > 1 ? 's' : ''} on your feedback`}
+                    title={userUnreadCount > 1 ? t('{count} updates on your feedback', { count: userUnreadCount }) : t('{count} update on your feedback', { count: userUnreadCount })}
                   >
                     {userUnreadCount > 99 ? '99+' : userUnreadCount}
                   </span>
                 )}
               </span>
               <span className="main-nav__tip" role="tooltip">
-                Feedback & Bugs
+                {t('Feedback & Bugs')}
               </span>
             </button>
           )}
@@ -803,7 +814,7 @@ export default function MainNav() {
           {!isAdmin && showFeedbackPrompt && !feedbackModalOpen && (
             <div
               role="dialog"
-              aria-label="Feedback prompt"
+              aria-label={t('Feedback prompt')}
               className="main-nav-feedback-popover animate-fade-in"
               onClick={(e) => e.stopPropagation()}
             >
@@ -820,15 +831,15 @@ export default function MainNav() {
                       />
                     </div>
                     <p className="text-xs font-semibold text-white leading-tight">
-                      Please give us feedback on the site.
+                      {t('Please give us feedback on the site.')}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={dismissPermanently}
                     className="-mr-1 -mt-1 rounded-lg p-1 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
-                    title="Don't ask again"
-                    aria-label="Don't ask again"
+                    title={t("Don't ask again")}
+                    aria-label={t("Don't ask again")}
                   >
                     <X size={14} />
                   </button>
@@ -840,14 +851,14 @@ export default function MainNav() {
                     onClick={handleOpenFeedbackFromPrompt}
                     className="rounded-lg bg-mh-gold-500 px-3 py-1 text-xs font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors shadow-sm whitespace-nowrap"
                   >
-                    Give Feedback
+                    {t('Give Feedback')}
                   </button>
                   <button
                     type="button"
                     onClick={handleLater}
                     className="rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-2.5 py-1 text-xs font-medium text-mh-slate-300 hover:bg-mh-slate-700 hover:text-white transition-colors whitespace-nowrap"
                   >
-                    Later
+                    {t('Later')}
                   </button>
                 </div>
               </div>
@@ -859,7 +870,7 @@ export default function MainNav() {
       {openSection && (
         <div
           role="menu"
-          aria-label={openSection.label}
+          aria-label={t(openSection.label)}
           className="main-nav-submenu"
           data-accent={openSection.accent}
           style={{ '--anchor-y': `${anchorY}px` } as React.CSSProperties}
@@ -867,10 +878,10 @@ export default function MainNav() {
           <div className="flex items-start gap-2 px-2 pb-1.5 pt-1">
             <div className="min-w-0 flex-1">
               <p className="font-display text-sm font-bold leading-none tracking-wide text-[var(--nav-accent)]">
-                {openSection.label}
+                {t(openSection.label)}
               </p>
               <p className="mt-1 truncate text-[10px] uppercase tracking-widest text-[#A3A3A3]">
-                {openSection.description}
+                {t(openSection.description)}
               </p>
             </div>
             {validPins.length > 0 && <PinsFirstToggle on={pinsFirst} onToggle={() => setPinsFirst(!pinsFirst)} />}
@@ -899,13 +910,13 @@ export default function MainNav() {
                       <SubIcon size={24} className="shrink-0" />
                     )}
                   </div>
-                  <span className="truncate">{sub.label}</span>
+                  <span className="truncate">{t(sub.label)}</span>
                   {sub.onRail && (
                     <span
                       className="ml-auto shrink-0 rounded-full border border-[var(--nav-accent)]/50 px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-[var(--nav-accent)]"
-                      title="This page also has its own icon on the menu bar"
+                      title={t('This page also has its own icon on the menu bar')}
                     >
-                      On the bar
+                      {t('On the bar')}
                     </span>
                   )}
                   {sub.badge !== undefined && sub.badge > 0 && (
@@ -928,7 +939,7 @@ export default function MainNav() {
                   </Link>
                   {pinnable.has(sub.id) && (
                     <PinButton
-                      label={sub.label}
+                      label={t(sub.label)}
                       pinned={pinnedNav.includes(sub.id)}
                       onToggle={() => togglePinnedNav(sub.id)}
                     />
@@ -958,7 +969,7 @@ export default function MainNav() {
         <div
           className="main-nav-map"
           role="navigation"
-          aria-label="All pages"
+          aria-label={t('All pages')}
           onMouseEnter={() => clearTimeout(mapTimer.current)}
           onMouseLeave={mapLeave}
         >
@@ -966,8 +977,8 @@ export default function MainNav() {
             <div className="main-nav-map__pins">
               <span className="text-[11px] text-[#A3A3A3]">
                 <Pin size={11} className="mr-1 inline -translate-y-px" aria-hidden="true" />
-                {validPins.length} pinned {validPins.length === 1 ? 'page' : 'pages'} ·{' '}
-                {pinsFirst ? 'shown on the bar first' : 'not shown first'}
+                {validPins.length === 1 ? t('{count} pinned page', { count: validPins.length }) : t('{count} pinned pages', { count: validPins.length })} ·{' '}
+                {pinsFirst ? t('shown on the bar first') : t('not shown first')}
               </span>
               <PinsFirstToggle on={pinsFirst} onToggle={() => setPinsFirst(!pinsFirst)} />
             </div>
@@ -977,8 +988,8 @@ export default function MainNav() {
               <header className="flex items-center gap-2 px-1.5 pb-1">
                 <img src={section.iconSrc} alt="" className="h-7 w-7 object-contain" style={{ transform: `scale(${section.iconZoom})` }} />
                 <div className="min-w-0">
-                  <p className="font-display text-sm font-bold leading-none text-[var(--nav-accent)]">{section.label}</p>
-                  <p className="mt-0.5 truncate text-[9px] uppercase tracking-widest text-[#A3A3A3]">{section.description}</p>
+                  <p className="font-display text-sm font-bold leading-none text-[var(--nav-accent)]">{t(section.label)}</p>
+                  <p className="mt-0.5 truncate text-[9px] uppercase tracking-widest text-[#A3A3A3]">{t(section.description)}</p>
                 </div>
               </header>
               {section.subItems.map((sub) => {
@@ -991,7 +1002,7 @@ export default function MainNav() {
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center">
                       <img src={sub.iconSrc} alt="" className="h-full w-full object-contain" style={sub.iconZoom ? { transform: `scale(${sub.iconZoom})` } : undefined} />
                     </span>
-                    <span className="truncate">{sub.label}</span>
+                    <span className="truncate">{t(sub.label)}</span>
                   </>
                 );
                 return sub.to ? (
@@ -1002,7 +1013,7 @@ export default function MainNav() {
                     {pinnable.has(sub.id) && (
                       <PinButton
                         small
-                        label={sub.label}
+                        label={t(sub.label)}
                         pinned={pinnedNav.includes(sub.id)}
                         onToggle={() => togglePinnedNav(sub.id)}
                       />
@@ -1021,6 +1032,7 @@ export default function MainNav() {
 
       <LoginModal open={loginModalOpen} onClose={() => setLoginModalOpen(false)} />
       <FeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} />
+      <LanguageModal open={languageOpen} onClose={() => setLanguageOpen(false)} />
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
   type VisageCardImageData,
   type VisageExportArtMode,
 } from '../../lib/exportVisageCardImage';
+import { useT } from '../../i18n/useT';
 
 function slugify(s: string) {
   return (
@@ -40,6 +41,7 @@ export function ExportVisageCardModal({
   hasSketch,
   cardName,
 }: ExportVisageCardModalProps) {
+  const t = useT();
   const [artMode, setArtMode] = useState<VisageExportArtMode>('icon');
   const [busy, setBusy] = useState(false);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -146,18 +148,18 @@ export function ExportVisageCardModal({
         className="mho-panel flex max-h-[94vh] w-full max-w-xl flex-col gap-3 p-4 shadow-2xl"
         role="dialog"
         aria-modal="true"
-        aria-label="Export Visage Card image"
+        aria-label={t('Export Visage Card image')}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-white">
-            <span className="text-xs text-[#FFD700]">❖</span>Export Card Image
+            <span className="text-xs text-[#FFD700]">❖</span>{t('Export Card Image')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="cursor-pointer text-mh-slate-400 hover:text-white"
-            title="Close"
+            title={t('Close')}
           >
             <X size={18} />
           </button>
@@ -165,7 +167,7 @@ export function ExportVisageCardModal({
 
         {/* Artwork Mode Toggle: Monster Icon (default) vs Monster Sketch */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-mh-slate-300">Card Artwork</span>
+          <span className="font-semibold text-mh-slate-300">{t('Card Artwork')}</span>
           <div className="inline-flex rounded-xl border border-white/10 bg-black/40 p-1 gap-1">
             <button
               type="button"
@@ -178,13 +180,13 @@ export function ExportVisageCardModal({
               )}
             >
               <ImageIcon size={13} />
-              <span>Monster Icon</span>
+              <span>{t('Monster Icon')}</span>
             </button>
             <button
               type="button"
               disabled={!hasSketch}
               onClick={() => setArtMode('sketch')}
-              title={hasSketch ? 'Use the monster field-guide sketch' : 'No sketch available for this monster'}
+              title={hasSketch ? t('Use the monster field-guide sketch') : t('No sketch available for this monster')}
               className={cn(
                 'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all',
                 !hasSketch
@@ -195,7 +197,7 @@ export function ExportVisageCardModal({
               )}
             >
               <PenTool size={13} />
-              <span>Monster Sketch</span>
+              <span>{t('Monster Sketch')}</span>
             </button>
           </div>
         </div>
@@ -205,7 +207,7 @@ export function ExportVisageCardModal({
           {previewUrl ? (
             <img
               src={previewUrl}
-              alt={`${cardName} card preview`}
+              alt={t('{cardName} card preview', { cardName })}
               className={cn(
                 'max-h-[66vh] w-auto max-w-full rounded-md object-contain shadow-xl transition-opacity',
                 busy && 'opacity-50',
@@ -214,7 +216,7 @@ export function ExportVisageCardModal({
           ) : null}
           {busy && (
             <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-mh-slate-300">
-              <Loader2 size={16} className="animate-spin" /> Rendering card…
+              <Loader2 size={16} className="animate-spin" />{' '}{t('Rendering card…')}
             </div>
           )}
         </div>
@@ -231,7 +233,7 @@ export function ExportVisageCardModal({
               className="btn-mho-panel !px-3 !py-1.5 !text-sm disabled:opacity-50"
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <ClipboardCopy size={14} />}
-              <span>{copied ? 'Copied!' : 'Copy Image'}</span>
+              <span>{copied ? t('Copied!') : t('Copy Image')}</span>
             </button>
           )}
           <button
@@ -241,7 +243,7 @@ export function ExportVisageCardModal({
             className="btn-mho-gold flex items-center gap-1.5 !px-3.5 !py-1.5 !text-sm disabled:opacity-50"
           >
             <Download size={14} />
-            <span>Download PNG</span>
+            <span>{t('Download PNG')}</span>
           </button>
         </div>
       </div>

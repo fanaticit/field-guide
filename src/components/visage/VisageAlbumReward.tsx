@@ -15,6 +15,7 @@ import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
 import type { DBVisage } from '../../data/schemas/visage';
 import type { CardCollectionEntry, SuperiorCopiesResult } from '../../hooks/useVisageSets';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export const VISAGE_ALBUM_REWARD_LEVEL = 25;
 const normInk = (ink: string) => (ink === 'fire' ? 'flames' : ink).toLowerCase();
@@ -45,6 +46,7 @@ export default function VisageAlbumReward({
   addSuperiorCopies: (slots: Array<{ visageId: string; inkType: string }>) => Promise<SuperiorCopiesResult>;
   className?: string;
 }) {
+  const t = useT();
   const { claimedAt, isLoading, markClaimed } = useAlbumRewardClaim();
   const [open, setOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -101,11 +103,11 @@ export default function VisageAlbumReward({
           claimed && 'text-emerald-300',
           className,
         )}
-        title={claimed ? `Visage Album Lv ${VISAGE_ALBUM_REWARD_LEVEL} reward added on ${claimedDate}` : `Reached Visage Album Collection level ${VISAGE_ALBUM_REWARD_LEVEL}? Add a Superior copy of every card`}
-        aria-label={`Visage Album Lv ${VISAGE_ALBUM_REWARD_LEVEL} reward`}
+        title={claimed ? t('Visage Album Lv {VISAGE_ALBUM_REWARD_LEVEL} reward added on {claimedDate}', { VISAGE_ALBUM_REWARD_LEVEL, claimedDate }) : t('Reached Visage Album Collection level {VISAGE_ALBUM_REWARD_LEVEL}? Add a Superior copy of every card', { VISAGE_ALBUM_REWARD_LEVEL })}
+        aria-label={t('Visage Album Lv {VISAGE_ALBUM_REWARD_LEVEL} reward', { VISAGE_ALBUM_REWARD_LEVEL })}
       >
         {claimed ? <CheckCircle2 size={14} className="text-emerald-400" /> : <BookOpenCheck size={14} className="text-[#FFD700]" />}
-        <span className="hidden sm:inline">Album Lv {VISAGE_ALBUM_REWARD_LEVEL}</span>
+        <span className="hidden sm:inline">{t('Album Lv')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}</span>
       </button>
       )}
 
@@ -115,18 +117,18 @@ export default function VisageAlbumReward({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={`Visage Album Collection level ${VISAGE_ALBUM_REWARD_LEVEL}`}
+            aria-label={t('Visage Album Collection level {VISAGE_ALBUM_REWARD_LEVEL}', { VISAGE_ALBUM_REWARD_LEVEL })}
             className="mho-panel-deep relative w-full max-w-md space-y-4 p-5 text-white shadow-2xl"
           >
             <div className="flex items-start gap-3">
               <BookOpenCheck size={22} className="mt-0.5 shrink-0 text-[#FFD700]" />
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-base font-bold">Visage Album Collection · Lv {VISAGE_ALBUM_REWARD_LEVEL}</h2>
+                <h2 className="font-display text-base font-bold">{t('Visage Album Collection · Lv')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}</h2>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  At level {VISAGE_ALBUM_REWARD_LEVEL} of the in-game Visage Album you can unlock any Superior card from a Visage Box.
+                  {t('At level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('of the in-game Visage Album you can unlock any Superior card from a Visage Box.')}
                 </p>
               </div>
-              <button type="button" onClick={close} disabled={busy} className="text-[var(--text-secondary)] hover:text-white" title="Close">
+              <button type="button" onClick={close} disabled={busy} className="text-[var(--text-secondary)] hover:text-white" title={t('Close')}>
                 <X size={16} />
               </button>
             </div>
@@ -136,27 +138,26 @@ export default function VisageAlbumReward({
                 <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" />
                   <p>
-                    Added to your collection: <strong>{done.newSuperior}</strong> card{done.newSuperior === 1 ? '' : 's'} now Superior
-                    {done.extraCopies > 0 && <>, and <strong>{done.extraCopies}</strong> Superior card{done.extraCopies === 1 ? '' : 's'} got an extra copy</>}.
+                    {t('Added to your collection:')}{' '}<strong>{done.newSuperior}</strong>{' '}{t('card')}{done.newSuperior === 1 ? '' : 's'}{' '}{t('now Superior')}
+                    {done.extraCopies > 0 && <>{t(', and')}{' '}<strong>{done.extraCopies}</strong>{' '}{t('Superior card')}{done.extraCopies === 1 ? '' : 's'}{' '}{t('got an extra copy')}</>}.
                   </p>
                 </div>
-                <button type="button" onClick={close} className="btn-mho-gold w-full !py-2 !text-xs font-bold">Done</button>
+                <button type="button" onClick={close} className="btn-mho-gold w-full !py-2 !text-xs font-bold">{t('Done')}</button>
               </div>
             ) : claimed ? (
               <div className="space-y-3">
                 <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-                  You confirmed level {VISAGE_ALBUM_REWARD_LEVEL} on <strong>{claimedDate}</strong> and a Superior copy of every card was added then.
-                  Change any single card from its rarity menu.
+                  {t('You confirmed level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('on')}{' '}<strong>{claimedDate}</strong>{' '}{t('and a Superior copy of every card was added then. Change any single card from its rarity menu.')}
                 </p>
-                <button type="button" onClick={close} className="btn-mho-panel w-full !py-2 !text-xs font-bold">Close</button>
+                <button type="button" onClick={close} className="btn-mho-panel w-full !py-2 !text-xs font-bold">{t('Close')}</button>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="rounded-lg border border-[var(--border-subtle)] bg-black/30 p-3 text-xs space-y-1">
-                  <p className="text-mh-slate-200">This adds one Superior copy of every card ({slots.length} card and ink versions):</p>
+                  <p className="text-mh-slate-200">{t('This adds one Superior copy of every card (')}{slots.length}{' '}{t('card and ink versions):')}</p>
                   <ul className="list-disc space-y-0.5 pl-4 text-[var(--text-secondary)]">
-                    <li><strong className="text-amber-300">{preview.newSuperior}</strong> not owned or below Superior → Superior ×1</li>
-                    <li><strong className="text-amber-300">{preview.extraCopies}</strong> already Superior → +1 copy (up to 5+)</li>
+                    <li><strong className="text-amber-300">{preview.newSuperior}</strong>{' '}{t('not owned or below Superior → Superior ×1')}</li>
+                    <li><strong className="text-amber-300">{preview.extraCopies}</strong>{' '}{t('already Superior → +1 copy (up to 5+)')}</li>
                   </ul>
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-xs text-mh-slate-200">
@@ -166,11 +167,11 @@ export default function VisageAlbumReward({
                     onChange={(e) => setConfirmed(e.target.checked)}
                     className="mt-0.5 accent-[#FFD700]"
                   />
-                  <span>I have reached level {VISAGE_ALBUM_REWARD_LEVEL} in the Visage Album Collection.</span>
+                  <span>{t('I have reached level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('in the Visage Album Collection.')}</span>
                 </label>
                 {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
                 <div className="flex gap-2">
-                  <button type="button" onClick={close} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">Cancel</button>
+                  <button type="button" onClick={close} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">{t('Cancel')}</button>
                   <button
                     type="button"
                     onClick={claim}
@@ -178,7 +179,7 @@ export default function VisageAlbumReward({
                     className="btn-mho-gold flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold disabled:opacity-50"
                   >
                     {busy && <Loader2 size={13} className="animate-spin" />}
-                    Add Superior cards
+                    {t('Add Superior cards')}
                   </button>
                 </div>
               </div>

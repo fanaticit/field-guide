@@ -31,6 +31,7 @@ import YouTubeIcon from '../../components/YouTubeIcon';
 import { FavouriteGiftIcons } from './AdventurerGifts';
 import type { FavouriteGift } from '../../hooks/useAdminAdventurers';
 import type { AdventurerCommunityEntry } from '../../hooks/useAdventurerCommunityStats';
+import { useT } from '../../i18n/useT';
 
 export const WEAPON_ICON_MAP: Record<string, string> = {
   great_sword: '/images/weapons/ArmsIcon/ArmsIcon_Sword.png',
@@ -69,6 +70,7 @@ interface AdventurerCardProps {
 
 /** Share of trackers who own this adventurer, as a shaded bar with avg insight and maxed count. */
 export function CommunityStatLine({ stat, className }: { stat: AdventurerCommunityEntry; className?: string }) {
+  const t = useT();
   return (
     <div
       data-testid="adventurer-community-stat"
@@ -86,11 +88,11 @@ export function CommunityStatLine({ stat, className }: { stat: AdventurerCommuni
       />
       <Users size={11} className="shrink-0 text-sky-300" />
       <span className="truncate">
-        Owned by <span className="font-black text-white">{stat.pct}%</span>
-        {' · '}avg insight <span className="font-black text-white">{stat.avgInsight.toFixed(1)}</span>
+        {t('Owned by')}{' '}<span className="font-black text-white">{stat.pct}%</span>
+        {' · '}{t('avg insight')}{' '}<span className="font-black text-white">{stat.avgInsight.toFixed(1)}</span>
         {stat.maxed > 0 && (
           <>
-            {' · '}<span className="font-black text-amber-300">{stat.maxed} maxed</span>
+            {' · '}<span className="font-black text-amber-300">{stat.maxed}{' '}{t('maxed')}</span>
           </>
         )}
       </span>
@@ -110,6 +112,7 @@ export default function AdventurerCard({
   favouriteGifts = [],
   communityStat,
 }: AdventurerCardProps) {
+  const t = useT();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
     () => (rawAdventurer ? resolveAdventurerMedia(rawAdventurer, gender) ?? rawAdventurer : rawAdventurer),
@@ -146,7 +149,7 @@ export default function AdventurerCard({
       onClick={onClick}
       role="button"
       tabIndex={0}
-      title={`${adventurer.name} — Click to inspect`}
+      title={t('{name} — Click to inspect', { name: adventurer.name })}
       style={adventurerRarityBorder(adventurer.rarity, activeRecruited)}
       className={cn(
         'group relative flex flex-col justify-between rounded-2xl border cursor-pointer select-none transition-all duration-200 p-3.5 sm:p-4 shadow-md hover:scale-[1.01] hover:shadow-xl hover:z-20 focus-within:z-30 min-w-0 max-w-full',
@@ -216,13 +219,13 @@ export default function AdventurerCard({
 
             {isPlayerCharacter && (
               <span className="shrink-0 rounded bg-mh-gold-500/20 border border-mh-gold-500/40 px-1.5 py-0.2 text-[9px] font-bold text-mh-gold-300 uppercase">
-                You
+                {t('You')}
               </span>
             )}
 
             {Boolean(adventurer.youtube_url) && (
               <span
-                title="Character Guide Video Available"
+                title={t('Character Guide Video Available')}
                 className="shrink-0 inline-flex items-center justify-center text-red-500 hover:text-red-400"
               >
                 <YouTubeIcon size={18} className="text-red-500 fill-red-500" />
@@ -232,9 +235,9 @@ export default function AdventurerCard({
             {(adventurer.status === 'not_in_game' || adventurer.is_spoiler) && (
               <span
                 className="shrink-0 rounded bg-amber-500/25 border border-amber-500/50 px-1.5 py-0.2 text-[9px] font-bold text-amber-300 uppercase tracking-wider"
-                title="***Spoiler***"
+                title={t('***Spoiler***')}
               >
-                Coming
+                {t('Coming')}
               </span>
             )}
           </div>
@@ -254,12 +257,12 @@ export default function AdventurerCard({
               )}
             >
               <RoleIcon size={16} />
-              <span>{roleCfg.label}</span>
+              <span>{t(roleCfg.label)}</span>
             </span>
 
             {/* Element: Just the icon */}
             <span
-              title={`Element: ${elemCfg.label}`}
+              title={t('Element: {label}', { label: elemCfg.label })}
               className={cn(
                 'inline-flex h-6 w-6 items-center justify-center rounded-lg border shadow-xs shrink-0',
                 elemCfg.bg,
@@ -271,7 +274,7 @@ export default function AdventurerCard({
 
             {/* Weapon: Just the icon */}
             <span
-              title={`Weapon: ${activeWeaponObj?.name || activeWeaponId}`}
+              title={t('Weapon: {value}', { value: activeWeaponObj?.name || activeWeaponId })}
               className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-mh-slate-700 bg-mh-slate-900/90 shadow-xs shrink-0"
             >
               {weaponIconSrc ? (
@@ -303,10 +306,10 @@ export default function AdventurerCard({
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           {isPlayerCharacter ? (
             <span
-              title="Your primary player character is always available."
+              title={t('Your primary player character is always available.')}
               className="flex h-6 items-center justify-center rounded-full bg-mh-gold-500/20 border border-mh-gold-500/40 px-2 text-[10px] font-black text-mh-gold-300 shrink-0"
             >
-              Default
+              {t('Default')}
             </span>
           ) : challengeActions ? (
             <AdventurerChallengeButton
@@ -336,7 +339,7 @@ export default function AdventurerCard({
                 e.stopPropagation();
                 onToggleRecruit?.();
               }}
-              title={activeRecruited ? 'Recruited to your roster. Click to toggle.' : 'Click to recruit'}
+              title={activeRecruited ? t('Recruited to your roster. Click to toggle.') : t('Click to recruit')}
               className={cn(
                 'flex h-6 items-center justify-center gap-1 rounded-full px-2 text-[10px] font-bold transition-all shrink-0 whitespace-nowrap',
                 activeRecruited
@@ -347,12 +350,12 @@ export default function AdventurerCard({
               {activeRecruited ? (
                 <>
                   <Check size={11} strokeWidth={3} />
-                  <span>Recruited</span>
+                  <span>{t('Recruited')}</span>
                 </>
               ) : (
                 <>
                   <Plus size={11} />
-                  <span>Recruit</span>
+                  <span>{t('Recruit')}</span>
                 </>
               )}
             </button>

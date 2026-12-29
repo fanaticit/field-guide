@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { Plus, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
@@ -14,6 +14,7 @@ import { autoFillSupport, normalizeInk, pointsByInk, resolveInkThresholds, suppo
 import { cn } from '../../lib/utils';
 import SupportSlotTile from '../visage-builder/SupportSlotTile';
 import SupportSlotEditor from '../visage-builder/SupportSlotEditor';
+import { useT } from '../../i18n/useT';
 
 function CoreMonsterBackdrop({
   src,
@@ -59,6 +60,7 @@ function highlightMatch(text: string, terms: string[]) {
 }
 
 export function VisageSelector() {
+  const tx = useT();
   const navigate = useNavigate();
   const {
     coreVisage, supportSlots, setSupportSlot,
@@ -330,7 +332,7 @@ export function VisageSelector() {
                   setOpenSlot(null);
                 }
               }}
-              title={chosenInk ? inkCfg.name : 'No ink'}
+              title={chosenInk ? inkCfg.name : tx('No ink')}
               className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all ${
                 !chosenInk ? 'bg-mh-slate-700 ring-1 ring-black/40 text-white' : ''
               } ${hasMultipleInks ? 'cursor-pointer hover:scale-110' : 'cursor-default'}`}
@@ -384,12 +386,12 @@ export function VisageSelector() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-bold text-mh-slate-300">
-                      Select Core Visage
+                      {tx('Select Core Visage')}
                     </span>
                     {filterInk && (
                       <div className="flex items-center gap-1 bg-mh-slate-800 px-1.5 py-0.5 rounded border border-mh-slate-700">
-                        <span className="text-[9px] font-bold text-mh-slate-400">{getInkConfig(filterInk).shortName} Only</span>
-                        <button onClick={() => setFilterInk(null)} className="ml-0.5 text-mh-slate-500 hover:text-red-400 leading-none pb-0.5">&times;</button>
+                        <span className="text-[9px] font-bold text-mh-slate-400">{getInkConfig(filterInk).shortName}{' '}{tx('Only')}</span>
+                        <button onClick={() => setFilterInk(null)} className="ml-0.5 text-mh-slate-500 hover:text-red-400 leading-none pb-0.5">{tx('×')}</button>
                       </div>
                     )}
                   </div>
@@ -398,7 +400,7 @@ export function VisageSelector() {
                       onClick={() => { setVisage(slot, null); setOpenSlot(null); }}
                       className="text-[10px] text-red-400 hover:text-red-300"
                     >
-                      Clear
+                      {tx('Clear')}
                     </button>
                   )}
                 </div>
@@ -407,7 +409,7 @@ export function VisageSelector() {
                   <input
                     type="text"
                     autoFocus={core}
-                    placeholder="Search monster or core effect"
+                    placeholder={tx('Search monster or core effect')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full bg-mh-slate-800 border border-mh-slate-700 rounded text-xs px-2 pl-6 pr-6 py-1.5 text-mh-slate-200 placeholder:text-mh-slate-500 focus:outline-none focus:border-rarity-5 transition-colors"
@@ -417,16 +419,16 @@ export function VisageSelector() {
                       type="button"
                       onClick={() => setSearchQuery('')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-mh-slate-500 hover:text-white text-xs leading-none"
-                      title="Clear search"
+                      title={tx('Clear search')}
                     >
-                      &times;
+                      {tx('×')}
                     </button>
                   )}
                 </div>
               </div>
 
               {isVisageLoading ? (
-                <p className="text-center text-xs text-mh-slate-500 py-4">Loading cards...</p>
+                <p className="text-center text-xs text-mh-slate-500 py-4">{tx('Loading cards...')}</p>
               ) : (() => {
                 const q = searchQuery.toLowerCase().trim();
                 const terms = q.split(/\s+/).filter(Boolean);
@@ -454,7 +456,7 @@ export function VisageSelector() {
                   return (
                     <div className="py-8 text-center flex flex-col items-center gap-2">
                       <p className="text-xs text-mh-slate-400">
-                        {useMine ? 'No cards in your collection match.' : 'No cards found.'}
+                        {useMine ? tx('No cards in your collection match.') : tx('No cards found.')}
                       </p>
                       {useMine && (
                         <button
@@ -462,7 +464,7 @@ export function VisageSelector() {
                           onClick={() => setUseMine(false)}
                           className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
                         >
-                          Show all cards
+                          {tx('Show all cards')}
                         </button>
                       )}
                     </div>
@@ -513,11 +515,11 @@ export function VisageSelector() {
                               {owned && (
                                 <span
                                   className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black/60 shadow-sm"
-                                  title="In your collection"
+                                  title={tx('In your collection')}
                                 />
                               )}
                               <div className="absolute bottom-0 right-0 bg-black/85 px-1 text-[8px] font-bold text-white rounded-tl">
-                                {v.points}pt
+                                {v.points}{tx('pt')}
                               </div>
                             </div>
 
@@ -541,7 +543,7 @@ export function VisageSelector() {
                                     );
                                   })}
                                   <span className="text-[10px] font-bold px-1 rounded bg-black/50 text-mh-slate-300">
-                                    {v.points}pt
+                                    {v.points}{tx('pt')}
                                   </span>
                                 </div>
                               </div>
@@ -550,14 +552,14 @@ export function VisageSelector() {
                               {v.core_effect ? (
                                 <div className="p-1.5 rounded bg-black/40 border border-white/5 text-[11px] leading-snug">
                                   <span className="text-rarity-5 font-bold text-[10px] uppercase tracking-wide mr-1 inline-block">
-                                    ❖ Core:
+                                    {tx('❖ Core:')}
                                   </span>
                                   <span className="text-mh-slate-200">
                                     {highlightMatch(v.core_effect, terms)}
                                   </span>
                                 </div>
                               ) : (
-                                <p className="text-[10px] text-mh-slate-500 italic">No core effect</p>
+                                <p className="text-[10px] text-mh-slate-500 italic">{tx('No core effect')}</p>
                               )}
                             </div>
                           </button>
@@ -608,7 +610,7 @@ export function VisageSelector() {
                           {owned && (
                             <span
                               className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-black/60 shadow-sm"
-                              title="In your collection"
+                              title={tx('In your collection')}
                             />
                           )}
                           {/* Point cost in bottom-right */}
@@ -641,14 +643,14 @@ export function VisageSelector() {
 
       {/* Header */}
       <div className="flex items-center gap-2 flex-wrap">
-        <h2 className="font-display text-base font-bold uppercase tracking-wide text-white mr-auto flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>Visage Cards</h2>
+        <h2 className="font-display text-base font-bold uppercase tracking-wide text-white mr-auto flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>{tx('Visage Cards')}</h2>
         <button
           type="button"
           onClick={() => navigate('/gallery/sets?from=planner')}
           className="btn-mho-panel !px-3 !py-1 !text-[10px] !border-[var(--theme-accent)] !text-[var(--theme-accent)] !bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] hover:!text-white cursor-pointer"
-          title="Browse your Visage Sets (or Community Sets) and load one into this build"
+          title={tx('Browse your Visage Sets (or Community Sets) and load one into this build')}
         >
-          Load a Visage Set
+          {tx('Load a Visage Set')}
         </button>
         <button
           type="button"
@@ -659,14 +661,14 @@ export function VisageSelector() {
               : '!border-mh-slate-700 text-mh-slate-300 hover:text-white'
           }`}
         >
-          {showCardSlots ? "Hide Visage Cards" : "I'll Select My Own Cards"}
+          {showCardSlots ? tx('Hide Visage Cards') : tx('I\'ll Select My Own Cards')}
         </button>
         {/* Collection toggle (both My Collection and All Cards visible side by side) */}
         <div className="flex items-center bg-mh-slate-800/90 border border-mh-slate-750 p-0.5 rounded-full text-[10px] font-bold shrink-0 shadow-inner">
           <button
             type="button"
             onClick={() => setUseMine(true)}
-            title="Filter to only cards in your collection"
+            title={tx('Filter to only cards in your collection')}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
               useMine
                 ? 'bg-rarity-5/25 text-rarity-5 border border-rarity-5/50 shadow-sm'
@@ -674,12 +676,12 @@ export function VisageSelector() {
             }`}
           >
             <span>📦</span>
-            <span>My Collection</span>
+            <span>{tx('My Collection')}</span>
           </button>
           <button
             type="button"
             onClick={() => setUseMine(false)}
-            title="Show all cards in the game"
+            title={tx('Show all cards in the game')}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all cursor-pointer ${
               !useMine
                 ? 'bg-rarity-5/25 text-rarity-5 border border-rarity-5/50 shadow-sm'
@@ -687,11 +689,11 @@ export function VisageSelector() {
             }`}
           >
             <span>🌐</span>
-            <span>All Cards</span>
+            <span>{tx('All Cards')}</span>
           </button>
         </div>
         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${totalPoints > 12 ? 'bg-red-500/20 text-red-400' : 'bg-mh-slate-800 text-mh-slate-300'}`}>
-          {totalPoints} / 12 pts
+          {totalPoints}{' '}{tx('/ 12 pts')}
         </span>
       </div>
 
@@ -720,15 +722,15 @@ export function VisageSelector() {
                 type="button"
                 onClick={() => autoFillInk(coreInk)}
                 title={useMine
-                  ? `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points you own)`
-                  : `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points that fit)`}
+                  ? tx('Fill the empty slots 2–5 with {shortName} (highest points you own)', { shortName: coreInkCfg.shortName })
+                  : tx('Fill the empty slots 2–5 with {shortName} (highest points that fit)', { shortName: coreInkCfg.shortName })}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all cursor-pointer hover:brightness-125 ${coreInkCfg.bg} ${coreInkCfg.text} ${coreInkCfg.border}`}
               >
                 <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
                 <span className="text-left leading-tight">
-                  Auto-fill {coreInkCfg.shortName}
+                  {tx('Auto-fill')}{' '}{coreInkCfg.shortName}
                   <span className="block text-[8px] font-semibold normal-case opacity-80">
-                    {useMine ? 'from My Collection' : 'from All Cards'}
+                    {useMine ? tx('from My Collection') : tx('from All Cards')}
                   </span>
                 </span>
               </button>
@@ -742,14 +744,14 @@ export function VisageSelector() {
         <div className="flex flex-col gap-2 p-2.5 rounded-lg border border-mh-slate-700/60 bg-mh-slate-800/40">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-mh-slate-400 font-medium">
-              Equipped Visage Cards ({filledCount}/5)
+              {tx('Equipped Visage Cards (')}{filledCount}/5)
             </span>
             <button
               type="button"
               onClick={() => setShowCardSlots(true)}
               className="text-[11px] text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
             >
-              Customize Cards
+              {tx('Customize Cards')}
             </button>
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -758,7 +760,7 @@ export function VisageSelector() {
                 type="button"
                 onClick={() => setShowCardSlots(true)}
                 className="flex items-center gap-1.5 px-2 py-1.5 rounded bg-mh-slate-800/80 border border-rarity-5/50 text-xs shrink-0 cursor-pointer hover:border-mh-slate-500 transition-colors text-left"
-                title={`Core: ${coreVisage.name} (${coreVisage.points} pts)`}
+                title={tx('Core: {name} ({points} pts)', { name: coreVisage.name, points: coreVisage.points })}
               >
                 {coreVisage.monster_icon ? (
                   <img src={coreVisage.monster_icon} alt={coreVisage.name} className="w-6 h-6 object-contain rounded" />
@@ -766,10 +768,10 @@ export function VisageSelector() {
                   <div className="w-6 h-6 rounded bg-mh-slate-700/50" />
                 )}
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[10px] font-bold leading-tight text-rarity-5">Core</span>
+                  <span className="text-[10px] font-bold leading-tight text-rarity-5">{tx('Core')}</span>
                   <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">{coreVisage.name}</span>
                 </div>
-                <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{coreVisage.points}pt</span>
+                <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{coreVisage.points}{tx('pt')}</span>
               </button>
             )}
             {([2, 3, 4, 5] as const).map((slot) => {
@@ -780,18 +782,18 @@ export function VisageSelector() {
                   type="button"
                   onClick={() => setShowCardSlots(true)}
                   className="flex items-center gap-1.5 px-2 py-1.5 rounded bg-mh-slate-800/80 border border-mh-slate-700/60 text-xs shrink-0 cursor-pointer hover:border-mh-slate-500 transition-colors text-left"
-                  title={e ? `Slot ${slot}: any ${e.points}-point ${getInkConfig(e.ink).name} card` : `Slot ${slot}: Empty`}
+                  title={e ? tx('Slot {slot}: any {points}-point {name} card', { slot, points: e.points, name: getInkConfig(e.ink).name }) : tx('Slot {slot}: Empty', { slot })}
                 >
                   <div className="w-6 h-6 rounded overflow-hidden">
                     {e ? <SupportSlotTile ink={e.ink} points={e.points} size="sm" className="border-0 [&>span]:hidden" /> : <div className="w-full h-full bg-mh-slate-700/50" />}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-bold leading-tight text-mh-slate-400">Slot {slot}</span>
+                    <span className="text-[10px] font-bold leading-tight text-mh-slate-400">{tx('Slot')}{' '}{slot}</span>
                     <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">
-                      {e ? getInkConfig(e.ink).shortName : <span className="text-mh-slate-500 font-normal">Empty</span>}
+                      {e ? getInkConfig(e.ink).shortName : <span className="text-mh-slate-500 font-normal">{tx('Empty')}</span>}
                     </span>
                   </div>
-                  {e && <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{e.points}pt</span>}
+                  {e && <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{e.points}{tx('pt')}</span>}
                 </button>
               );
             })}
@@ -799,21 +801,21 @@ export function VisageSelector() {
         </div>
       ) : (
         <div className="p-3 rounded-lg border border-dashed border-mh-slate-700/60 bg-mh-slate-800/20 text-center text-xs text-mh-slate-400">
-          Visage card selection is hidden. Click{' '}
+          {tx('Visage card selection is hidden. Click')}{' '}
           <button
             type="button"
             onClick={() => setShowCardSlots(true)}
             className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
           >
-            I'll Select My Own Cards
+            {tx('I\'ll Select My Own Cards')}
           </button>{' '}
-          or{' '}
+          {tx('or')}{' '}
           <button
             type="button"
             onClick={() => navigate('/gallery/sets?from=planner')}
             className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
           >
-            Load a Visage Set
+            {tx('Load a Visage Set')}
           </button>
           .
         </div>
@@ -839,18 +841,18 @@ export function VisageSelector() {
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-bold text-white">
-                  Proof of Mastery — Hunting Master I
+                  {tx('Proof of Mastery — Hunting Master I')}
                 </span>
                 {hasHuntingMaster && (
                   <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-rarity-5 text-black">
-                    Active
+                    {tx('Active')}
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-mh-slate-300 leading-snug mt-0.5">
                 {hasHuntingMaster
-                  ? `Core slot card (${coreInkConfig?.name || 'Core'}) counts as 2 cards toward its Ink set bonus.`
-                  : `Core slot card counts as 2 cards toward its Ink set bonus (${coreInkConfig?.name || 'Core'}).`}
+                  ? tx('Core slot card ({value}) counts as 2 cards toward its Ink set bonus.', { value: coreInkConfig?.name || 'Core' })
+                  : tx('Core slot card counts as 2 cards toward its Ink set bonus ({value}).', { value: coreInkConfig?.name || 'Core' })}
               </p>
             </div>
           </div>
@@ -863,10 +865,10 @@ export function VisageSelector() {
           <span className="text-amber-400 text-sm shrink-0 mt-0.5">⚠</span>
           <div className="flex flex-col gap-0.5 text-[11px] text-amber-200 leading-snug">
             <span className="font-bold text-amber-300">
-              Two-Set Bonus Restriction
+              {tx('Two-Set Bonus Restriction')}
             </span>
             <p className="text-amber-300/90">
-              Without Hunting Master I, you cannot activate both the 4-piece bonus of {coreInkConfig?.name || 'your Core set'} and a second set's 2-piece bonus in 5 slots. Check <strong>Proof of Mastery — Hunting Master I</strong> above if you have it unlocked.
+              {tx('Without Hunting Master I, you cannot activate both the 4-piece bonus of')}{' '}{coreInkConfig?.name || tx('your Core set')}{' '}{tx('and a second set\'s 2-piece bonus in 5 slots. Check')}{' '}<strong>{tx('Proof of Mastery — Hunting Master I')}</strong>{' '}{tx('above if you have it unlocked.')}
             </p>
           </div>
         </div>
@@ -875,7 +877,7 @@ export function VisageSelector() {
       {/* Ink Set Progress */}
       {activeInks.length > 0 && (
         <div className="flex flex-col gap-3 pt-2 border-t border-mh-slate-800">
-          <span className="text-[10px] font-bold text-mh-slate-500 uppercase tracking-wider">Set Bonuses</span>
+          <span className="text-[10px] font-bold text-mh-slate-500 uppercase tracking-wider">{tx('Set Bonuses')}</span>
           {activeInks.map(([ink, count]) => {
             const isCoreInk = getInkConfig(ink).id === coreInk;
             const c = getInkConfig(ink);
@@ -893,10 +895,10 @@ export function VisageSelector() {
                   <span className={`text-xs font-bold shrink-0 ${c.text}`}>{c.name}</span>
                   {isCoreInk && hasHuntingMaster && (
                     <span
-                      title="Proof of Mastery — Hunting Master I: Core card counts as 2"
+                      title={tx('Proof of Mastery — Hunting Master I: Core card counts as 2')}
                       className="text-[9px] font-bold px-1 py-0.2 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 shrink-0"
                     >
-                      +1 Core
+                      {tx('+1 Core')}
                     </span>
                   )}
                   {/* Plus button to add card for this ink */}
@@ -906,7 +908,7 @@ export function VisageSelector() {
                     return (
                       <button
                         onClick={() => addSupportInk(ink)}
-                        title={`Add ${c.name} card`}
+                        title={tx('Add {name} card', { name: c.name })}
                         className="w-4 h-4 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-mh-slate-400 hover:text-white transition-colors"
                       >
                         <Plus size={10} strokeWidth={3} />
@@ -919,11 +921,11 @@ export function VisageSelector() {
                       type="button"
                       onClick={() => autoFillInk(ink)}
                       title={useMine
-                        ? `Fill the empty slots 2–5 with ${c.shortName} (highest points you own)`
-                        : `Fill the empty slots 2–5 with ${c.shortName} (highest points that fit)`}
+                        ? tx('Fill the empty slots 2–5 with {shortName} (highest points you own)', { shortName: c.shortName })
+                        : tx('Fill the empty slots 2–5 with {shortName} (highest points that fit)', { shortName: c.shortName })}
                       className="h-4 px-1.5 flex items-center justify-center rounded-full bg-mh-slate-700/50 hover:bg-mh-slate-600 text-[9px] font-bold uppercase tracking-wide text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
                     >
-                      auto
+                      {tx('auto')}
                     </button>
                   )}
                   {/* Pip progress bar */}
@@ -962,10 +964,10 @@ export function VisageSelector() {
                           }`}
                         >
                           <span className={`shrink-0 font-black text-[10px] mt-0.5 ${achieved ? c.text : 'text-mh-slate-700'} ${achieved ? c.bg + ' px-1 rounded' : ''}`}>
-                            {pieces}pc
+                            {pieces}{tx('pc')}
                           </span>
                           <span className={achieved ? 'font-semibold' : 'opacity-40'}>
-                            {description || 'No description available.'}
+                            {description || tx('No description available.')}
                           </span>
                           {achieved && <span className="ml-auto shrink-0 text-[9px] font-bold text-green-400">✓</span>}
                         </div>
@@ -976,15 +978,15 @@ export function VisageSelector() {
                       const next = bonuses.find(b => b.pieces > count);
                       return next ? (
                         <p className="text-[10px] text-mh-slate-600 italic mt-0.5 pl-2">
-                          {next.pieces - count} more card{next.pieces - count > 1 ? 's' : ''} for {next.pieces}-piece bonus
+                          {next.pieces - count}{' '}{tx('more card')}{next.pieces - count > 1 ? 's' : ''}{' '}{tx('for')}{' '}{next.pieces}{tx('-piece bonus')}
                         </p>
                       ) : null;
                     })()}
                   </div>
                 ) : isLoadingSetBonuses ? (
-                  <p className="text-[10px] text-mh-slate-500 pl-4 italic ml-2 border-l border-mh-slate-700/50">Loading set bonus…</p>
+                  <p className="text-[10px] text-mh-slate-500 pl-4 italic ml-2 border-l border-mh-slate-700/50">{tx('Loading set bonus…')}</p>
                 ) : (
-                  <p className="text-[10px] text-mh-slate-600 pl-4 italic ml-2 border-l border-mh-slate-700/50">Bonus data not yet available.</p>
+                  <p className="text-[10px] text-mh-slate-600 pl-4 italic ml-2 border-l border-mh-slate-700/50">{tx('Bonus data not yet available.')}</p>
                 )}
               </div>
             );

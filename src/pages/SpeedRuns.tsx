@@ -8,7 +8,7 @@
 // ?board=extreme shows every Extreme Free Hunt with its fastest time.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../i18n/router';
 import { Plus } from 'lucide-react';
 import PageTitlePanel from '../components/layout/PageTitlePanel';
 import LoginModal from '../components/auth/LoginModal';
@@ -24,6 +24,7 @@ import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
 import { boardOfType, boardPeriod, firstBoard, formatTime, isHunt, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
 import { cn } from '../lib/utils';
+import { useT } from '../i18n/useT';
 
 const INTRO_HIDDEN_KEY = 'speed-runs-intro-hidden';
 const SELECT = 'min-w-0 flex-1 rounded-lg sm:flex-none border border-white/10 bg-mh-slate-800 px-3 py-2 text-sm font-semibold text-white focus:border-[var(--theme-accent)] focus:outline-none';
@@ -55,11 +56,15 @@ type FormState = { run?: Run } | null;
 type Go = (next: { board?: string; coop?: boolean; adventurer?: string | null; run?: string | null }) => void;
 
 const HUNTERS = [{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }];
-const HuntersChoice = ({ coOp, go }: { coOp: boolean; go: Go }) => (
-  <Choice label="Hunters" options={HUNTERS} value={coOp ? 'coop' : 'solo'} onChange={(v) => go({ coop: v === 'coop' })} />
+const HuntersChoice = ({ coOp, go }: { coOp: boolean; go: Go }) => {
+  const t = useT();
+  return (
+  <Choice label={t('Hunters')} options={HUNTERS} value={coOp ? 'coop' : 'solo'} onChange={(v) => go({ coop: v === 'coop' })} />
 );
+};
 
 function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; next: RunBoard[]; board: RunBoard; coOp: boolean; go: Go; onEdit: (run: Run) => void }) {
+  const t = useT();
   const [params] = useSearchParams();
   const adventurers = useRunAdventurers();
   const { data: allRuns = [], isLoading, isError } = useRuns({ boardId: board.id });
@@ -96,8 +101,8 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
       <section className="mho-panel mho-card-rarity flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
           <h2 className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
-            {board.monster ? <MonsterName monster={board.monster} big /> : <span className="font-display text-xl font-bold text-white">{mode.label}</span>}
-            {board.monster_2 && <span className="hidden text-sm font-normal text-mh-slate-400 sm:inline">then</span>}
+            {board.monster ? <MonsterName monster={board.monster} big /> : <span className="font-display text-xl font-bold text-white">{t(mode.label)}</span>}
+            {board.monster_2 && <span className="hidden text-sm font-normal text-mh-slate-400 sm:inline">{t('then')}</span>}
             <MonsterName monster={board.monster_2} big />
           </h2>
           <div className="sm:ml-auto">
@@ -106,7 +111,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
         </div>
         {(types.length > 1 || mode.coOp) && (
           <div className="flex flex-wrap items-center gap-2">
-            {board.mode === 'monster' && <span className="text-sm font-semibold text-mh-slate-200">Master</span>}
+            {board.mode === 'monster' && <span className="text-sm font-semibold text-mh-slate-200">{t('Master')}</span>}
             {isHunt(board.mode) && <span className="text-sm font-semibold text-mh-slate-200">{boardPeriod(board)}</span>}
             {types.length > 1 && (
               <Choice label={mode.typeLabel} options={types} value={board.variant} onChange={(v) => go({ board: boardOfType(boards, board, v).id })} />
@@ -116,7 +121,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
         )}
         {board.mode === 'radiant' && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-mh-slate-200">
-            <span className="text-xs text-mh-slate-400">Bonus coins</span>
+            <span className="text-xs text-mh-slate-400">{t('Bonus coins')}</span>
             {board.adventurer_ids.map((id) => (
               <span key={id} className="inline-flex items-center gap-2">
                 <AdventurerIcon adventurer={adventurers.get(id)} size={28} /> {adventurers.get(id)?.name}
@@ -125,7 +130,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
           </div>
         )}
         {filterIds.length > 0 && (
-          <div role="group" aria-label="Adventurer" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t('Adventurer')} className="flex flex-wrap gap-2">
             {[null, ...filterIds].map((id) => (
               <button
                 key={id ?? 'all'}
@@ -153,26 +158,26 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
       {!ended && <NextBoards key={`next-${board.mode}`} boards={next.filter((b) => b.mode === board.mode)} adventurers={adventurers} />}
 
       {isError ? (
-        <p role="alert" className="text-sm text-mh-slate-300">The runs couldn’t be loaded. Refresh the page to try again.</p>
+        <p role="alert" className="text-sm text-mh-slate-300">{t('The runs couldn’t be loaded. Refresh the page to try again.')}</p>
       ) : isLoading ? (
-        <p className="text-sm text-mh-slate-400">Loading runs…</p>
+        <p className="text-sm text-mh-slate-400">{t('Loading runs…')}</p>
       ) : ranked.length ? (
-        <ol className="flex flex-col gap-2" aria-label="Leaderboard">
+        <ol className="flex flex-col gap-2" aria-label={t('Leaderboard')}>
           {ranked.map(({ run, place }) => row(run, place))}
         </ol>
       ) : (
         <div className="mho-panel flex flex-col items-center gap-3 px-4 py-10 text-center">
-          <p className="font-display text-lg font-bold text-white">1st place is open</p>
+          <p className="font-display text-lg font-bold text-white">{t('1st place is open')}</p>
           <p className="text-sm text-mh-slate-300">
-            {adventurerId ? `Nobody has added a run with ${adventurers.get(adventurerId)?.name ?? 'this adventurer'} yet.` : 'Nobody has added a run here yet.'}
+            {adventurerId ? t('Nobody has added a run with {value} yet.', { value: adventurers.get(adventurerId)?.name ?? 'this adventurer' }) : t('Nobody has added a run here yet.')}
           </p>
         </div>
       )}
 
       {hidden.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-display text-base font-bold text-white">Hidden runs</h2>
-          <p className="text-sm text-mh-slate-400">An admin took these off the board. Only the hunter who added a run and admins can see it here.</p>
+          <h2 className="font-display text-base font-bold text-white">{t('Hidden runs')}</h2>
+          <p className="text-sm text-mh-slate-400">{t('An admin took these off the board. Only the hunter who added a run and admins can see it here.')}</p>
           <ul className="flex flex-col gap-2">{hidden.map((r) => row(r))}</ul>
         </section>
       )}
@@ -182,12 +187,13 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
 
 /** Every hunt that never changes, with its fastest time */
 function Hunts({ boards, coOp, go }: { boards: RunBoard[]; coOp: boolean; go: Go }) {
+  const t = useT();
   return (
     <>
       <section className="mho-panel mho-card-rarity flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
         <div className="min-w-0 flex-1 basis-64">
-          <h2 className="font-display text-lg font-bold text-white">Extreme Free Hunts</h2>
-          <p className="text-sm text-mh-slate-300">These hunts stay the same every week and season, so your time stays on the board.</p>
+          <h2 className="font-display text-lg font-bold text-white">{t('Extreme Free Hunts')}</h2>
+          <p className="text-sm text-mh-slate-300">{t('These hunts stay the same every week and season, so your time stays on the board.')}</p>
         </div>
         <HuntersChoice coOp={coOp} go={go} />
       </section>
@@ -197,6 +203,7 @@ function Hunts({ boards, coOp, go }: { boards: RunBoard[]; coOp: boolean; go: Go
 }
 
 export default function SpeedRuns() {
+  const t = useT();
   const theme = useUIStore((s) => s.getThemeForPath('/speed-runs'));
   const [params, setParams] = useSearchParams();
   const { data, isLoading, isError } = useRunBoards();
@@ -250,8 +257,8 @@ export default function SpeedRuns() {
     <div data-rarity-theme={theme} className="section-theme mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pb-6 pt-5 lg:px-6 lg:pt-7">
       <PageTitlePanel
         icon="/img/ui/AggPageIcon_Rank.png"
-        title="Speed Runs"
-        description="Watch the fastest hunts, see the squads and builds behind them, and add your own."
+        title={t('Speed Runs')}
+        description={t('Watch the fastest hunts, see the squads and builds behind them, and add your own.')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
       >
@@ -262,25 +269,25 @@ export default function SpeedRuns() {
           className="btn-mho-gold shrink-0 !px-3 !py-1.5 !text-xs"
         >
           <Plus size={15} />
-          <span>Add your run</span>
+          <span>{t('Add your run')}</span>
         </button>
       </PageTitlePanel>
       {isError ? (
-        <p role="alert" className="text-sm text-mh-slate-300">The boards couldn’t be loaded. Refresh the page to try again.</p>
+        <p role="alert" className="text-sm text-mh-slate-300">{t('The boards couldn’t be loaded. Refresh the page to try again.')}</p>
       ) : isLoading || (!wanted && latestLoading) ? (
-        <p className="text-sm text-mh-slate-400">Loading boards…</p>
+        <p className="text-sm text-mh-slate-400">{t('Loading boards…')}</p>
       ) : !data?.open.length ? (
-        <p className="text-sm text-mh-slate-300">No boards are open right now.</p>
+        <p className="text-sm text-mh-slate-300">{t('No boards are open right now.')}</p>
       ) : (
         <>
           {wanted && wanted !== board?.id && wanted !== wantedMode && (
             <p role="status" className="text-sm text-mh-slate-300">
-              That board isn’t open. {board ? 'Boards are cleared after their season. Here’s the latest one.' : 'Pick a hunt or another challenge.'}
+              {t('That board isn’t open.')}{' '}{board ? t('Boards are cleared after their season. Here’s the latest one.') : t('Pick a hunt or another challenge.')}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Choice
-              label="Challenge"
+              label={t('Challenge')}
               options={MODE_IDS.filter((m) => data.open.some((b) => b.mode === m)).map((m) => ({
                 id: m,
                 label: MODES[m].label,

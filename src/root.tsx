@@ -11,13 +11,16 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
   useNavigate,
+  useRealLocation,
   useRouteError,
-} from 'react-router';
-import type { LinksFunction } from 'react-router';
+} from './i18n/router';
+import type { LinksFunction, MetaArgs } from './i18n/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { startClientApp } from './lib/clientBoot';
 import { setAppNavigate } from './lib/appNavigate';
-import { buildMeta } from './seo/meta';
+import { buildMeta, setMetaLocale } from './seo/meta';
+import { localeFromPath, localeInfo } from './i18n/locales';
+import { translate } from './i18n/translate';
 import './index.css';
 
 export const links: LinksFunction = () => [
@@ -34,13 +37,16 @@ export const links: LinksFunction = () => [
   },
 ];
 
-export function meta() {
+export function meta({ location }: MetaArgs) {
+  // The root runs first: every page's meta below is then built in this language.
+  setMetaLocale(localeFromPath(location.pathname));
   return buildMeta();
 }
 
 export function Layout({ children }: { children: ReactNode }) {
+  const lang = localeInfo(localeFromPath(useRealLocation().pathname)).htmlLang;
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -76,6 +82,13 @@ export default function App() {
       }),
   );
 
+  // Pages not pre-rendered in this language start from the English app shell:
+  // keep <html lang> right once the app is running.
+  const htmlLang = localeInfo(localeFromPath(useRealLocation().pathname)).htmlLang;
+  useEffect(() => {
+    document.documentElement.lang = htmlLang;
+  }, [htmlLang]);
+
   useEffect(() => {
     setAppNavigate((to, options) => navigate(to, options));
     startClientApp();
@@ -100,11 +113,13 @@ export function HydrateFallback() {
 
 export function ErrorBoundary() {
   const error = useRouteError();
-  let title = 'Something went wrong';
-  let detail = 'Please refresh the page. If this keeps happening, let us know via the feedback button.';
+  const locale = localeFromPath(useRealLocation().pathname);
+  const t = (text: string, vars?: Record<string, string | number>) => translate(locale, text, vars);
+  let title = t('Something went wrong');
+  let detail = t('Please refresh the page. If this keeps happening, let us know via the feedback button.');
   if (isRouteErrorResponse(error)) {
-    title = error.status === 404 ? 'Page not found' : `Error ${error.status}`;
-    detail = error.status === 404 ? 'This page has wandered off the map.' : detail;
+    title = error.status === 404 ? t('Page not found') : t('Error {status}', { status: error.status });
+    detail = error.status === 404 ? t('This page has wandered off the map.') : detail;
   } else if (import.meta.env.DEV && error instanceof Error) {
     detail = error.message;
   }
@@ -113,8 +128,8 @@ export function ErrorBoundary() {
       <title>{title}</title>
       <h1 className="font-display text-2xl font-bold text-white">{title}</h1>
       <p className="max-w-md text-sm text-mh-slate-400">{detail}</p>
-      <a href="/" className="btn-mho-gold rounded-lg !px-4 !py-2 text-sm font-semibold">
-        Back to the Field Guide
+      <a href={locale === 'en' ? '/' : `/${localeInfo(locale).prefix}/`} className="btn-mho-gold rounded-lg !px-4 !py-2 text-sm font-semibold">
+        {t('Back to the Field Guide')}
       </a>
     </main>
   );

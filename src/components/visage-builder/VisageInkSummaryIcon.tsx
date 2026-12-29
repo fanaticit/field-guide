@@ -7,6 +7,7 @@ import { getInkConfig } from '../../data/schemas/visage';
 import type { ActiveSetBonus } from '../../lib/visageBuild';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   activeBonuses: ActiveSetBonus[];
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function VisageInkSummaryIcon({ activeBonuses, className }: Props) {
+  const t = useT();
   // Prefer inks that achieved a set bonus; if 2+ active (e.g. 4pc+2pc, 2pc+2pc, 4pc+1pc), show half-and-half.
   const achieved = activeBonuses.filter((b) => b.achieved.length > 0);
   let primary: ActiveSetBonus | null = null;
@@ -34,7 +36,7 @@ export default function VisageInkSummaryIcon({ activeBonuses, className }: Props
   if (!primary) {
     return (
       <div
-        title="No active Ink set"
+        title={t('No active Ink set')}
         className={cn(
           'w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center border border-dashed border-mh-slate-750 bg-mh-slate-850/30 shrink-0',
           className,

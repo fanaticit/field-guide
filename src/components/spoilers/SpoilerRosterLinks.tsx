@@ -5,7 +5,7 @@
 // their buddies) until a week after their debut banner starts. Shown only behind login + "Show Spoilers".
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ArrowRight, Cat, Sparkles, UserCheck } from 'lucide-react';
 import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { usePublicBuddies } from '../../hooks/useAdminBuddies';
@@ -14,6 +14,7 @@ import { useNow } from '../../hooks/useNow';
 import { TIER_CONFIG } from '../../data/schemas/buddy';
 import { BUDDY_LINK_LABEL, buddyOwner, buddySpoilerLabel, debutBanners, formatBannerDate } from '../../lib/banners';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 function formatWeapon(weapon: string | null | undefined): string | null {
   if (!weapon) return null;
@@ -29,6 +30,7 @@ function formatElement(el: string | null | undefined): string | null {
 }
 
 export default function SpoilerRosterLinks() {
+  const t = useT();
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
   const { data: buddies = [] } = usePublicBuddies({ showSpoilers: true });
   const { data: banners = [] } = useBanners();
@@ -62,7 +64,7 @@ export default function SpoilerRosterLinks() {
         <div className="flex items-center gap-2.5 text-mh-gold-400">
           <Sparkles size={18} />
           <h3 className="font-display text-sm sm:text-base font-bold text-white">
-            Upcoming Adventurers &amp; Buddies
+            {t('Upcoming Adventurers & Buddies')}
           </h3>
         </div>
         <div className="flex items-center gap-3 text-xs">
@@ -71,7 +73,7 @@ export default function SpoilerRosterLinks() {
               to="/challenges/adventurers"
               className="text-mh-slate-400 hover:text-mh-gold-300 transition-colors"
             >
-              Adventurer Guide →
+              {t('Adventurer Guide →')}
             </Link>
           )}
           {spoilerBuddies.length > 0 && (
@@ -79,7 +81,7 @@ export default function SpoilerRosterLinks() {
               to="/challenges/buddies"
               className="text-mh-slate-400 hover:text-emerald-300 transition-colors"
             >
-              Buddies Guide →
+              {t('Buddies Guide →')}
             </Link>
           )}
         </div>
@@ -89,7 +91,7 @@ export default function SpoilerRosterLinks() {
         <div className="space-y-2.5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-300 flex items-center gap-1.5">
             <UserCheck size={13} />
-            Upcoming Adventurers ({spoilerAdventurers.length})
+            {t('Upcoming Adventurers (')}{spoilerAdventurers.length})
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {spoilerAdventurers.map((adv) => {
@@ -153,7 +155,7 @@ export default function SpoilerRosterLinks() {
         <div className="space-y-2.5">
           <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
             <Cat size={13} />
-            Upcoming Buddies ({spoilerBuddies.length})
+            {t('Upcoming Buddies (')}{spoilerBuddies.length})
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {spoilerBuddies.map((buddy) => {
@@ -197,7 +199,7 @@ export default function SpoilerRosterLinks() {
                           tierCfg.badgeBorder,
                         )}
                       >
-                        {tierCfg.label}
+                        {t(tierCfg.label)}
                       </span>
                     </div>
                     <p className="text-xs text-mh-slate-300 mt-0.5 truncate">

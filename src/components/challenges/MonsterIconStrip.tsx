@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { LayoutGrid, List, Package, Shield } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export interface MonsterIconItem {
   key: string;
@@ -25,6 +26,7 @@ export function MonsterIconStrip({
   activeKey: string | null;
   onPick: (key: string | null) => void;
 }) {
+  const t = useT();
   // Most tasks first; "other materials" last
   const sorted = [...items].sort(
     (a, b) => Number(Boolean(a.general)) - Number(Boolean(b.general)) || b.count - a.count || a.name.localeCompare(b.name),
@@ -39,7 +41,7 @@ export function MonsterIconStrip({
             type="button"
             role="listitem"
             onClick={() => onPick(active ? null : m.key)}
-            title={`${m.name} · ${m.count} task${m.count === 1 ? '' : 's'}`}
+            title={t('{name} · {count} task{value}', { name: m.name, count: m.count, value: m.count === 1 ? '' : 's' })}
             aria-pressed={active}
             className={cn(
               'relative flex aspect-square items-center justify-center rounded-xl border p-1 transition-all',
@@ -72,8 +74,9 @@ export function MonsterIconStrip({
 
 /** Icons / List switch for wide screens (narrow screens always show icons). */
 export function HuntViewToggle({ icons, onChange, className }: { icons: boolean; onChange: (icons: boolean) => void; className?: string }) {
+  const t = useT();
   return (
-    <div className={cn('hidden items-center rounded-md border border-white/10 bg-black/30 p-0.5 lg:flex', className)} role="group" aria-label="Hunting targets view">
+    <div className={cn('hidden items-center rounded-md border border-white/10 bg-black/30 p-0.5 lg:flex', className)} role="group" aria-label={t('Hunting targets view')}>
       {[
         { on: true, label: 'Icons', Icon: LayoutGrid },
         { on: false, label: 'List', Icon: List },
@@ -83,7 +86,7 @@ export function HuntViewToggle({ icons, onChange, className }: { icons: boolean;
           type="button"
           onClick={() => onChange(on)}
           aria-pressed={icons === on}
-          title={`Show monsters as ${label.toLowerCase()}`}
+          title={t('Show monsters as {value}', { value: label.toLowerCase() })}
           className={cn(
             'flex h-5 w-6 items-center justify-center rounded transition-colors',
             icons === on ? 'bg-sky-700 text-white' : 'text-sky-500 hover:text-white',

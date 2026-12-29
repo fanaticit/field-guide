@@ -2,7 +2,7 @@
 // AdventurerModal — Detailed Inspection Dialog for MHO Adventurers
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { useAdminWeaponTypes } from '../../hooks/useAdminWeapons';
 import {
   X,
@@ -40,6 +40,7 @@ import YouTubeIcon from '../../components/YouTubeIcon';
 import FeedbackModal from '../../components/feedback/FeedbackModal';
 import AdventurerGifts, { FavouriteGiftIcons } from './AdventurerGifts';
 import type { AdventurerCommunityEntry } from '../../hooks/useAdventurerCommunityStats';
+import { useT } from '../../i18n/useT';
 
 interface AdventurerModalProps {
   adventurer: DBAdventurer | null;
@@ -74,6 +75,7 @@ export default function AdventurerModal({
   communityStat,
   communityTrackers,
 }: AdventurerModalProps) {
+  const tx = useT();
   const isAdmin = useAuthStore(selectIsAdmin);
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
@@ -187,7 +189,7 @@ export default function AdventurerModal({
             {adventurer.is_default && (
               <span className="flex items-center gap-1 rounded-lg bg-mh-gold-500 px-2.5 py-1 text-xs font-black text-mh-slate-950 shadow-sm">
                 <Sparkles size={13} />
-                <span>Your Hunter</span>
+                <span>{tx('Your Hunter')}</span>
               </span>
             )}
 
@@ -201,7 +203,7 @@ export default function AdventurerModal({
               )}
             >
               <RoleIcon size={26} />
-              <span>{roleCfg.label}</span>
+              <span>{tx(roleCfg.label)}</span>
             </span>
 
             {/* Element Badge */}
@@ -213,7 +215,7 @@ export default function AdventurerModal({
                 elemCfg.border,
               )}
             >
-              <span>{elemCfg.label} Affinity</span>
+              <span>{tx(elemCfg.label)}{' '}{tx('Affinity')}</span>
             </span>
 
             <AdventurerRarityBadge rarity={adventurer.rarity} className="py-1 text-[11px]" />
@@ -221,9 +223,9 @@ export default function AdventurerModal({
             {(adventurer.status === 'not_in_game' || adventurer.is_spoiler) && (
               <span
                 className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold border border-amber-500/50 bg-amber-500/20 text-amber-300 shadow-sm"
-                title={isAdmin && adventurer.status_reason ? `Spoiler — ${adventurer.status_reason}` : '***Spoiler***'}
+                title={isAdmin && adventurer.status_reason ? tx('Spoiler — {status_reason}', { status_reason: adventurer.status_reason }) : tx('***Spoiler***')}
               >
-                <span>Coming</span>
+                <span>{tx('Coming')}</span>
               </span>
             )}
 
@@ -231,10 +233,10 @@ export default function AdventurerModal({
               to={`/armory?adventurer=${encodeURIComponent(adventurer.id)}`}
               onClick={onClose}
               className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/20 px-2.5 py-1 text-xs font-bold text-blue-300 hover:bg-blue-500/30 transition-all shadow-sm cursor-pointer"
-              title={`View community builds featuring ${adventurer.name}`}
+              title={tx('View community builds featuring {name}', { name: adventurer.name })}
             >
               <LayoutGrid size={13} className="text-blue-400" />
-              <span>Community Builds</span>
+              <span>{tx('Community Builds')}</span>
             </Link>
 
             {Boolean(embedUrl) && (
@@ -245,10 +247,10 @@ export default function AdventurerModal({
                   document.getElementById('adventurer-video-guide')?.scrollIntoView({ behavior: 'smooth' });
                 }}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/20 px-2.5 py-1 text-xs font-bold text-red-300 hover:bg-red-500/30 transition-all shadow-sm cursor-pointer"
-                title="Watch character video guide"
+                title={tx('Watch character video guide')}
               >
                 <YouTubeIcon size={14} className="text-red-500 fill-red-500" />
-                <span>Video Guide</span>
+                <span>{tx('Video Guide')}</span>
               </a>
             )}
           </div>
@@ -297,10 +299,10 @@ export default function AdventurerModal({
                 )}
               </div>
               {adventurer.title && (
-                <p className="text-sm font-semibold italic text-mh-gold-300 mt-0.5">{adventurer.title}</p>
+                <p className="text-sm font-semibold italic text-mh-gold-300 mt-0.5">{tx(adventurer.title)}</p>
               )}
               <p className="text-xs text-mh-slate-400 mt-1">
-                Aesoland Adventurer &bull; Monster Hunter Outlanders
+                {tx('Aesoland Adventurer • Monster Hunter Outlanders')}
               </p>
               {(adventurer.gender || adventurer.height || adventurer.default_buddy) && (
                 <p className="text-xs text-mh-slate-400 mt-1">
@@ -319,7 +321,7 @@ export default function AdventurerModal({
                 <div className="mt-2.5">
                   <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-mh-gold-300">
                     <img src="/img/ui/Common_Icon_Recommend1.png" alt="" className="h-4 w-4 object-contain" />
-                    <span>Best Gifts</span>
+                    <span>{tx('Best Gifts')}</span>
                   </div>
                   <FavouriteGiftIcons gifts={topGifts} size="md" />
                 </div>
@@ -328,15 +330,15 @@ export default function AdventurerModal({
               {(adventurer.status === 'not_in_game' || adventurer.is_spoiler) && (
                 <div className="mt-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">
                   <div className="flex items-center gap-1.5 font-bold text-amber-400">
-                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wider border border-amber-500/40">Coming</span>
-                    <span>Upcoming Adventurer</span>
+                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wider border border-amber-500/40">{tx('Coming')}</span>
+                    <span>{tx('Upcoming Adventurer')}</span>
                   </div>
                   <p className="mt-1 text-[11px] text-amber-300 font-bold tracking-wider">
-                    ***Spoiler***
+                    {tx('***Spoiler***')}
                   </p>
                   {isAdmin && adventurer.status_reason && (
                     <p className="mt-1 text-[10px] text-mh-slate-400">
-                      <span className="font-semibold text-mh-slate-300">Admin note:</span> {adventurer.status_reason}
+                      <span className="font-semibold text-mh-slate-300">{tx('Admin note:')}</span> {adventurer.status_reason}
                     </p>
                   )}
                 </div>
@@ -349,7 +351,7 @@ export default function AdventurerModal({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-400">
                 <CheckCircle2 size={15} className="text-mh-gold-400" />
-                <span>Hunter Roster Status</span>
+                <span>{tx('Hunter Roster Status')}</span>
               </div>
               <span
                 className={cn(
@@ -360,10 +362,10 @@ export default function AdventurerModal({
                 )}
               >
                 {adventurer.is_default
-                  ? 'Active Player Character'
+                  ? tx('Active Player Character')
                   : isRecruited
-                    ? 'Recruited to Roster'
-                    : 'Not Recruited'}
+                    ? tx('Recruited to Roster')
+                    : tx('Not Recruited')}
               </span>
             </div>
 
@@ -371,8 +373,8 @@ export default function AdventurerModal({
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-mh-slate-800">
                 <p className="text-xs text-mh-slate-400">
                   {isRecruited
-                    ? 'This adventurer is marked as recruited in your personal field guide.'
-                    : 'Mark this adventurer as recruited when unlocked in Monster Hunter Outlanders.'}
+                    ? tx('This adventurer is marked as recruited in your personal field guide.')
+                    : tx('Mark this adventurer as recruited when unlocked in Monster Hunter Outlanders.')}
                 </p>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -399,12 +401,12 @@ export default function AdventurerModal({
                     {isRecruited ? (
                       <>
                         <X size={13} />
-                        <span>Unrecruit</span>
+                        <span>{tx('Unrecruit')}</span>
                       </>
                     ) : (
                       <>
                         <Plus size={13} />
-                        <span>Mark Recruited</span>
+                        <span>{tx('Mark Recruited')}</span>
                       </>
                     )}
                   </button>
@@ -416,7 +418,7 @@ export default function AdventurerModal({
               <div className="space-y-2 pt-2 border-t border-mh-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">
-                    Insight Level
+                    {tx('Insight Level')}
                   </span>
                   <InsightPill level={currentInsight} />
                 </div>
@@ -430,17 +432,17 @@ export default function AdventurerModal({
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-200">
                     <Users size={13} className="text-sky-300" />
-                    Community
+                    {tx('Community')}
                   </span>
                   {communityTrackers != null && (
-                    <span className="text-[10px] text-mh-slate-400">from {communityTrackers} hunters who track adventurers</span>
+                    <span className="text-[10px] text-mh-slate-400">{tx('from')}{' '}{communityTrackers}{' '}{tx('hunters who track adventurers')}</span>
                   )}
                 </div>
 
                 {/* Owned by: shaded bar */}
                 <div>
                   <div className="flex items-baseline justify-between text-[11px]">
-                    <span className="text-mh-slate-200">Recruited by</span>
+                    <span className="text-mh-slate-200">{tx('Recruited by')}</span>
                     <span className="font-display font-black text-white">{communityStat.pct}%</span>
                   </div>
                   <div className="mt-1 h-2.5 overflow-hidden rounded-full border border-sky-400/30 bg-black/50">
@@ -455,9 +457,9 @@ export default function AdventurerModal({
                 <div>
                   <div className="flex items-baseline justify-between text-[11px]">
                     <span className="text-mh-slate-200">
-                      Average insight
+                      {tx('Average insight')}
                       {communityStat.maxed > 0 && (
-                        <span className="ml-1.5 font-bold text-amber-300">· {communityStat.maxed} at max</span>
+                        <span className="ml-1.5 font-bold text-amber-300">· {communityStat.maxed}{' '}{tx('at max')}</span>
                       )}
                     </span>
                     <span className="font-display font-black text-white">{communityStat.avgInsight.toFixed(1)}</span>
@@ -469,25 +471,25 @@ export default function AdventurerModal({
                     />
                     {isRecruited && (
                       <span
-                        title={`Your insight: ${currentInsight}`}
+                        title={tx('Your insight: {currentInsight}', { currentInsight })}
                         className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.8)]"
                         style={{ left: `${(100 * (currentInsight - 1)) / (ADVENTURER_MAX_INSIGHT - 1)}%` }}
                       />
                     )}
                   </div>
                   <div className="mt-1 flex justify-between text-[9px] text-mh-slate-500">
-                    <span>Lv 1</span>
+                    <span>{tx('Lv 1')}</span>
                     {isRecruited && (
                       <span className="text-mh-slate-300">
-                        You: {currentInsight >= ADVENTURER_MAX_INSIGHT ? 'Max' : `Lv ${currentInsight}`}
+                        {tx('You:')}{' '}{currentInsight >= ADVENTURER_MAX_INSIGHT ? 'Max' : `Lv ${currentInsight}`}
                         {currentInsight > communityStat.avgInsight + 0.05
-                          ? ' (above average)'
+                          ? tx(' (above average)')
                           : currentInsight < communityStat.avgInsight - 0.05
-                            ? ' (below average)'
-                            : ' (about average)'}
+                            ? tx(' (below average)')
+                            : tx(' (about average)')}
                       </span>
                     )}
-                    <span>Max</span>
+                    <span>{tx('Max')}</span>
                   </div>
                 </div>
               </div>
@@ -513,10 +515,10 @@ export default function AdventurerModal({
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white truncate">
-                  Community Builds for {adventurer.name}
+                  {tx('Community Builds for')}{' '}{adventurer.name}
                 </p>
                 <p className="text-[11px] text-mh-slate-400">
-                  Discover weapons, armour, and visage loadouts created for this adventurer
+                  {tx('Discover weapons, armour, and visage loadouts created for this adventurer')}
                 </p>
               </div>
             </div>
@@ -525,7 +527,7 @@ export default function AdventurerModal({
               onClick={onClose}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold px-3 py-1.5 text-xs transition-colors shrink-0 shadow-sm whitespace-nowrap"
             >
-              <span>View Builds</span>
+              <span>{tx('View Builds')}</span>
               <ExternalLink size={12} />
             </Link>
           </div>
@@ -535,11 +537,11 @@ export default function AdventurerModal({
             <div className="flex items-center gap-2">
               <RoleIcon size={32} />
               <h4 className={cn('text-xs font-bold uppercase tracking-wider', roleCfg.text)}>
-                Tactical Role: {roleCfg.label}
+                {tx('Tactical Role:')}{' '}{tx(roleCfg.label)}
               </h4>
             </div>
             <p className="text-xs text-mh-slate-300 leading-relaxed">
-              {roleCfg.description}
+              {tx(roleCfg.description)}
             </p>
           </div>
 
@@ -549,12 +551,12 @@ export default function AdventurerModal({
               <div className="flex items-center gap-2">
                 <Swords size={16} className="text-mh-gold-400" />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">
-                  Weapon Discipline
+                  {tx('Weapon Discipline')}
                 </h4>
               </div>
               {adventurer.is_default && (
                 <span className="text-[11px] font-bold text-mh-gold-400">
-                  {availableWeaponTypes.length} Weapons Available
+                  {availableWeaponTypes.length}{' '}{tx('Weapons Available')}
                 </span>
               )}
             </div>
@@ -562,7 +564,7 @@ export default function AdventurerModal({
             {adventurer.is_default ? (
               <div className="space-y-2">
                 <p className="text-xs text-mh-slate-400">
-                  As your customizable hunter, select your active weapon discipline:
+                  {tx('As your customizable hunter, select your active weapon discipline:')}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto p-1">
                   {availableWeaponTypes.map((w) => {
@@ -589,10 +591,10 @@ export default function AdventurerModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-mh-slate-200 font-bold">
-                    Primary: {activeWeaponObj?.name || adventurer.weapon_type || 'Unspecified'}
+                    {tx('Primary:')}{' '}{activeWeaponObj?.name || adventurer.weapon_type || 'Unspecified'}
                   </span>
                   <span className="rounded bg-mh-slate-800 px-2 py-0.5 text-[10px] font-semibold text-mh-slate-400 border border-mh-slate-700">
-                    Discipline
+                    {tx('Discipline')}
                   </span>
                 </div>
                 {adventurer.allowed_weapon_types && adventurer.allowed_weapon_types.length > 0 && (
@@ -619,10 +621,10 @@ export default function AdventurerModal({
             <div className="rounded-xl border border-mh-slate-750 bg-mh-slate-900/60 p-4 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Info size={13} />
-                <span>Character Lore &amp; Background</span>
+                <span>{tx('Character Lore & Background')}</span>
               </div>
               <p className="text-xs text-mh-slate-300 leading-relaxed whitespace-pre-line">
-                {adventurer.description}
+                {tx(adventurer.description)}
               </p>
             </div>
           )}
@@ -632,7 +634,7 @@ export default function AdventurerModal({
             <div className="rounded-xl border border-mh-slate-750 bg-mh-slate-900/60 p-4 space-y-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Swords size={13} />
-                <span>Playstyle</span>
+                <span>{tx('Playstyle')}</span>
               </div>
               <p className="text-xs text-mh-slate-300 leading-relaxed whitespace-pre-line">{adventurer.playstyle}</p>
             </div>
@@ -643,7 +645,7 @@ export default function AdventurerModal({
             <div className="rounded-xl border border-mh-slate-750 bg-mh-slate-900/60 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Sparkles size={13} className="text-mh-gold-400" />
-                <span>Traits</span>
+                <span>{tx('Traits')}</span>
               </div>
               <ul className="space-y-2">
                 {adventurer.traits.map((t) => (
@@ -661,7 +663,7 @@ export default function AdventurerModal({
             <div className="rounded-xl border border-mh-slate-750 bg-mh-slate-900/60 p-4 space-y-2">
               <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Swords size={13} />
-                <span>Skills</span>
+                <span>{tx('Skills')}</span>
               </div>
               <ul className="divide-y divide-mh-slate-800/80">
                 {skills.map((sk) => (
@@ -670,7 +672,7 @@ export default function AdventurerModal({
                       <span className="font-semibold text-mh-slate-200">{sk.name}</span>
                       {sk.skill_type && <span className="text-[10px] text-mh-slate-500 shrink-0">{sk.skill_type}</span>}
                     </div>
-                    {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{sk.description}</p>}
+                    {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{tx(sk.description)}</p>}
                   </li>
                 ))}
               </ul>
@@ -687,13 +689,13 @@ export default function AdventurerModal({
                   </div>
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5">
-                      <span>Character Video Guide</span>
+                      <span>{tx('Character Video Guide')}</span>
                       <span className="rounded-full bg-red-500/20 px-2 py-0.2 text-[9px] font-bold uppercase tracking-wider text-red-300 border border-red-500/30">
-                        YouTube
+                        {tx('YouTube')}
                       </span>
                     </h4>
                     <p className="text-[11px] text-mh-slate-400 mt-0.5">
-                      Overview and guide on how to play {adventurer.name}.
+                      {tx('Overview and guide on how to play')}{' '}{adventurer.name}.
                     </p>
                   </div>
                 </div>
@@ -705,7 +707,7 @@ export default function AdventurerModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-2.5 py-1 text-xs font-semibold text-mh-slate-300 hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300 transition-all shrink-0 shadow-sm"
                   >
-                    <span>Watch on YouTube</span>
+                    <span>{tx('Watch on YouTube')}</span>
                     <ExternalLink size={12} />
                   </a>
                 )}
@@ -715,7 +717,7 @@ export default function AdventurerModal({
               <div className="relative w-full aspect-video overflow-hidden rounded-xl border border-mh-slate-800 bg-black shadow-inner">
                 <iframe
                   src={embedUrl}
-                  title={`${adventurer.name} Guide`}
+                  title={tx('{name} Guide', { name: adventurer.name })}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   className="absolute inset-0 h-full w-full border-0"
@@ -725,15 +727,15 @@ export default function AdventurerModal({
               {/* Callout below video */}
               <div className="pt-1 text-center">
                 <p className="text-xs text-mh-slate-400">
-                  If you want your video here, submit a{' '}
+                  {tx('If you want your video here, submit a')}{' '}
                   <button
                     type="button"
                     onClick={() => setFeedbackModalOpen(true)}
                     className="font-bold text-mh-gold-400 hover:text-mh-gold-300 underline underline-offset-2 transition-colors inline-block cursor-pointer"
                   >
-                    &ldquo;General&rdquo; feedback
+                    {tx('“General” feedback')}
                   </button>{' '}
-                  to the site.
+                  {tx('to the site.')}
                 </p>
               </div>
             </div>
@@ -744,7 +746,7 @@ export default function AdventurerModal({
             <div className="rounded-xl border border-mh-slate-800 bg-mh-slate-950/50 p-4 space-y-1">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Sparkles size={12} className="text-mh-gold-400" />
-                <span>Field Guide Notes</span>
+                <span>{tx('Field Guide Notes')}</span>
               </div>
               <p className="text-xs text-mh-slate-400 leading-relaxed">
                 {adventurer.notes}
@@ -771,12 +773,12 @@ export default function AdventurerModal({
 
         {/* Footer */}
         <div className="relative border-t border-mh-slate-800 bg-mh-slate-950/90 px-6 py-3 flex items-center justify-between text-xs text-mh-slate-500">
-          <span>Monster Hunter Outlanders Adventurer</span>
+          <span>{tx('Monster Hunter Outlanders Adventurer')}</span>
           <button
             onClick={onClose}
             className="rounded-lg bg-mh-slate-800 px-4 py-1.5 text-xs font-bold text-mh-slate-200 hover:bg-mh-slate-700 hover:text-white transition-colors"
           >
-            Close
+            {tx('Close')}
           </button>
         </div>
       </div>

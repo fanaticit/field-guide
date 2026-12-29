@@ -1,5 +1,6 @@
 import { ArrowBigUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface UpvoteButtonProps {
   count: number;
@@ -11,6 +12,7 @@ interface UpvoteButtonProps {
 }
 
 export default function UpvoteButton({ count, voted, disabledReason, onClick, className }: UpvoteButtonProps) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -19,7 +21,7 @@ export default function UpvoteButton({ count, voted, disabledReason, onClick, cl
         e.stopPropagation();
         onClick();
       }}
-      title={disabledReason ?? (voted ? 'Remove your upvote' : 'Upvote this set')}
+      title={disabledReason ?? (voted ? t('Remove your upvote') : t('Upvote this set'))}
       aria-pressed={voted}
       className={cn(
         'inline-flex items-center gap-0.5 rounded-lg border px-1.5 py-1 text-xs font-bold transition-colors shrink-0',

@@ -4,7 +4,7 @@
 // and tracking a piece in Hunter's Challenges.
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { supabase } from '../../lib/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { useBuildPlannerStore, type Adventurer } from '../../store/buildPlannerStore';

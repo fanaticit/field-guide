@@ -5,8 +5,8 @@
 // import/MHO_monster_investigation_journey.json), so a new export updates it.
 // ─────────────────────────────────────────────────────────────
 import type React from 'react';
-import { Link, useLoaderData } from 'react-router';
-import type { MetaArgs } from 'react-router';
+import { Link, useLoaderData } from '../i18n/router';
+import type { MetaArgs } from '../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ArrowDown, Gift, PlayCircle } from 'lucide-react';
 import { publicData, type JourneyPage, type JourneyPageStep, type JourneyMonsterRef } from '../seo/publicData';
@@ -15,6 +15,7 @@ import { breadcrumbJsonLd, buildMeta } from '../seo/meta';
 import { absoluteUrl, canonicalPath } from '../seo/site';
 import { extractYouTubeId, getYouTubeEmbedUrl } from '../lib/youtube';
 import ReferenceShell, { DataTable, Section } from '../components/reference/ReferenceShell';
+import { useT } from '../i18n/useT';
 
 const page = PAGES.investigationJourney;
 
@@ -120,7 +121,8 @@ export function meta({ loaderData }: MetaArgs<typeof loader>) {
 }
 
 export function HydrateFallback() {
-  return <div className="p-8 text-center text-sm text-mh-slate-500">Loading…</div>;
+  const t = useT();
+  return <div className="p-8 text-center text-sm text-mh-slate-500">{t('Loading…')}</div>;
 }
 
 // ── Page parts ───────────────────────────────────────────────
@@ -162,18 +164,19 @@ function Arrow() {
 }
 
 function JourneyPath({ steps }: { steps: JourneyPageStep[] }) {
+  const t = useT();
   const first = steps[0];
   const items: React.ReactElement[] = [];
   if (first?.studiesOf && first.monsterStudies) {
-    items.push(<PathNode key="start" m={first.studiesOf} label="Start" sub={`Study it ${first.monsterStudies}×`} />);
+    items.push(<PathNode key="start" m={first.studiesOf} label={t('Start')} sub={`Study it ${first.monsterStudies}×`} />);
   }
   for (const s of steps) {
     if (items.length) items.push(<Arrow key={`a-${s.id}`} />);
     items.push(
       s.isGrandPrize ? (
-        <PathNode key={s.id} m={s.unlocks} label="Grand Prize" sub={rewardText(s)} grand />
+        <PathNode key={s.id} m={s.unlocks} label={t('Grand Prize')} sub={rewardText(s)} grand />
       ) : (
-        <PathNode key={s.id} m={s.unlocks} label={`Step ${s.step}`} sub={s.serverDay != null ? `Server day ${s.serverDay}` : 'No day limit'} />
+        <PathNode key={s.id} m={s.unlocks} label={t('Step {step}', { step: s.step })} sub={s.serverDay != null ? `Server day ${s.serverDay}` : 'No day limit'} />
       ),
     );
   }
@@ -183,6 +186,7 @@ function JourneyPath({ steps }: { steps: JourneyPageStep[] }) {
 // ── Page ─────────────────────────────────────────────────────
 
 export default function InvestigationJourneyPage() {
+  const t = useT();
   const initial = useLoaderData<typeof loader>();
   const { data } = useQuery({
     queryKey: ['public-investigation-journey'],
@@ -210,33 +214,32 @@ export default function InvestigationJourneyPage() {
         { label: 'Monsters', path: '/monsters' },
         { label: page.heading, path: page.path },
       ]}
-      title="Investigation Journey – Monster Hunter Outlanders"
-      subtitle={steps.length ? `${monsters.length} hidden monsters · ${journeys.length} journeys · requirements and rewards` : page.description}
+      title={t('Investigation Journey – Monster Hunter Outlanders')}
+      subtitle={steps.length ? t('{count} hidden monsters · {count2} journeys · requirements and rewards', { count: monsters.length, count2: journeys.length }) : t(page.description)}
       tool={{ label: 'Track it in the Monster Field Guide', path: '/challenges/monsters?journey=1' }}
       updatedAt={data.fetchedAt}
     >
       {steps.length === 0 ? (
-        <Section title="Investigation Journey">
-          <p className="text-sm text-mh-slate-300">The Investigation Journey details are being added. Check back soon.</p>
+        <Section title={t('Investigation Journey')}>
+          <p className="text-sm text-mh-slate-300">{t('The Investigation Journey details are being added. Check back soon.')}</p>
         </Section>
       ) : (
         <>
-          <Section title="Quick answer">
+          <Section title={t('Quick answer')}>
             <p className="text-sm leading-relaxed text-mh-slate-200">{summary(steps)}</p>
             <p className="mt-2 text-sm leading-relaxed text-mh-slate-300">
-              Each journey unlocks {monsterSteps(steps.filter((s) => s.journey === journeys[0])).length} monsters in order and ends with a
-              Grand Prize.
-              {monsterReward && ` Every monster step rewards ${rewardText(monsterReward)}`}
-              {grand && `, and each Grand Prize is a ${grand.rewards.map((r) => r.item).join(', ')} (a gift box from the Rutacos)`}.
+              {t('Each journey unlocks')}{' '}{monsterSteps(steps.filter((s) => s.journey === journeys[0])).length}{' '}{t('monsters in order and ends with a Grand Prize.')}
+              {monsterReward && t(' Every monster step rewards {value}', { value: rewardText(monsterReward) })}
+              {grand && t(', and each Grand Prize is a {value} (a gift box from the Rutacos)', { value: grand.rewards.map((r) => r.item).join(', ') })}.
             </p>
           </Section>
 
           {video && (
-            <Section title="Video guide">
+            <Section title={t('Video guide')}>
               <div className="aspect-video w-full overflow-hidden rounded-lg border border-white/10">
                 <iframe
                   src={video}
-                  title="Investigation Journey video guide"
+                  title={t('Investigation Journey video guide')}
                   loading="lazy"
                   allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -247,15 +250,15 @@ export default function InvestigationJourneyPage() {
           )}
           {!video && (
             <p className="flex items-center gap-1.5 px-1 text-[11px] text-mh-slate-500">
-              <PlayCircle size={13} aria-hidden="true" /> A video guide for the Investigation Journey is coming soon.
+              <PlayCircle size={13} aria-hidden="true" />{' '}{t('A video guide for the Investigation Journey is coming soon.')}
             </p>
           )}
 
-          <Section title="The journey path">
+          <Section title={t('The journey path')}>
             <div className="space-y-4">
               {journeys.map((j) => (
                 <div key={j}>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-mh-slate-300">Investigation Journey {j}</h3>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-mh-slate-300">{t('Investigation Journey')}{' '}{j}</h3>
                   <JourneyPath steps={steps.filter((s) => s.journey === j)} />
                 </div>
               ))}
@@ -265,9 +268,9 @@ export default function InvestigationJourneyPage() {
           {journeys.map((j) => {
             const js = steps.filter((s) => s.journey === j);
             return (
-              <Section key={j} title={`Journey ${j} requirements and rewards`}>
+              <Section key={j} title={t('Journey {j} requirements and rewards', { j })}>
                 <DataTable
-                  caption={`Investigation Journey ${j}: what each step needs and gives`}
+                  caption={t('Investigation Journey {j}: what each step needs and gives', { j })}
                   headers={['Step', 'Unlocks', 'Server day', 'Total studies', 'Monster studies', 'Ecological Rank', 'Lair difficulty', 'Reward']}
                   rows={js.map((s) => [
                     s.step,
@@ -284,68 +287,63 @@ export default function InvestigationJourneyPage() {
             );
           })}
 
-          <Section title="How the requirements work">
+          <Section title={t('How the requirements work')}>
             <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mh-slate-300">
               <li>
-                Most steps need <strong className="text-white">both</strong> a total number of Investigation Notes studies across all
-                monsters <strong className="text-white">and</strong>{' '}
-                {studyCounts.length === 1 ? `${studyCounts[0]} studies` : 'studies'} of the previous monster on the journey.
+                {t('Most steps need')}{' '}<strong className="text-white">{t('both')}</strong>{' '}{t('a total number of Investigation Notes studies across all monsters')}{' '}<strong className="text-white">{t('and')}</strong>{' '}
+                {studyCounts.length === 1 ? t('{value} studies', { value: studyCounts[0] }) : 'studies'}{' '}{t('of the previous monster on the journey.')}
               </li>
               <li>
-                The time gate is the number of <strong className="text-white">days since your game server opened</strong>, not a
-                calendar date. The game works it out from your server's open time, so it is different on every server.
+                {t('The time gate is the number of')}{' '}<strong className="text-white">{t('days since your game server opened')}</strong>{t(', not a calendar date. The game works it out from your server\'s open time, so it is different on every server.')}
               </li>
               {first(monsters)?.studiesOf && (
-                <li>The first step needs studies of {first(monsters)!.studiesOf!.name}, which starts the journey.</li>
+                <li>{t('The first step needs studies of')}{' '}{first(monsters)!.studiesOf!.name}{t(', which starts the journey.')}</li>
               )}
               {noMonsterNeeded.map((s) => (
                 <li key={s.id}>
-                  Journey {s.journey}, step {s.step} ({s.unlocks.name}) has no monster requirement — only the server day and total studies.
+                  {t('Journey')}{' '}{s.journey}{t(', step')}{' '}{s.step} ({s.unlocks.name}{t(') has no monster requirement — only the server day and total studies.')}
                 </li>
               ))}
-              {grand && <li>The Grand Prizes only need the monster studies of the journey's last monster.</li>}
+              {grand && <li>{t('The Grand Prizes only need the monster studies of the journey\'s last monster.')}</li>}
               {ranks.length > 0 && (
                 <li>
-                  Unlocking a monster lets it appear in the field and opens its lair (Free Hunt). Each needs a minimum Ecological Rank (
-                  {Math.min(...ranks)}–{Math.max(...ranks)}){difficulties.length ? ` and lair difficulty (${difficulties.join(', ')})` : ''}.
+                  {t('Unlocking a monster lets it appear in the field and opens its lair (Free Hunt). Each needs a minimum Ecological Rank (')}
+                  {Math.min(...ranks)}–{Math.max(...ranks)}){difficulties.length ? t(' and lair difficulty ({value})', { value: difficulties.join(', ') }) : ''}.
                 </li>
               )}
             </ul>
           </Section>
 
-          <Section title="How to unlock each monster">
+          <Section title={t('How to unlock each monster')}>
             <div className="space-y-4">
               {monsters.map((s) => (
                 <div key={s.id} id={s.unlocks.slug ?? s.id} className="flex gap-3 border-b border-white/5 pb-3 last:border-0 last:pb-0">
                   {s.unlocks.icon && <img src={s.unlocks.icon} alt="" width={48} height={48} loading="lazy" className="h-12 w-12 shrink-0 object-contain" />}
                   <div className="min-w-0">
                     <h3 className="text-sm">
-                      How to unlock <MonsterName m={s.unlocks} />
-                      <span className="ml-2 text-[11px] font-normal text-mh-slate-500">Journey {s.journey} · Step {s.step}</span>
+                      {t('How to unlock')}{' '}<MonsterName m={s.unlocks} />
+                      <span className="ml-2 text-[11px] font-normal text-mh-slate-500">{t('Journey')}{' '}{s.journey}{' '}{t('· Step')}{' '}{s.step}</span>
                     </h3>
                     <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-mh-slate-300">
-                      {s.serverDay != null && <li>Available from server day {s.serverDay}</li>}
-                      {s.totalStudies != null && <li>{s.totalStudies} Investigation Notes studies (any monster)</li>}
+                      {s.serverDay != null && <li>{t('Available from server day')}{' '}{s.serverDay}</li>}
+                      {s.totalStudies != null && <li>{s.totalStudies}{' '}{t('Investigation Notes studies (any monster)')}</li>}
                       {s.monsterStudies && s.studiesOf && (
                         <li>
-                          {s.monsterStudies} Investigation Notes studies of <MonsterName m={s.studiesOf} />
+                          {s.monsterStudies}{' '}{t('Investigation Notes studies of')}{' '}<MonsterName m={s.studiesOf} />
                         </li>
                       )}
                     </ul>
                     {s.whatUnlockingDoes && <p className="mt-1 text-xs leading-relaxed text-mh-slate-400">{s.whatUnlockingDoes}</p>}
-                    {s.rewards.length > 0 && <p className="mt-1 text-xs text-mh-gold-300">Reward: {rewardText(s)}</p>}
+                    {s.rewards.length > 0 && <p className="mt-1 text-xs text-mh-gold-300">{t('Reward:')}{' '}{rewardText(s)}</p>}
                   </div>
                 </div>
               ))}
             </div>
           </Section>
 
-          <Section title="Track your journey">
+          <Section title={t('Track your journey')}>
             <p className="text-sm leading-relaxed text-mh-slate-300">
-              In the <Link to="/challenges/monsters?journey=1" className="text-sky-300 underline hover:text-white">Monster Field Guide</Link>,
-              turn on <strong className="text-white">Investigation Journey</strong> to see the monsters you've unlocked joined up on the grid.
-              Log your Free Hunt Studies on each monster, and when the previous monster has enough studies the next one is marked as unlocked
-              for you. Every monster's "How to unlock" link shows what its step needs.
+              {t('In the')}{' '}<Link to="/challenges/monsters?journey=1" className="text-sky-300 underline hover:text-white">{t('Monster Field Guide')}</Link>{t(', turn on')}{' '}<strong className="text-white">{t('Investigation Journey')}</strong>{' '}{t('to see the monsters you\'ve unlocked joined up on the grid. Log your Free Hunt Studies on each monster, and when the previous monster has enough studies the next one is marked as unlocked for you. Every monster\'s "How to unlock" link shows what its step needs.')}
             </p>
           </Section>
         </>

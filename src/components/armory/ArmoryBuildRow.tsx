@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { getInkConfig } from '../../data/schemas/visage';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { Sparkles, Sword, Video } from 'lucide-react';
@@ -13,6 +13,7 @@ import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
 import { useAuthStore } from '../../store/authStore';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
 import AuthorLink from '../profile/AuthorLink';
+import { useT } from '../../i18n/useT';
 
 interface ArmoryBuildRowProps {
   build: ArmoryBuild;
@@ -20,6 +21,7 @@ interface ArmoryBuildRowProps {
 }
 
 export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
+  const t = useT();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
     () => (build.adventurer ? resolveAdventurerMedia(build.adventurer, gender) ?? build.adventurer : null),
@@ -118,7 +120,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
         <div className="flex items-center gap-1 shrink-0">
           {/* Adventurer Icon */}
           <div
-            title={`Adventurer: ${adventurer?.name || 'Default'}`}
+            title={t('Adventurer: {value}', { value: adventurer?.name || 'Default' })}
             className="w-7 h-7 sm:w-8 sm:h-8 landscape:w-8 landscape:h-8 rounded-md bg-mh-slate-800 border border-mh-slate-700/80 overflow-hidden flex items-center justify-center shrink-0 shadow-sm"
           >
             {adventurer?.image ? (
@@ -128,13 +130,13 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-[8px] text-mh-slate-500 font-bold uppercase">Adv</span>
+              <span className="text-[8px] text-mh-slate-500 font-bold uppercase">{t('Adv')}</span>
             )}
           </div>
 
           {/* Buddy Icon */}
           <div
-            title={`Buddy: ${build.buddy?.name || 'None'}`}
+            title={t('Buddy: {value}', { value: build.buddy?.name || 'None' })}
             className="w-5 h-5 sm:w-6 sm:h-6 landscape:w-6 landscape:h-6 rounded bg-mh-slate-800 border border-mh-slate-700/80 overflow-hidden flex items-center justify-center shrink-0 shadow-sm"
           >
             {build.buddy?.image ? (
@@ -150,7 +152,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
 
           {/* Weapon Type Icon */}
           <div
-            title={build.weapon_type?.name ? `Weapon Type: ${build.weapon_type.name}` : 'Weapon Type'}
+            title={build.weapon_type?.name ? t('Weapon Type: {name}', { name: build.weapon_type.name }) : t('Weapon Type')}
             className="w-4 h-4 sm:w-5 sm:h-5 landscape:w-5 landscape:h-5 rounded bg-mh-slate-800 border border-mh-slate-700/80 p-0.5 flex items-center justify-center shrink-0 shadow-sm"
           >
             {build.weapon_type?.icon ? (
@@ -168,32 +170,32 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
         {/* Title, Role badge, Author */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <h3 className="font-display font-bold text-xs sm:text-sm landscape:text-sm text-mh-slate-100 group-hover:text-white transition-colors truncate">
-            {build.title}
+            {t(build.title)}
           </h3>
           {build.youtube_url && (
             <span
-              title="Has video guide"
+              title={t('Has video guide')}
               className="bg-red-500/15 text-red-400 border border-red-500/30 rounded px-1 py-0 text-[7px] sm:text-[8px] font-bold uppercase tracking-wider flex items-center gap-0.5 shrink-0"
             >
               <Video size={9} className="text-red-400" />
-              <span>Video</span>
+              <span>{t('Video')}</span>
             </span>
           )}
           {role === 'main' ? (
             <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded px-1 py-0 text-[7px] sm:text-[8px] font-bold uppercase tracking-wider shrink-0">
-              Main
+              {t('Main')}
             </span>
           ) : (
             <span className="bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded px-1 py-0 text-[7px] sm:text-[8px] font-bold uppercase tracking-wider shrink-0">
-              Non-Main
+              {t('Non-Main')}
             </span>
           )}
           {hasMastery && (
             <span
-              title="Proof of Mastery — Hunting Master I Active"
+              title={t('Proof of Mastery — Hunting Master I Active')}
               className="bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 rounded px-1 py-0 text-[7px] sm:text-[8px] font-bold uppercase tracking-wider flex items-center gap-0.5 shrink-0"
             >
-              <span>❖ Mastery I</span>
+              <span>{t('❖ Mastery I')}</span>
             </span>
           )}
           <span className="text-[10px] text-mh-slate-400 truncate hidden min-[420px]:inline">
@@ -265,7 +267,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
                   />
                 )}
                 <span className="absolute bottom-0 right-0 text-[5px] font-black text-mh-slate-400/80 bg-black/60 rounded px-0.5 leading-none pointer-events-none">
-                  {slot.label}
+                  {t(slot.label)}
                 </span>
               </div>
             );
@@ -284,7 +286,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
                   const cfgB = getInkConfig(highestInk.inks[1]);
                   return (
                     <div
-                      title={`Tied Inks: ${cfgA.name} & ${cfgB.name} (${highestInk.count} pieces each)`}
+                      title={t('Tied Inks: {name} & {name2} ({count} pieces each)', { name: cfgA.name, name2: cfgB.name, count: highestInk.count })}
                       className="w-6 h-6 sm:w-7 sm:h-7 landscape:w-7 landscape:h-7 rounded relative overflow-hidden border border-mh-slate-700/90 shadow-sm"
                       style={{
                         background: `linear-gradient(135deg, ${cfgA.glowColor.replace('0.4', '0.25')} 0%, ${cfgA.glowColor.replace('0.4', '0.25')} 48%, rgba(100, 116, 139, 0.5) 50%, ${cfgB.glowColor.replace('0.4', '0.25')} 52%, ${cfgB.glowColor.replace('0.4', '0.25')} 100%)`,
@@ -305,7 +307,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
                   const cfg = getInkConfig(highestInk.inks[0]);
                   return (
                     <div
-                      title={`${cfg.name} (${highestInk.count} pieces)`}
+                      title={t('{name} ({count} pieces)', { name: cfg.name, count: highestInk.count })}
                       className={`w-6 h-6 sm:w-7 sm:h-7 landscape:w-7 landscape:h-7 rounded flex items-center justify-center border relative shadow-sm ${cfg.bg} ${cfg.border}`}
                     >
                       <InkIconComponent iconName={cfg.iconName} size={13} className={cfg.text} />
@@ -315,7 +317,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
               )
             ) : (
               <div
-                title="No visages or inks active"
+                title={t('No visages or inks active')}
                 className="w-6 h-6 sm:w-7 sm:h-7 landscape:w-7 landscape:h-7 rounded flex items-center justify-center border border-dashed border-mh-slate-750 bg-mh-slate-850/30"
               >
                 <Sparkles size={10} className="text-mh-slate-600" />

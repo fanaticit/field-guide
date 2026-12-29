@@ -1,6 +1,6 @@
 // Every URL in the sitemap answers with HTTP 200 (fast — no browser).
 import { expect, test } from './support/fixtures';
-import { IS_BUILD, PAGES, sitemapPaths, normalisePath } from './support/site';
+import { IS_BUILD, PAGES, isTestedLanguagePath, sitemapPaths, normalisePath } from './support/site';
 
 test.describe('Sitemap', () => {
   test('lists the site pages', async ({ request }) => {
@@ -13,8 +13,10 @@ test.describe('Sitemap', () => {
 
   test('every URL responds', async ({ request }) => {
     test.setTimeout(300_000);
-    const paths = await sitemapPaths(request);
-    test.info().annotations.push({ type: 'checked', description: `${paths.length} URLs` });
+    // English URLs only, unless TEST_LANGS adds other languages (see support/site.ts).
+    const all = await sitemapPaths(request);
+    const paths = all.filter(isTestedLanguagePath);
+    test.info().annotations.push({ type: 'checked', description: `${paths.length} of ${all.length} URLs` });
 
     const broken: string[] = [];
     const queue = [...paths];

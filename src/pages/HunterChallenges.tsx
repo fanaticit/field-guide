@@ -4,7 +4,7 @@
 // Mobile:  single-column compact list with monster strip at top.
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo, useEffect, useRef, lazy, Suspense, type ReactNode, type MouseEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from '../i18n/router';
 import {
   Target,
   Shield,
@@ -111,6 +111,8 @@ import {
   type ProjectOverviewItem,
   type TargetOption,
 } from '../components/challenges/ProjectPanels';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 // ── Slot display helpers ──────────────────────────────────────
 
@@ -187,7 +189,7 @@ const CATEGORY_TABS: { id: CategoryFilter; label: string }[] = [
   { id: 'weapon',     label: 'Weapons' },
   { id: 'armour',     label: 'Armour' },
   { id: 'monster',    label: 'Monsters' },
-  { id: 'visage',     label: 'Visage Cards' },
+  { id: 'visage',     label: msg('Visage Cards') },
   { id: 'adventurer', label: 'Adventurers' },
   { id: 'buddy',      label: 'Buddies' },
   { id: 'meal',       label: 'Meals' },
@@ -351,10 +353,11 @@ function openDetailsHere(e: MouseEvent, c: HunterChallenge, onOpen?: (c: HunterC
 // ── Copy chip (more than one copy of the same weapon / armour piece) ──
 
 function CopyChip({ note, className }: { note: string; className?: string }) {
+  const tx = useT();
   return (
     <span
       className={cn('inline-flex max-w-full shrink-0 items-center gap-1 truncate rounded border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-bold text-amber-200', className)}
-      title="You're tracking more than one of these; each copy has its own progress"
+      title={tx('You\'re tracking more than one of these; each copy has its own progress')}
     >
       <Copy size={9} className="shrink-0" /> {note}
     </span>
@@ -406,8 +409,9 @@ function checkCardUrl(c: HunterChallenge): string | null {
 
 /** The cards of a set roll; each one opens Check My Card for that card. */
 function RollGroupCards({ members, compact = false }: { members: HunterChallenge[]; compact?: boolean }) {
+  const tx = useT();
   return (
-    <div className="flex flex-wrap items-center gap-1" aria-label="Cards in this roll challenge">
+    <div className="flex flex-wrap items-center gap-1" aria-label={tx('Cards in this roll challenge')}>
       {members.map((m) => {
         const url = checkCardUrl(m);
         const art = visageArt(m, compact ? 'h-5 w-5' : 'h-7 w-7');
@@ -415,7 +419,7 @@ function RollGroupCards({ members, compact = false }: { members: HunterChallenge
           <Link
             key={m.id}
             to={url}
-            title={`Check my ${m.set_name ?? 'Visage'} card`}
+            title={tx('Check my {value} card', { value: m.set_name ?? 'Visage' })}
             onClick={(e) => e.stopPropagation()}
             className="inline-flex rounded-md ring-offset-1 ring-offset-black transition-transform hover:scale-110 hover:ring-1 hover:ring-[var(--theme-accent)]"
           >
@@ -427,7 +431,7 @@ function RollGroupCards({ members, compact = false }: { members: HunterChallenge
       })}
       {/* Several cards: point at them, since each one is its own link */}
       <span className={cn('inline-flex items-center gap-0.5 font-semibold text-[var(--theme-accent)]', compact ? 'text-[9px]' : 'text-[10px]')}>
-        <ArrowLeft size={compact ? 9 : 11} className="shrink-0" /> Tap a card to check it
+        <ArrowLeft size={compact ? 9 : 11} className="shrink-0" />{' '}{tx('Tap a card to check it')}
       </span>
     </div>
   );
@@ -435,19 +439,20 @@ function RollGroupCards({ members, compact = false }: { members: HunterChallenge
 
 /** "Check My Card" for a roll on a single card. */
 function CheckCardLink({ c, compact = false }: { c: HunterChallenge; compact?: boolean }) {
+  const tx = useT();
   const url = checkCardUrl(c);
   if (!url) return null;
   return (
     <Link
       to={url}
       onClick={(e) => e.stopPropagation()}
-      title="Open Check My Card with this card and ink picked"
+      title={tx('Open Check My Card with this card and ink picked')}
       className={cn(
         'inline-flex items-center gap-1 rounded-lg border border-[var(--theme-accent)]/60 bg-black/30 font-bold text-[var(--theme-accent)] transition-colors hover:bg-white/10 hover:text-white',
         compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]',
       )}
     >
-      <SearchCheck size={compact ? 10 : 12} /> Check My Card
+      <SearchCheck size={compact ? 10 : 12} />{' '}{tx('Check My Card')}
     </Link>
   );
 }
@@ -490,6 +495,7 @@ function ChallengeCard({
   copyNote,
   onOpenDetails,
 }: ChallengeCardProps) {
+  const tx = useT();
   const groupSize = groupMembers?.length ?? 0;
   const rollTarget = groupSize > 1
     ? `any of ${groupSize} cards with ${describeRollEffects(c.roll_effects)}`
@@ -581,9 +587,9 @@ function ChallengeCard({
               href={detailUrl}
               onClick={(e) => openDetailsHere(e, c, onOpenDetails)}
               className="inline-flex items-center gap-0.5 text-[10px] font-bold text-sky-400 hover:text-sky-200 transition-colors shrink-0"
-              title="View details in guide"
+              title={tx('View details in guide')}
             >
-              <span>Details</span>
+              <span>{tx('Details')}</span>
               <ExternalLink size={10} />
             </a>
           </div>
@@ -596,52 +602,52 @@ function ChallengeCard({
             </div>
             {isMonster ? (
               <p className="text-[10px] text-sky-400 truncate">
-                {!isDone ? `Goal: ${c.notes || 'Field Research'}` : 'Research complete'}
+                {!isDone ? tx('Goal: {value}', { value: c.notes || 'Field Research' }) : tx('Research complete')}
               </p>
             ) : isVisageRoll ? (
               <p className="text-[10px] text-sky-400 truncate">
-                {!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
+                {!isDone ? tx('Roll {rollTarget}', { rollTarget }) : tx('Rolled {value}', { value: describeRollEffects(c.roll_effects) })}
               </p>
             ) : isVisage ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone
-                  ? `Search: Find ${c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'} card`
-                  : 'Card found in collection'}
+                  ? tx('Search: Find {value} card', { value: c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior' })
+                  : tx('Card found in collection')}
               </p>
             ) : isAdventurer ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone
-                  ? c.current_rarity === 0 ? 'Recruit in Aesoland' : `Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`
-                  : insightGoal ? 'Insight goal reached' : 'Recruited to Roster'}
+                  ? c.current_rarity === 0 ? tx('Recruit in Aesoland') : tx('Raise insight to {value}', { value: adventurerInsightLabel(c.current_rarity + 1) })
+                  : insightGoal ? tx('Insight goal reached') : tx('Recruited to Roster')}
               </p>
             ) : isMeal ? (
               <p className="text-[10px] text-sky-400 truncate">
-                {!isDone ? 'Unlock the recipe' : 'Recipe unlocked'}
+                {!isDone ? tx('Unlock the recipe') : tx('Recipe unlocked')}
               </p>
             ) : isBuddy ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone
                   ? c.current_rarity === 0
-                    ? 'Recruit Companion'
+                    ? tx('Recruit Companion')
                     : c.current_rarity === 1
-                    ? 'Raise to Tier 1'
-                    : 'Raise to Tier Max (2)'
+                    ? tx('Raise to Tier 1')
+                    : tx('Raise to Tier Max (2)')
                   : buddyTierGoal
-                  ? (maxR === 2 ? 'Tier 1 reached' : 'Tier Max (2) reached')
-                  : 'Recruited to Collection'}
+                  ? (maxR === 2 ? tx('Tier 1 reached') : tx('Tier Max (2) reached'))
+                  : tx('Recruited to Collection')}
               </p>
             ) : partsByMonster.some((g) => g.monsterId !== '__general__') && !isDone ? (
               <p className="text-[10px] text-sky-400 truncate">
-                Hunt{' '}
+                {tx('Hunt')}{' '}
                 {partsByMonster.filter((g) => g.monsterId !== '__general__').map((g) => {
                   const lvl = huntAt(g.monsterId, g.tiers[g.tiers.length - 1] ?? null);
                   return `${g.monsterName}${lvl ? ` ★${lvl.hunt_difficulty}${lvl.monster_level ? ` Lv ${lvl.monster_level}` : ''}` : g.tiers.length ? ` (Rank ${g.tiers.join(', ')})` : ''}`;
                 }).join(', ')}
-                {nextStepLevel ? ` · needs Lv ${nextStepLevel}` : ''}
+                {nextStepLevel ? tx(' · needs Lv {nextStepLevel}', { nextStepLevel }) : ''}
               </p>
             ) : challengeMonsterName && !isDone ? (
               <p className="text-[10px] text-sky-400 truncate">
-                Hunt {challengeMonsterName} {monsterRanks.length > 0 ? `at Rank ${monsterRanks.join(', ')}` : ''}
+                {tx('Hunt')}{' '}{challengeMonsterName} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
               </p>
             ) : challengeMonsterName ? (
               <p className="text-[10px] text-sky-400 truncate">{challengeMonsterName}</p>
@@ -700,9 +706,9 @@ function ChallengeCard({
                 href={detailUrl}
               onClick={(e) => openDetailsHere(e, c, onOpenDetails)}
                 className="inline-flex items-center gap-1 rounded-lg border border-sky-700/60 bg-sky-900/40 px-2 py-0.5 text-[10px] font-bold text-sky-300 hover:bg-sky-800 hover:text-white hover:border-sky-500 transition-colors"
-                title="View details in guide"
+                title={tx('View details in guide')}
               >
-                <span>Details</span>
+                <span>{tx('Details')}</span>
                 <ExternalLink size={10} />
               </a>
               <span className={cn('rounded px-2 py-0.5 text-[10px] font-bold border', style.badge)}>
@@ -713,7 +719,7 @@ function ChallengeCard({
                 type="button"
                 onClick={() => onDelete(c.id)}
                 className="flex h-6 w-6 items-center justify-center rounded-lg text-sky-600 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                title="Remove this challenge (the item stays in your account)"
+                title={tx('Remove this challenge (the item stays in your account)')}
               >
                 <Trash2 size={12} />
               </button>
@@ -731,38 +737,38 @@ function ChallengeCard({
               {isMonster ? (
                 !isDone ? (
                   <span className="text-sky-500">
-                    {' · '}Goal: {c.notes || 'Field Research'}
+                    {' · '}{tx('Goal:')}{' '}{c.notes || tx('Field Research')}
                   </span>
                 ) : null
               ) : isVisageRoll ? (
                 <span className="text-sky-500">
-                  {' · '}{!isDone ? `Roll ${rollTarget}` : `Rolled ${describeRollEffects(c.roll_effects)}`}
+                  {' · '}{!isDone ? tx('Roll {rollTarget}', { rollTarget }) : tx('Rolled {value}', { value: describeRollEffects(c.roll_effects) })}
                 </span>
               ) : isVisage ? (
                 !isDone ? (
                   <span className="text-sky-500">
-                    {' · '}Search for {c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'} card
+                    {' · '}{tx('Search for')}{' '}{c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'}{' '}{tx('card')}
                   </span>
                 ) : null
               ) : isAdventurer ? (
                 !isDone ? (
                   <span className="text-sky-500">
                     {c.current_rarity === 0
-                      ? ' · Recruit in Aesoland'
-                      : ` · Raise insight to ${adventurerInsightLabel(c.current_rarity + 1)}`}
+                      ? tx(' · Recruit in Aesoland')
+                      : tx(' · Raise insight to {value}', { value: adventurerInsightLabel(c.current_rarity + 1) })}
                   </span>
                 ) : null
               ) : isMeal ? (
                 !isDone ? (
-                  <span className="text-sky-500"> · Unlock the recipe</span>
+                  <span className="text-sky-500">{' '}{tx('· Unlock the recipe')}</span>
                 ) : null
               ) : isBuddy ? (
                 !isDone ? (
-                  <span className="text-sky-500"> · Recruit Companion</span>
+                  <span className="text-sky-500">{' '}{tx('· Recruit Companion')}</span>
                 ) : null
               ) : challengeMonsterName && !isDone ? (
                 <span className="text-sky-500">
-                  {' · '}Hunt {challengeMonsterName} {monsterRanks.length > 0 ? `at Rank ${monsterRanks.join(', ')}` : ''}
+                  {' · '}{tx('Hunt')}{' '}{challengeMonsterName} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
                 </span>
               ) : challengeMonsterName ? (
                 <span className="text-sky-500"> · {challengeMonsterName}</span>
@@ -787,15 +793,15 @@ function ChallengeCard({
           <div className="flex items-center justify-between gap-2 text-[10px]">
             <span className="font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
               <Package size={12} className="text-yellow-400 shrink-0" />
-              {(c.current_rarity ?? 0) === 0 ? 'Parts to craft' : `Parts for R${(c.current_rarity || 0) + 1}`}
+              {(c.current_rarity ?? 0) === 0 ? tx('Parts to craft') : tx('Parts for R{value}', { value: (c.current_rarity || 0) + 1 })}
             </span>
             {nextStepLevel ? (
-              <span className="rounded bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.5 text-[9px] font-bold text-sky-300" title="Hunter level this step needs">
-                Needs Lv {nextStepLevel}
+              <span className="rounded bg-sky-500/15 border border-sky-500/30 px-1.5 py-0.5 text-[9px] font-bold text-sky-300" title={tx('Hunter level this step needs')}>
+                {tx('Needs Lv')}{' '}{nextStepLevel}
               </span>
             ) : monsterRanks.length > 0 && (
               <span className="rounded bg-yellow-500/15 border border-yellow-500/30 px-1.5 py-0.2 text-[9px] font-bold text-yellow-300">
-                Rank {monsterRanks.join(', ')} Monster
+                {tx('Rank')}{' '}{monsterRanks.join(', ')}{' '}{tx('Monster')}
               </span>
             )}
           </div>
@@ -808,7 +814,7 @@ function ChallengeCard({
                     <div className="flex items-center gap-1.5">
                       {g.icon && !general && <img src={g.icon} alt="" className="h-5 w-5 shrink-0 object-contain" loading="lazy" />}
                       <span className={cn('text-[11px] font-bold', general ? 'text-sky-300' : 'text-yellow-200')}>
-                        {general ? 'Other materials' : g.monsterName}
+                        {general ? tx('Other materials') : g.monsterName}
                       </span>
                       {!general && (
                         <span className="ml-auto flex flex-wrap justify-end gap-1">
@@ -818,9 +824,9 @@ function ChallengeCard({
                               <span
                                 key={tier}
                                 className="rounded bg-black/40 px-1.5 py-0.5 text-[9px] font-bold text-yellow-300"
-                                title={lvl ? `Tier ${tier} parts: hunt at ★${lvl.hunt_difficulty}${lvl.monster_level ? `, monster level ${lvl.monster_level}` : ''}${lvl.suggested_hunt_power ? `, ~${lvl.suggested_hunt_power.toLocaleString('en-GB')} hunt power` : ''}` : `Tier ${tier} parts`}
+                                title={lvl ? `Tier ${tier} parts: hunt at ★${lvl.hunt_difficulty}${lvl.monster_level ? `, monster level ${lvl.monster_level}` : ''}${lvl.suggested_hunt_power ? `, ~${lvl.suggested_hunt_power.toLocaleString('en-GB')} hunt power` : ''}` : tx('Tier {tier} parts', { tier })}
                               >
-                                {lvl ? `★${lvl.hunt_difficulty}${lvl.monster_level ? ` · Lv ${lvl.monster_level}` : ''}` : `Rank ${tier}`}
+                                {lvl ? `★${lvl.hunt_difficulty}${lvl.monster_level ? ` · Lv ${lvl.monster_level}` : ''}` : tx('Rank {tier}', { tier })}
                               </span>
                             );
                           })}
@@ -864,10 +870,10 @@ function ChallengeCard({
           {isEditingMaterial ? (
             <div className="space-y-2 bg-sky-900/60 p-2.5 rounded-xl border border-sky-700">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-sky-400">Missing Material</label>
+                <label className="text-[10px] font-bold text-sky-400">{tx('Missing Material')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Anjanath Fang"
+                  placeholder={tx('e.g. Anjanath Fang')}
                   value={editMaterial}
                   onChange={(e) => setEditMaterial(e.target.value)}
                   className="w-full bg-sky-950 border border-sky-700 rounded-lg px-2.5 py-1.5 text-xs text-sky-200 placeholder:text-sky-600 focus:outline-none focus:border-yellow-500/50"
@@ -875,10 +881,10 @@ function ChallengeCard({
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-sky-400">Activity (Optional)</label>
+                <label className="text-[10px] font-bold text-sky-400">{tx('Activity (Optional)')}</label>
                 <input
                   type="text"
-                  placeholder="e.g. Break head"
+                  placeholder={tx('e.g. Break head')}
                   value={editActivity}
                   onChange={(e) => setEditActivity(e.target.value)}
                   className="w-full bg-sky-950 border border-sky-700 rounded-lg px-2.5 py-1.5 text-xs text-sky-200 placeholder:text-sky-600 focus:outline-none focus:border-yellow-500/50"
@@ -890,14 +896,14 @@ function ChallengeCard({
                   onClick={() => setIsEditingMaterial(false)}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-sky-400 hover:bg-sky-800 transition-colors"
                 >
-                  <X size={12} /> Cancel
+                  <X size={12} />{' '}{tx('Cancel')}
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveMaterial}
                   className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-yellow-500/20 text-yellow-300 hover:bg-yellow-500/30 border border-yellow-500/30 transition-colors"
                 >
-                  <Save size={12} /> Save
+                  <Save size={12} />{' '}{tx('Save')}
                 </button>
               </div>
             </div>
@@ -919,7 +925,7 @@ function ChallengeCard({
                 ) : (
                   <span className="text-[11px] text-sky-500 flex items-center gap-1.5">
                     <PackageSearch size={12} className="opacity-40" />
-                    No missing materials noted
+                    {tx('No missing materials noted')}
                   </span>
                 )}
               </div>
@@ -931,7 +937,7 @@ function ChallengeCard({
                   setIsEditingMaterial(true);
                 }}
                 className="shrink-0 p-1.5 rounded-lg text-sky-500 hover:text-yellow-300 hover:bg-yellow-500/10 transition-colors"
-                title="Edit missing materials"
+                title={tx('Edit missing materials')}
               >
                 <Edit2 size={12} />
               </button>
@@ -944,7 +950,7 @@ function ChallengeCard({
       {c.completed_at && (
         <p className="text-[10px] text-sky-600 flex items-center gap-1">
           <Clock size={10} />
-          Completed {new Date(c.completed_at).toLocaleDateString()}
+          {tx('Completed')}{' '}{new Date(c.completed_at).toLocaleDateString()}
         </p>
       )}
 
@@ -973,6 +979,7 @@ interface HuntingTargetsPanelProps {
 }
 
 function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, weaponsMap, armourUpgradesMap, weaponUpgradesMap, iconsOnWide = false, notesOnly = false }: HuntingTargetsPanelProps) {
+  const tx = useT();
   const [expandedMonster, setExpandedMonster] = useState<string | null>(null);
   const selectedMonster = selection?.kind === 'monster' ? selection.value : null;
   const selectedActivity = selection?.kind === 'activity' ? selection.value : null;
@@ -1038,8 +1045,8 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
     return (
       <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-8 text-center">
         <Crosshair size={32} className="text-sky-700 mx-auto mb-3" />
-        <p className="text-sm font-semibold text-sky-400">No monsters to hunt</p>
-        <p className="text-xs text-sky-600 mt-1">Add weapons, armour or visage cards you want to collect and the monsters to hunt will show up here.</p>
+        <p className="text-sm font-semibold text-sky-400">{tx('No monsters to hunt')}</p>
+        <p className="text-xs text-sky-600 mt-1">{tx('Add weapons, armour or visage cards you want to collect and the monsters to hunt will show up here.')}</p>
       </div>
     );
   }
@@ -1122,8 +1129,8 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                     {group.monsterName}
                   </p>
                   <p className="text-[10px] text-sky-500">
-                    {breakdown || `${challengeCount} item${challengeCount !== 1 ? 's' : ''}`}
-                    {ranksNeeded && <span className="ml-1.5 text-yellow-500/80">· Needs Rank {ranksNeeded}</span>}
+                    {breakdown || tx('{challengeCount} item{value}', { challengeCount, value: challengeCount !== 1 ? 's' : '' })}
+                    {ranksNeeded && <span className="ml-1.5 text-yellow-500/80">{tx('· Needs Rank')}{' '}{ranksNeeded}</span>}
                   </p>
                 </div>
 
@@ -1160,10 +1167,10 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
 
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-semibold text-sky-200 truncate">
-                              {c.challenge_type === 'monster' ? (c.notes || 'Study Task') : slotLabel}
+                              {c.challenge_type === 'monster' ? (c.notes || tx('Study Task')) : slotLabel}
                             </p>
                             <p className="text-[10px] text-sky-500 truncate">
-                              {c.challenge_type === 'monster' ? (c.monster_name || 'Monster Study') : getChallengeDisplayName(c, weaponsMap)}
+                              {c.challenge_type === 'monster' ? (c.monster_name || tx('Monster Study')) : getChallengeDisplayName(c, weaponsMap)}
                             </p>
                           </div>
 
@@ -1178,7 +1185,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-[9px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1">
                                 <Package size={10} className="text-yellow-400 shrink-0" />
-                                {itemRanks.length > 0 ? `Rank ${itemRanks.join(', ')}:` : 'Needs:'}
+                                {itemRanks.length > 0 ? tx('Rank {value}:', { value: itemRanks.join(', ') }) : tx('Needs:')}
                               </span>
                               {requiredMats.map((m, idx) => {
                                 const isMonsterPiece = getMonsterRanksFromMaterials([m]).length > 0;
@@ -1250,7 +1257,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
         <div className="pt-3">
           <h3 className="text-[10px] font-bold text-sky-400 mb-2 px-1 uppercase tracking-wider flex items-center gap-1.5">
             <Target size={12} className="text-sky-500" />
-            Planned Activities
+            {tx('Planned Activities')}
           </h3>
           <div className="space-y-1.5">
             {sortedActivities.map(([activity, count]) => (
@@ -1279,7 +1286,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
         <div className="pt-3">
           <h3 className="text-[10px] font-bold text-sky-400 mb-2 px-1 uppercase tracking-wider flex items-center gap-1.5">
             <Package size={12} className="text-sky-500" />
-            Missing Material
+            {tx('Missing Material')}
           </h3>
           <div className="space-y-1.5">
             {sortedMaterials.map(([material, count]) => (
@@ -1318,11 +1325,12 @@ interface RecruitmentPanelProps {
 }
 
 function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: RecruitmentPanelProps) {
+  const tx = useT();
   if (recruits.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
-        <p className="text-sm font-semibold text-sky-400">Nothing to recruit or unlock</p>
-        <p className="text-xs text-sky-600 mt-1">Add adventurers, buddies or meals you want and they'll be listed here.</p>
+        <p className="text-sm font-semibold text-sky-400">{tx('Nothing to recruit or unlock')}</p>
+        <p className="text-xs text-sky-600 mt-1">{tx('Add adventurers, buddies or meals you want and they\'ll be listed here.')}</p>
       </div>
     );
   }
@@ -1382,7 +1390,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
                     <a
                       href={getChallengeDetailUrl(c)}
                       className="p-1 rounded text-sky-400 hover:text-sky-200 hover:bg-sky-700/50 transition-colors"
-                      title="View details in guide"
+                      title={tx('View details in guide')}
                     >
                       <ExternalLink size={11} />
                     </a>
@@ -1400,6 +1408,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
 // ── Main Page ─────────────────────────────────────────────────
 
 export default function HunterChallenges() {
+  const tx = useT();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { data: allChallenges = [], isLoading } = useHunterChallenges(user?.id);
@@ -1578,7 +1587,7 @@ export default function HunterChallenges() {
         const lvl = (x.current_rarity ?? 0) > 0 ? `R${x.current_rarity}` : 'not crafted';
         return { value: x.id, label: `${copyOrdinal(x.copy_number ?? 1)} copy (${lvl})${others.length ? ` · shared with ${others.join(', ')}` : ''}` };
       }),
-      { value: 'new', label: '+ Craft another (new copy)' },
+      { value: 'new', label: msg('+ Craft another (new copy)') },
     ];
   };
 
@@ -1883,9 +1892,9 @@ export default function HunterChallenges() {
           className="h-16 w-16 object-contain"
         />
         <div className="text-center max-w-md">
-          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-white">Hunter's Challenges</h2>
+          <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-white">{tx('Hunter\'s Challenges')}</h2>
           <p className="text-sm text-sky-400 mt-2 leading-relaxed">
-            Track the armour pieces you want to craft and upgrade. Sign in to save your personal challenges and see which monsters to hunt.
+            {tx('Track the armour pieces you want to craft and upgrade. Sign in to save your personal challenges and see which monsters to hunt.')}
           </p>
         </div>
         <div className="flex gap-3 flex-wrap justify-center">
@@ -1895,7 +1904,7 @@ export default function HunterChallenges() {
             className="btn-mho-gold !px-6 !py-2.5"
           >
             <LogIn size={16} />
-            Sign in to track challenges
+            {tx('Sign in to track challenges')}
           </button>
           <button
             type="button"
@@ -1903,7 +1912,7 @@ export default function HunterChallenges() {
             className="btn-mho-panel !px-6 !py-2.5"
           >
             <Shield size={16} />
-            Browse Armour
+            {tx('Browse Armour')}
           </button>
         </div>
         </div>
@@ -1919,19 +1928,17 @@ export default function HunterChallenges() {
     <div data-rarity-theme={theme} className="challenges-theme mx-auto max-w-7xl px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-5 lg:px-8 lg:pb-8 lg:pt-7 space-y-4 w-full text-white">
       <PageTitlePanel
         icon="/img/ui/Challenge%20Icon.png"
-        title="Hunter's Challenges"
+        title={tx('Hunter\'s Challenges')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Complete your collection of weapons, armour, visage cards, adventurers and buddies to unlock better builds.
-            Weapons, armour and visage cards tell you which <span className="text-sky-200 font-semibold">monsters to hunt</span>;
-            adventurers and buddies go on your <span className="text-sky-200 font-semibold">recruitment list</span>.
+            {tx('Complete your collection of weapons, armour, visage cards, adventurers and buddies to unlock better builds. Weapons, armour and visage cards tell you which')}{' '}<span className="text-sky-200 font-semibold">{tx('monsters to hunt')}</span>{tx('; adventurers and buddies go on your')}{' '}<span className="text-sky-200 font-semibold">{tx('recruitment list')}</span>.
           </>
         }
       >
         <span className="text-[11px] text-sky-500">
-          {completedCount} collected · {openChallenges.length} still to get
+          {completedCount}{' '}{tx('collected ·')}{' '}{openChallenges.length}{' '}{tx('still to get')}
         </span>
         <label className="flex items-center gap-2 text-xs font-semibold text-sky-300 cursor-pointer select-none">
           <input
@@ -1940,7 +1947,7 @@ export default function HunterChallenges() {
             onChange={(e) => setShowCollected(e.target.checked)}
             className="h-3.5 w-3.5 accent-yellow-500"
           />
-          {introHidden ? 'Show all' : "Also show items I've already collected"}
+          {introHidden ? tx('Show all') : tx('Also show items I\'ve already collected')}
         </label>
       </PageTitlePanel>
 
@@ -1967,7 +1974,7 @@ export default function HunterChallenges() {
                   : 'border-[var(--border-subtle)] bg-black/30 text-[var(--text-secondary)] hover:text-white',
               )}
             >
-              {tab.label}
+              {tx(tab.label)}
               <span className={cn(
                 'rounded-full px-1.5 text-[10px] font-mono',
                 category === tab.id ? 'bg-black/20' : 'bg-sky-800 text-sky-400',
@@ -1982,9 +1989,9 @@ export default function HunterChallenges() {
               type="button"
               onClick={() => navigate(CATEGORY_COLLECTION_PATH[category])}
               className="ml-auto flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-all hover:text-white"
-              title={`Go to the ${CATEGORY_TABS.find((t) => t.id === category)?.label} collection`}
+              title={tx('Go to the {label} collection', { label: CATEGORY_TABS.find((t) => t.id === category)?.label })}
             >
-              <span>Go to {CATEGORY_TABS.find((t) => t.id === category)?.label} Collection</span>
+              <span>{tx('Go to')}{' '}{CATEGORY_TABS.find((t) => t.id === category)?.label}{' '}{tx('Collection')}</span>
               <ArrowRight size={12} />
             </button>
           )}
@@ -2036,14 +2043,14 @@ export default function HunterChallenges() {
                 <div className="mb-1 pb-2 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <span className="text-[var(--theme-accent)] text-xs">❖</span>
-                    <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">Recruit &amp; Unlock</h2>
+                    <h2 className="font-display text-xs font-bold uppercase tracking-wider text-white">{tx('Recruit & Unlock')}</h2>
                     {recruitChallenges.length > 0 && (
                       <span className="ml-auto rounded-full bg-sky-800 px-2 py-0.5 text-[10px] font-mono font-bold text-sky-400">
-                        {recruitChallenges.length} to go
+                        {recruitChallenges.length}{' '}{tx('to go')}
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[10px] text-sky-500">Adventurers and buddies to recruit, and meal recipes to unlock — no hunting needed.</p>
+                  <p className="mt-1 text-[10px] text-sky-500">{tx('Adventurers and buddies to recruit, and meal recipes to unlock — no hunting needed.')}</p>
                 </div>
                 <RecruitmentPanel
                   recruits={recruitChallenges}
@@ -2088,9 +2095,9 @@ export default function HunterChallenges() {
                   {openChallenges.length === 0 && !showCollected ? (
                     <>
                       <Target size={32} className="text-sky-700 mx-auto mb-3" />
-                      <p className="text-sm font-semibold text-sky-400">Nothing on your list yet</p>
+                      <p className="text-sm font-semibold text-sky-400">{tx('Nothing on your list yet')}</p>
                       <p className="text-xs text-sky-600 mt-1 mb-4">
-                        Open a guide, pick a weapon, armour piece, visage card, adventurer or buddy, and tap "Add to My Challenges".
+                        {tx('Open a guide, pick a weapon, armour piece, visage card, adventurer or buddy, and tap "Add to My Challenges".')}
                       </p>
                       <div className="flex flex-wrap justify-center gap-2">
                         <button
@@ -2098,7 +2105,7 @@ export default function HunterChallenges() {
                           onClick={() => navigate('/investigation-notes/weapons')}
                           className="btn-mho-panel !px-4 !py-2 !text-xs"
                         >
-                          Browse Weapons
+                          {tx('Browse Weapons')}
                         </button>
                         <button
                           type="button"
@@ -2106,18 +2113,18 @@ export default function HunterChallenges() {
                           className="btn-mho-gold !px-4 !py-2 !text-xs"
                         >
                           <Shield size={13} />
-                          Browse Armour
+                          {tx('Browse Armour')}
                         </button>
                       </div>
                     </>
                   ) : (
                     <>
                       <CheckCircle2 size={32} className="text-sky-700 mx-auto mb-3" />
-                      <p className="text-sm font-semibold text-sky-400">Nothing to show here</p>
+                      <p className="text-sm font-semibold text-sky-400">{tx('Nothing to show here')}</p>
                       <p className="text-xs text-sky-600 mt-1">
                         {selection || category !== 'all'
-                          ? 'No items match this selection. Try another category or tick "Also show items I\'ve already collected".'
-                          : 'Everything on your list is collected.'}
+                          ? tx('No items match this selection. Try another category or tick "Also show items I\'ve already collected".')
+                          : tx('Everything on your list is collected.')}
                       </p>
                     </>
                   )}
@@ -2187,7 +2194,7 @@ export default function HunterChallenges() {
                   {(deleteChallenge.isError || setChallengeLevel.isError) && (
                     <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-400">
                       <AlertCircle size={14} />
-                      <span>Something went wrong. Please try again.</span>
+                      <span>{tx('Something went wrong. Please try again.')}</span>
                     </div>
                   )}
                 </>

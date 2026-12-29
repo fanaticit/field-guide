@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { msg } from '../i18n/translate';
 
 export interface AdventurerCommunityEntry {
   /** Share of trackers who own this adventurer, 0-100. */
@@ -136,7 +137,7 @@ export function collectorStanding(stats: AdventurerCommunityStats, ssrOwned: num
 }
 
 export const COLLECTOR_TIER_CONFIG: Record<CollectorTier, { label: string; hint: string; className: string }> = {
-  high:    { label: 'High roller',      hint: 'More SSRs than most hunters: big spender or very lucky.',          className: 'text-amber-300' },
-  average: { label: 'Right on average', hint: 'Your SSR count is in line with most hunters.',                     className: 'text-sky-300' },
-  low:     { label: 'Keep hunting',     hint: 'Fewer SSRs than most hunters: play on to earn more recruit tickets.', className: 'text-emerald-300' },
+  high:    { label: msg('High roller'),      hint: msg('More SSRs than most hunters: big spender or very lucky.'),          className: 'text-amber-300' },
+  average: { label: msg('Right on average'), hint: msg('Your SSR count is in line with most hunters.'),                     className: 'text-sky-300' },
+  low:     { label: msg('Keep hunting'),     hint: msg('Fewer SSRs than most hunters: play on to earn more recruit tickets.'), className: 'text-emerald-300' },
 };

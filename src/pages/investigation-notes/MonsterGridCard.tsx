@@ -16,6 +16,8 @@ import type {
 import { cn } from '../../lib/utils';
 import type { JourneyNodeState, JourneyStep } from '../../hooks/useInvestigationJourney';
 import { HowToUnlockButton, FreeHuntCounter } from '../../components/monsters/JourneyUnlockInfo';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 /** Investigation Journey details for one card (all optional) */
 export interface MonsterCardJourney {
@@ -64,6 +66,7 @@ export default function MonsterGridCard({
   onSetFreeHunt,
   onOpenMonster,
 }: MonsterGridCardProps) {
+  const tx = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{
     vertical: 'top' | 'bottom';
@@ -144,14 +147,14 @@ export default function MonsterGridCard({
     if (!study.photo_taken) {
       list.push({
         key: 'photo_taken',
-        label: 'Photo Taken',
+        label: msg('Photo Taken'),
         icon: '/img/ui/camera.png',
       });
     }
     if (!study.witnessed_behavior) {
       list.push({
         key: 'witnessed_behavior',
-        label: 'Witness ecological behavior',
+        label: msg('Witness ecological behavior'),
         icon: '/img/ui/eye.png',
       });
     }
@@ -159,14 +162,14 @@ export default function MonsterGridCard({
     if (list.length < 3 && !study.miniature_crown) {
       list.push({
         key: 'miniature_crown',
-        label: 'Miniature Gold Crown',
+        label: msg('Miniature Gold Crown'),
         icon: '/img/ui/Crown_Miniature_Gold.png',
       });
     }
     if (list.length < 3 && !study.giant_crown) {
       list.push({
         key: 'giant_crown',
-        label: 'Giant Gold Crown',
+        label: msg('Giant Gold Crown'),
         icon: '/img/ui/Crown_Giant_Gold.png',
       });
     }
@@ -267,12 +270,12 @@ export default function MonsterGridCard({
                   e.stopPropagation();
                   onToggleStandardTask(monster.id, item.key, isElder);
                 }}
-                title={`Click to mark ${item.label} as done`}
+                title={tx('Click to mark {label} as done', { label: item.label })}
                 className="flex items-center justify-center p-0.5 rounded hover:bg-white/10 transition-transform hover:scale-115 focus:outline-none"
               >
                 <img
                   src={item.icon}
-                  alt={item.label}
+                  alt={tx(item.label)}
                   className="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain opacity-80 hover:opacity-100 filter drop-shadow-xs"
                 />
               </button>
@@ -287,8 +290,8 @@ export default function MonsterGridCard({
               onClick={handleToggleMenu}
               title={
                 isFinished
-                  ? 'Study Finished! Click to view progress'
-                  : 'Study Progress: Click to update tasks'
+                  ? tx('Study Finished! Click to view progress')
+                  : tx('Study Progress: Click to update tasks')
               }
               className={cn(
                 'relative flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-md p-0.5 transition-all focus:outline-none hover:scale-115',
@@ -303,7 +306,7 @@ export default function MonsterGridCard({
                     ? '/img/ui/my_challenges_selected.png'
                     : '/img/ui/my_challenges.png'
                 }
-                alt="Study Challenges"
+                alt={tx('Study Challenges')}
                 className={cn(
                   'h-full w-full object-contain filter drop-shadow transition-opacity',
                   isFinished ? 'opacity-100' : 'opacity-75 hover:opacity-100',
@@ -337,7 +340,7 @@ export default function MonsterGridCard({
                       className="w-3.5 h-3.5 object-contain"
                     />
                     <span className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
-                      Study Progress
+                      {tx('Study Progress')}
                     </span>
                   </div>
                   <span className="text-[9px] text-mh-slate-400 font-semibold">
@@ -349,7 +352,7 @@ export default function MonsterGridCard({
                 <div className="space-y-0.5 max-h-60 overflow-y-auto pr-0.5">
                   {/* 1. Unlocked (+ how the Investigation Journey unlocks it) */}
                   <TaskRow
-                    label="Unlocked"
+                    label={tx('Unlocked')}
                     icon="/img/ui/lock.png"
                     completed={study.unlocked}
                     onClick={() => onToggleStandardTask(monster.id, 'unlocked', isElder)}
@@ -366,7 +369,7 @@ export default function MonsterGridCard({
                   {/* Investigation Journey monsters: first field hunt counts as a study */}
                   {onJourney && (
                     <TaskRow
-                      label="Hunt in field for the first time"
+                      label={tx('Hunt in field for the first time')}
                       lucideIcon={<Target size={12} className="text-sky-400" />}
                       completed={study.first_field_hunt}
                       onClick={() => onToggleStandardTask(monster.id, 'first_field_hunt', isElder)}
@@ -378,7 +381,7 @@ export default function MonsterGridCard({
                     <>
                       {/* 2. Photo Taken */}
                       <TaskRow
-                        label="Photo Taken"
+                        label={tx('Photo Taken')}
                         icon="/img/ui/camera.png"
                         completed={study.photo_taken}
                         onClick={() => onToggleStandardTask(monster.id, 'photo_taken')}
@@ -386,7 +389,7 @@ export default function MonsterGridCard({
 
                       {/* 3. Witness ecological behavior */}
                       <TaskRow
-                        label="Witness ecological behavior"
+                        label={tx('Witness ecological behavior')}
                         icon="/img/ui/eye.png"
                         completed={study.witnessed_behavior}
                         onClick={() =>
@@ -396,7 +399,7 @@ export default function MonsterGridCard({
 
                       {/* 4. Hunted 10+ */}
                       <TaskRow
-                        label="Hunted 10+"
+                        label={tx('Hunted 10+')}
                         lucideIcon={<Target size={12} className="text-rose-400" />}
                         completed={study.hunted_10_plus}
                         onClick={() =>
@@ -406,7 +409,7 @@ export default function MonsterGridCard({
 
                       {/* 5. Miniature Gold Crown */}
                       <TaskRow
-                        label="Miniature Gold Crown"
+                        label={tx('Miniature Gold Crown')}
                         icon="/img/ui/Crown_Miniature_Gold.png"
                         completed={study.miniature_crown}
                         onClick={() =>
@@ -416,7 +419,7 @@ export default function MonsterGridCard({
 
                       {/* 6. Giant Gold Crown */}
                       <TaskRow
-                        label="Giant Gold Crown"
+                        label={tx('Giant Gold Crown')}
                         icon="/img/ui/Crown_Giant_Gold.png"
                         completed={study.giant_crown}
                         onClick={() => onToggleStandardTask(monster.id, 'giant_crown')}
@@ -440,12 +443,12 @@ export default function MonsterGridCard({
                   {study.custom_tasks.length > 0 && (
                     <>
                       <div className="pt-1 pb-0.5 px-1.5 text-[8px] font-bold uppercase tracking-wider text-mh-slate-500 border-t border-mh-slate-800/60 mt-1">
-                        Custom Goals
+                        {tx('Custom Goals')}
                       </div>
                       {study.custom_tasks.map((task) => (
                         <TaskRow
                           key={task.id}
-                          label={task.label}
+                          label={tx(task.label)}
                           completed={task.completed}
                           onClick={() =>
                             onToggleCustomTask &&
@@ -461,7 +464,7 @@ export default function MonsterGridCard({
                     <>
                       <div className="my-1 border-t border-mh-slate-800" />
                       <TaskRow
-                        label="Finished"
+                        label={tx('Finished')}
                         icon="/img/ui/my_challenges_selected.png"
                         completed={study.finished}
                         highlight
@@ -484,19 +487,19 @@ export default function MonsterGridCard({
       {(monster.is_spoiler || monster.status === 'not_in_game') && (
         <span
           className="mt-0.5 rounded bg-amber-500/20 border border-amber-500/40 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-amber-300"
-          title={monster.status_reason || '***Spoiler***'}
+          title={monster.status_reason || tx('***Spoiler***')}
         >
-          Coming
+          {tx('Coming')}
         </span>
       )}
       {monster.is_variant && (
         <span className="mt-0.5 rounded bg-purple-500/20 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-purple-300">
-          Variant
+          {tx('Variant')}
         </span>
       )}
       {monster.is_radiant && (
         <span className="mt-0.5 rounded bg-amber-500/20 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-amber-400">
-          Radiant
+          {tx('Radiant')}
         </span>
       )}
     </div>

@@ -5,7 +5,7 @@
 // ticket status and admin resolution replies.
 // ─────────────────────────────────────────────────────────────
 import { useState, useEffect, useId } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation } from '../../i18n/router';
 import {
   X,
   Bug,
@@ -37,6 +37,8 @@ import {
 } from '../../hooks/useAdminFeedback';
 import HumanCheck, { useHumanCheck } from '../auth/HumanCheck';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 interface FeedbackModalProps {
   open: boolean;
@@ -55,30 +57,30 @@ interface TypeOption {
 const FEEDBACK_TYPES: TypeOption[] = [
   {
     id: 'bug',
-    label: 'Bug Report',
+    label: msg('Bug Report'),
     icon: Bug,
-    description: 'Something is broken or not working as intended',
+    description: msg('Something is broken or not working as intended'),
     colorClass: 'text-red-400 border-red-500/30 bg-red-500/10',
   },
   {
     id: 'feature',
-    label: 'Feature Request',
+    label: msg('Feature Request'),
     icon: Lightbulb,
-    description: 'A tool, filter, or feature you would like to see',
+    description: msg('A tool, filter, or feature you would like to see'),
     colorClass: 'text-amber-400 border-amber-500/30 bg-amber-500/10',
   },
   {
     id: 'data',
-    label: 'Data Correction',
+    label: msg('Data Correction'),
     icon: FileCheck,
-    description: 'Inaccurate skill value, monster info, or typo',
+    description: msg('Inaccurate skill value, monster info, or typo'),
     colorClass: 'text-blue-400 border-blue-500/30 bg-blue-500/10',
   },
   {
     id: 'general',
     label: 'General',
     icon: MessageCircle,
-    description: 'General thoughts, praise, or questions',
+    description: msg('General thoughts, praise, or questions'),
     colorClass: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
   },
 ];
@@ -88,12 +90,13 @@ const STATUS_CONFIG: Record<
   { label: string; colorClass: string; icon: React.ComponentType<{ size?: number; className?: string }> }
 > = {
   new: { label: 'New', colorClass: 'bg-red-500/10 text-red-400 ring-red-500/30', icon: AlertCircle },
-  in_progress: { label: 'In Progress', colorClass: 'bg-amber-500/10 text-amber-400 ring-amber-500/30', icon: Clock },
+  in_progress: { label: msg('In Progress'), colorClass: 'bg-amber-500/10 text-amber-400 ring-amber-500/30', icon: Clock },
   resolved: { label: 'Resolved', colorClass: 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/30', icon: CheckCircle2 },
   dismissed: { label: 'Dismissed', colorClass: 'bg-mh-slate-800 text-mh-slate-400 ring-mh-slate-700', icon: Archive },
 };
 
 export default function FeedbackModal({ open, onClose, defaultType }: FeedbackModalProps) {
+  const tx = useT();
   const { pathname } = useLocation();
   const { user, profile } = useAuthStore();
   const defaultGame = useUIStore((s) => s.defaultGame);
@@ -223,7 +226,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
           type="button"
           onClick={onClose}
           className="absolute right-4 top-4 rounded-lg p-1.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
-          aria-label="Close feedback modal"
+          aria-label={tx('Close feedback modal')}
         >
           <X size={18} />
         </button>
@@ -242,12 +245,12 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
           </div>
           <div>
             <h2 className="font-display text-lg font-bold text-white">
-              {activeTab === 'new' ? 'Send Feedback & Bug Reports' : 'My Feedback & Reports'}
+              {activeTab === 'new' ? tx('Send Feedback & Bug Reports') : tx('My Feedback & Reports')}
             </h2>
             <p className="text-xs text-mh-slate-400">
               {activeTab === 'new'
-                ? 'Direct message to the site administrators.'
-                : 'Track status updates and admin replies to your reports.'}
+                ? tx('Direct message to the site administrators.')
+                : tx('Track status updates and admin replies to your reports.')}
             </p>
           </div>
         </div>
@@ -266,7 +269,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
               )}
             >
               <PenSquare size={13} />
-              Submit Report
+              {tx('Submit Report')}
             </button>
             <button
               type="button"
@@ -279,7 +282,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
               )}
             >
               <Inbox size={13} />
-              My Reports
+              {tx('My Reports')}
               {userReports.length > 0 && (
                 <span className="text-[10px] text-mh-slate-500 font-normal">
                   ({userReports.length})
@@ -294,7 +297,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
           </div>
         ) : (
           <div className="mb-2 text-[11px] text-mh-slate-500 shrink-0">
-            Tip: <span className="text-mh-gold-400">Sign in</span> to track the status of your reports and receive in-app notifications when fixed.
+            {tx('Tip:')}{' '}<span className="text-mh-gold-400">{tx('Sign in')}</span>{' '}{tx('to track the status of your reports and receive in-app notifications when fixed.')}
           </div>
         )}
 
@@ -308,9 +311,9 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                   <CheckCircle2 size={32} />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-bold text-white">Message Received!</h3>
+                  <h3 className="font-display text-base font-bold text-white">{tx('Message Received!')}</h3>
                   <p className="mt-1 max-w-sm text-xs text-mh-slate-300">
-                    Thank you for contributing to the Field Guide! The site administrators have received your request and will review it.
+                    {tx('Thank you for contributing to the Field Guide! The site administrators have received your request and will review it.')}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 pt-2">
@@ -320,7 +323,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                       onClick={() => setActiveTab('my-reports')}
                       className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-4 py-2 text-xs font-semibold text-mh-slate-200 hover:bg-mh-slate-700 transition-colors"
                     >
-                      View My Reports
+                      {tx('View My Reports')}
                     </button>
                   )}
                   <button
@@ -328,7 +331,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     onClick={onClose}
                     className="rounded-xl bg-mh-gold-500 px-6 py-2 text-xs font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors"
                   >
-                    Back to Guide
+                    {tx('Back to Guide')}
                   </button>
                 </div>
               </div>
@@ -345,7 +348,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 {/* Feedback Category Selector */}
                 <div>
                   <span className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                    Category
+                    {tx('Category')}
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {FEEDBACK_TYPES.map((type) => {
@@ -365,10 +368,10 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                         >
                           <div className="flex items-center gap-1.5 font-bold text-xs">
                             <Icon size={14} />
-                            <span>{type.label}</span>
+                            <span>{tx(type.label)}</span>
                           </div>
                           <span className="mt-1 text-[11px] leading-tight text-mh-slate-400">
-                            {type.description}
+                            {tx(type.description)}
                           </span>
                         </button>
                       );
@@ -379,7 +382,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 {/* Title Input */}
                 <div>
                   <label htmlFor={titleId} className="block text-xs font-semibold text-mh-slate-300 mb-1">
-                    Summary / Title <span className="text-red-400">*</span>
+                    {tx('Summary / Title')}{' '}<span className="text-red-400">*</span>
                   </label>
                   <input
                     id={titleId}
@@ -387,7 +390,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., Bow charge level 4 value is incorrect in armour planner"
+                    placeholder={tx('e.g., Bow charge level 4 value is incorrect in armour planner')}
                     className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-950 px-3.5 py-2 text-xs text-white placeholder-mh-slate-500 focus:border-mh-gold-500 focus:outline-none focus:ring-1 focus:ring-mh-gold-500"
                   />
                 </div>
@@ -395,7 +398,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 {/* Description Input */}
                 <div>
                   <label htmlFor={descId} className="block text-xs font-semibold text-mh-slate-300 mb-1">
-                    Details <span className="text-red-400">*</span>
+                    {tx('Details')}{' '}<span className="text-red-400">*</span>
                   </label>
                   <textarea
                     id={descId}
@@ -403,7 +406,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Please include steps to reproduce, what you expected, or any other details..."
+                    placeholder={tx('Please include steps to reproduce, what you expected, or any other details...')}
                     className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-950 p-3 text-xs text-white placeholder-mh-slate-500 focus:border-mh-gold-500 focus:outline-none focus:ring-1 focus:ring-mh-gold-500"
                   />
                 </div>
@@ -412,11 +415,11 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label htmlFor={contactId} className="block text-xs font-semibold text-mh-slate-300">
-                      Contact Info <span className="text-mh-slate-500 font-normal">(Optional)</span>
+                      {tx('Contact Info')}{' '}<span className="text-mh-slate-500 font-normal">{tx('(Optional)')}</span>
                     </label>
                     {user?.email && (
                       <span className="text-[10px] text-mh-gold-400/80">
-                        Logged in as {user.email}
+                        {tx('Logged in as')}{' '}{user.email}
                       </span>
                     )}
                   </div>
@@ -425,7 +428,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     type="text"
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
-                    placeholder="e.g., Discord: Hunter#1234 or your email (if you want an email reply)"
+                    placeholder={tx('e.g., Discord: Hunter#1234 or your email (if you want an email reply)')}
                     className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-950 px-3.5 py-2 text-xs text-white placeholder-mh-slate-500 focus:border-mh-gold-500 focus:outline-none focus:ring-1 focus:ring-mh-gold-500"
                   />
                 </div>
@@ -445,7 +448,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 <div className="flex items-center gap-2 rounded-lg bg-mh-slate-950/60 border border-mh-slate-800 px-3 py-2 text-[11px] text-mh-slate-400">
                   <Monitor size={14} className="shrink-0 text-mh-slate-400" />
                   <span className="truncate">
-                    Auto-attaching current page: <code className="text-mh-gold-400">{pathname}</code> ({defaultGame.toUpperCase()})
+                    {tx('Auto-attaching current page:')}{' '}<code className="text-mh-gold-400">{pathname}</code> ({defaultGame.toUpperCase()})
                   </span>
                 </div>
 
@@ -456,7 +459,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     onClick={onClose}
                     className="rounded-xl px-4 py-2 text-xs font-semibold text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
                   >
-                    Cancel
+                    {tx('Cancel')}
                   </button>
                   <button
                     type="submit"
@@ -468,7 +471,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                     )}
                   >
                     {isSubmitting && <Loader2 size={13} className="animate-spin" />}
-                    Submit Feedback
+                    {tx('Submit Feedback')}
                   </button>
                 </div>
               </form>
@@ -482,21 +485,21 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
             {isLoadingReports ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-mh-slate-400">
                 <Loader2 size={24} className="animate-spin text-mh-gold-400 mb-2" />
-                <span className="text-xs">Loading your reports...</span>
+                <span className="text-xs">{tx('Loading your reports...')}</span>
               </div>
             ) : userReports.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center text-mh-slate-500">
                 <Inbox size={40} className="mb-2.5 text-mh-slate-600" />
-                <p className="text-xs font-bold text-mh-slate-300">No reports submitted yet</p>
+                <p className="text-xs font-bold text-mh-slate-300">{tx('No reports submitted yet')}</p>
                 <p className="mt-1 max-w-xs text-[11px] text-mh-slate-400 leading-relaxed">
-                  When you submit bug reports or feedback while signed in, you can track live status updates and admin replies here.
+                  {tx('When you submit bug reports or feedback while signed in, you can track live status updates and admin replies here.')}
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab('new')}
                   className="mt-4 rounded-xl bg-mh-gold-500 px-4 py-2 text-xs font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors"
                 >
-                  Submit a Report
+                  {tx('Submit a Report')}
                 </button>
               </div>
             ) : (
@@ -527,6 +530,7 @@ function UserReportCard({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const tx = useT();
   const typeConf = FEEDBACK_TYPES.find((t) => t.id === report.feedback_type) ?? FEEDBACK_TYPES[0];
   const TypeIcon = typeConf.icon;
   const statusConf = STATUS_CONFIG[report.status] ?? STATUS_CONFIG.new;
@@ -559,7 +563,7 @@ function UserReportCard({
               )}
             >
               <StatusIcon size={11} />
-              {statusConf.label}
+              {tx(statusConf.label)}
             </span>
 
             {/* Type pill */}
@@ -570,7 +574,7 @@ function UserReportCard({
               )}
             >
               <TypeIcon size={10} />
-              {typeConf.label}
+              {tx(typeConf.label)}
             </span>
 
             {/* Submission Date */}
@@ -582,20 +586,20 @@ function UserReportCard({
             {hasReply && (
               <span className="inline-flex items-center gap-1 rounded-md bg-mh-gold-500/20 px-1.5 py-0.5 text-[10px] font-bold text-mh-gold-400 ring-1 ring-mh-gold-500/40">
                 <ShieldCheck size={11} />
-                Admin Response
+                {tx('Admin Response')}
               </span>
             )}
           </div>
 
           <h4 className="font-bold text-white text-xs leading-snug truncate pt-0.5">
-            {report.title}
+            {tx(report.title)}
           </h4>
         </div>
 
         <button
           type="button"
           className="text-mh-slate-400 hover:text-white p-1 rounded-lg shrink-0 mt-0.5"
-          aria-label={isExpanded ? 'Collapse report' : 'Expand report'}
+          aria-label={isExpanded ? tx('Collapse report') : tx('Expand report')}
         >
           {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
@@ -607,9 +611,9 @@ function UserReportCard({
           {/* User's Original Report */}
           <div className="text-mh-slate-300 text-[11px] leading-relaxed whitespace-pre-wrap bg-mh-slate-900/60 rounded-lg p-2.5 border border-mh-slate-800">
             <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500 block mb-1">
-              Your Description:
+              {tx('Your Description:')}
             </span>
-            {report.description}
+            {tx(report.description)}
           </div>
 
           {/* Admin Response Card */}
@@ -618,7 +622,7 @@ function UserReportCard({
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-mh-gold-400 flex items-center gap-1.5">
                   <ShieldCheck size={14} className="text-mh-gold-400" />
-                  Admin Response
+                  {tx('Admin Response')}
                 </span>
                 {report.admin_reply_at && (
                   <span className="text-[10px] text-mh-slate-400">
@@ -633,7 +637,7 @@ function UserReportCard({
           ) : isResolved ? (
             <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-2.5 text-[11px] text-emerald-300 flex items-center gap-2">
               <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
-              <span>This issue has been marked as resolved by the administrators.</span>
+              <span>{tx('This issue has been marked as resolved by the administrators.')}</span>
             </div>
           ) : null}
         </div>

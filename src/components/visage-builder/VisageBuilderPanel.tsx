@@ -33,6 +33,7 @@ import SupportSlotEditor from './SupportSlotEditor';
 import VisageBuildEffects from './VisageBuildEffects';
 import { cn } from '../../lib/utils';
 import VisageIcon from '../visage/VisageIcon';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   sets: VisageSet[];
@@ -58,6 +59,7 @@ export default function VisageBuilderPanel({
   onNotice,
   alwaysShowEffects = false,
 }: Props) {
+  const t = useT();
   const { loadout, sourceMode, buildExceptions, setSlot, setSupport, setSlotInk, toggleBuildException } = useVisageBuilderStore();
   const hasHuntingMaster = buildExceptions.includes(HUNTING_MASTER_EXCEPTION);
   const coreInk = loadout.core.visage
@@ -243,10 +245,10 @@ export default function VisageBuilderPanel({
             <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} className={cn(notOwned && 'opacity-60')} />
             <div className="absolute top-0.5 right-0.5 bg-black/80 px-1 rounded text-[10px] font-bold text-white leading-tight">{visage.points}</div>
             {notOwned && (
-              <div className="absolute bottom-0.5 left-0.5" title="Not saved in My Cards">
+              <div className="absolute bottom-0.5 left-0.5" title={t('Not saved in My Cards')}>
                 <img
                   src="/img/ui/lock.png"
-                  alt="Not owned"
+                  alt={t('Not owned')}
                   className="w-3.5 h-3.5 object-contain drop-shadow"
                 />
               </div>
@@ -273,10 +275,10 @@ export default function VisageBuilderPanel({
               setInkPickSlot(null);
               onNotice(null);
             }}
-            title={visage ? `Remove ${visage.name}` : 'Clear this slot'}
+            title={visage ? t('Remove {name}', { name: visage.name }) : t('Clear this slot')}
             className="mt-1 w-full rounded border border-red-500/30 bg-red-500/10 py-0.5 text-[10px] font-bold text-red-300 hover:bg-red-500/25 hover:text-red-200 transition-colors"
           >
-            ✕ Remove
+            {t('✕ Remove')}
           </button>
         )}
 
@@ -290,7 +292,7 @@ export default function VisageBuilderPanel({
                   setOpenSlot(null);
                 }
               }}
-              title={ink ? cfg.name : 'No ink'}
+              title={ink ? cfg.name : t('No ink')}
               className={cn(
                 'w-6 h-6 rounded-full flex items-center justify-center text-white transition-all',
                 !ink && 'bg-mh-slate-700 ring-1 ring-black/40',
@@ -333,7 +335,7 @@ export default function VisageBuilderPanel({
                         {!owned && (
                           <img
                             src="/img/ui/lock.png"
-                            alt="Not owned"
+                            alt={t('Not owned')}
                             className="w-3.5 h-3.5 object-contain ml-auto shrink-0"
                           />
                         )}
@@ -368,10 +370,10 @@ export default function VisageBuilderPanel({
       <div className="mt-2 rounded-xl border border-mh-slate-700 bg-mh-slate-900 p-2 shadow-2xl flex flex-col gap-2 max-h-[360px]">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs font-bold text-mh-slate-300 shrink-0">Pick for {slotLabel(openSlot)}</span>
+            <span className="text-xs font-bold text-mh-slate-300 shrink-0">{t('Pick for')}{' '}{slotLabel(openSlot)}</span>
             {filterInk && (
               <span className="flex items-center gap-1 bg-mh-slate-800 px-1.5 py-0.5 rounded border border-mh-slate-700 text-[9px] font-bold text-mh-slate-400">
-                {getInkConfig(filterInk).shortName} only
+                {getInkConfig(filterInk).shortName}{' '}{t('only')}
                 <button onClick={() => setFilterInk(null)} className="text-mh-slate-500 hover:text-red-400">
                   ×
                 </button>
@@ -387,7 +389,7 @@ export default function VisageBuilderPanel({
                 }}
                 className="text-[10px] text-red-400 hover:text-red-300"
               >
-                Clear
+                {t('Clear')}
               </button>
             )}
             <button onClick={() => setOpenSlot(null)} className="text-mh-slate-500 hover:text-white text-sm leading-none">
@@ -401,7 +403,7 @@ export default function VisageBuilderPanel({
             autoFocus
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search cards…"
+            placeholder={t('Search cards…')}
             className="w-full bg-mh-slate-800 border border-mh-slate-700 rounded text-xs px-2 pl-6 py-1.5 text-mh-slate-200 placeholder:text-mh-slate-600 focus:outline-none focus:border-rarity-5"
           />
         </div>
@@ -414,7 +416,7 @@ export default function VisageBuilderPanel({
             return (
               <button
                 key={v.id}
-                title={`${v.name} (${v.points} pts)${disabled ? ' — not in your collection' : ''}${!fits ? ' — exceeds point cap' : ''}`}
+                title={t('{name} ({points} pts){value}{value2}', { name: v.name, points: v.points, value: disabled ? ' — not in your collection' : '', value2: !fits ? ' — exceeds point cap' : '' })}
                 disabled={disabled}
                 onClick={() => pickCard(openSlot, v)}
                 className={cn(
@@ -436,10 +438,10 @@ export default function VisageBuilderPanel({
                 </div>
                 <div className="absolute bottom-0 right-0 bg-black/80 px-0.5 text-[8px] font-bold text-white">{v.points}</div>
                 {!owned && (
-                  <div className="absolute bottom-0.5 left-0.5" title="Not owned">
+                  <div className="absolute bottom-0.5 left-0.5" title={t('Not owned')}>
                     <img
                       src="/img/ui/lock.png"
-                      alt="Not owned"
+                      alt={t('Not owned')}
                       className="w-2.5 h-2.5 object-contain drop-shadow"
                     />
                   </div>
@@ -451,9 +453,9 @@ export default function VisageBuilderPanel({
             <p className="col-span-5 text-center text-[11px] text-mh-slate-400 py-4">
               {mineOnly
                 ? filterInk
-                  ? `No ${getInkConfig(filterInk).shortName} cards saved in My Cards.`
-                  : 'No cards saved in My Cards.'
-                : 'No cards match.'}
+                  ? t('No {shortName} cards saved in My Cards.', { shortName: getInkConfig(filterInk).shortName })
+                  : t('No cards saved in My Cards.')
+                : t('No cards match.')}
             </p>
           )}
         </div>
@@ -480,8 +482,8 @@ export default function VisageBuilderPanel({
             onClick={() => autoFillInk(coreInk)}
             title={
               mineOnly
-                ? `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points you own)`
-                : `Fill the empty slots 2–5 with ${coreInkCfg.shortName} (highest points that fit)`
+                ? t('Fill the empty slots 2–5 with {shortName} (highest points you own)', { shortName: coreInkCfg.shortName })
+                : t('Fill the empty slots 2–5 with {shortName} (highest points that fit)', { shortName: coreInkCfg.shortName })
             }
             className={cn(
               'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-bold uppercase tracking-wide transition-all cursor-pointer hover:brightness-125',
@@ -492,9 +494,9 @@ export default function VisageBuilderPanel({
           >
             <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
             <span className="text-left leading-tight">
-              Auto-fill {coreInkCfg.shortName}
+              {t('Auto-fill')}{' '}{coreInkCfg.shortName}
               <span className="block text-[8px] font-semibold normal-case opacity-80">
-                {mineOnly ? 'from My Cards' : 'from Any'}
+                {mineOnly ? t('from My Cards') : t('from Any')}
               </span>
             </span>
           </button>
@@ -507,15 +509,15 @@ export default function VisageBuilderPanel({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-rarity-5 text-[11px] font-black uppercase tracking-wider">
               <Sparkles size={13} className="shrink-0" />
-              <span>Core Effect</span>
-              <span className="text-mh-slate-400 font-bold">&bull; {loadout.core.visage.name}</span>
+              <span>{t('Core Effect')}</span>
+              <span className="text-mh-slate-400 font-bold">{t('•')}{' '}{loadout.core.visage.name}</span>
             </div>
             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/30">
-              Active
+              {t('Active')}
             </span>
           </div>
           <p className="text-xs text-mh-slate-200 leading-snug">
-            {loadout.core.visage.core_effect || 'No inherent core effect listed for this card.'}
+            {loadout.core.visage.core_effect || t('No inherent core effect listed for this card.')}
           </p>
         </div>
       )}
@@ -542,10 +544,10 @@ export default function VisageBuilderPanel({
           )}
         >
           {buildability.buildable ? (
-            '✓ You can build this with your cards'
+            t('✓ You can build this with your cards')
           ) : (
             <>
-              ⚠ Missing {buildability.missing.length} card{buildability.missing.length > 1 ? 's' : ''}:{' '}
+              {t('⚠ Missing')}{' '}{buildability.missing.length}{' '}{t('card')}{buildability.missing.length > 1 ? 's' : ''}:{' '}
               <span className="font-normal">
                 {buildability.missing
                   .map((m) => `${m.visage ? `${missingLabel(m)} (${getInkConfig(m.ink).shortName})` : missingLabel(m)}${m.needed > 1 ? ` ×${m.needed}` : ''}`)
@@ -575,16 +577,16 @@ export default function VisageBuilderPanel({
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-bold text-white">
-                Proof of Mastery — Hunting Master I
+                {t('Proof of Mastery — Hunting Master I')}
               </span>
               {hasHuntingMaster && (
                 <span className="text-[9px] font-black uppercase tracking-wider px-1 rounded bg-rarity-5 text-black">
-                  Active
+                  {t('Active')}
                 </span>
               )}
             </div>
             <span className="text-[10px] text-mh-slate-400 leading-snug">
-              Core slot card counts as 2 cards toward its Ink set bonus ({coreInkCfg?.name || 'Core'}).
+              {t('Core slot card counts as 2 cards toward its Ink set bonus (')}{coreInkCfg?.name || 'Core'}).
             </span>
           </div>
         </label>
@@ -598,7 +600,7 @@ export default function VisageBuilderPanel({
             onClick={() => setShowEffects((s) => !s)}
             className="xl:hidden w-full flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 hover:text-white cursor-pointer"
           >
-            Effects
+            {t('Effects')}
             <ChevronDown size={14} className={cn('transition-transform', showEffects && 'rotate-180')} />
           </button>
         )}

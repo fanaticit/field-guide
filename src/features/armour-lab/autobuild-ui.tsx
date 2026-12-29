@@ -12,6 +12,7 @@ import type { LabPage } from './page-kit';
 import type { FocusWeapon } from './weapon-focus';
 import { StatDiff, useStatsCalculator } from './build-stats';
 import { diffStats, formatStat } from './stats';
+import { useT } from '../../i18n/useT';
 
 interface AutoRun {
   sig: string;
@@ -67,18 +68,19 @@ export function useAutoBuild(lab: LabPage, focus: FocusWeapon | null) {
 export type AutoBuildState = ReturnType<typeof useAutoBuild>;
 
 export function AutoBuildButton({ auto, className }: { auto: AutoBuildState; className?: string }) {
+  const tx = useT();
   if (!auto.canRun) return null;
   return (
     <button
       type="button"
       onClick={auto.start}
-      title="Pick the armour that reaches your skills, first skill first"
+      title={tx('Pick the armour that reaches your skills, first skill first')}
       className={cn(
         'flex items-center gap-1.5 rounded-lg bg-mh-gold-500 px-2.5 py-1 text-xs font-bold text-black shadow hover:bg-mh-gold-400',
         className,
       )}
     >
-      <Sparkles size={13} /> Auto Build
+      <Sparkles size={13} />{' '}{tx('Auto Build')}
     </button>
   );
 }
@@ -92,6 +94,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
   currentBuild: LabBuild;
   onFreeSlot: (slot: LabSlot) => void;
 }) {
+  const tx = useT();
   const run = auto.run;
   const statsOf = useStatsCalculator(data);
   if (!run) return null;
@@ -108,39 +111,39 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold text-white">
             {options.length === 0
-              ? 'Auto Build found nothing to add'
+              ? tx('Auto Build found nothing to add')
               : options.length === 1
-                ? 'Auto Build: best build found'
+                ? tx('Auto Build: best build found')
                 : `Auto Build: ${outcome.ties > options.length ? `${outcome.ties} equally good ways` : `${options.length} equally good options`}`}
           </p>
           {options.length > 1 && (
             <p className="text-[11px] text-mh-slate-400">
-              They reach exactly the same skill levels. {outcome.ties > options.length ? `Showing the ${options.length} most useful.` : 'Pick the one you prefer.'}
+              {tx('They reach exactly the same skill levels.')}{' '}{outcome.ties > options.length ? tx('Showing the {count} most useful.', { count: options.length }) : tx('Pick the one you prefer.')}
             </p>
           )}
         </div>
-        <button type="button" onClick={auto.close} className="rounded-md p-0.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label="Close Auto Build">
+        <button type="button" onClick={auto.close} className="rounded-md p-0.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label={tx('Close Auto Build')}>
           <X size={14} />
         </button>
       </div>
 
       {auto.stale && (
         <p className="mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-100">
-          <AlertTriangle size={12} className="text-amber-400" /> Your skills, weapon focus or rarity changed since this ran.
+          <AlertTriangle size={12} className="text-amber-400" />{' '}{tx('Your skills, weapon focus or rarity changed since this ran.')}
           <button type="button" onClick={auto.start} className="flex items-center gap-1 rounded-md border border-amber-400/60 px-1.5 font-bold hover:bg-amber-400 hover:text-black">
-            <RotateCcw size={11} /> Run again
+            <RotateCcw size={11} />{' '}{tx('Run again')}
           </button>
         </p>
       )}
 
       {options.length === 0 ? (
         <p className="text-[11px] text-mh-slate-300">
-          None of these skills are on armour you can wear at R{myRarity}. Try a higher rarity, or different skills. Your build wasn&apos;t changed.
+          {tx('None of these skills are on armour you can wear at R')}{myRarity}{tx('. Try a higher rarity, or different skills. Your build wasn\'t changed.')}
         </p>
       ) : (
         <>
           {options.length > 1 && (
-            <div role="tablist" aria-label="Auto Build options" className="mb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+            <div role="tablist" aria-label={tx('Auto Build options')} className="mb-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
               {options.map((o, i) => {
                 const vsA = i === 0 ? null : changedSlots(options[0].build, o.build);
                 // Biggest stat changes against option A, e.g. "Damage ~+4% · Defence −10"
@@ -163,15 +166,15 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
                     )}
                   >
                     <span className="flex items-center gap-1 text-xs font-bold text-white">
-                      Option {LETTERS[i]}
+                      {tx('Option')}{' '}{LETTERS[i]}
                       {run.picked === i && sameBuild(o.build) && <CheckCircle2 size={12} className="text-mh-gold-400" />}
                     </span>
                     <span className="block truncate text-[10px] text-mh-slate-400">
                       {vsA === null
                         ? o.freeSlots.length > 0
-                          ? `${5 - o.freeSlots.length} pieces · ${o.freeSlots.length} free`
+                          ? tx('{value} pieces · {count} free', { value: 5 - o.freeSlots.length, count: o.freeSlots.length })
                           : 'Recommended'
-                        : `Swaps ${vsA.map(slotLabel).join(', ')}`}
+                        : tx('Swaps {value}', { value: vsA.map(slotLabel).join(', ') })}
                     </span>
                     {statChange.length > 0 && (
                       <span className="block truncate text-[10px] font-semibold">
@@ -179,7 +182,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
                           const v = d.always !== 0 ? d.always : d.upTo;
                           return (
                             <span key={d.def.id} className={cn('mr-1.5', v > 0 ? 'text-emerald-300' : 'text-rose-300')}>
-                              {d.def.label} {d.always === 0 ? '~' : ''}
+                              {tx(d.def.label)} {d.always === 0 ? '~' : ''}
                               {formatStat(d.def, v)}
                             </span>
                           );
@@ -201,7 +204,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
           {option.freeSlots.length > 0 && (
             <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-emerald-100">
               <CheckCircle2 size={12} className="text-emerald-400" />
-              {option.freeSlots.length === 1 ? 'One slot is' : `${option.freeSlots.length} slots are`} free — wear anything there:
+              {option.freeSlots.length === 1 ? tx('One slot is') : tx('{count} slots are', { count: option.freeSlots.length })}{' '}{tx('free — wear anything there:')}
               {option.freeSlots.map((s) => (
                 <button key={s} type="button" onClick={() => onFreeSlot(s)} className="rounded-md border border-emerald-400/60 px-1.5 font-bold hover:bg-emerald-400 hover:text-black">
                   {slotLabel(s)}
@@ -212,10 +215,10 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
 
           <div className="mt-2 flex items-center gap-2">
             <button type="button" onClick={auto.undo} className="flex items-center gap-1 rounded-lg border border-mh-slate-600 px-2 py-1 text-[11px] font-semibold text-mh-slate-300 hover:border-mh-slate-400 hover:text-white">
-              <Undo2 size={12} /> Undo
+              <Undo2 size={12} />{' '}{tx('Undo')}
             </button>
             {!sameBuild(option.build) && (
-              <span className="text-[11px] text-mh-slate-400">You&apos;ve changed the build since — tap an option to use it again.</span>
+              <span className="text-[11px] text-mh-slate-400">{tx('You\'ve changed the build since — tap an option to use it again.')}</span>
             )}
           </div>
         </>
@@ -235,17 +238,19 @@ function BeforeAfter({ data, previous, option, myRarity, statsOf }: {
   myRarity: number;
   statsOf: StatsOf;
 }) {
+  const tx = useT();
   const before = useMemo(() => computeBuild(data, previous, myRarity), [data, previous, myRarity]);
   if (before.pieceCount === 0 || changedSlots(previous, option.build).length === 0) return null;
   return (
     <div className="mt-1.5 rounded-lg border border-mh-slate-800 bg-mh-slate-950/50 px-2 py-1.5">
-      <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-500">Compared with your build before</p>
+      <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-500">{tx('Compared with your build before')}</p>
       <StatDiff from={statsOf(before)} to={statsOf(option.result)} />
     </div>
   );
 }
 
 function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuildOutcome['options'][number]; b: AutoBuildOutcome['options'][number]; statsOf: StatsOf }) {
+  const tx = useT();
   const slots = changedSlots(a.build, b.build);
   const d = diffBuilds(a.result, b.result);
   const setOf = (build: LabBuild, slot: LabSlot) => {
@@ -255,11 +260,11 @@ function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuild
   const extras = d.skills.slice(0, 4);
   return (
     <div className="mb-2 rounded-lg border border-mh-slate-800 bg-mh-slate-950/50 px-2 py-1.5 text-[11px] text-mh-slate-300">
-      <p className="mb-0.5 font-bold uppercase tracking-wider text-mh-slate-500">Compared with option A</p>
+      <p className="mb-0.5 font-bold uppercase tracking-wider text-mh-slate-500">{tx('Compared with option A')}</p>
       <ul className="space-y-0.5">
         {slots.map((s) => (
           <li key={s}>
-            <b className="text-white">{slotLabel(s)}:</b> {setOf(b.build, s)} <span className="text-mh-slate-500">instead of {setOf(a.build, s)}</span>
+            <b className="text-white">{slotLabel(s)}:</b> {setOf(b.build, s)} <span className="text-mh-slate-500">{tx('instead of')}{' '}{setOf(a.build, s)}</span>
           </li>
         ))}
       </ul>
@@ -270,7 +275,7 @@ function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuild
               {s.name} {s.from}→{s.to}
             </span>
           ))}
-          {d.defence !== 0 && <span className={d.defence > 0 ? 'text-emerald-300' : 'text-rose-300'}>Defence {d.defence > 0 ? '+' : ''}{d.defence}</span>}
+          {d.defence !== 0 && <span className={d.defence > 0 ? 'text-emerald-300' : 'text-rose-300'}>{tx('Defence')}{' '}{d.defence > 0 ? '+' : ''}{d.defence}</span>}
         </p>
       )}
       <StatDiff from={statsOf(a.result)} to={statsOf(b.result)} className="mt-1" />
@@ -286,6 +291,7 @@ function GoalSummary({ data, outcome, reached, myRarity, name }: {
   myRarity: number;
   name: (key: string) => string;
 }) {
+  const tx = useT();
   const mine = outcome.goals.map((g, i) => ({ g, have: reached[i] })).filter((x) => x.g.source === 'mine');
   const focus = outcome.goals.map((g, i) => ({ g, have: reached[i] })).filter((x) => x.g.source === 'focus');
   // Most each short skill could reach on its own at this rarity (fast: one skill)
@@ -316,7 +322,7 @@ function GoalSummary({ data, outcome, reached, myRarity, name }: {
                 {!met && (
                   <span className="text-mh-slate-400">
                     {soloMax > have
-                      ? `— Lv${soloMax} is possible, but skills higher on your list need those slots.`
+                      ? tx('— Lv{soloMax} is possible, but skills higher on your list need those slots.', { soloMax })
                       : have === 0
                         ? `— not on any armour you can wear at R${myRarity}${higherCap > 0 ? ` (reaches Lv${higherCap} at higher rarity)` : ''}.`
                         : `— the most armour gives at R${myRarity}${higherCap > have ? ` (Lv${higherCap} at higher rarity)` : ''}.`}
@@ -329,10 +335,10 @@ function GoalSummary({ data, outcome, reached, myRarity, name }: {
       )}
       {focus.length > 0 && (
         <p className="text-[11px] text-mh-slate-300">
-          <b className="text-mh-slate-200">Weapon focus added:</b>{' '}
-          {focus.filter((x) => x.have > 0).map((x) => `${name(x.g.key)} Lv${x.have}`).join(', ') || 'nothing — your skills use every useful slot'}
+          <b className="text-mh-slate-200">{tx('Weapon focus added:')}</b>{' '}
+          {focus.filter((x) => x.have > 0).map((x) => `${name(x.g.key)} Lv${x.have}`).join(', ') || tx('nothing — your skills use every useful slot')}
           {focus.some((x) => x.have === 0) && focus.some((x) => x.have > 0) && (
-            <span className="text-mh-slate-500"> · no room for {focus.filter((x) => x.have === 0).map((x) => name(x.g.key)).join(', ')}</span>
+            <span className="text-mh-slate-500">{' '}{tx('· no room for')}{' '}{focus.filter((x) => x.have === 0).map((x) => name(x.g.key)).join(', ')}</span>
           )}
         </p>
       )}

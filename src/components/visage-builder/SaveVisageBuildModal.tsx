@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   open: boolean;
@@ -27,6 +28,7 @@ export default function SaveVisageBuildModal({
   onClose,
   onConfirm,
 }: Props) {
+  const t = useT();
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(initialDescription);
   const [isPublished, setIsPublished] = useState(initialPublished);
@@ -48,47 +50,47 @@ export default function SaveVisageBuildModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-mh-gold-300">{asNew ? 'Save as New Visage Build' : 'Save Visage Build'}</h3>
+          <h3 className="font-display text-lg font-bold text-mh-gold-300">{asNew ? t('Save as New Visage Build') : t('Save Visage Build')}</h3>
           <button onClick={onClose} className="text-mh-slate-500 hover:text-white">
             <X size={18} />
           </button>
         </div>
 
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">Title</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Title')}</span>
           <input
             autoFocus
             value={title}
             maxLength={80}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Flames 4pc + Water 2pc"
+            placeholder={t('e.g. Flames 4pc + Water 2pc')}
             className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-900 px-3 py-2 text-sm text-mh-slate-100 outline-none focus:border-mh-gold-500/60"
           />
         </label>
 
         <label className="block space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">Description</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Description')}</span>
           <textarea
             value={description}
             rows={4}
             maxLength={1000}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="When to use it, weapon pairings, alternatives…"
+            placeholder={t('When to use it, weapon pairings, alternatives…')}
             className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-900 px-3 py-2 text-sm text-mh-slate-100 outline-none focus:border-mh-gold-500/60 resize-none"
           />
         </label>
 
         <label className="flex items-center gap-2 cursor-pointer select-none">
           <input type="checkbox" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} className="accent-amber-400" />
-          <span className="text-sm text-mh-slate-200">Publish to the site</span>
-          <span className="text-[11px] text-mh-slate-500">(otherwise only you can see it)</span>
+          <span className="text-sm text-mh-slate-200">{t('Publish to the site')}</span>
+          <span className="text-[11px] text-mh-slate-500">{t('(otherwise only you can see it)')}</span>
         </label>
 
         {error && <p className="text-xs text-red-400">{error}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm text-mh-slate-400 hover:text-white">
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             disabled={!title.trim() || saving}
@@ -96,7 +98,7 @@ export default function SaveVisageBuildModal({
             className="flex items-center gap-1.5 rounded-lg bg-mh-gold-500 px-4 py-1.5 text-sm font-bold text-slate-950 hover:bg-mh-gold-400 disabled:opacity-40"
           >
             {saving && <Loader2 size={14} className="animate-spin" />}
-            Save
+            {t('Save')}
           </button>
         </div>
       </div>

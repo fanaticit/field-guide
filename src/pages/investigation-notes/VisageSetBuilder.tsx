@@ -30,7 +30,7 @@ import {
   DEFAULT_VISAGE_RARITY,
   getInkConfig,
 } from '../../data/schemas/visage';
-import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
+import { useNavigate, useParams, useSearchParams, Link } from '../../i18n/router';
 import { useAuthStore } from '../../store/authStore';
 import {
   useHunterChallenges,
@@ -106,6 +106,7 @@ import { cn } from '../../lib/utils';
 import SupportSlotTile from '../../components/visage-builder/SupportSlotTile';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
+import { useT } from '../../i18n/useT';
 
 const FIELD_INPUT =
   'w-full border border-[var(--border-subtle)] bg-black/30 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70';
@@ -114,6 +115,7 @@ const INTRO_HIDDEN_KEY = 'visage-builder-intro-hidden';
 const CARD_DETAILS_KEY = 'visage-builder-card-details';
 
 export default function VisageSetBuilder() {
+  const tx = useT();
   const theme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   useStickyFriendlyRoot();
 
@@ -1257,29 +1259,26 @@ export default function VisageSetBuilder() {
             <Link
               to="/gallery/sets"
               className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
-              title="Back to Visage Sets"
+              title={tx('Back to Visage Sets')}
             >
               <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
-              <span className="hidden sm:inline">Back to Visage Sets</span>
-              <span className="sm:hidden">Sets</span>
+              <span className="hidden sm:inline">{tx('Back to Visage Sets')}</span>
+              <span className="sm:hidden">{tx('Sets')}</span>
             </Link>
           }
           icon={assignedMyCardsCount > 0 ? '/img/ui/RoleAmulet_Ring_Enabled.png' : '/img/ui/Visage%20Icon.png'}
-          title="Building Visage Set"
+          title={tx('Building Visage Set')}
           hidden={introHidden}
           onToggleHidden={toggleIntro}
           description={
             <>
-              Assemble a 5-card Visage set (1 Core slot and 4 support slots) within the {VISAGE_POINT_CAP}-point cap to
-              activate Ink set bonuses and unique core abilities. Search by monster name, set name, or{' '}
-              <span className="text-mh-slate-200 font-semibold">Core ability keywords</span> (e.g.{' '}
-              <span className="text-mh-gold-300 font-semibold">"water"</span>,{' '}
-              <span className="text-mh-gold-300 font-semibold">"affinity"</span>, or{' '}
-              <span className="text-mh-gold-300 font-semibold">"coating"</span>). Save sets privately to{' '}
-              <span className="text-mh-slate-200 font-semibold">My Sets</span> so you can edit them anytime, click{' '}
-              <span className="text-mh-slate-200 font-semibold">Share to Community</span> to publish a separate copy for
-              other hunters, or click <span className="text-mh-slate-200 font-semibold">Send to Planner</span> to attach
-              your loadout to a build.
+              {tx('Assemble a 5-card Visage set (1 Core slot and 4 support slots) within the')}{' '}{VISAGE_POINT_CAP}{tx('-point cap to activate Ink set bonuses and unique core abilities. Search by monster name, set name, or')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{tx('Core ability keywords')}</span> (e.g.{' '}
+              <span className="text-mh-gold-300 font-semibold">{tx('"water"')}</span>,{' '}
+              <span className="text-mh-gold-300 font-semibold">{tx('"affinity"')}</span>{tx(', or')}{' '}
+              <span className="text-mh-gold-300 font-semibold">{tx('"coating"')}</span>{tx('). Save sets privately to')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{tx('My Sets')}</span>{' '}{tx('so you can edit them anytime, click')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{tx('Share to Community')}</span>{' '}{tx('to publish a separate copy for other hunters, or click')}{' '}<span className="text-mh-slate-200 font-semibold">{tx('Send to Planner')}</span>{' '}{tx('to attach your loadout to a build.')}
             </>
           }
         >
@@ -1298,7 +1297,7 @@ export default function VisageSetBuilder() {
                   ? 'bg-black/20 text-white/40 border-[var(--border-subtle)] opacity-60 cursor-not-allowed'
                   : 'bg-black/30 hover:bg-white/10 text-white border-[var(--border-subtle)] hover:border-[var(--theme-accent)] active:scale-95 cursor-pointer'
               }`}
-              title={voteDisabledReason ?? (hasUpvoted ? 'Remove your upvote' : 'Upvote this set')}
+              title={voteDisabledReason ?? (hasUpvoted ? tx('Remove your upvote') : tx('Upvote this set'))}
             >
               {isUpvoteAnimating && (
                 <span className="absolute -top-3.5 right-1 text-xs font-black text-amber-300 pointer-events-none animate-bounce drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]">
@@ -1332,7 +1331,7 @@ export default function VisageSetBuilder() {
               type="button"
               onClick={handleCopyLink}
               className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5 flex items-center gap-1.5 text-mh-slate-300 hover:text-white cursor-pointer"
-              title="Copy shareable link to this community set"
+              title={tx('Copy shareable link to this community set')}
             >
               {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
               <span className="hidden md:inline">{copied ? 'Copied' : 'Link'}</span>
@@ -1345,11 +1344,11 @@ export default function VisageSetBuilder() {
             onClick={handleSendToPlanner}
             disabled={!filled}
             className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3 flex items-center gap-1.5 text-amber-300 hover:text-white hover:border-amber-400/50 disabled:opacity-40 cursor-pointer"
-            title="Send this visage set to the Build Planner"
+            title={tx('Send this visage set to the Build Planner')}
           >
             <Compass size={14} className="text-amber-400" />
-            <span className="hidden sm:inline">Send to Planner</span>
-            <span className="sm:hidden">Planner</span>
+            <span className="hidden sm:inline">{tx('Send to Planner')}</span>
+            <span className="sm:hidden">{tx('Planner')}</span>
           </button>
 
           {/* Share Copy to Community (when editing a personal set — disabled while unsaved changes exist) */}
@@ -1361,15 +1360,15 @@ export default function VisageSetBuilder() {
               className="whitespace-nowrap text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 flex items-center gap-1.5 rounded-lg font-bold transition-all bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title={
                 !isSavedBuild
-                  ? 'Save your set to My Sets first before sharing to the community'
+                  ? tx('Save your set to My Sets first before sharing to the community')
                   : builder.dirty
-                    ? 'Save your changes first before sharing to the community'
-                    : 'Publish a separate copy of this set to the Community Collection'
+                    ? tx('Save your changes first before sharing to the community')
+                    : tx('Publish a separate copy of this set to the Community Collection')
               }
             >
               <Share2 size={14} className="text-sky-300" />
-              <span className="hidden sm:inline">Share to Community</span>
-              <span className="sm:hidden">Share</span>
+              <span className="hidden sm:inline">{tx('Share to Community')}</span>
+              <span className="sm:hidden">{tx('Share')}</span>
             </button>
           )}
 
@@ -1380,13 +1379,13 @@ export default function VisageSetBuilder() {
               onClick={() => handleSaveRequest(true)}
               disabled={!filled || isSaving}
               className="btn-mho-gold whitespace-nowrap !px-2.5 sm:!px-3.5 !py-1.5 !text-xs sm:!text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              title="Copy this community set into your personal Visage Sets to edit and save"
+              title={tx('Copy this community set into your personal Visage Sets to edit and save')}
             >
               {isSaving ? <Loader2 size={14} className="animate-spin" /> : <CopyPlus size={14} />}
               <span className="hidden sm:inline">
-                {builder.dirty ? 'Save Copy to My Sets' : 'Copy to My Sets'}
+                {builder.dirty ? tx('Save Copy to My Sets') : tx('Copy to My Sets')}
               </span>
-              <span className="sm:hidden">Copy</span>
+              <span className="sm:hidden">{tx('Copy')}</span>
             </button>
           ) : (
             <button
@@ -1398,7 +1397,7 @@ export default function VisageSetBuilder() {
                   ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)] scale-105'
                   : 'btn-mho-gold !px-2.5 sm:!px-3.5 !py-1.5 !text-xs sm:!text-sm'
               }`}
-              title={isSavedBuild ? 'Save changes to your personal set' : 'Save to My Sets'}
+              title={isSavedBuild ? tx('Save changes to your personal set') : tx('Save to My Sets')}
             >
               {isJustSaved ? (
                 <CheckCircle2 size={14} className="text-emerald-400 animate-pulse" />
@@ -1406,9 +1405,9 @@ export default function VisageSetBuilder() {
                 <Save size={14} />
               )}
               <span className="hidden sm:inline">
-                {isJustSaved ? 'Saved!' : isSavedBuild ? 'Save Changes' : 'Save to My Sets'}
+                {isJustSaved ? tx('Saved!') : isSavedBuild ? tx('Save Changes') : tx('Save to My Sets')}
               </span>
-              <span className="sm:hidden">{isJustSaved ? 'Saved!' : 'Save'}</span>
+              <span className="sm:hidden">{isJustSaved ? tx('Saved!') : 'Save'}</span>
             </button>
           )}
 
@@ -1417,10 +1416,10 @@ export default function VisageSetBuilder() {
             type="button"
             onClick={handleClearStartNew}
             className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2 sm:!px-2.5 cursor-pointer"
-            title="Clear all selections and start a new visage set"
+            title={tx('Clear all selections and start a new visage set')}
           >
             <RotateCcw size={14} />
-            <span className="hidden md:inline">Clear</span>
+            <span className="hidden md:inline">{tx('Clear')}</span>
           </button>
 
           {/* Delete Saved Set Button (only for saved sets owned by the user) */}
@@ -1432,11 +1431,11 @@ export default function VisageSetBuilder() {
                 setDeleteModalOpen(true);
               }}
               className="whitespace-nowrap text-xs sm:text-sm py-1.5 px-2 sm:px-2.5 flex items-center gap-1.5 rounded-lg font-bold transition-all bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 hover:text-rose-100 cursor-pointer"
-              title={isCommunityView ? 'Delete this community set' : 'Delete this personal set'}
-              aria-label="Delete set"
+              title={isCommunityView ? tx('Delete this community set') : tx('Delete this personal set')}
+              aria-label={tx('Delete set')}
             >
               <Trash2 size={14} />
-              <span className="hidden md:inline">Delete</span>
+              <span className="hidden md:inline">{tx('Delete')}</span>
             </button>
           )}
         </PageTitlePanel>
@@ -1449,10 +1448,10 @@ export default function VisageSetBuilder() {
               {isCommunityView ? (
                 <span
                   className="inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40"
-                  title="Shared Community Set — copy to My Sets to customize and save your own version"
+                  title={tx('Shared Community Set — copy to My Sets to customize and save your own version')}
                 >
                   <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-3.5 h-3.5 object-contain" />
-                  <span>Community</span>
+                  <span>{tx('Community')}</span>
                 </span>
               ) : (
                 <span
@@ -1464,10 +1463,10 @@ export default function VisageSetBuilder() {
                   )}
                   title={
                     assignedMyCardsCount > 0
-                      ? `Your personal set · ${assignedMyCardsCount} card${assignedMyCardsCount === 1 ? '' : 's'} assigned from My Cards`
+                      ? tx('Your personal set · {assignedMyCardsCount} card{value} assigned from My Cards', { assignedMyCardsCount, value: assignedMyCardsCount === 1 ? '' : 's' })
                       : sharedCopiesCount > 0
-                        ? 'Your personal set (a separate copy has been shared to Community)'
-                        : 'Your private personal set — only you can see it until you share a copy'
+                        ? tx('Your personal set (a separate copy has been shared to Community)')
+                        : tx('Your private personal set — only you can see it until you share a copy')
                   }
                 >
                   <img
@@ -1479,13 +1478,13 @@ export default function VisageSetBuilder() {
                     alt=""
                     className="w-3.5 h-3.5 object-contain"
                   />
-                  <span>{assignedMyCardsCount > 0 ? `Personal · ${assignedMyCardsCount}/5` : 'Personal'}</span>
+                  <span>{assignedMyCardsCount > 0 ? tx('Personal · {assignedMyCardsCount}/5', { assignedMyCardsCount }) : 'Personal'}</span>
                 </span>
               )}
               <input
                 ref={titleInputRef}
                 type="text"
-                placeholder="Visage Set Title (e.g. Master's Touch Dragon Visage)"
+                placeholder={tx('Visage Set Title (e.g. Master\'s Touch Dragon Visage)')}
                 className="w-full bg-transparent border-b border-[var(--border-subtle)] hover:border-white/30 focus:border-[#FFD700] font-display text-sm sm:text-base font-bold text-white focus:ring-0 px-1 py-0.5 placeholder-[var(--text-secondary)] transition-colors"
                 value={builder.title}
                 onChange={(e) => builder.setMeta({ title: e.target.value })}
@@ -1523,9 +1522,9 @@ export default function VisageSetBuilder() {
                     ? 'bg-red-500/20 text-red-400 border-red-500/30'
                     : 'bg-black/30 text-[var(--rarity-rare)] border border-[var(--border-subtle)]',
                 )}
-                title={`Total visage points: ${totalPoints} / ${VISAGE_POINT_CAP}`}
+                title={tx('Total visage points: {totalPoints} / {VISAGE_POINT_CAP}', { totalPoints, VISAGE_POINT_CAP })}
               >
-                {totalPoints} / {VISAGE_POINT_CAP} pts
+                {totalPoints} / {VISAGE_POINT_CAP}{' '}{tx('pts')}
               </span>
 
               {/* Mobile toggle for Target Adventurer, Element & Notes */}
@@ -1541,7 +1540,7 @@ export default function VisageSetBuilder() {
                 )}
               >
                 <SlidersHorizontal size={11} />
-                <span>Details</span>
+                <span>{tx('Details')}</span>
                 <ChevronDown size={11} className={cn('transition-transform', mobileMetaOpen && 'rotate-180')} />
               </button>
             </div>
@@ -1574,8 +1573,8 @@ export default function VisageSetBuilder() {
               aria-expanded={autoMatchOpen}
               title={
                 assignedMyCardsCount > 0
-                  ? `Match My Cards (${assignedMyCardsCount}/5 linked from My Cards)`
-                  : 'Match this set with your best cards from My Cards'
+                  ? tx('Match My Cards ({assignedMyCardsCount}/5 linked from My Cards)', { assignedMyCardsCount })
+                  : tx('Match this set with your best cards from My Cards')
               }
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap',
@@ -1596,7 +1595,7 @@ export default function VisageSetBuilder() {
               ) : (
                 <Sparkles size={12} className="text-amber-300 shrink-0" />
               )}
-              <span>Match My Cards</span>
+              <span>{tx('Match My Cards')}</span>
               {assignedMyCardsCount > 0 && (
                 <span className="rounded bg-black/40 border border-white/10 px-1 py-0.2 font-mono text-[10px] font-bold text-emerald-300">
                   {assignedMyCardsCount}/5
@@ -1614,17 +1613,17 @@ export default function VisageSetBuilder() {
                       : 'Took all your My Cards out of this set. Save to keep it.',
                   );
                 }}
-                title="Take every My Cards copy out of this set (the planned cards stay)"
+                title={tx('Take every My Cards copy out of this set (the planned cards stay)')}
                 className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
                 data-unassign-all=""
               >
-                <X size={12} /> Unassign all cards
+                <X size={12} />{' '}{tx('Unassign all cards')}
               </button>
             )}
             <div className="flex-1 min-w-[180px]">
               <input
                 type="text"
-                placeholder="Notes or strategy description (optional)…"
+                placeholder={tx('Notes or strategy description (optional)…')}
                 className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-2.5 py-1 placeholder-[var(--text-secondary)] transition-colors"
                 value={builder.description}
                 onChange={(e) => builder.setMeta({ description: e.target.value })}
@@ -1640,7 +1639,7 @@ export default function VisageSetBuilder() {
           {/* 5 Target Cards in the Set + their Inks */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 shrink-0">
-              Target Set
+              {tx('Target Set')}
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               {VISAGE_BUILD_SLOTS.map((slot) => {
@@ -1700,7 +1699,7 @@ export default function VisageSetBuilder() {
                         {isLinked && (
                           <span
                             className="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-tr bg-emerald-400 border-t border-r border-black/70"
-                            aria-label="Linked from My Cards"
+                            aria-label={tx('Linked from My Cards')}
                           />
                         )}
                       </>
@@ -1710,7 +1709,7 @@ export default function VisageSetBuilder() {
                         {isLinked && (
                           <span
                             className="absolute bottom-0 left-0 w-2.5 h-2.5 rounded-tr bg-emerald-400 border-t border-r border-black/70"
-                            aria-label="Linked from My Cards"
+                            aria-label={tx('Linked from My Cards')}
                           />
                         )}
                       </>
@@ -1729,7 +1728,7 @@ export default function VisageSetBuilder() {
             <button
               type="button"
               onClick={() => builder.toggleBuildException(HUNTING_MASTER_EXCEPTION)}
-              title="Proof of Mastery — Hunting Master I: Core card counts as 2 cards toward its Ink set bonus"
+              title={tx('Proof of Mastery — Hunting Master I: Core card counts as 2 cards toward its Ink set bonus')}
               className={cn(
                 'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer shrink-0',
                 hasHuntingMaster
@@ -1741,7 +1740,7 @@ export default function VisageSetBuilder() {
                 size={11}
                 className={hasHuntingMaster ? 'text-amber-300 shrink-0' : 'text-mh-slate-500 shrink-0'}
               />
-              <span>Mastery I</span>
+              <span>{tx('Mastery I')}</span>
               {hasHuntingMaster && <span className="text-[9px] text-amber-300/90">+1</span>}
             </button>
 
@@ -1757,7 +1756,7 @@ export default function VisageSetBuilder() {
                   return (
                     <div
                       key={bonus.ink}
-                      title={`${bonus.name}: ${bonus.count} counting${bonus.isCoreInk && hasHuntingMaster ? ' (includes +1 from Proof of Mastery)' : ''}\n${tip}`}
+                      title={tx('{name}: {count} counting{value}\n{tip}', { name: bonus.name, count: bonus.count, value: bonus.isCoreInk && hasHuntingMaster ? ' (includes +1 from Proof of Mastery)' : '', tip })}
                       className={cn(
                         'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-black tabular-nums',
                         achieved
@@ -1781,17 +1780,17 @@ export default function VisageSetBuilder() {
                   : 'border-white/10 bg-black/40 text-amber-300',
               )}
             >
-              {totalPoints}/{VISAGE_POINT_CAP} pts
+              {totalPoints}/{VISAGE_POINT_CAP}{' '}{tx('pts')}
             </span>
 
             <button
               type="button"
               onClick={() => handleSourceModeChange('any')}
               className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 px-2 py-1 text-[10px] font-bold text-mh-slate-200 hover:text-white cursor-pointer shrink-0"
-              title="Close Match My Cards and show the full Core & 4-card builder panel"
+              title={tx('Close Match My Cards and show the full Core & 4-card builder panel')}
             >
               <X size={11} />
-              <span className="hidden sm:inline">Show Builder</span>
+              <span className="hidden sm:inline">{tx('Show Builder')}</span>
             </button>
           </div>
         </div>
@@ -1813,10 +1812,10 @@ export default function VisageSetBuilder() {
                 <AlertTriangle size={15} className="text-amber-300 shrink-0 mt-0.5" />
                 <p className="leading-snug">
                   <strong className="text-white">
-                    {staleCardsBanner.count} assigned card{staleCardsBanner.count === 1 ? '' : 's'} ({staleCardsBanner.slots.join(', ')})
+                    {staleCardsBanner.count}{' '}{tx('assigned card')}{staleCardsBanner.count === 1 ? '' : 's'} ({staleCardsBanner.slots.join(', ')})
                   </strong>{' '}
-                  {staleCardsBanner.count === 1 ? 'is' : 'are'} no longer in <strong>My Cards</strong> (possibly updated or cleared after upgrading) and{' '}
-                  {staleCardsBanner.count === 1 ? 'was' : 'were'} unassigned from this set. Click Match My Cards to reassign your updated cards.
+                  {staleCardsBanner.count === 1 ? 'is' : 'are'}{' '}{tx('no longer in')}{' '}<strong>{tx('My Cards')}</strong>{' '}{tx('(possibly updated or cleared after upgrading) and')}{' '}
+                  {staleCardsBanner.count === 1 ? 'was' : 'were'}{' '}{tx('unassigned from this set. Click Match My Cards to reassign your updated cards.')}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -1830,13 +1829,13 @@ export default function VisageSetBuilder() {
                   className="btn-mho-gold !px-2.5 !py-1 !text-xs inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles size={12} />
-                  <span>Match My Cards</span>
+                  <span>{tx('Match My Cards')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setStaleCardsBanner(null)}
                   className="p-1 rounded-md text-amber-200 hover:text-white hover:bg-white/10 cursor-pointer"
-                  aria-label="Dismiss notification"
+                  aria-label={tx('Dismiss notification')}
                 >
                   <X size={14} />
                 </button>
@@ -1892,14 +1891,14 @@ export default function VisageSetBuilder() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search sets, monsters, or core abilities…"
+                  placeholder={tx('Search sets, monsters, or core abilities…')}
                   className={cn(FIELD_INPUT, 'rounded-lg py-1.5 pl-8 pr-7')}
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    aria-label="Clear search"
+                    aria-label={tx('Clear search')}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-mh-slate-400 hover:text-white cursor-pointer"
                   >
                     <X size={12} />
@@ -1909,7 +1908,7 @@ export default function VisageSetBuilder() {
 
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 {/* Two modes: plan the set from any card, or fill it with your own copies from My Cards */}
-                <div className="flex rounded-xl border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[11px] font-bold shrink-0" role="tablist" aria-label="Cards to show">
+                <div className="flex rounded-xl border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[11px] font-bold shrink-0" role="tablist" aria-label={tx('Cards to show')}>
                   {(['any', 'mine'] as const).map((m) => {
                     const on = builder.sourceMode === m;
                     return (
@@ -1930,14 +1929,14 @@ export default function VisageSetBuilder() {
                         )}
                         title={
                           m === 'mine'
-                            ? 'Only the cards saved in My Cards, every copy shown: tap a copy to use it and see the set’s real power and stats'
-                            : 'Every Visage card: tap a card to add it to the planned set'
+                            ? tx('Only the cards saved in My Cards, every copy shown: tap a copy to use it and see the set’s real power and stats')
+                            : tx('Every Visage card: tap a card to add it to the planned set')
                         }
                       >
                         {m === 'mine' ? (
                           <>
                             <img src="/img/ui/Visage%20Icon.png" alt="" className="h-4 w-4 object-contain" />
-                            Use My Cards
+                            {tx('Use My Cards')}
                             {user && (
                               <span className={cn('rounded px-1 font-mono text-[10px]', on ? 'bg-black/30' : 'bg-white/10')}>{myCards.length}</span>
                             )}
@@ -1945,7 +1944,7 @@ export default function VisageSetBuilder() {
                         ) : (
                           <>
                             <Layers size={13} />
-                            Plan the set
+                            {tx('Plan the set')}
                           </>
                         )}
                       </button>
@@ -1965,12 +1964,12 @@ export default function VisageSetBuilder() {
                   )}
                   title={
                     showCardDetails
-                      ? 'Switch to compact table view with points, visage & monster icons, and core details'
-                      : 'Switch to card view with core details alongside each card'
+                      ? tx('Switch to compact table view with points, visage & monster icons, and core details')
+                      : tx('Switch to card view with core details alongside each card')
                   }
                 >
                   {showCardDetails ? <Table2 size={13} /> : <LayoutGrid size={13} />}
-                  <span>{showCardDetails ? 'Hide details' : 'Show details'}</span>
+                  <span>{showCardDetails ? tx('Hide details') : tx('Show details')}</span>
                 </button>
               </div>
             </div>
@@ -1984,12 +1983,11 @@ export default function VisageSetBuilder() {
             >
               {sourceMode === 'mine' ? (
                 <>
-                  <strong>Using My Cards:</strong> only cards you’ve saved, with every copy. Tap a copy to use it in the set (tap again to take it
-                  out). Your planned set stays as it is; the panel above shows the real power and stats.
+                  <strong>{tx('Using My Cards:')}</strong>{' '}{tx('only cards you’ve saved, with every copy. Tap a copy to use it in the set (tap again to take it out). Your planned set stays as it is; the panel above shows the real power and stats.')}
                 </>
               ) : (
                 <>
-                  <strong>Planning the set:</strong> every Visage card. Tap a card to add it to the planned set (tap again to remove it).
+                  <strong>{tx('Planning the set:')}</strong>{' '}{tx('every Visage card. Tap a card to add it to the planned set (tap again to remove it).')}
                 </>
               )}
             </p>
@@ -1999,11 +1997,11 @@ export default function VisageSetBuilder() {
               <p className="text-center text-xs text-mh-slate-400 py-2">
                 {sourceMode === 'mine'
                   ? !user
-                    ? 'Sign in to load your saved cards from My Cards.'
+                    ? tx('Sign in to load your saved cards from My Cards.')
                     : searchQuery.trim()
-                      ? `No saved cards in My Cards match "${searchQuery}".`
-                      : 'No cards saved in My Cards yet — switch to Any or import cards on My Cards.'
-                  : 'No ink sets match your search criteria.'}
+                      ? tx('No saved cards in My Cards match "{searchQuery}".', { searchQuery })
+                      : tx('No cards saved in My Cards yet — switch to Any or import cards on My Cards.')
+                  : tx('No ink sets match your search criteria.')}
               </p>
             ) : (
               <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap pt-2 pb-1 pr-1.5 scrollbar-none">
@@ -2027,8 +2025,8 @@ export default function VisageSetBuilder() {
                       onClick={() => setSelectedSetId(s.id)}
                       title={
                         sourceMode === 'mine'
-                          ? `${s.name}: ${copyCount} cop${copyCount === 1 ? 'y' : 'ies'} in My Cards`
-                          : `${s.name} (${s.collectedCards}/${s.totalCards} collected)`
+                          ? tx('{name}: {copyCount} cop{value} in My Cards', { name: s.name, copyCount, value: copyCount === 1 ? 'y' : 'ies' })
+                          : tx('{name} ({collectedCards}/{totalCards} collected)', { name: s.name, collectedCards: s.collectedCards, totalCards: s.totalCards })
                       }
                       aria-label={labelName}
                       aria-pressed={isSelected}
@@ -2107,7 +2105,7 @@ export default function VisageSetBuilder() {
                   {activeSet.thresholds.map((tier, idx) => (
                     <div key={idx} className="leading-snug">
                       <span className="font-display font-bold text-mh-gold-300 mr-1.5">
-                        [ {tier.pieces}-Piece Set ]
+                        [ {tier.pieces}{tx('-Piece Set ]')}
                       </span>
                       <span className="text-mh-slate-100">{tier.description}</span>
                     </div>
@@ -2121,7 +2119,7 @@ export default function VisageSetBuilder() {
           {isLoading ? (
             <div className="mho-panel flex flex-col items-center justify-center py-16 text-center">
               <Loader2 size={28} className="animate-spin text-[#FFD700] mb-2" />
-              <p className="text-xs font-bold text-mh-slate-300">Loading Visage Sets…</p>
+              <p className="text-xs font-bold text-mh-slate-300">{tx('Loading Visage Sets…')}</p>
             </div>
           ) : activeSet ? (
             sourceMode === 'mine' && activeInkHasVisibleCopies ? (
@@ -2157,7 +2155,7 @@ export default function VisageSetBuilder() {
                         <div className="flex items-center gap-1.5">
                           <span className="text-[#FFD700] text-xs">❖</span>
                           <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
-                            Points: {col.points}
+                            {tx('Points:')}{' '}{col.points}
                           </span>
                           <span className="text-[10px] text-mh-slate-400">
                             ({col.totalCount} {col.totalCount === 1 ? 'card' : 'cards'})
@@ -2165,9 +2163,9 @@ export default function VisageSetBuilder() {
                         </div>
                         <span
                           className="font-mono text-[11px] font-semibold text-green-400"
-                          title="Owned in My Cards / Total in this tier"
+                          title={tx('Owned in My Cards / Total in this tier')}
                         >
-                          {col.collectedCount}/{col.totalCount} in My Cards
+                          {col.collectedCount}/{col.totalCount}{' '}{tx('in My Cards')}
                         </span>
                       </div>
 
@@ -2230,17 +2228,17 @@ export default function VisageSetBuilder() {
                                       <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                                         {isCore && (
                                           <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-400 text-slate-950">
-                                            ⭐ Core
+                                            {tx('⭐ Core')}
                                           </span>
                                         )}
                                         {!isCore && inBuild && (
                                           <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-mh-gold-400/90 text-slate-950">
-                                            {countInBuild > 1 ? `Equipped ×${countInBuild}` : '✓ Equipped'}
+                                            {countInBuild > 1 ? tx('Equipped ×{countInBuild}', { countInBuild }) : tx('✓ Equipped')}
                                           </span>
                                         )}
                                         {entry && (
                                           <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                            My Cards{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
+                                            {tx('My Cards')}{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
                                           </span>
                                         )}
                                       </div>
@@ -2251,8 +2249,8 @@ export default function VisageSetBuilder() {
                                         e.stopPropagation();
                                         setInspectedCard(card);
                                       }}
-                                      title={`Inspect ${card.name}`}
-                                      aria-label={`Inspect ${card.name}`}
+                                      title={tx('Inspect {name}', { name: card.name })}
+                                      aria-label={tx('Inspect {name}', { name: card.name })}
                                       className="p-1 rounded-md text-mh-slate-400 hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
                                     >
                                       <Info size={12} />
@@ -2263,7 +2261,7 @@ export default function VisageSetBuilder() {
                                     {card.core_effect ? (
                                       card.core_effect
                                     ) : (
-                                      <span className="italic text-mh-slate-500">No core effect</span>
+                                      <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                     )}
                                   </div>
                                 </div>
@@ -2282,10 +2280,10 @@ export default function VisageSetBuilder() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-white/10 bg-black/35 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-                          <th className="py-2 pl-2.5 pr-2 w-11 text-center">Pts</th>
-                          <th className="py-2 px-2">Visage &amp; Monster</th>
-                          <th className="py-2 px-2">Core Details</th>
-                          <th className="py-2 pl-1 pr-2.5 w-16 text-right">Set</th>
+                          <th className="py-2 pl-2.5 pr-2 w-11 text-center">{tx('Pts')}</th>
+                          <th className="py-2 px-2">{tx('Visage & Monster')}</th>
+                          <th className="py-2 px-2">{tx('Core Details')}</th>
+                          <th className="py-2 pl-1 pr-2.5 w-16 text-right">{tx('Set')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/5">
@@ -2303,10 +2301,10 @@ export default function VisageSetBuilder() {
                               onClick={() => handleBuildCardClick(card, activeSet.id)}
                               title={
                                 inBuild
-                                  ? `${card.name} — Click to remove from set`
+                                  ? tx('{name} — Click to remove from set', { name: card.name })
                                   : blockReason
                                     ? `${card.name} — ${blockReason}`
-                                    : `${card.name} — Click to add to set`
+                                    : tx('{name} — Click to add to set', { name: card.name })
                               }
                               className={cn(
                                 'transition-colors',
@@ -2365,16 +2363,16 @@ export default function VisageSetBuilder() {
                                     </div>
                                     <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                                       {isCore && (
-                                        <span className="text-[9px] font-black text-amber-300">⭐ Core</span>
+                                        <span className="text-[9px] font-black text-amber-300">{tx('⭐ Core')}</span>
                                       )}
                                       {!isCore && inBuild && (
                                         <span className="text-[9px] font-black text-mh-gold-300">
-                                          ✓ {countInBuild > 1 ? `×${countInBuild}` : 'In Set'}
+                                          ✓ {countInBuild > 1 ? `×${countInBuild}` : tx('In Set')}
                                         </span>
                                       )}
                                       {entry && (
                                         <span className="text-[9px] font-semibold text-emerald-300">
-                                          My Cards{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
+                                          {tx('My Cards')}{entry.quantity > 1 ? ` ×${entry.quantity >= 5 ? '5+' : entry.quantity}` : ''}
                                         </span>
                                       )}
                                     </div>
@@ -2387,7 +2385,7 @@ export default function VisageSetBuilder() {
                                 {card.core_effect ? (
                                   card.core_effect
                                 ) : (
-                                  <span className="italic text-mh-slate-500">No core effect</span>
+                                  <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                 )}
                               </td>
 
@@ -2400,8 +2398,8 @@ export default function VisageSetBuilder() {
                                       e.stopPropagation();
                                       setInspectedCard(card);
                                     }}
-                                    title={`Inspect ${card.name}`}
-                                    aria-label={`Inspect ${card.name}`}
+                                    title={tx('Inspect {name}', { name: card.name })}
+                                    aria-label={tx('Inspect {name}', { name: card.name })}
                                     className="p-1 rounded-md text-mh-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
                                   >
                                     <Info size={13} />
@@ -2433,13 +2431,13 @@ export default function VisageSetBuilder() {
                 <h3 className="font-display text-sm font-bold text-mh-slate-200">
                   {sourceMode === 'mine'
                     ? !user
-                      ? 'Sign in to load your cards from My Cards'
+                      ? tx('Sign in to load your cards from My Cards')
                       : searchQuery.trim()
-                        ? `No cards in My Cards for ${activeSet.name} match "${searchQuery}"`
-                        : `You don't have any ${activeSet.name} cards saved in My Cards yet`
+                        ? tx('No cards in My Cards for {name} match "{searchQuery}"', { name: activeSet.name, searchQuery })
+                        : tx('You don\'t have any {name} cards saved in My Cards yet', { name: activeSet.name })
                     : searchQuery.trim()
-                      ? `No cards in ${activeSet.name} match "${searchQuery}"`
-                      : `No Visage cards for ${activeSet.name} in Supabase yet`}
+                      ? tx('No cards in {name} match "{searchQuery}"', { name: activeSet.name, searchQuery })
+                      : tx('No Visage cards for {name} in Supabase yet', { name: activeSet.name })}
                 </h3>
                 {sourceMode === 'mine' && (
                   <div className="flex flex-wrap items-center justify-center gap-2">
@@ -2447,7 +2445,7 @@ export default function VisageSetBuilder() {
                       to="/gallery/my-cards"
                       className="btn-mho-gold !px-3 !py-1.5 !text-xs flex items-center gap-1.5"
                     >
-                      <span>Open My Cards</span>
+                      <span>{tx('Open My Cards')}</span>
                       <ExternalLink size={12} />
                     </Link>
                     <button
@@ -2455,7 +2453,7 @@ export default function VisageSetBuilder() {
                       onClick={() => handleSourceModeChange('any')}
                       className="btn-mho-panel !px-3 !py-1.5 !text-xs cursor-pointer"
                     >
-                      Show Any Cards
+                      {tx('Show Any Cards')}
                     </button>
                   </div>
                 )}
@@ -2465,17 +2463,17 @@ export default function VisageSetBuilder() {
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 py-10 px-6 text-center space-y-3">
               <h3 className="font-display text-sm font-bold text-mh-slate-200">
                 {!user
-                  ? 'Sign in to load your cards from My Cards'
+                  ? tx('Sign in to load your cards from My Cards')
                   : searchQuery.trim()
-                    ? `No cards in My Cards match "${searchQuery}"`
-                    : "You don't have any cards saved in My Cards yet"}
+                    ? tx('No cards in My Cards match "{searchQuery}"', { searchQuery })
+                    : tx('You don\'t have any cards saved in My Cards yet')}
               </h3>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Link
                   to="/gallery/my-cards"
                   className="btn-mho-gold !px-3 !py-1.5 !text-xs flex items-center gap-1.5"
                 >
-                  <span>Open My Cards</span>
+                  <span>{tx('Open My Cards')}</span>
                   <ExternalLink size={12} />
                 </Link>
                 <button
@@ -2483,7 +2481,7 @@ export default function VisageSetBuilder() {
                   onClick={() => handleSourceModeChange('any')}
                   className="btn-mho-panel !px-3 !py-1.5 !text-xs cursor-pointer"
                 >
-                  Show Any Cards
+                  {tx('Show Any Cards')}
                 </button>
               </div>
             </div>
@@ -2491,7 +2489,7 @@ export default function VisageSetBuilder() {
             <div className="flex flex-col items-center justify-center p-12 text-center text-mh-slate-500 min-h-[260px]">
               <Layers size={44} className="mb-3 opacity-30 text-mh-gold-400" />
               <h3 className="font-display text-base font-bold text-mh-slate-300">
-                No Visage Sets Found in Database
+                {tx('No Visage Sets Found in Database')}
               </h3>
             </div>
           )}
@@ -2561,13 +2559,13 @@ export default function VisageSetBuilder() {
 
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold text-white leading-tight truncate">
-              Set {filledCount}/5 ·{' '}
+              {tx('Set')}{' '}{filledCount}/5 ·{' '}
               <span className={totalPoints > VISAGE_POINT_CAP ? 'text-red-400' : 'text-amber-300'}>
-                {totalPoints}/{VISAGE_POINT_CAP} pts
+                {totalPoints}/{VISAGE_POINT_CAP}{' '}{tx('pts')}
               </span>
             </div>
             <div className="text-[10px] text-mh-slate-400 truncate">
-              {filledCount === 0 ? 'Tap cards to add, or tap here to view set' : 'Tap to edit slots, inks & bonuses'}
+              {filledCount === 0 ? tx('Tap cards to add, or tap here to view set') : tx('Tap to edit slots, inks & bonuses')}
             </div>
           </div>
 
@@ -2584,22 +2582,22 @@ export default function VisageSetBuilder() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Your Visage Set"
+            aria-label={tx('Your Visage Set')}
             onMouseDown={(e) => e.stopPropagation()}
             className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-mh-slate-700 bg-mh-slate-900 shadow-2xl sm:max-w-xl sm:rounded-2xl"
           >
             <div className="flex items-center justify-between border-b border-mh-slate-800 px-4 py-3 sticky top-0 bg-mh-slate-900/95 backdrop-blur z-10">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">Your Visage Set</h2>
+                <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">{tx('Your Visage Set')}</h2>
                 <span className="text-[11px] font-mono text-amber-300 font-bold">
-                  {filledCount}/5 · {totalPoints}/{VISAGE_POINT_CAP} pts
+                  {filledCount}/5 · {totalPoints}/{VISAGE_POINT_CAP}{' '}{tx('pts')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileBuildOpen(false)}
                 className="rounded-lg p-1 text-mh-slate-400 hover:text-white cursor-pointer"
-                aria-label="Close"
+                aria-label={tx('Close')}
               >
                 <X size={20} />
               </button>
@@ -2642,17 +2640,16 @@ export default function VisageSetBuilder() {
       {/* ── Assign My Cards Card to Slot Modal (Match Mode) ── */}
       {/* An active set taking a copy from another active set */}
       {movePrompt && (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Move this card?" data-move-card-dialog="">
+        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={tx('Move this card?')} data-move-card-dialog="">
           <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setMovePrompt(null)} />
           <div className="mho-panel relative w-full max-w-sm space-y-3 rounded-2xl border border-sky-400/40 p-4 text-white">
-            <h2 className="font-display text-sm font-bold text-sky-200">Move it from {movePrompt.label}?</h2>
+            <h2 className="font-display text-sm font-bold text-sky-200">{tx('Move it from')}{' '}{tx(movePrompt.label)}?</h2>
             <p className="text-xs leading-relaxed text-mh-slate-300">
-              <strong className="text-white">{movePrompt.name}</strong> is in {movePrompt.label}, an active set. A card can only be in one active
-              set, so when you save this set it leaves {movePrompt.label} (that slot is left open).
+              <strong className="text-white">{movePrompt.name}</strong>{' '}{tx('is in')}{' '}{tx(movePrompt.label)}{tx(', an active set. A card can only be in one active set, so when you save this set it leaves')}{' '}{tx(movePrompt.label)}{' '}{tx('(that slot is left open).')}
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setMovePrompt(null)} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 type="button"
@@ -2664,7 +2661,7 @@ export default function VisageSetBuilder() {
                 className="btn-mho-gold flex-1 !py-2 !text-xs font-bold"
                 data-move-card-confirm=""
               >
-                Move it here
+                {tx('Move it here')}
               </button>
             </div>
           </div>

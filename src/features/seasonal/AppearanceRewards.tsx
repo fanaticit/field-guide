@@ -17,6 +17,7 @@ import {
   groupRewardsByColour,
   type SeasonalAppearanceReward,
 } from '../../hooks/useSeasonalAppearanceRewards';
+import { useT } from '../../i18n/useT';
 
 const SUP = THEME_REGISTRY.superior;
 
@@ -32,6 +33,7 @@ const endTone = (days: number) =>
 
 /** "Season ends 25 Dec 2026 · 15 days left" for the full panel header */
 function SeasonEndsChip({ days }: { days: number }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -39,10 +41,10 @@ function SeasonEndsChip({ days }: { days: number }) {
         days < 0 ? 'border-white/10' : days <= 7 ? 'border-amber-400/50 bg-amber-500/10' : 'border-white/15 bg-white/[0.03]',
         endTone(days),
       )}
-      title={`${SEASON} season-limited rewards can only be earned until the season ends on ${SEASON_END?.label} (server time).`}
+      title={t('{SEASON} season-limited rewards can only be earned until the season ends on {label} (server time).', { SEASON, label: SEASON_END?.label })}
     >
       <Clock size={11} className="shrink-0" />
-      {days < 0 ? `${SEASON} ended ${SEASON_END?.label}` : `${SEASON} ends ${SEASON_END?.label}`}
+      {days < 0 ? t('{SEASON} ended {label}', { SEASON, label: SEASON_END?.label }) : t('{SEASON} ends {label}', { SEASON, label: SEASON_END?.label })}
       {days >= 0 && <strong className="font-mono">· {seasonEndText(days)}</strong>}
     </span>
   );
@@ -82,6 +84,7 @@ export function AppearanceRewardsMini({
   open: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const superiorRewards = useMemo(() => sortSuperior(rewards), [rewards]);
   const totalCount = rewards.length;
   const ownedTotal = useMemo(
@@ -104,7 +107,7 @@ export function AppearanceRewardsMini({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      title={`${chestLabel}: ${ownedSuperior}/${superiorRewards.length} Superior, ${ownedEpic}/${epicCount} Epic (${ownedTotal}/${totalCount} collected)${endNote}`}
+      title={t('{chestLabel}: {ownedSuperior}/{count} Superior, {ownedEpic}/{epicCount} Epic ({ownedTotal}/{totalCount} collected){endNote}', { chestLabel, ownedSuperior, count: superiorRewards.length, ownedEpic, epicCount, ownedTotal, totalCount, endNote })}
       className={cn(
         'flex items-center gap-1.5 rounded-lg border px-1.5 py-1 transition-colors',
         open
@@ -146,7 +149,7 @@ export function AppearanceRewardsMini({
       {daysLeft !== null && daysLeft >= 0 && (
         <span className={cn('flex items-center gap-0.5 font-mono text-[10px] font-bold leading-none', endTone(daysLeft))}>
           <Clock size={10} />
-          {daysLeft === 0 ? 'last day' : `${daysLeft}d`}
+          {daysLeft === 0 ? t('last day') : `${daysLeft}d`}
         </span>
       )}
       {open ? (
@@ -181,6 +184,7 @@ export default function AppearanceRewards({
   onToggle: (reward: SeasonalAppearanceReward) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const colourGroups = useMemo(() => groupRewardsByColour(rewards), [rewards]);
 
   const stats = useMemo(() => {
@@ -253,7 +257,7 @@ export default function AppearanceRewards({
             />
             <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">
               {prompt
-                ? 'Which appearance part did you get?'
+                ? t('Which appearance part did you get?')
                 : setLabel
                   ? `${chestLabel} · ${setLabel}`
                   : chestLabel}
@@ -266,15 +270,15 @@ export default function AppearanceRewards({
                   : 'border-[var(--theme-accent)]/50 bg-[var(--bg-superior)] text-[var(--theme-accent)]',
               )}
             >
-              {stats.owned}/{stats.total} collected
+              {stats.owned}/{stats.total}{' '}{t('collected')}
             </span>
             <span className="flex items-center gap-2 text-[11px]">
               <span className="font-mono font-bold" style={{ color: SUP.colorHex }}>
-                Superior {stats.supOwned}/{stats.supTotal}
+                {t('Superior')}{' '}{stats.supOwned}/{stats.supTotal}
               </span>
               <span className="text-mh-slate-600">·</span>
               <span className="font-mono font-bold" style={{ color: EP.colorHex }}>
-                Epic {stats.epOwned}/{stats.epTotal}
+                {t('Epic')}{' '}{stats.epOwned}/{stats.epTotal}
               </span>
             </span>
             {daysLeft !== null && <SeasonEndsChip days={daysLeft} />}
@@ -285,8 +289,8 @@ export default function AppearanceRewards({
               <span>
                 {promptText && <strong className="text-white">{promptText}. </strong>}
                 {allCollected
-                  ? 'You have already collected all obtainable pieces for this period.'
-                  : 'Tap the piece that dropped to mark it collected.'}
+                  ? t('You have already collected all obtainable pieces for this period.')
+                  : t('Tap the piece that dropped to mark it collected.')}
               </span>
               {onUndo && (
                 <button
@@ -294,7 +298,7 @@ export default function AppearanceRewards({
                   onClick={onUndo}
                   className="font-bold text-[var(--theme-accent)] underline-offset-2 hover:underline"
                 >
-                  Undo
+                  {t('Undo')}
                 </button>
               )}
             </p>
@@ -305,7 +309,7 @@ export default function AppearanceRewards({
               ) : (
                 <>
                   {periodLabel && <strong className="text-white">{periodLabel}. </strong>}
-                  Tap any piece to track your collection. Unowned parts drop first from the Superior chest reward.
+                  {t('Tap any piece to track your collection. Unowned parts drop first from the Superior chest reward.')}
                 </>
               )}
             </p>
@@ -325,7 +329,7 @@ export default function AppearanceRewards({
           <button
             type="button"
             onClick={onClose}
-            aria-label={prompt ? 'Close appearance rewards' : 'Hide appearance rewards'}
+            aria-label={prompt ? t('Close appearance rewards') : t('Hide appearance rewards')}
             className="rounded-lg border border-mh-slate-600 p-1.5 text-mh-slate-300 hover:text-white"
           >
             {prompt ? <X size={14} /> : <ChevronUp size={14} />}
@@ -380,7 +384,7 @@ export default function AppearanceRewards({
                     </span>
                   </div>
                   <p className="mt-0.5 font-mono text-[11px]" style={{ color: tone.colorHex }}>
-                    {groupOwned}/{group.items.length} pieces
+                    {groupOwned}/{group.items.length}{' '}{t('pieces')}
                   </p>
                 </div>
               </div>
@@ -396,7 +400,7 @@ export default function AppearanceRewards({
                       role="checkbox"
                       aria-checked={owned}
                       aria-label={`${item.name} (${owned ? 'collected' : 'not collected'})`}
-                      title={item.notes ? `${item.name}\nNote: ${item.notes}` : item.name}
+                      title={item.notes ? t('{name}\nNote: {notes}', { name: item.name, notes: item.notes }) : item.name}
                       onClick={() => onToggle(item)}
                       className={cn(
                         'group relative flex flex-col items-center justify-between gap-1 rounded-lg border-2 px-1 py-1.5 transition-all active:scale-95',
@@ -464,7 +468,7 @@ export default function AppearanceRewards({
             <span key={note.key} className="inline-flex items-center gap-1">
               <Info size={11} className="shrink-0 text-amber-300" />
               <span>
-                <strong className="text-amber-200">{note.label}:</strong> {note.notes}
+                <strong className="text-amber-200">{t(note.label)}:</strong> {note.notes}
               </span>
             </span>
           ))}

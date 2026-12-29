@@ -9,8 +9,10 @@ import { MessageCircleQuestion, X } from 'lucide-react';
 import { getPoll } from '../../data/polls';
 import { dismissPoll, getLocalVote, isPollDismissed, usePollResults, useVote } from '../../hooks/usePolls';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export default function PollPrompt({ pollId, className }: { pollId: string; className?: string }) {
+  const t = useT();
   const poll = getPoll(pollId);
   // Read browser storage after mount (the page may be pre-rendered).
   const [vote, setVote] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
   return (
     <div
       role="group"
-      aria-label="Quick poll"
+      aria-label={t('Quick poll')}
       className={cn(
         'flex min-w-0 items-center gap-2 whitespace-nowrap rounded-lg border border-mh-gold-500/30 bg-mh-gold-500/[0.08] px-2 py-1 text-xs',
         className,
@@ -58,10 +60,10 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
               onClick={() => voteMutation.mutate(a.id, { onSuccess: (ans) => setVote(ans) })}
               className="rounded-md border border-mh-gold-500/40 bg-mh-gold-500/15 px-2.5 py-0.5 font-bold text-mh-gold-200 transition-colors hover:bg-mh-gold-500 hover:text-mh-slate-950 disabled:opacity-50"
             >
-              {a.label}
+              {t(a.label)}
             </button>
           ))}
-          {voteMutation.isError && <span className="text-red-300" title="Couldn’t save your vote – try again">!</span>}
+          {voteMutation.isError && <span className="text-red-300" title={t('Couldn’t save your vote – try again')}>!</span>}
         </span>
       ) : showResults ? (
         <span className="flex shrink-0 items-center gap-2 text-mh-slate-300" aria-live="polite">
@@ -70,7 +72,7 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
             const pct = total ? Math.round((n / total) * 100) : 0;
             return (
               <span key={a.id} className={cn('inline-flex items-center gap-1.5', a.id === vote && 'font-bold text-white')}>
-                {a.label}
+                {t(a.label)}
                 <span className="relative hidden h-1.5 w-10 overflow-hidden rounded-full bg-white/10 sm:inline-block">
                   <span className="absolute inset-y-0 left-0 rounded-full bg-mh-gold-400" style={{ width: `${pct}%` }} />
                 </span>
@@ -78,19 +80,19 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
               </span>
             );
           })}
-          {counts && <span className="hidden text-mh-slate-500 md:inline">({total} vote{total === 1 ? '' : 's'})</span>}
+          {counts && <span className="hidden text-mh-slate-500 md:inline">({total}{' '}{t('vote')}{total === 1 ? '' : 's'})</span>}
         </span>
       ) : (
         <span className="min-w-0 truncate font-semibold text-emerald-300" aria-live="polite" title={poll.thanksMessage}>
-          {poll.thanksMessage ?? 'Thanks for voting!'}
+          {poll.thanksMessage ?? t('Thanks for voting!')}
         </span>
       )}
 
       <button
         type="button"
         onClick={close}
-        aria-label="Close poll"
-        title="Close"
+        aria-label={t('Close poll')}
+        title={t('Close')}
         className="shrink-0 rounded p-0.5 text-mh-slate-500 hover:bg-white/10 hover:text-white"
       >
         <X size={13} />

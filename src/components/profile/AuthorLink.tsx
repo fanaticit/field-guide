@@ -2,7 +2,7 @@
 // AuthorLink — a hunter's username that opens their profile (/profile/<user id>).
 // ─────────────────────────────────────────────────────────────
 import type { MouseEvent, KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate } from '../../i18n/router';
 import { profilePath } from '../../lib/hunterId';
 import { cn } from '../../lib/utils';
 

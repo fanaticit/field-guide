@@ -12,6 +12,7 @@ import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { VISAGE_POINT_CAP, VISAGE_POINT_VALUES } from '../../lib/visageBuild';
 import SupportSlotTile from './SupportSlotTile';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export default function SupportSlotEditor({
   slot,
@@ -41,6 +42,7 @@ export default function SupportSlotEditor({
   onNoRoom?: (ink: string) => void;
   menuAlign?: 'left' | 'center' | 'right';
 }) {
+  const t = useT();
   const [menu, setMenu] = useState<'ink' | 'points' | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const filled = Boolean(ink && points);
@@ -85,7 +87,7 @@ export default function SupportSlotEditor({
       <button
         type="button"
         onClick={() => setMenu(menu === 'ink' ? null : 'ink')}
-        title={filled && cfg ? `Any ${points}-point ${cfg.name} card: tap to change the ink` : 'Choose the ink for this slot'}
+        title={filled && cfg ? t('Any {points}-point {name} card: tap to change the ink', { points, name: cfg.name }) : t('Choose the ink for this slot')}
         className={cn(
           'relative block w-full aspect-[4/5] overflow-hidden rounded-lg transition-all',
           menu && 'ring-2 ring-mh-gold-400',
@@ -97,7 +99,7 @@ export default function SupportSlotEditor({
         ) : (
           <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-mh-slate-400">
             <Plus size={16} />
-            <span className="text-[8px] font-bold uppercase tracking-wide">Ink</span>
+            <span className="text-[8px] font-bold uppercase tracking-wide">{t('Ink')}</span>
           </span>
         )}
       </button>
@@ -108,8 +110,8 @@ export default function SupportSlotEditor({
           <button
             type="button"
             onClick={() => setMenu(menu === 'ink' ? null : 'ink')}
-            title={`Ink: ${cfg.name} (tap to change)`}
-            aria-label={`Slot ${slot} ink: ${cfg.name}`}
+            title={t('Ink: {name} (tap to change)', { name: cfg.name })}
+            aria-label={t('Slot {slot} ink: {name}', { slot, name: cfg.name })}
             data-support-ink-ball=""
             className={cn(
               'flex h-6 w-6 items-center justify-center rounded-full ring-1 ring-black/50 shadow-sm transition-transform hover:scale-110',
@@ -121,8 +123,8 @@ export default function SupportSlotEditor({
           <button
             type="button"
             onClick={() => setMenu(menu === 'points' ? null : 'points')}
-            title={`${points} point${points === 1 ? '' : 's'} (tap to change)`}
-            aria-label={`Slot ${slot} points: ${points}`}
+            title={t('{points} point{value} (tap to change)', { points, value: points === 1 ? '' : 's' })}
+            aria-label={t('Slot {slot} points: {points}', { slot, points })}
             data-support-points-ball=""
             className="flex h-6 w-6 items-center justify-center rounded-full border border-amber-500/50 bg-black/85 font-display text-[11px] font-black text-amber-300 shadow-sm transition-transform hover:scale-110"
           >
@@ -138,8 +140,8 @@ export default function SupportSlotEditor({
           data-support-menu="ink"
         >
           <div className="flex items-center justify-between border-b border-mh-slate-800 px-1.5 pb-1 text-[9px] font-bold uppercase tracking-wider text-mh-slate-400">
-            <span>Slot {slot}: ink</span>
-            {filled && <span className="normal-case text-mh-gold-400">{points} pts</span>}
+            <span>{t('Slot')}{' '}{slot}{t(': ink')}</span>
+            {filled && <span className="normal-case text-mh-gold-400">{points}{' '}{t('pts')}</span>}
           </div>
           <div className="grid grid-cols-2 gap-0.5 pt-1">
             {inks.map((i) => {
@@ -153,7 +155,7 @@ export default function SupportSlotEditor({
                   disabled={!anyFits}
                   onClick={() => pickInk(i)}
                   data-support-ink={i}
-                  title={anyFits ? c.name : `No ${c.shortName} card fits: point limit (${VISAGE_POINT_CAP}) exceeded`}
+                  title={anyFits ? c.name : t('No {shortName} card fits: point limit ({VISAGE_POINT_CAP}) exceeded', { shortName: c.shortName, VISAGE_POINT_CAP })}
                   className={cn(
                     'flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11px] font-bold transition-colors disabled:opacity-35',
                     on ? 'bg-mh-slate-800 text-white ring-1 ring-mh-gold-400' : 'text-mh-slate-300 hover:bg-mh-slate-800/80 hover:text-white',
@@ -176,7 +178,7 @@ export default function SupportSlotEditor({
               }}
               className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg border-t border-mh-slate-800 pt-1.5 text-[10px] font-bold text-red-300 hover:text-red-200"
             >
-              <X size={11} /> Clear slot
+              <X size={11} />{' '}{t('Clear slot')}
             </button>
           )}
         </div>
@@ -189,7 +191,7 @@ export default function SupportSlotEditor({
           data-support-menu="points"
         >
           <div className="px-1 pb-1 text-[9px] font-bold uppercase tracking-wider text-mh-slate-400 whitespace-nowrap">
-            Slot {slot}: points
+            {t('Slot')}{' '}{slot}{t(': points')}
           </div>
           <div className="flex gap-1">
             {optionsFor(ink).map((p) => {
@@ -204,7 +206,7 @@ export default function SupportSlotEditor({
                     setMenu(null);
                   }}
                   data-support-points={p}
-                  title={ok ? `Any ${p}-point ${cfg?.name ?? ''} card` : `Exceeds ${VISAGE_POINT_CAP} points`}
+                  title={ok ? t('Any {p}-point {value} card', { p, value: cfg?.name ?? '' }) : t('Exceeds {VISAGE_POINT_CAP} points', { VISAGE_POINT_CAP })}
                   className={cn(
                     'h-8 w-8 rounded-lg border font-display text-sm font-black tabular-nums transition-colors disabled:opacity-35',
                     p === points ? 'border-mh-gold-400 bg-mh-gold-500/20 text-mh-gold-200' : 'border-mh-slate-600 bg-mh-slate-800 text-white hover:border-mh-gold-400',

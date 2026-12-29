@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import type { SkillEffectRow } from '../../hooks/useSkillEffects';
 import type { BuildResult, LabData } from './logic';
+import { msg } from '../../i18n/translate';
 
 export type StatId =
   | 'affinity'
@@ -44,27 +45,27 @@ export interface StatDef {
 }
 
 export const STATS: StatDef[] = [
-  { id: 'affinity', label: 'Affinity', unit: '%', hint: 'Chance to land a critical hit.' },
-  { id: 'critDamage', label: 'Crit damage', unit: '%', hint: 'Extra non-elemental damage on critical hits.' },
-  { id: 'damage', label: 'Damage', unit: '%', hint: 'Added to all damage you deal.' },
-  { id: 'fire', label: 'Fire damage', unit: '%', hint: 'Only with a Fire weapon.' },
-  { id: 'water', label: 'Water damage', unit: '%', hint: 'Only with a Water weapon.' },
-  { id: 'thunder', label: 'Thunder damage', unit: '%', hint: 'Only with a Thunder weapon.' },
-  { id: 'ice', label: 'Ice damage', unit: '%', hint: 'Only with an Ice weapon.' },
-  { id: 'dragon', label: 'Dragon damage', unit: '%', hint: 'Only with a Dragon weapon.' },
-  { id: 'allElement', label: 'Element damage (any)', unit: '%', hint: 'Whatever element your weapon has.' },
-  { id: 'elemAttack', label: 'Element attack (any)', unit: 'flat', hint: 'Flat element attack for whatever element your weapon has.' },
-  { id: 'fireAttack', label: 'Fire attack', unit: 'flat', hint: 'Only with a Fire weapon.' },
-  { id: 'waterAttack', label: 'Water attack', unit: 'flat', hint: 'Only with a Water weapon.' },
-  { id: 'thunderAttack', label: 'Thunder attack', unit: 'flat', hint: 'Only with a Thunder weapon.' },
-  { id: 'iceAttack', label: 'Ice attack', unit: 'flat', hint: 'Only with an Ice weapon.' },
-  { id: 'dragonAttack', label: 'Dragon attack', unit: 'flat', hint: 'Only with a Dragon weapon.' },
-  { id: 'elemCrit', label: 'Element crit damage', unit: '%', hint: 'Extra elemental damage on critical hits.' },
+  { id: 'affinity', label: 'Affinity', unit: '%', hint: msg('Chance to land a critical hit.') },
+  { id: 'critDamage', label: msg('Crit damage'), unit: '%', hint: msg('Extra non-elemental damage on critical hits.') },
+  { id: 'damage', label: 'Damage', unit: '%', hint: msg('Added to all damage you deal.') },
+  { id: 'fire', label: msg('Fire damage'), unit: '%', hint: msg('Only with a Fire weapon.') },
+  { id: 'water', label: msg('Water damage'), unit: '%', hint: msg('Only with a Water weapon.') },
+  { id: 'thunder', label: msg('Thunder damage'), unit: '%', hint: msg('Only with a Thunder weapon.') },
+  { id: 'ice', label: msg('Ice damage'), unit: '%', hint: msg('Only with an Ice weapon.') },
+  { id: 'dragon', label: msg('Dragon damage'), unit: '%', hint: msg('Only with a Dragon weapon.') },
+  { id: 'allElement', label: msg('Element damage (any)'), unit: '%', hint: msg('Whatever element your weapon has.') },
+  { id: 'elemAttack', label: msg('Element attack (any)'), unit: 'flat', hint: msg('Flat element attack for whatever element your weapon has.') },
+  { id: 'fireAttack', label: msg('Fire attack'), unit: 'flat', hint: msg('Only with a Fire weapon.') },
+  { id: 'waterAttack', label: msg('Water attack'), unit: 'flat', hint: msg('Only with a Water weapon.') },
+  { id: 'thunderAttack', label: msg('Thunder attack'), unit: 'flat', hint: msg('Only with a Thunder weapon.') },
+  { id: 'iceAttack', label: msg('Ice attack'), unit: 'flat', hint: msg('Only with an Ice weapon.') },
+  { id: 'dragonAttack', label: msg('Dragon attack'), unit: 'flat', hint: msg('Only with a Dragon weapon.') },
+  { id: 'elemCrit', label: msg('Element crit damage'), unit: '%', hint: msg('Extra elemental damage on critical hits.') },
   { id: 'health', label: 'Health', unit: 'flat' },
-  { id: 'healthPct', label: 'Max health', unit: '%', hint: 'Lower max health keeps you in range of low-health skills such as Desperation.' },
-  { id: 'defence', label: 'Defence from skills', unit: 'flat', hint: 'On top of the armour pieces’ defence.' },
+  { id: 'healthPct', label: msg('Max health'), unit: '%', hint: msg('Lower max health keeps you in range of low-health skills such as Desperation.') },
+  { id: 'defence', label: msg('Defence from skills'), unit: 'flat', hint: msg('On top of the armour pieces’ defence.') },
   { id: 'defencePct', label: 'Defence', unit: '%' },
-  { id: 'damageTaken', label: 'Damage taken', unit: '%', negative: true, hint: 'Less damage when you are hit.' },
+  { id: 'damageTaken', label: msg('Damage taken'), unit: '%', negative: true, hint: msg('Less damage when you are hit.') },
 ];
 export const STAT_BY_ID = new Map(STATS.map((s) => [s.id, s]));
 

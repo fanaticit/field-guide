@@ -15,6 +15,7 @@ import { ROLE_ICONS } from '../../components/RoleIcon';
 import { BuddyTierPicker } from './BuddyTierLevel';
 import { BuddyChallengeButton, type BuddyChallengeActions } from './BuddyChallengeButton';
 import { BestPairingIcons, type ResolvedPairing } from './BuddyPairings';
+import { useT } from '../../i18n/useT';
 
 interface BuddyCardProps {
   buddy: DBBuddy;
@@ -42,6 +43,7 @@ export default function BuddyCard({
   topPairings,
   uniqueSkills,
 }: BuddyCardProps) {
+  const t = useT();
   const [imageError, setImageError] = useState(false);
 
   const isOwned = Boolean(collectionEntry);
@@ -62,7 +64,7 @@ export default function BuddyCard({
       onClick={onClick}
       role="button"
       tabIndex={0}
-      title={`${buddy.name} [${buddy.tier}] — Click to inspect`}
+      title={t('{name} [{tier}] — Click to inspect', { name: buddy.name, tier: buddy.tier })}
       style={buddyTierBorder(buddy.tier, isOwned)}
       className={cn(
         'group relative isolate overflow-hidden flex flex-col justify-between rounded-2xl border cursor-pointer select-none transition-all duration-200',
@@ -118,9 +120,9 @@ export default function BuddyCard({
               {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                 <span
                   className="rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.2 text-[9px] font-bold text-amber-300 uppercase tracking-wider shrink-0"
-                  title="***Spoiler***"
+                  title={t('***Spoiler***')}
                 >
-                  Coming
+                  {t('Coming')}
                 </span>
               )}
             </div>
@@ -159,9 +161,9 @@ export default function BuddyCard({
             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
               <span
                 className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold border border-amber-500/50 bg-amber-500/20 text-amber-300 shadow-xs shrink-0"
-                title="***Spoiler***"
+                title={t('***Spoiler***')}
               >
-                <span>Coming</span>
+                <span>{t('Coming')}</span>
               </span>
             )}
           </div>
@@ -197,7 +199,7 @@ export default function BuddyCard({
                 e.stopPropagation();
                 onToggleOwned();
               }}
-              title={isOwned ? 'Collected companion. Click to remove from collection.' : 'Click to mark as collected'}
+              title={isOwned ? t('Collected companion. Click to remove from collection.') : t('Click to mark as collected')}
               className={cn(
                 'inline-flex h-6 items-center justify-center gap-1 rounded-full px-2 text-[10px] font-bold whitespace-nowrap transition-all hover:scale-105 active:scale-95',
                 isOwned
@@ -208,12 +210,12 @@ export default function BuddyCard({
               {isOwned ? (
                 <>
                   <Check size={11} strokeWidth={3} />
-                  <span>Owned</span>
+                  <span>{t('Owned')}</span>
                 </>
               ) : (
                 <>
                   <Plus size={11} />
-                  <span>Collect</span>
+                  <span>{t('Collect')}</span>
                 </>
               )}
             </button>
@@ -226,11 +228,11 @@ export default function BuddyCard({
         <div className="rounded-xl bg-mh-slate-950/70 p-2.5 border border-mh-slate-800/70 space-y-1 w-full min-w-0 overflow-hidden">
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">
             <Sparkles size={11} className="text-mh-gold-400 shrink-0" />
-            <span>Core Passive</span>
+            <span>{t('Core Passive')}</span>
           </div>
           <p className="text-xs text-mh-slate-300 line-clamp-2 leading-relaxed break-words">
             {buddy.core_passive || (
-              <span className="text-mh-slate-500 italic">No passive skill documented yet.</span>
+              <span className="text-mh-slate-500 italic">{t('No passive skill documented yet.')}</span>
             )}
           </p>
         </div>
@@ -241,14 +243,14 @@ export default function BuddyCard({
             <div className="mt-2 rounded-xl bg-mh-slate-950/70 p-2.5 border border-mh-slate-800/70 space-y-1 w-full min-w-0 overflow-hidden">
               <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
                 <Zap size={11} className="text-mh-gold-400 shrink-0" />
-                <span>{uniqueSkills.length > 1 ? 'Unique Skills' : 'Unique Skill'}</span>
+                <span>{uniqueSkills.length > 1 ? t('Unique Skills') : t('Unique Skill')}</span>
               </div>
               <p className="text-xs text-mh-slate-200 font-semibold truncate" title={uniqueSkills.map((s) => s.name).join(' · ')}>
                 {uniqueSkills.map((s) => s.name).join(' · ')}
               </p>
               {uniqueSkills[0].description && (
-                <p className="text-xs text-mh-slate-400 line-clamp-2 leading-relaxed break-words" title={uniqueSkills[0].description}>
-                  {uniqueSkills[0].description}
+                <p className="text-xs text-mh-slate-400 line-clamp-2 leading-relaxed break-words" title={t(uniqueSkills[0].description)}>
+                  {t(uniqueSkills[0].description)}
                 </p>
               )}
             </div>

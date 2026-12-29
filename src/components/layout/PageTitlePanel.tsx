@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../../i18n/useT';
 
 interface PageTitlePanelProps {
   /** Optional back button placed before the title icon */
@@ -27,6 +28,7 @@ export default function PageTitlePanel({
   onToggleHidden,
   children,
 }: PageTitlePanelProps) {
+  const t = useT();
   const toggleClass =
     'shrink-0 text-[11px] font-semibold text-mh-slate-400 hover:text-[var(--theme-accent)] transition-colors';
 
@@ -43,7 +45,7 @@ export default function PageTitlePanel({
         <>
           <p className="flex-1 min-w-[240px] text-[11px] text-mh-slate-400 leading-snug">{description}</p>
           <button type="button" onClick={onToggleHidden} className={toggleClass}>
-            Hide
+            {t('Hide')}
           </button>
         </>
       )}
@@ -51,7 +53,7 @@ export default function PageTitlePanel({
       <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
         {hidden && (
           <button type="button" onClick={onToggleHidden} className={toggleClass}>
-            Show description
+            {t('Show description')}
           </button>
         )}
         {children}

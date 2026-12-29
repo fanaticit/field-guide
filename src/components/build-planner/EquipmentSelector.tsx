@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { Globe, Package, ArrowLeftRight } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useBuildPlannerStore, armourPieceIcon, type Weapon, type ArmourPiece } from '../../store/buildPlannerStore';
@@ -10,6 +10,7 @@ import { useAdminSkills, type DBSkill } from '../../hooks/useAdminSkills';
 import { buildSkillIndex } from '../../lib/skillIndex';
 import { cn } from '../../lib/utils';
 import { getWeaponMaxName, getWeaponTypeIcon, type DBWeapon } from '../../data/schemas/weapon';
+import { useT } from '../../i18n/useT';
 
 type PlannerSlot = 'helm' | 'chest' | 'gloves' | 'waist' | 'greaves';
 // Slot names of the game data
@@ -83,6 +84,7 @@ function ArmourPieceTooltip({
   byId: Map<string, DBSkill>;
   align?: 'left' | 'center' | 'right';
 }) {
+  const tx = useT();
   if (!piece) return null;
 
   const pieceName = ((piece.set_name ?? piece.monster_name ?? 'Armour') + ' ' + (piece.set_variant ?? '')).trim();
@@ -110,7 +112,7 @@ function ArmourPieceTooltip({
         <div className="flex flex-col min-w-0">
           <span className="text-xs font-bold text-white leading-tight truncate">{pieceName}</span>
           <span className="text-[10px] text-mh-slate-400 leading-tight">
-            {SLOT_LABEL[slot]} · Rarity {piece.rarity ?? 1}
+            {SLOT_LABEL[slot]}{' '}{tx('· Rarity')}{' '}{piece.rarity ?? 1}
           </span>
         </div>
       </div>
@@ -118,7 +120,7 @@ function ArmourPieceTooltip({
       {/* Skills */}
       {skills.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[9px] font-bold text-mh-slate-400 uppercase tracking-wider">Skills</span>
+          <span className="text-[9px] font-bold text-mh-slate-400 uppercase tracking-wider">{tx('Skills')}</span>
           {skills.map((sk) => {
             const cat = CATEGORY_ALIASES[sk.category] ?? sk.category;
             const catColor =
@@ -135,10 +137,10 @@ function ArmourPieceTooltip({
               <div key={sk.id} className="flex flex-col gap-0.5 bg-black/40 p-1.5 rounded border border-white/5">
                 <div className="flex items-center justify-between gap-1">
                   <span className={`text-[11px] font-bold ${catColor}`}>{sk.name}</span>
-                  <span className={`text-[10px] font-display font-black ${catColor}`}>Lv. {sk.level}</span>
+                  <span className={`text-[10px] font-display font-black ${catColor}`}>{tx('Lv.')}{' '}{sk.level}</span>
                 </div>
                 {sk.description && (
-                  <span className="text-[10px] text-mh-slate-300 leading-tight">{sk.description}</span>
+                  <span className="text-[10px] text-mh-slate-300 leading-tight">{tx(sk.description)}</span>
                 )}
               </div>
             );
@@ -150,9 +152,9 @@ function ArmourPieceTooltip({
       {setBonus && (
         <div className="flex flex-col gap-1 pt-1 border-t border-mh-slate-800/80">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-[9px] font-bold text-amber-400 uppercase tracking-wider">Set Bonus</span>
+            <span className="text-[9px] font-bold text-amber-400 uppercase tracking-wider">{tx('Set Bonus')}</span>
             <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              {setBonus.pieces}pc
+              {setBonus.pieces}{tx('pc')}
             </span>
           </div>
           <div className="flex flex-col gap-0.5 bg-amber-500/10 p-1.5 rounded border border-amber-500/20">
@@ -160,14 +162,14 @@ function ArmourPieceTooltip({
               {setBonus.name}
             </span>
             {setBonus.description && (
-              <span className="text-[10px] text-mh-slate-200 leading-tight">{setBonus.description}</span>
+              <span className="text-[10px] text-mh-slate-200 leading-tight">{tx(setBonus.description)}</span>
             )}
           </div>
         </div>
       )}
 
       {skills.length === 0 && !setBonus && (
-        <span className="text-[10px] text-mh-slate-500 italic">No skills or set bonus on this piece.</span>
+        <span className="text-[10px] text-mh-slate-500 italic">{tx('No skills or set bonus on this piece.')}</span>
       )}
     </div>
   );
@@ -215,6 +217,7 @@ interface SearchableDropdownProps {
 function SearchableDropdown({
   label, items, selectedId, selectedImage, placeholderIcon, placeholder, isLoading, highlightClasses, emptyMessage, footerButton, footerButtons, tooltipContent, onImageClick, imageTitle, onPlaceholderClick, placeholderTitle, onChange,
 }: SearchableDropdownProps) {
+  const tx = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [query, setQuery] = useState('');
@@ -253,7 +256,7 @@ function SearchableDropdown({
           <button
             type="button"
             onClick={onPlaceholderClick}
-            title={placeholderTitle || 'View details'}
+            title={placeholderTitle || tx('View details')}
             className="w-8 h-8 shrink-0 opacity-70 hover:opacity-100 transition-all cursor-pointer flex items-center justify-center hover:scale-110 active:scale-95"
           >
             <img src={placeholderIcon} alt={label} className="w-full h-full object-contain filter grayscale invert opacity-70 brightness-200" />
@@ -279,7 +282,7 @@ function SearchableDropdown({
           <div className="flex flex-col min-w-0">
             <span className="text-[9px] font-bold text-rarity-3 uppercase tracking-wider mb-0.5">{label}</span>
             {isLoading ? (
-              <span className="text-xs text-mh-slate-500 animate-pulse">Loading...</span>
+              <span className="text-xs text-mh-slate-500 animate-pulse">{tx('Loading...')}</span>
             ) : selected ? (
               <>
                 <span className="text-sm font-bold text-white leading-tight truncate">{selected.primaryLabel}</span>
@@ -288,7 +291,7 @@ function SearchableDropdown({
                 )}
               </>
             ) : (
-              <span className="text-xs text-mh-slate-500">{placeholder || `Select...`}</span>
+              <span className="text-xs text-mh-slate-500">{placeholder || tx('Select...')}</span>
             )}
           </div>
           <span className="text-[10px] text-mh-slate-600 shrink-0 ml-2">▼</span>
@@ -306,7 +309,7 @@ function SearchableDropdown({
                 type="text"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder={`Search ${label.toLowerCase()}...`}
+                placeholder={tx('Search {value}...', { value: label.toLowerCase() })}
                 className="w-full bg-mh-slate-900 border border-mh-slate-700 rounded px-2 py-1.5 text-xs text-mh-slate-200 placeholder-mh-slate-600 outline-none focus:border-mh-slate-500"
               />
             </div>
@@ -315,12 +318,12 @@ function SearchableDropdown({
                 onClick={() => { onChange(null); setIsOpen(false); setQuery(''); }}
                 className="w-full px-3 py-2 text-left text-xs text-mh-slate-500 hover:bg-white/5 flex items-center gap-2 border-b border-mh-slate-800"
               >
-                <span className="text-mh-slate-600">✕</span> None
+                <span className="text-mh-slate-600">✕</span>{' '}{tx('None')}
               </button>
               {filtered.length === 0 ? (
                 <div className="p-3 text-center">
                   <p className="text-xs text-mh-slate-400 italic">
-                    {query ? `No results for "${query}"` : emptyMessage || 'No items found'}
+                    {query ? tx('No results for "{query}"', { query }) : emptyMessage || tx('No items found')}
                   </p>
                 </div>
               ) : (
@@ -375,7 +378,7 @@ function SearchableDropdown({
                       )}
                     >
                       {btn.icon && <span className="shrink-0">{btn.icon}</span>}
-                      <span className="truncate">{btn.label}</span>
+                      <span className="truncate">{tx(btn.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -390,7 +393,7 @@ function SearchableDropdown({
         <button
           type="button"
           onClick={onImageClick}
-          title={imageTitle || 'View details in Weapons Guide'}
+          title={imageTitle || tx('View details in Weapons Guide')}
           className="w-[50px] h-[50px] rounded bg-mh-slate-900 border border-mh-slate-800 hover:border-rarity-3/80 hover:bg-mh-slate-800/90 flex-shrink-0 flex items-center justify-center overflow-hidden p-0 transition-all cursor-pointer group shadow-sm hover:scale-105 active:scale-95"
         >
           {selectedImage ? (
@@ -431,6 +434,7 @@ const getHighlightClasses = (cat: string | null | undefined) => {
 };
 
 export function EquipmentSelector() {
+  const tx = useT();
   const {
     adventurer, weaponType, weapon, setWeapon, helm, chest, gloves, waist, greaves, setArmour,
     hoveredSkillId, hoveredSkillCategory, useMine,
@@ -609,16 +613,16 @@ export function EquipmentSelector() {
       )}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h2 className="font-display text-base font-bold uppercase tracking-wide text-white flex items-center gap-2 mr-auto">
-          <span className="text-[#FFD700] text-xs">❖</span>Equipment
+          <span className="text-[#FFD700] text-xs">❖</span>{tx('Equipment')}
         </h2>
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => navigate('/armory/armour', { state: { fromPlanner: true } })}
             className="btn-mho-panel !px-3 !py-1.5 !text-xs !border-[var(--theme-accent)] !text-[var(--theme-accent)] !bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] hover:!text-white cursor-pointer"
-            title="Browse armour sets and send one back to this build"
+            title={tx('Browse armour sets and send one back to this build')}
           >
-            Make an Armour Set
+            {tx('Make an Armour Set')}
           </button>
           <button
             type="button"
@@ -629,14 +633,14 @@ export function EquipmentSelector() {
                 : '!border-mh-slate-700 text-mh-slate-300 hover:text-white'
             }`}
           >
-            {showArmourPieces ? "Hide Armour Pieces" : "I'll Select My Own Armour Pieces"}
+            {showArmourPieces ? tx('Hide Armour Pieces') : tx('I\'ll Select My Own Armour Pieces')}
           </button>
         </div>
       </div>
 
       <div className="flex flex-col gap-2.5">
         <SearchableDropdown
-          label="Weapon"
+          label={tx('Weapon')}
           placeholderIcon={
             (weaponType?.icon && !weaponType.icon.endsWith('.svg') ? weaponType.icon : null) ||
             getWeaponTypeIcon(activeWeaponTypeId)
@@ -706,14 +710,14 @@ export function EquipmentSelector() {
           <div className="flex flex-col gap-2 p-2.5 rounded-lg border border-mh-slate-700/60 bg-mh-slate-800/40">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-mh-slate-400 font-medium">
-                Equipped Armour ({[helm, chest, gloves, waist, greaves].filter(Boolean).length}/5)
+                {tx('Equipped Armour (')}{[helm, chest, gloves, waist, greaves].filter(Boolean).length}/5)
               </span>
               <button
                 type="button"
                 onClick={() => setShowArmourPieces(true)}
                 className="text-[11px] text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
               >
-                Customize Pieces
+                {tx('Customize Pieces')}
               </button>
             </div>
             <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
@@ -741,14 +745,14 @@ export function EquipmentSelector() {
                           ? `${getHighlightClasses(hoveredSkillCategory)} scale-[1.04] z-10`
                           : 'border-mh-slate-700/60 bg-mh-slate-800/80 hover:border-mh-slate-500'
                       }`}
-                      title={!current ? `${SLOT_LABEL[slot]}: Empty` : undefined}
+                      title={!current ? tx('{value}: Empty', { value: SLOT_LABEL[slot] }) : undefined}
                     >
                       <img src={icon} alt={SLOT_LABEL[slot]} className="w-6 h-6 object-contain" />
                       <span className={`text-[10px] font-bold uppercase mt-1 leading-none ${isHighlighted ? 'text-white' : 'text-mh-slate-400'}`}>
                         {SLOT_LABEL[slot]}
                       </span>
                       <span className={`text-[10px] truncate w-full mt-0.5 ${isHighlighted ? 'text-white font-semibold' : 'text-mh-slate-300 group-hover:text-white'}`}>
-                        {pieceName ?? <span className="text-mh-slate-500">None</span>}
+                        {pieceName ?? <span className="text-mh-slate-500">{tx('None')}</span>}
                       </span>
                     </button>
                     {isHovered && current && (
@@ -761,21 +765,21 @@ export function EquipmentSelector() {
           </div>
         ) : (
           <div className="p-3 rounded-lg border border-dashed border-mh-slate-700/60 bg-mh-slate-800/20 text-center text-xs text-mh-slate-400">
-            Armour piece selection is hidden. Click{' '}
+            {tx('Armour piece selection is hidden. Click')}{' '}
             <button
               type="button"
               onClick={() => setShowArmourPieces(true)}
               className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
             >
-              I'll Select My Own Armour Pieces
+              {tx('I\'ll Select My Own Armour Pieces')}
             </button>{' '}
-            or{' '}
+            {tx('or')}{' '}
             <button
               type="button"
               onClick={() => navigate('/armory/armour', { state: { fromPlanner: true } })}
               className="text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
             >
-              Make an Armour Set
+              {tx('Make an Armour Set')}
             </button>
             .
           </div>

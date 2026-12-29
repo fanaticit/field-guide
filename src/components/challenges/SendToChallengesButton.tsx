@@ -17,7 +17,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Check, FolderKanban, Loader2, Plus, Star, Target, Trash2, X, ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
@@ -39,6 +39,7 @@ import {
   type ChallengeProject,
 } from '../../hooks/useChallengeProjects';
 import { NewProjectField } from './ProjectPanels';
+import { useT } from '../../i18n/useT';
 
 /** Seconds before "just add to Challenges" happens on its own. */
 const AUTO_ADD_SECONDS = 4;
@@ -108,6 +109,7 @@ export function SendToChallengesButton({
   trackedLabel = 'In Challenges ✓',
   className,
 }: SendToChallengesButtonProps) {
+  const tx = useT();
   const tracked = Boolean(challenge);
   const { data: projects = [], isLoading: loadingProjects } = useChallengeProjects(userId);
   const createProject = useCreateProject();
@@ -309,7 +311,7 @@ export function SendToChallengesButton({
   };
 
   const goalChips = (active: number | undefined, onPick: (v: number) => void, disabled: boolean) => goals?.length ? (
-    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Challenge goal">
+    <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={tx('Challenge goal')}>
       {goals.map((g) => {
         const on = g.value === active;
         return (
@@ -327,7 +329,7 @@ export function SendToChallengesButton({
           >
             <span className="flex items-center gap-1 text-[10px] font-bold leading-tight">
               {goalBusy === g.value ? <Loader2 size={9} className="animate-spin" /> : on && <Check size={9} strokeWidth={3} />}
-              {g.label}
+              {tx(g.label)}
             </span>
             {g.badge && <span className={cn('text-[9px] font-semibold', on ? 'text-mh-gold-300' : 'text-sky-500')}>{g.badge}</span>}
           </button>
@@ -422,7 +424,7 @@ export function SendToChallengesButton({
         onClick={(e) => { e.stopPropagation(); openPopup(); }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={tracked ? 'In your Challenges — tap for projects or to remove' : 'Add this to your Hunter’s Challenges'}
+        title={tracked ? tx('In your Challenges — tap for projects or to remove') : tx('Add this to your Hunter’s Challenges')}
         className={cn(
           'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] font-bold shadow-sm transition-colors',
           tracked
@@ -445,7 +447,7 @@ export function SendToChallengesButton({
         <div
           ref={popRef}
           role="dialog"
-          aria-label="Send to Challenges"
+          aria-label={tx('Send to Challenges')}
           // Menus that hold this button can ignore clicks in the pop-up (it lives in a portal)
           data-challenge-popup=""
           onClick={(e) => e.stopPropagation()}
@@ -461,22 +463,22 @@ export function SendToChallengesButton({
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-emerald-200">{message}</p>
                 <Link to={addedHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
-                  Open Challenges <ArrowRight size={10} />
+                  {tx('Open Challenges')}{' '}<ArrowRight size={10} />
                 </Link>
               </div>
-              <button type="button" onClick={close} className="text-sky-500 hover:text-white" title="Close"><X size={14} /></button>
+              <button type="button" onClick={close} className="text-sky-500 hover:text-white" title={tx('Close')}><X size={14} /></button>
             </div>
           ) : counting ? (
             <div className="space-y-2 border-b border-white/10 p-3">
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-white">
-                    {phase === 'working' ? 'Adding to Challenges…' : held ? 'Add to Challenges' : `Adding to Challenges in ${seconds}s`}
+                    {phase === 'working' ? tx('Adding to Challenges…') : held ? tx('Add to Challenges') : tx('Adding to Challenges in {seconds}s', { seconds })}
                   </p>
                   {itemName && <p className="truncate text-[10px] text-sky-400" title={itemName}>{itemName}</p>}
                 </div>
                 <button type="button" onClick={close} disabled={phase === 'working'} className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-sky-400 hover:bg-white/10 hover:text-white disabled:opacity-40">
-                  Cancel
+                  {tx('Cancel')}
                 </button>
               </div>
               {goalChips(goal, pickGoal, phase === 'working')}
@@ -494,11 +496,11 @@ export function SendToChallengesButton({
               >
                 {phase === 'working' && !busyProject ? <Loader2 size={12} className="animate-spin" /> : <Target size={12} />}
                 {goals?.length && held
-                  ? `Add: ${goals.find((g) => g.value === goal)?.label ?? 'challenge'}`
-                  : 'Just add to Challenges'}
+                  ? tx('Add: {value}', { value: goals.find((g) => g.value === goal)?.label ?? 'challenge' })
+                  : tx('Just add to Challenges')}
               </button>
               {(paused || held) && phase === 'countdown' && (
-                <p className="text-center text-[9px] text-sky-500">{held ? 'Waiting for you — add it or pick a project' : 'Paused while you choose'}</p>
+                <p className="text-center text-[9px] text-sky-500">{held ? tx('Waiting for you — add it or pick a project') : tx('Paused while you choose')}</p>
               )}
             </div>
           ) : (
@@ -506,10 +508,10 @@ export function SendToChallengesButton({
               <Target size={14} className="mt-0.5 shrink-0 text-yellow-400" />
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
-                  <p className="text-xs font-bold text-white">In your Challenges</p>
+                  <p className="text-xs font-bold text-white">{tx('In your Challenges')}</p>
                   {itemName && <p className="truncate text-[10px] text-sky-400" title={itemName}>{itemName}</p>}
                   <Link to={manageHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
-                    Open Challenges <ArrowRight size={10} />
+                    {tx('Open Challenges')}{' '}<ArrowRight size={10} />
                   </Link>
                 </div>
                 {onChangeGoal && goals?.length ? (
@@ -519,7 +521,7 @@ export function SendToChallengesButton({
                   </div>
                 ) : null}
               </div>
-              <button type="button" onClick={close} className="text-sky-500 hover:text-white" title="Close"><X size={14} /></button>
+              <button type="button" onClick={close} className="text-sky-500 hover:text-white" title={tx('Close')}><X size={14} /></button>
             </div>
           )}
 
@@ -527,12 +529,12 @@ export function SendToChallengesButton({
           {phase !== 'added' && (
             <div className="space-y-1 p-2">
               <p className="flex items-center gap-1 px-1 text-[10px] font-bold uppercase tracking-wider text-sky-400">
-                <FolderKanban size={11} /> {tracked ? 'Projects' : 'Or send to a project'}
+                <FolderKanban size={11} /> {tracked ? 'Projects' : tx('Or send to a project')}
               </p>
               {loadingProjects ? (
-                <p className="flex items-center gap-1.5 px-1 py-1 text-[11px] text-sky-500"><Loader2 size={11} className="animate-spin" /> Loading projects…</p>
+                <p className="flex items-center gap-1.5 px-1 py-1 text-[11px] text-sky-500"><Loader2 size={11} className="animate-spin" />{' '}{tx('Loading projects…')}</p>
               ) : projects.length === 0 && !creating ? (
-                <p className="px-1 py-0.5 text-[11px] text-sky-500">No projects yet.</p>
+                <p className="px-1 py-0.5 text-[11px] text-sky-500">{tx('No projects yet.')}</p>
               ) : (
                 <ul className="max-h-56 space-y-0.5 overflow-y-auto">
                   {projects.map((p) => {
@@ -559,7 +561,7 @@ export function SendToChallengesButton({
                             </span>
                           )}
                           <span className="truncate">{p.name}</span>
-                          {p.is_focus && <Star size={10} className="shrink-0 fill-yellow-400 text-yellow-400" aria-label="Focus project" />}
+                          {p.is_focus && <Star size={10} className="shrink-0 fill-yellow-400 text-yellow-400" aria-label={tx('Focus project')} />}
                           {inIt && copies.length > 1 && (
                             <span className="shrink-0 rounded bg-amber-400/15 px-1 text-[9px] font-bold text-amber-200">{copyOrdinal(copyIn(p)?.copy_number ?? 1)}</span>
                           )}
@@ -568,7 +570,7 @@ export function SendToChallengesButton({
                         {choosingFor === p.id && current && (
                           <div className="mx-1 mb-1 mt-0.5 space-y-1 rounded-md border border-amber-400/30 bg-amber-400/5 p-1.5">
                             <p className="text-[10px] text-amber-100">
-                              You already have this{copies.length > 1 ? ` (${copies.length} copies)` : ''}. For “{p.name}”:
+                              {tx('You already have this')}{copies.length > 1 ? tx(' ({count} copies)', { count: copies.length }) : ''}{tx('. For “')}{p.name}”:
                             </p>
                             <div className="flex gap-1">
                               <button
@@ -576,17 +578,17 @@ export function SendToChallengesButton({
                                 autoFocus
                                 onClick={() => addWithCopyChoice(p, false)}
                                 className="flex-1 rounded border border-yellow-400 bg-yellow-400/20 px-1.5 py-1 text-[10px] font-bold text-white hover:bg-yellow-400/30"
-                                title="Progress is shared with the copy you already track"
+                                title={tx('Progress is shared with the copy you already track')}
                               >
-                                Use the same one
+                                {tx('Use the same one')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => addWithCopyChoice(p, true)}
                                 className="flex-1 rounded border border-white/15 bg-black/30 px-1.5 py-1 text-[10px] font-bold text-sky-200 hover:text-white"
-                                title="A new copy with its own progress, starting not crafted"
+                                title={tx('A new copy with its own progress, starting not crafted')}
                               >
-                                Craft another
+                                {tx('Craft another')}
                               </button>
                             </div>
                           </div>
@@ -598,7 +600,7 @@ export function SendToChallengesButton({
               )}
               <div className="border-t border-white/10 pt-1.5">
                 {creating ? (
-                  <NewProjectField onCreate={createWith} onDone={() => setCreating(false)} placeholder="New project name" />
+                  <NewProjectField onCreate={createWith} onDone={() => setCreating(false)} placeholder={tx('New project name')} />
                 ) : (
                   <button
                     type="button"
@@ -606,7 +608,7 @@ export function SendToChallengesButton({
                     onClick={() => setCreating(true)}
                     className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-bold text-mh-gold-300 hover:bg-white/10 hover:text-white disabled:opacity-50"
                   >
-                    <Plus size={12} /> New project with this
+                    <Plus size={12} />{' '}{tx('New project with this')}
                   </button>
                 )}
               </div>
@@ -624,7 +626,7 @@ export function SendToChallengesButton({
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-300 hover:bg-red-500/15 disabled:opacity-50"
               >
                 {phase === 'working' ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
-                Remove from Challenges
+                {tx('Remove from Challenges')}
               </button>
             </div>
           )}

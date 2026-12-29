@@ -29,6 +29,7 @@ import VisageLoadoutStrip from './VisageLoadoutStrip';
 import VisageTargetPicker from './VisageTargetPicker';
 import VisageTargetAttributesButton from './VisageTargetAttributesButton';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export interface ShareVisageSetPayload {
   title: string;
@@ -83,6 +84,7 @@ export default function ShareVisageSetModal({
   onClose,
   onConfirm,
 }: Props) {
+  const t = useT();
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState(stripVisageDescriptionMeta(initialDescription));
   const [targetAdventurerId, setTargetAdventurerId] = useState<string | null>(initialTargetAdventurerId);
@@ -168,11 +170,11 @@ export default function ShareVisageSetModal({
             <div>
               <h3 id="share-visage-set-title" className="font-display text-lg font-bold text-white">
                 {isUpdateCandidate && confirmUpdateExisting
-                  ? 'Update Community Visage Set'
-                  : 'Share Copy to Community'}
+                  ? t('Update Community Visage Set')
+                  : t('Share Copy to Community')}
               </h3>
               <p className="text-xs text-mh-slate-400">
-                Publish a standalone copy for other hunters to browse, upvote, and copy.
+                {t('Publish a standalone copy for other hunters to browse, upvote, and copy.')}
               </p>
             </div>
           </div>
@@ -180,7 +182,7 @@ export default function ShareVisageSetModal({
             type="button"
             onClick={onClose}
             className="text-mh-slate-500 hover:text-white transition-colors p-1 cursor-pointer"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <X size={18} />
           </button>
@@ -190,8 +192,7 @@ export default function ShareVisageSetModal({
         <div className="flex items-start gap-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-xs text-sky-100 leading-relaxed">
           <Info size={15} className="text-sky-300 shrink-0 mt-0.5" />
           <p>
-            Sharing creates a <span className="font-bold text-white">separate copy</span> in the Community Collection.
-            Your personal set stays private unless you choose to remove it below.
+            {t('Sharing creates a')}{' '}<span className="font-bold text-white">{t('separate copy')}</span>{' '}{t('in the Community Collection. Your personal set stays private unless you choose to remove it below.')}
           </p>
         </div>
 
@@ -199,8 +200,7 @@ export default function ShareVisageSetModal({
           <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200">
             <Sparkles size={13} className="text-emerald-300 shrink-0 mt-0.5" />
             <span>
-              You already shared {alreadySharedCount === 1 ? 'a copy' : `${alreadySharedCount} copies`} of this set to
-              the community. Sharing with a new title publishes a separate snapshot.
+              {t('You already shared')}{' '}{alreadySharedCount === 1 ? t('a copy') : t('{alreadySharedCount} copies', { alreadySharedCount })}{' '}{t('of this set to the community. Sharing with a new title publishes a separate snapshot.')}
             </span>
           </div>
         )}
@@ -210,12 +210,11 @@ export default function ShareVisageSetModal({
           <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/50 bg-rose-500/15 px-3 py-2.5 text-xs text-rose-100 leading-relaxed">
             <Ban size={15} className="text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-rose-200">Duplicate Community Set — Cannot Share</p>
+              <p className="font-bold text-rose-200">{t('Duplicate Community Set — Cannot Share')}</p>
               <p className="mt-0.5 text-[11px] text-rose-100/90">
-                A Community Set with the exact same title (
-                <span className="font-bold text-white">{dupCheck.match.title}</span> by{' '}
-                {dupCheck.match.author?.username || 'Hunter'}), notes, and target attributes already exists. Edit the
-                title, notes, or target attributes to share an update or distinct version.
+                {t('A Community Set with the exact same title (')}
+                <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('by')}{' '}
+                {dupCheck.match.author?.username || 'Hunter'}{t('), notes, and target attributes already exists. Edit the title, notes, or target attributes to share an update or distinct version.')}
               </p>
             </div>
           </div>
@@ -225,11 +224,10 @@ export default function ShareVisageSetModal({
           <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/45 bg-rose-500/10 px-3 py-2.5 text-xs text-rose-100 leading-relaxed">
             <AlertTriangle size={15} className="text-rose-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-rose-200">Title Already Used in Community</p>
+              <p className="font-bold text-rose-200">{t('Title Already Used in Community')}</p>
               <p className="mt-0.5 text-[11px] text-rose-100/90">
-                Another hunter ({dupCheck.match.author?.username || 'Hunter'}) already published a Community Set named{' '}
-                <span className="font-bold text-white">{dupCheck.match.title}</span>. Please give your set a different
-                title so hunters can tell them apart.
+                {t('Another hunter (')}{dupCheck.match.author?.username || 'Hunter'}{t(') already published a Community Set named')}{' '}
+                <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{t('. Please give your set a different title so hunters can tell them apart.')}
               </p>
             </div>
           </div>
@@ -240,13 +238,11 @@ export default function ShareVisageSetModal({
             <div className="flex items-start gap-2">
               <RefreshCw size={15} className="text-amber-300 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-amber-200">Same Title Found in Your Community Sets</p>
+                <p className="font-bold text-amber-200">{t('Same Title Found in Your Community Sets')}</p>
                 <p className="mt-0.5 text-[11px] text-amber-100/90">
-                  You already shared <span className="font-bold text-white">{dupCheck.match.title}</span> to the
-                  Community, and your{' '}
+                  {t('You already shared')}{' '}<span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('to the Community, and your')}{' '}
                   <span className="font-bold text-white">{dupCheck.changedFields.join(', ')}</span>{' '}
-                  {dupCheck.changedFields.length === 1 ? 'has' : 'have'} changed. Would you like to update your existing
-                  Community version, or change the title below to publish a separate set?
+                  {dupCheck.changedFields.length === 1 ? 'has' : 'have'}{' '}{t('changed. Would you like to update your existing Community version, or change the title below to publish a separate set?')}
                 </p>
               </div>
             </div>
@@ -258,7 +254,7 @@ export default function ShareVisageSetModal({
                 className="h-3.5 w-3.5 rounded accent-amber-400 cursor-pointer shrink-0"
               />
               <span className="text-xs font-bold text-white">
-                Yes, update my existing Community Set &ldquo;{dupCheck.match.title}&rdquo;
+                {t('Yes, update my existing Community Set “')}{t(dupCheck.match.title)}{t('”')}
               </span>
             </label>
           </div>
@@ -268,12 +264,11 @@ export default function ShareVisageSetModal({
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-100 leading-relaxed">
             <AlertTriangle size={15} className="text-amber-300 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-amber-200">Same Card Combination Already Shared</p>
+              <p className="font-bold text-amber-200">{t('Same Card Combination Already Shared')}</p>
               <p className="mt-0.5 text-[11px] text-amber-100/90">
-                A Community Set with the same Core card and 5-card Ink &amp; points combination already exists (
-                <span className="font-bold text-white">{dupCheck.match.title}</span> by{' '}
-                {dupCheck.match.author?.username || 'Hunter'}). You can still share yours if you want to publish your
-                own title, notes, or strategy.
+                {t('A Community Set with the same Core card and 5-card Ink & points combination already exists (')}
+                <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('by')}{' '}
+                {dupCheck.match.author?.username || 'Hunter'}{t('). You can still share yours if you want to publish your own title, notes, or strategy.')}
               </p>
             </div>
           </div>
@@ -288,21 +283,21 @@ export default function ShareVisageSetModal({
         <div className="space-y-3">
           <label className="block space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
-              Community Set Title
+              {t('Community Set Title')}
             </span>
             <input
               autoFocus
               value={title}
               maxLength={80}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Flames 4pc + Water 2pc"
+              placeholder={t('e.g. Flames 4pc + Water 2pc')}
               className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-900 px-3 py-2 text-sm text-mh-slate-100 outline-none focus:border-mh-gold-500/60"
             />
           </label>
 
           <div className="space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-              Target Adventurer, Element &amp; Attributes (Optional)
+              {t('Target Adventurer, Element & Attributes (Optional)')}
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <VisageTargetPicker
@@ -324,14 +319,14 @@ export default function ShareVisageSetModal({
 
           <label className="block space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
-              Notes / Strategy (Optional)
+              {t('Notes / Strategy (Optional)')}
             </span>
             <textarea
               value={description}
               rows={3}
               maxLength={1000}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="When to use it, weapon pairings, alternatives…"
+              placeholder={t('When to use it, weapon pairings, alternatives…')}
               className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-900 px-3 py-2 text-sm text-mh-slate-100 outline-none focus:border-mh-gold-500/60 resize-none"
             />
           </label>
@@ -356,11 +351,10 @@ export default function ShareVisageSetModal({
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                 <Trash2 size={12} className={removeFromPersonal ? 'text-rose-400' : 'text-mh-slate-400'} />
-                <span>Remove from My Sets after sharing</span>
+                <span>{t('Remove from My Sets after sharing')}</span>
               </div>
               <p className="text-[11px] text-mh-slate-400 leading-snug">
-                Delete your private personal copy once the Community set is published. Leave unchecked to keep editing
-                your personal version separately.
+                {t('Delete your private personal copy once the Community set is published. Leave unchecked to keep editing your personal version separately.')}
               </p>
             </div>
           </label>
@@ -376,7 +370,7 @@ export default function ShareVisageSetModal({
             disabled={sharing}
             className="rounded-xl px-3.5 py-2 text-xs font-semibold text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
           >
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -402,7 +396,7 @@ export default function ShareVisageSetModal({
               <Globe size={14} />
             )}
             <span>
-              {isUpdateCandidate && confirmUpdateExisting ? 'Update Community Set' : 'Share Copy to Community'}
+              {isUpdateCandidate && confirmUpdateExisting ? t('Update Community Set') : t('Share Copy to Community')}
             </span>
           </button>
         </div>

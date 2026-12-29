@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { Target, X, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useBuildPlannerStore, type VisageSlot } from '../../store/buildPlannerStore';
 import { useAuthStore } from '../../store/authStore';
@@ -19,6 +19,8 @@ import {
   type ProjectSlot,
 } from '../../hooks/useChallengeProjects';
 import LoginModal from '../auth/LoginModal';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const ARMOUR_SLOTS = ['helm', 'chest', 'gloves', 'waist', 'greaves'] as const;
 // Only the Core is a specific card. Slots 2–5 are any card of an ink and points,
@@ -27,7 +29,7 @@ const VISAGE_SLOTS: { slot: VisageSlot; key: ProjectSlot }[] = [
   { slot: 'core', key: 'core_visage' },
 ];
 const VISAGE_TARGETS = [
-  { value: 1, label: 'Fine (own the card)' },
+  { value: 1, label: msg('Fine (own the card)') },
   { value: 2, label: 'Rare' },
   { value: 3, label: 'Epic' },
   { value: 4, label: 'Superior' },
@@ -36,6 +38,7 @@ const VISAGE_TARGETS = [
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 export function AddBuildToChallengesButton() {
+  const tx = useT();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const store = useBuildPlannerStore();
@@ -163,10 +166,10 @@ export function AddBuildToChallengesButton() {
         className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
         data-tip={existingProject ? `Update the "${existingProject.name}" challenge project` : 'Add the whole build to your challenges as a project'}
         data-tip-label={existingProject ? 'Update Challenges' : 'Add to Challenges'}
-        aria-label={existingProject ? 'Update Challenges' : 'Add to Challenges'}
+        aria-label={existingProject ? tx('Update Challenges') : tx('Add to Challenges')}
       >
         <Target size={14} />
-        <span className="fit-label-minor">{existingProject ? 'Update Challenges' : 'Add to Challenges'}</span>
+        <span className="fit-label-minor">{existingProject ? tx('Update Challenges') : tx('Add to Challenges')}</span>
       </button>
 
       {open && createPortal(
@@ -178,9 +181,9 @@ export function AddBuildToChallengesButton() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-base font-bold uppercase tracking-wide flex items-center gap-2">
                 <span className="text-[#FFD700] text-xs">❖</span>
-                {dest === 'this' && !result ? 'Update Challenge Project' : 'Add Build to Challenges'}
+                {dest === 'this' && !result ? tx('Update Challenge Project') : tx('Add Build to Challenges')}
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white cursor-pointer" title="Close">
+              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white cursor-pointer" title={tx('Close')}>
                 <X size={18} />
               </button>
             </div>
@@ -192,39 +195,38 @@ export function AddBuildToChallengesButton() {
                   <div>
                     <p className="font-bold">
                       {dest === 'none'
-                        ? 'The build is in your challenges.'
+                        ? tx('The build is in your challenges.')
                         : dest === 'existing'
-                          ? `The build is in “${projects.find((p) => p.id === otherProjectId)?.name ?? 'your project'}”.`
-                          : `“${name.trim() || 'My build'}” is in your challenges.`}
+                          ? tx('The build is in “{value}”.', { value: projects.find((p) => p.id === otherProjectId)?.name ?? 'your project' })
+                          : tx('“{value}” is in your challenges.', { value: name.trim() || 'My build' })}
                     </p>
                     <p className="text-xs text-emerald-300/90 mt-1">
-                      {result.added} new item{result.added === 1 ? '' : 's'} added
-                      {result.alreadyTracked > 0 && `, ${result.alreadyTracked} already in your challenges`}
-                      {result.alreadyDone > 0 && ` · ${result.alreadyDone} already done`}.
+                      {result.added}{' '}{tx('new item')}{result.added === 1 ? '' : 's'}{' '}{tx('added')}
+                      {result.alreadyTracked > 0 && tx(', {alreadyTracked} already in your challenges', { alreadyTracked: result.alreadyTracked })}
+                      {result.alreadyDone > 0 && tx(' · {alreadyDone} already done', { alreadyDone: result.alreadyDone })}.
                     </p>
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">Close</button>
+                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">{tx('Close')}</button>
                   <button
                     type="button"
                     onClick={() => navigate(result.projectId ? `/challenges?project=${encodeURIComponent(result.projectId)}` : '/challenges')}
                     className="btn-mho-gold !text-sm !py-1.5 !px-3"
                   >
-                    {result.projectId ? 'Open project' : 'Open Challenges'} <ArrowRight size={14} />
+                    {result.projectId ? tx('Open project') : tx('Open Challenges')} <ArrowRight size={14} />
                   </button>
                 </div>
               </div>
             ) : (
               <>
                 <p className="text-xs text-mh-slate-400 leading-relaxed">
-                  Everything in this build becomes a challenge. Items you already have —
-                  from earlier challenges or your weapon, adventurer, buddy and visage collections — are added as done.
+                  {tx('Everything in this build becomes a challenge. Items you already have — from earlier challenges or your weapon, adventurer, buddy and visage collections — are added as done.')}
                 </p>
 
                 {/* Where to */}
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Add to</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Add to')}</span>
                   <div className={`grid gap-1.5 ${existingProject ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`} role="radiogroup">
                     {([
                       ...(existingProject ? [{ id: 'this' as const, label: 'This Build’s Project', title: `Update “${existingProject.name}” to match the build` }] : []),
@@ -239,12 +241,12 @@ export function AddBuildToChallengesButton() {
                         aria-checked={dest === o.id}
                         disabled={'disabled' in o && o.disabled}
                         onClick={() => setDest(o.id)}
-                        title={'disabled' in o && o.disabled ? 'You have no other projects yet' : o.title}
+                        title={'disabled' in o && o.disabled ? tx('You have no other projects yet') : tx(o.title)}
                         className={`rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors disabled:opacity-40 ${
                           dest === o.id ? 'border-[#FFD700] bg-[#FFD700]/15 text-white' : 'border-white/15 bg-black/30 text-mh-slate-300 hover:text-white'
                         }`}
                       >
-                        {o.label}
+                        {tx(o.label)}
                       </button>
                     ))}
                   </div>
@@ -257,13 +259,13 @@ export function AddBuildToChallengesButton() {
                       >
                         {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{p.name}</option>)}
                       </select>
-                      <span className="block text-[10px] text-mh-slate-500">The build's items are added; everything already in the project stays.</span>
+                      <span className="block text-[10px] text-mh-slate-500">{tx('The build\'s items are added; everything already in the project stays.')}</span>
                     </>
                   )}
                 </div>
 
                 <label className={`block space-y-1 ${dest === 'this' || dest === 'new' ? '' : 'hidden'}`}>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Project name</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Project name')}</span>
                   <input
                     type="text"
                     value={name}
@@ -275,59 +277,59 @@ export function AddBuildToChallengesButton() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {store.weapon && (
                     <label className="block space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Weapon done at</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Weapon done at')}</span>
                       <select
                         value={weaponTarget}
                         onChange={(e) => setWeaponTarget(Number(e.target.value))}
                         className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                       >
-                        {range(weaponMin, weaponMax).map((r) => <option key={r} value={r}>Rarity {r}</option>)}
+                        {range(weaponMin, weaponMax).map((r) => <option key={r} value={r}>{tx('Rarity')}{' '}{r}</option>)}
                       </select>
                     </label>
                   )}
                   {armour.length > 0 && (
                     <label className="block space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Armour done at</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Armour done at')}</span>
                       <select
                         value={armourTarget}
                         onChange={(e) => setArmourTarget(Number(e.target.value))}
                         className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                       >
-                        {range(armourMin, armourMax).map((r) => <option key={r} value={r}>Rarity {r}</option>)}
+                        {range(armourMin, armourMax).map((r) => <option key={r} value={r}>{tx('Rarity')}{' '}{r}</option>)}
                       </select>
                     </label>
                   )}
                   {visages.length > 0 && (
                     <label className="block space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Visage cards done at</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Visage cards done at')}</span>
                       <select
                         value={visageTarget}
                         onChange={(e) => setVisageTarget(Number(e.target.value))}
                         className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                       >
-                        {VISAGE_TARGETS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        {VISAGE_TARGETS.map((t) => <option key={t.value} value={t.value}>{tx(t.label)}</option>)}
                       </select>
                     </label>
                   )}
                 </div>
                 <p className="text-[10px] text-mh-slate-500 -mt-1">
-                  Armour pieces that can't reach the chosen rarity stop at their highest. You can change each item's target later on the Challenges page.
+                  {tx('Armour pieces that can\'t reach the chosen rarity stop at their highest. You can change each item\'s target later on the Challenges page.')}
                 </p>
 
                 <div className="rounded-lg border border-white/10 bg-black/30 max-h-56 overflow-y-auto divide-y divide-white/5">
                   {empty ? (
-                    <p className="p-3 text-xs text-mh-slate-400">This build has nothing to track yet — pick a weapon, armour, buddy or visage cards first.</p>
+                    <p className="p-3 text-xs text-mh-slate-400">{tx('This build has nothing to track yet — pick a weapon, armour, buddy or visage cards first.')}</p>
                   ) : lines.map((l, i) => (
                     <div key={i} className="flex items-center gap-2 px-3 py-1.5 text-xs">
-                      <span className="w-20 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{l.label}</span>
+                      <span className="w-20 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{tx(l.label)}</span>
                       <span className="flex-1 min-w-0 truncate text-mh-slate-200">{l.name}</span>
                       {l.slot && l.inProject && dest === 'this' ? (
-                        <span className="text-sky-300 text-[10px]">In this project</span>
+                        <span className="text-sky-300 text-[10px]">{tx('In this project')}</span>
                       ) : l.slot && l.tracked ? (
-                        <span className="text-amber-300 text-[10px]" title="You already track one; the build gets its own copy, tracked separately">New copy</span>
+                        <span className="text-amber-300 text-[10px]" title={tx('You already track one; the build gets its own copy, tracked separately')}>{tx('New copy')}</span>
                       ) : (
                         <span className={l.tracked ? 'text-sky-300 text-[10px]' : 'text-emerald-300 text-[10px]'}>
-                          {l.tracked ? 'Already tracked' : 'New'}
+                          {l.tracked ? tx('Already tracked') : 'New'}
                         </span>
                       )}
                     </div>
@@ -337,7 +339,7 @@ export function AddBuildToChallengesButton() {
                 {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
 
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">Cancel</button>
+                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">{tx('Cancel')}</button>
                   <button
                     type="button"
                     onClick={submit}
@@ -345,7 +347,7 @@ export function AddBuildToChallengesButton() {
                     className="btn-mho-gold !text-sm !py-1.5 !px-3 disabled:opacity-50"
                   >
                     {createProject.isPending ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} />}
-                    {dest === 'this' ? 'Update project' : dest === 'new' ? 'Create project' : dest === 'existing' ? 'Add to project' : 'Add to Challenges'}
+                    {dest === 'this' ? tx('Update project') : dest === 'new' ? tx('Create project') : dest === 'existing' ? tx('Add to project') : tx('Add to Challenges')}
                   </button>
                 </div>
               </>

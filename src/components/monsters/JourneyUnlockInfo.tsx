@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { Check, HelpCircle, Minus, Plus, Route, X, CalendarDays, BookOpen, Crosshair } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { JourneyStep } from '../../hooks/useInvestigationJourney';
+import { useT } from '../../i18n/useT';
 
 // ── How to unlock ────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ function ProgressLine({ have, need }: { have: number; need: number }) {
 }
 
 export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMonster, className }: HowToUnlockProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -96,10 +98,10 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
           'inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white',
           className,
         )}
-        title="How to unlock this monster on the Investigation Journey"
+        title={t('How to unlock this monster on the Investigation Journey')}
       >
         <HelpCircle size={10} />
-        How to unlock
+        {t('How to unlock')}
       </button>
 
       {open && createPortal(
@@ -114,10 +116,10 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
           <div className="flex items-start gap-2">
             <Route size={14} className="mt-0.5 shrink-0 text-mh-gold-400" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold leading-tight">How to unlock {step.unlocks_name}</p>
-              <p className="text-[10px] text-mh-slate-400">Investigation Journey {step.journey} · Step {step.step}</p>
+              <p className="text-xs font-bold leading-tight">{t('How to unlock')}{' '}{step.unlocks_name}</p>
+              <p className="text-[10px] text-mh-slate-400">{t('Investigation Journey')}{' '}{step.journey}{' '}{t('· Step')}{' '}{step.step}</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-500 hover:text-white" title="Close">
+            <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-500 hover:text-white" title={t('Close')}>
               <X size={13} />
             </button>
           </div>
@@ -130,7 +132,7 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
                   <p className="flex items-center gap-1.5 font-semibold">
                     {monsterIcon && <img src={monsterIcon} alt="" className="h-5 w-5 object-contain" />}
                     <span>
-                      {needStudies} studies of{' '}
+                      {needStudies}{' '}{t('studies of')}{' '}
                       {onOpenMonster && step.studies_monster_id ? (
                         <button
                           type="button"
@@ -158,7 +160,7 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
                       }}
                       className="mt-1 text-[10px] font-semibold text-sky-300 hover:text-white"
                     >
-                      Open {step.studies_monster_name} →
+                      {t('Open')}{' '}{step.studies_monster_name} →
                     </button>
                   )}
                 </div>
@@ -168,8 +170,8 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
               <li className="flex gap-2">
                 <CalendarDays size={13} className="mt-0.5 shrink-0 text-sky-400" />
                 <div>
-                  <p className="font-semibold">Server open for {step.server_day} days</p>
-                  <p className="text-[10px] text-mh-slate-500">Counted from when your game server opened, so it differs per server.</p>
+                  <p className="font-semibold">{t('Server open for')}{' '}{step.server_day}{' '}{t('days')}</p>
+                  <p className="text-[10px] text-mh-slate-500">{t('Counted from when your game server opened, so it differs per server.')}</p>
                 </div>
               </li>
             )}
@@ -177,8 +179,8 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
               <li className="flex gap-2">
                 <BookOpen size={13} className="mt-0.5 shrink-0 text-sky-400" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{step.total_studies} Investigation Notes studies <span className="font-normal text-mh-slate-400">(any monster)</span></p>
-                  <p className="text-[10px] text-mh-slate-500">Check your total in the game's Investigation Notes.</p>
+                  <p className="font-semibold">{step.total_studies}{' '}{t('Investigation Notes studies')}{' '}<span className="font-normal text-mh-slate-400">{t('(any monster)')}</span></p>
+                  <p className="text-[10px] text-mh-slate-500">{t('Check your total in the game\'s Investigation Notes.')}</p>
                 </div>
               </li>
             )}
@@ -189,12 +191,12 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
           )}
           {step.rewards.length > 0 && (
             <p className="text-[10px] text-mh-gold-300">
-              Reward: {step.rewards.map((r) => `${r.item} ×${r.count.toLocaleString('en-GB')}`).join(', ')}
+              {t('Reward:')}{' '}{step.rewards.map((r) => `${r.item} ×${r.count.toLocaleString('en-GB')}`).join(', ')}
             </p>
           )}
           {needStudies > 0 && (
             <p className="text-[10px] text-sky-400/90">
-              Once {step.studies_monster_name} has {needStudies} studies logged, Unlocked is ticked here for you.
+              {t('Once')}{' '}{step.studies_monster_name}{' '}{t('has')}{' '}{needStudies}{' '}{t('studies logged, Unlocked is ticked here for you.')}
             </p>
           )}
         </div>,
@@ -274,6 +276,7 @@ export function FreeHuntCounter({
   onChange: (next: number) => void;
   compact?: boolean;
 }) {
+  const t = useT();
   const need = Math.max(0, ...needs.map((s) => s.monster_studies ?? 0));
   const forNames = revealNames ? needs.map((s) => s.unlocks_name).join(', ') : 'the next monster on the journey';
   const enough = need > 0 && logged >= need;
@@ -286,7 +289,7 @@ export function FreeHuntCounter({
         onClick={() => onChange(Math.max(0, count - 1))}
         disabled={count <= 0}
         className={cn('flex items-center justify-center rounded border border-mh-slate-700 bg-mh-slate-800 text-mh-slate-300 hover:text-white disabled:opacity-40', compact ? 'h-4 w-4' : 'h-6 w-6')}
-        title="One less"
+        title={t('One less')}
       >
         <Minus size={compact ? 9 : 12} />
       </button>
@@ -297,7 +300,7 @@ export function FreeHuntCounter({
         type="button"
         onClick={() => onChange(count + 1)}
         className={cn('flex items-center justify-center rounded border border-mh-gold-500/40 bg-mh-gold-500/15 text-mh-gold-300 hover:bg-mh-gold-500/25', compact ? 'h-4 w-4' : 'h-6 w-6')}
-        title="One more study finished"
+        title={t('One more study finished')}
       >
         <Plus size={compact ? 9 : 12} />
       </button>
@@ -308,11 +311,11 @@ export function FreeHuntCounter({
     return (
       <div
         className={cn('flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-xs', enough ? 'bg-mh-gold-500/10 text-mh-gold-200' : 'text-mh-slate-300')}
-        title={need ? `${logged}/${need} studies logged (field studies + free hunts) — ${need} unlock ${forNames}` : undefined}
+        title={need ? t('{logged}/{need} studies logged (field studies + free hunts) — {need2} unlock {forNames}', { logged, need, need2: need, forNames }) : undefined}
       >
         <div className="flex min-w-0 items-center gap-2">
           <Route size={12} className="shrink-0 text-sky-400" />
-          <span className="truncate text-[11px]">Free Hunt Study</span>
+          <span className="truncate text-[11px]">{t('Free Hunt Study')}</span>
           {need > 0 && <span className={cn('shrink-0 text-[9px]', enough ? 'text-emerald-400' : 'text-mh-slate-500')}>{logged}/{need}</span>}
         </div>
         {stepper}
@@ -331,14 +334,14 @@ export function FreeHuntCounter({
         <Route size={16} className="mt-0.5 shrink-0 text-sky-400" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-xs font-bold leading-tight text-mh-slate-100">Free Hunt Study</p>
+            <p className="text-xs font-bold leading-tight text-mh-slate-100">{t('Free Hunt Study')}</p>
             <span className="rounded border border-sky-500/30 bg-sky-500/15 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-sky-300">
-              Investigation Journey
+              {t('Investigation Journey')}
             </span>
           </div>
           <p className="mt-0.5 text-[10px] leading-normal text-mh-slate-400">
-            Investigation Notes studies finished on this monster (most come from free hunts).
-            {need > 0 && ` ${logged}/${need} logged with your field studies — ${need} unlock ${forNames}${enough ? ' ✓' : ''}.`}
+            {t('Investigation Notes studies finished on this monster (most come from free hunts).')}
+            {need > 0 && t(' {logged}/{need} logged with your field studies — {need2} unlock {forNames}{value}.', { logged, need, need2: need, forNames, value: enough ? ' ✓' : '' })}
           </p>
         </div>
       </div>

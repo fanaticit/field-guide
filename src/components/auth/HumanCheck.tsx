@@ -6,6 +6,7 @@
 import { useCallback, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Challenge {
   question: string;
@@ -48,16 +49,17 @@ interface HumanCheckProps {
 }
 
 export default function HumanCheck({ id, question, value, onChange, onRefresh }: HumanCheckProps) {
+  const t = useT();
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <label htmlFor={id} className="text-xs font-medium text-mh-slate-400">
-          Are you human? What is <span className="font-bold text-mh-slate-200">{question}</span>?
+          {t('Are you human? What is')}{' '}<span className="font-bold text-mh-slate-200">{question}</span>?
         </label>
         <button
           type="button"
           onClick={onRefresh}
-          aria-label="New question"
+          aria-label={t('New question')}
           className="text-mh-slate-600 transition-colors hover:text-mh-slate-400"
         >
           <RefreshCw size={13} />
@@ -71,7 +73,7 @@ export default function HumanCheck({ id, question, value, onChange, onRefresh }:
         required
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Your answer"
+        placeholder={t('Your answer')}
         className={cn(
           'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5',
           'text-sm text-mh-slate-200 placeholder-mh-slate-600',

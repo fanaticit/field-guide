@@ -2,18 +2,20 @@
 // looking at. Showing it clears the dot for that mode; the notice stays until
 // they close it or leave the mode. Use the mode as its key.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { X } from 'lucide-react';
 import { useRivals, type Overtaken, type Rival } from '../../hooks/useOvertaken';
 import { useRunsSeenStore } from '../../store/runsSeenStore';
 import { boardName, type RunBoard, type RunMode } from '../../lib/runs';
 import { ReminderDot, resultText } from './parts';
+import { useT } from '../../i18n/useT';
 
 /** The rival and the hunter's own run, so a notice goes once the hunter does better */
 const noticeId = (o: Overtaken, r: Rival) => `${r.key}|${o.mine.created_at}`;
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export default function OvertakenNotice({ mode, boards }: { mode: RunMode; boards: RunBoard[] }) {
+  const t = useT();
   const { data } = useRivals();
   const setSeen = useRunsSeenStore((s) => s.setSeen);
   const [shown, setShown] = useState<string[]>([]);
@@ -44,17 +46,17 @@ export default function OvertakenNotice({ mode, boards }: { mode: RunMode; board
           const others = rivals.length - 1;
           return (
             <li key={`${board.id}|${mine.co_op}`}>
-              <Link to={`/profile/${best.author_id}`} className="font-semibold text-white hover:underline">{best.author?.username ?? 'A hunter'}</Link>
-              {others ? ` and ${others} ${others === 1 ? 'other' : 'others'} have` : ' has'} overtaken you in{' '}
+              <Link to={`/profile/${best.author_id}`} className="font-semibold text-white hover:underline">{best.author?.username ?? t('A hunter')}</Link>
+              {others ? t(' and {others} {value} have', { others, value: others === 1 ? 'other' : 'others' }) : t(' has')}{' '}{t('overtaken you in')}{' '}
               <Link to={`/speed-runs?board=${board.id}${mine.co_op ? '&coop=1' : ''}`} replace preventScrollReset className="font-semibold text-[var(--theme-accent)] hover:underline">
                 {boardName(board, mine.co_op)}
               </Link>
-              . {capital(resultText(best))} beats your {resultText(mine)}.
+              . {capital(resultText(best))}{' '}{t('beats your')}{' '}{resultText(mine)}.
             </li>
           );
         })}
       </ul>
-      <button type="button" aria-label="Close" onClick={() => setShown([])} className="-m-1 shrink-0 rounded p-1 text-mh-slate-400 hover:text-white">
+      <button type="button" aria-label={t('Close')} onClick={() => setShown([])} className="-m-1 shrink-0 rounded p-1 text-mh-slate-400 hover:text-white">
         <X size={16} />
       </button>
     </div>

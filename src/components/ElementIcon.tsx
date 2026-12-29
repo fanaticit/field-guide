@@ -1,6 +1,7 @@
 import React from 'react';
 import { cn } from '../lib/utils';
 import { WEAPON_ELEMENT_CONFIG, type WeaponElementType } from '../data/schemas/weapon';
+import { useT } from '../i18n/useT';
 
 export interface ElementIconProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   element: string | WeaponElementType | null | undefined;
@@ -48,6 +49,7 @@ export default function ElementIcon({
   alt,
   ...props
 }: ElementIconProps) {
+  const t = useT();
   if (!element) return null;
 
   const key = String(element).toLowerCase().trim();
@@ -66,7 +68,7 @@ export default function ElementIcon({
   return (
     <img
       src={src}
-      alt={alt ?? `${label} Element`}
+      alt={alt ?? t('{label} Element', { label })}
       title={label}
       style={dimensionStyle}
       className={cn('inline-block shrink-0 object-contain', className)}

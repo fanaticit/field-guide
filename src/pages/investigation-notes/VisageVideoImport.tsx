@@ -9,7 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate } from '../../i18n/router';
 import { AlertTriangle, ArrowRight, Check, Film, Layers, Loader2, LogIn, RefreshCw, ShieldCheck, Upload, X } from 'lucide-react';
 import { getInkConfig, type DBVisage } from '../../data/schemas/visage';
 import VisageIcon from '../../components/visage/VisageIcon';
@@ -37,6 +37,8 @@ import {
   type InkUpdateMode,
 } from '../../lib/visageVideo';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type Phase = 'intro' | 'opening' | 'preparing' | 'finding' | 'reading' | 'review' | 'done';
 
@@ -66,14 +68,15 @@ interface VideoCard {
 
 /** The choices, in order; the ink's icon and name go between `before` and "cards" */
 const MODE_TEXT: Record<InkUpdateMode, { before: string; help: string }> = {
-  replace_all: { before: 'Replace all', help: 'My Cards ends up with exactly the cards in the video, locked ones included.' },
-  replace_unlocked: { before: 'Replace unlocked', help: 'Locked cards in My Cards always stay.' },
-  add_only: { before: 'Only add new', help: 'Nothing is removed from My Cards.' },
+  replace_all: { before: 'Replace all', help: msg('My Cards ends up with exactly the cards in the video, locked ones included.') },
+  replace_unlocked: { before: 'Replace unlocked', help: msg('Locked cards in My Cards always stay.') },
+  add_only: { before: 'Only add new', help: msg('Nothing is removed from My Cards.') },
 };
 
 const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 export default function VisageVideoImport({ open, onClose, visages }: { open: boolean; onClose: () => void; visages: DBVisage[] }) {
+  const tx = useT();
   const user = useAuthStore((s) => s.user);
   const readImage = useScanReader(visages);
   // The card list as it is now (a video chosen while the page loads is read once it's there)
@@ -148,16 +151,16 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   /** Load the text reader (reports progress); true when it's ready */
   const ensureReader = async () => {
     if (isScanReaderReady()) {
-      setReader({ status: 'ready', progress: 1, label: 'Card reader ready' });
+      setReader({ status: 'ready', progress: 1, label: msg('Card reader ready') });
       return true;
     }
     setReader((r) => ({ ...r, status: 'loading', label: r.label || 'Getting the card reader ready' }));
     try {
       await loadScanReader((p) => setReader({ status: p.progress >= 1 ? 'ready' : 'loading', ...p }));
-      setReader({ status: 'ready', progress: 1, label: 'Card reader ready' });
+      setReader({ status: 'ready', progress: 1, label: msg('Card reader ready') });
       return true;
     } catch {
-      setReader({ status: 'error', progress: 0, label: 'The card reader didn’t load' });
+      setReader({ status: 'error', progress: 0, label: msg('The card reader didn’t load') });
       return false;
     }
   };
@@ -417,7 +420,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Update from a video"
+        aria-label={tx('Update from a video')}
         onDragOver={(e) => {
           e.preventDefault();
           if (phase === 'intro') setDragging(true);
@@ -434,12 +437,12 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
         <div className="flex items-start gap-3">
           <Film size={22} className="mt-0.5 shrink-0 text-mh-gold-400" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-base font-bold">Update from a video</h2>
+            <h2 className="font-display text-base font-bold">{tx('Update from a video')}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300/90">
-              <ShieldCheck size={12} /> Read on your device: the video is never uploaded.
+              <ShieldCheck size={12} />{' '}{tx('Read on your device: the video is never uploaded.')}
             </p>
           </div>
-          <button type="button" onClick={close} disabled={busy} className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40" title="Close">
+          <button type="button" onClick={close} disabled={busy} className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40" title={tx('Close')}>
             <X size={18} />
           </button>
         </div>
@@ -467,24 +470,24 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               )}
             >
               <Upload size={26} className="text-mh-gold-400" />
-              <span className="text-sm font-bold">Choose a screen recording</span>
-              <span className="text-[11px] text-[var(--text-secondary)]">MP4 or MOV, up to {MAX_VIDEO_SECONDS / 60} minutes. You can also drop it here.</span>
+              <span className="text-sm font-bold">{tx('Choose a screen recording')}</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">{tx('MP4 or MOV, up to')}{' '}{MAX_VIDEO_SECONDS / 60}{' '}{tx('minutes. You can also drop it here.')}</span>
             </button>
 
             {/* The text reader: loading while the video is chosen */}
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-mh-slate-400" data-video-reader={reader.status}>
               {reader.status === 'ready' ? (
                 <>
-                  <Check size={12} className="text-emerald-400" /> Card reader ready
+                  <Check size={12} className="text-emerald-400" />{' '}{tx('Card reader ready')}
                 </>
               ) : reader.status === 'error' ? (
                 <>
-                  <AlertTriangle size={12} className="text-amber-400" /> The card reader didn’t load: it’s tried again when you choose a video.
+                  <AlertTriangle size={12} className="text-amber-400" />{' '}{tx('The card reader didn’t load: it’s tried again when you choose a video.')}
                 </>
               ) : (
                 <>
-                  <Loader2 size={12} className="animate-spin text-mh-gold-400" /> {reader.label || 'Getting the card reader ready'}…{' '}
-                  {Math.round(reader.progress * 100)}% <span className="text-mh-slate-500">(first time only, about 9 MB)</span>
+                  <Loader2 size={12} className="animate-spin text-mh-gold-400" /> {reader.label || tx('Getting the card reader ready')}…{' '}
+                  {Math.round(reader.progress * 100)}% <span className="text-mh-slate-500">{tx('(first time only, about 9 MB)')}</span>
                 </>
               )}
             </p>
@@ -492,7 +495,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             {(error || (canRetry && lastFileRef.current)) && (
               <div className={cn('flex flex-wrap items-start gap-2 rounded-lg border px-3 py-2 text-xs', error ? 'border-red-500/30 bg-red-500/10 text-red-200' : 'border-white/10 bg-black/30 text-mh-slate-300')} data-video-error={error ? '' : undefined}>
                 {error && <AlertTriangle size={14} className="mt-0.5 shrink-0" />}
-                <p className="min-w-0 flex-1">{error ?? `Stopped reading ${lastFileRef.current?.name ?? 'the video'}.`}</p>
+                <p className="min-w-0 flex-1">{error ?? tx('Stopped reading {value}.', { value: lastFileRef.current?.name ?? 'the video' })}</p>
                 {canRetry && lastFileRef.current && (
                   <button
                     type="button"
@@ -500,12 +503,12 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                     className="btn-mho-gold flex shrink-0 items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold"
                     data-video-retry=""
                   >
-                    <RefreshCw size={13} /> Try again
+                    <RefreshCw size={13} />{' '}{tx('Try again')}
                   </button>
                 )}
                 {error && logRef.current.length > 0 && (
                   <details className="w-full text-[10px] text-red-200/80" data-video-log="">
-                    <summary className="cursor-pointer select-none">What happened (to send us if it keeps failing)</summary>
+                    <summary className="cursor-pointer select-none">{tx('What happened (to send us if it keeps failing)')}</summary>
                     <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-black/40 p-2 font-mono text-[10px] text-mh-slate-300">
                       {logRef.current.join('\n')}
                     </pre>
@@ -525,45 +528,41 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
 
             <div className="grid gap-3 sm:grid-cols-[1fr_1.1fr]">
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">How to record</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{tx('How to record')}</p>
                 <ol className="list-decimal space-y-1.5 pl-4 text-[11px] text-mh-slate-300">
                   <li>
-                    In the game open <strong className="text-white">Visage</strong> and use <strong className="text-white">Set Filter</strong> to show one ink,
-                    e.g. Ink of Frost.
+                    {tx('In the game open')}{' '}<strong className="text-white">{tx('Visage')}</strong>{' '}{tx('and use')}{' '}<strong className="text-white">{tx('Set Filter')}</strong>{' '}{tx('to show one ink, e.g. Ink of Frost.')}
                   </li>
                   <li>
-                    Start a screen recording:
+                    {tx('Start a screen recording:')}
                     <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-mh-slate-400">
                       <li>
-                        <strong className="text-mh-slate-200">iPhone / iPad:</strong> Control Centre → Screen Recording.
+                        <strong className="text-mh-slate-200">{tx('iPhone / iPad:')}</strong>{' '}{tx('Control Centre → Screen Recording.')}
                       </li>
                       <li>
-                        <strong className="text-mh-slate-200">Android:</strong> Quick Settings → Screen recorder (on Samsung also in Game Booster).
+                        <strong className="text-mh-slate-200">{tx('Android:')}</strong>{' '}{tx('Quick Settings → Screen recorder (on Samsung also in Game Booster).')}
                       </li>
                     </ul>
                   </li>
                   <li>
-                    Tap each card in turn and <strong className="text-white">stay on it for about a second</strong>, until its details on the right stop
-                    changing. Scroll down for the rest.
+                    {tx('Tap each card in turn and')}{' '}<strong className="text-white">{tx('stay on it for about a second')}</strong>{tx(', until its details on the right stop changing. Scroll down for the rest.')}
                   </li>
-                  <li>Stop the recording and choose it above.</li>
+                  <li>{tx('Stop the recording and choose it above.')}</li>
                 </ol>
                 <p className="text-[10px] text-mh-slate-500">
-                  Turn on Do Not Disturb so notifications don’t cover the cards. Record the screen itself: filming it with another phone won’t read well.
-                  If an iPhone video won’t open here, open this page on that iPhone, or set Settings → Camera → Formats → Most Compatible and record
-                  again.
+                  {tx('Turn on Do Not Disturb so notifications don’t cover the cards. Record the screen itself: filming it with another phone won’t read well. If an iPhone video won’t open here, open this page on that iPhone, or set Settings → Camera → Formats → Most Compatible and record again.')}
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">The screen to record</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{tx('The screen to record')}</p>
                 <img
                   src="/images/scan/scan-example-details.webp"
-                  alt="Example: the Visage screen with a card's details on the right"
+                  alt={tx('Example: the Visage screen with a card\'s details on the right')}
                   loading="lazy"
                   className="w-full rounded-lg border border-white/10"
                 />
                 <p className="text-[10px] text-mh-slate-500">
-                  Your cards on the left, the chosen card’s name, level and effects on the right. Locked cards (gold padlock) are saved as locked.
+                  {tx('Your cards on the left, the chosen card’s name, level and effects on the right. Locked cards (gold padlock) are saved as locked.')}
                 </p>
               </div>
             </div>
@@ -574,21 +573,21 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="flex flex-col items-center gap-3 py-6 text-center" data-video-opening={opening.attempt}>
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {opening.attempt === 1 ? 'Opening your video…' : 'Still opening: trying again…'}
+              {opening.attempt === 1 ? tx('Opening your video…') : tx('Still opening: trying again…')}
               <span className="font-mono text-xs text-mh-slate-400">{openSeconds}s</span>
             </p>
             <p className="text-[10px] text-mh-slate-500">
-              {opening.name} · {opening.mb >= 10 ? Math.round(opening.mb) : opening.mb.toFixed(1)} MB
+              {opening.name} · {opening.mb >= 10 ? Math.round(opening.mb) : opening.mb.toFixed(1)}{' '}{tx('MB')}
             </p>
             {(opening.attempt > 1 || openSeconds >= 8) && (
               <p className="max-w-sm text-[11px] leading-relaxed text-mh-slate-400">
                 {opening.attempt === 1
-                  ? 'Phones can take a while to open a video the first time. Keep this page open; if it doesn’t open, it’s tried again by itself.'
-                  : 'The second go usually works. Keep this page open and the screen on.'}
+                  ? tx('Phones can take a while to open a video the first time. Keep this page open; if it doesn’t open, it’s tried again by itself.')
+                  : tx('The second go usually works. Keep this page open and the screen on.')}
               </p>
             )}
             <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
-              Stop
+              {tx('Stop')}
             </button>
           </div>
         )}
@@ -597,16 +596,16 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="flex flex-col items-center gap-3 py-6 text-center" data-video-preparing="">
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {reader.label || 'Getting the card reader ready'}… {Math.round(reader.progress * 100)}%
+              {reader.label || tx('Getting the card reader ready')}… {Math.round(reader.progress * 100)}%
             </p>
             <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-mh-gold-400 transition-all" style={{ width: `${Math.round(reader.progress * 100)}%` }} />
             </div>
             <p className="max-w-sm text-[11px] leading-relaxed text-mh-slate-400">
-              The first time on this device the card reader downloads (about 9 MB). After that it’s ready straight away.
+              {tx('The first time on this device the card reader downloads (about 9 MB). After that it’s ready straight away.')}
             </p>
             <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
-              Stop
+              {tx('Stop')}
             </button>
           </div>
         )}
@@ -616,7 +615,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             {phase === 'reading' && reading.thumb && <img src={reading.thumb} alt="" className="max-h-44 rounded-lg border border-white/10" />}
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {phase === 'finding' ? `Finding the cards… ${pct}%` : `Reading card ${reading.done + 1} of ${reading.total}`}
+              {phase === 'finding' ? tx('Finding the cards… {pct}%', { pct }) : tx('Reading card {value} of {total}', { value: reading.done + 1, total: reading.total })}
             </p>
             <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
               <div
@@ -626,12 +625,12 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             </div>
             {videoInfo && (
               <p className="text-[10px] text-mh-slate-500">
-                {videoInfo.name} · {videoInfo.seconds}s{videoInfo.cut ? ` (only the first ${MAX_VIDEO_SECONDS / 60} minutes are read)` : ''}
-                {cards.length > 0 && ` · ${cards.length} card${cards.length === 1 ? '' : 's'} so far`}
+                {videoInfo.name} · {videoInfo.seconds}s{videoInfo.cut ? tx(' (only the first {value} minutes are read)', { value: MAX_VIDEO_SECONDS / 60 }) : ''}
+                {cards.length > 0 && tx(' · {count} card{value} so far', { count: cards.length, value: cards.length === 1 ? '' : 's' })}
               </p>
             )}
             <button type="button" onClick={() => abortRef.current?.abort()} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
-              Stop
+              {tx('Stop')}
             </button>
           </div>
         )}
@@ -640,17 +639,17 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="space-y-3" data-video-review="">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <p className="text-mh-slate-300">
-                <strong className="text-white">{cards.length}</strong> card{cards.length === 1 ? '' : 's'} found
-                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked ·{' '}
+                <strong className="text-white">{cards.length}</strong>{' '}{tx('card')}{cards.length === 1 ? '' : 's'}{' '}{tx('found')}
+                {videoInfo && <>{' '}{tx('in')}{' '}{videoInfo.seconds}{tx('s of video')}</>} · <strong className="text-white">{chosen.length}</strong>{' '}{tx('ticked ·')}{' '}
                 <span className="inline-flex items-center gap-0.5" data-video-locked-count={cards.filter((c) => c.locked).length}>
                   <img src="/img/ui/lock.png" alt="" className="h-3 w-3" />
-                  <strong className="text-white">{cards.filter((c) => c.locked).length}</strong> locked in the game
+                  <strong className="text-white">{cards.filter((c) => c.locked).length}</strong>{' '}{tx('locked in the game')}
                 </span>
-                {emptyFrames > 0 && <span className="text-mh-slate-500"> · {emptyFrames} pause{emptyFrames === 1 ? '' : 's'} without a card skipped</span>}
+                {emptyFrames > 0 && <span className="text-mh-slate-500"> · {emptyFrames}{' '}{tx('pause')}{emptyFrames === 1 ? '' : 's'}{' '}{tx('without a card skipped')}</span>}
               </p>
               {inks.length > 0 && (
                 <div className="ml-auto flex items-center gap-1.5" data-video-ink={ink}>
-                  <span className="text-[10px] uppercase tracking-wider text-mh-slate-400">Ink</span>
+                  <span className="text-[10px] uppercase tracking-wider text-mh-slate-400">{tx('Ink')}</span>
                   {inks.map((k) => {
                     const cfg = getInkConfig(k);
                     return (
@@ -697,29 +696,29 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                     data-locked={locked ? 'true' : 'false'}
                     className={cn('flex gap-2 rounded-xl border p-2', on ? 'border-amber-400/40 bg-amber-500/[0.06]' : 'border-white/10 bg-black/30 opacity-70')}
                   >
-                    <img src={c.thumb} alt={`What the video showed for ${v?.name ?? 'this card'}`} className="h-28 w-auto shrink-0 rounded-md border border-white/10 object-contain" />
+                    <img src={c.thumb} alt={tx('What the video showed for {value}', { value: v?.name ?? 'this card' })} className="h-28 w-auto shrink-0 rounded-md border border-white/10 object-contain" />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-start gap-1.5">
                         {v && <VisageIcon visage={v} rarity="superior" className="h-8 w-8 shrink-0" />}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold">{v?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card'}</p>
+                          <p className="truncate text-xs font-bold">{v?.name.replace(/^Visage:\s*/, '') ?? tx('Unknown card')}</p>
                           <p className="text-[10px] text-mh-slate-400">
-                            {c.scan.quality !== COMPARE_QUALITY ? c.scan.quality : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0} slot
+                            {c.scan.quality !== COMPARE_QUALITY ? c.scan.quality : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0}{' '}{tx('slot')}
                             {(c.stats?.slots.length ?? 0) === 1 ? '' : 's'} ·{' '}
                             {c.locked === null && lockOverride[c.id] === undefined ? (
-                              <span className="text-amber-300" title="The padlock next to Cost couldn’t be seen: tap the lock to set it">padlock not seen</span>
+                              <span className="text-amber-300" title={tx('The padlock next to Cost couldn’t be seen: tap the lock to set it')}>{tx('padlock not seen')}</span>
                             ) : locked ? (
-                              <span className="font-semibold text-amber-300">{lockOverride[c.id] === undefined ? 'locked in the game' : 'locked'}</span>
+                              <span className="font-semibold text-amber-300">{lockOverride[c.id] === undefined ? tx('locked in the game') : 'locked'}</span>
                             ) : (
-                              <span>not locked</span>
+                              <span>{tx('not locked')}</span>
                             )}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setLockOverride((o) => ({ ...o, [c.id]: !locked }))}
-                          title={c.locked === null ? 'Couldn’t see the padlock: tap to set it' : locked ? 'Locked in the game' : 'Not locked'}
-                          aria-label={locked ? 'Locked: tap to unlock' : 'Not locked: tap to lock'}
+                          title={c.locked === null ? tx('Couldn’t see the padlock: tap to set it') : locked ? tx('Locked in the game') : tx('Not locked')}
+                          aria-label={locked ? tx('Locked: tap to unlock') : tx('Not locked: tap to lock')}
                           aria-pressed={locked}
                           className={cn('shrink-0 rounded-md border p-0.5', locked ? 'border-amber-400/60 bg-amber-500/20' : 'border-white/10 opacity-50 hover:opacity-100')}
                         >
@@ -737,23 +736,23 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                         ))}
                       </ul>
                       <div className="flex flex-wrap gap-1 text-[9px] font-bold">
-                        {c.needsCheck && <span className="rounded border border-amber-500/40 px-1 text-amber-300" title="Compare with the picture">Check</span>}
-                        {skip === 'not-superior' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">Only Superior cards are saved</span>}
+                        {c.needsCheck && <span className="rounded border border-amber-500/40 px-1 text-amber-300" title={tx('Compare with the picture')}>{tx('Check')}</span>}
+                        {skip === 'not-superior' && <span className="rounded border border-white/15 px-1 text-mh-slate-400">{tx('Only Superior cards are saved')}</span>}
                         {skip === 'other-ink' && (
                           <span
                             className="rounded border border-white/15 px-1 text-mh-slate-400"
-                            title={`Not ${inkCfg?.name ?? 'this ink'}. Tick it to add it to My Cards too: only ${inkCfg?.shortName ?? 'this ink'} cards are ever replaced.`}
+                            title={tx('Not {value}. Tick it to add it to My Cards too: only {value2} cards are ever replaced.', { value: inkCfg?.name ?? 'this ink', value2: inkCfg?.shortName ?? 'this ink' })}
                           >
-                            Another ink{c.stats ? ` · ${getInkConfig(c.stats.ink).shortName}` : ''}
+                            {tx('Another ink')}{c.stats ? ` · ${getInkConfig(c.stats.ink).shortName}` : ''}
                           </span>
                         )}
                         {skip === 'repeat' && (
-                          <span className="rounded border border-white/15 px-1 text-mh-slate-400" title="Same rolls and padlock as the card before it. Tick it if it's another copy.">
-                            Same as the card before
+                          <span className="rounded border border-white/15 px-1 text-mh-slate-400" title={tx('Same rolls and padlock as the card before it. Tick it if it\'s another copy.')}>
+                            {tx('Same as the card before')}
                           </span>
                         )}
-                        {skip === 'seen' && <span className="rounded border border-white/15 px-1 text-mh-slate-400" title="Same rolls as a card earlier in the video. Tick it if it's another copy.">Seen earlier</span>}
-                        {c.copyOfPrevious && <span className="rounded border border-sky-500/40 px-1 text-sky-300" title="Same rolls as the card before it">2nd copy</span>}
+                        {skip === 'seen' && <span className="rounded border border-white/15 px-1 text-mh-slate-400" title={tx('Same rolls as a card earlier in the video. Tick it if it\'s another copy.')}>{tx('Seen earlier')}</span>}
+                        {c.copyOfPrevious && <span className="rounded border border-sky-500/40 px-1 text-sky-300" title={tx('Same rolls as the card before it')}>{tx('2nd copy')}</span>}
                       </div>
                       {skip !== 'not-superior' && (
                         <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-mh-slate-200">
@@ -762,9 +761,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                             checked={on}
                             onChange={() => setInclude((m) => ({ ...m, [c.id]: !on }))}
                             className="accent-amber-400"
-                            aria-label={`Include ${v?.name ?? 'card'}`}
+                            aria-label={tx('Include {value}', { value: v?.name ?? 'card' })}
                           />
-                          Include
+                          {tx('Include')}
                         </label>
                       )}
                     </div>
@@ -777,8 +776,8 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             {user ? (
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2" data-video-save="">
                 <p className="flex items-center gap-1.5 text-xs font-bold">
-                  Update {inkCfg && <InkIconComponent iconName={inkCfg.iconName} size={13} />}
-                  {inkCfg?.name ?? 'this ink'} in My Cards
+                  {tx('Update')}{' '}{inkCfg && <InkIconComponent iconName={inkCfg.iconName} size={13} />}
+                  {inkCfg?.name ?? tx('this ink')}{' '}{tx('in My Cards')}
                 </p>
                 <div className="grid gap-1.5 sm:grid-cols-3">
                   {(Object.keys(MODE_TEXT) as InkUpdateMode[]).map((m) => (
@@ -799,34 +798,33 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                               {inkCfg.shortName}
                             </span>
                           )}
-                          cards
+                          {tx('cards')}
                         </span>
-                        <span className="text-mh-slate-400">{MODE_TEXT[m].help}</span>
+                        <span className="text-mh-slate-400">{tx(MODE_TEXT[m].help)}</span>
                       </span>
                     </label>
                   ))}
                 </div>
                 {plan && (
                   <p className="text-[11px] text-mh-slate-300" data-video-plan="">
-                    Adds <strong className="text-white">{plan.add.length}</strong> · keeps <strong className="text-white">{plan.kept.length}</strong> already
-                    saved (notes and set stay)
+                    {tx('Adds')}{' '}<strong className="text-white">{plan.add.length}</strong>{' '}{tx('· keeps')}{' '}<strong className="text-white">{plan.kept.length}</strong>{' '}{tx('already saved (notes and set stay)')}
                     {plan.update.length > 0 && (
                       <>
-                        {' '}· updates <strong className="text-emerald-300">{plan.update.length}</strong> that changed in the game (they stay in their sets)
+                        {' '}{tx('· updates')}{' '}<strong className="text-emerald-300">{plan.update.length}</strong>{' '}{tx('that changed in the game (they stay in their sets)')}
                       </>
                     )}{' '}
-                    · removes <strong className={plan.remove.length ? 'text-red-300' : 'text-white'}>{plan.remove.length}</strong>
+                    {tx('· removes')}{' '}<strong className={plan.remove.length ? 'text-red-300' : 'text-white'}>{plan.remove.length}</strong>
                     {plan.untouched.length > 0 && (
                       <>
-                        {' '}· leaves <strong className="text-white">{plan.untouched.length}</strong> not in the video
+                        {' '}{tx('· leaves')}{' '}<strong className="text-white">{plan.untouched.length}</strong>{' '}{tx('not in the video')}
                       </>
                     )}
-                    <span className="text-mh-slate-500"> · My Cards: {finalCount} / {MY_CARDS_LIMIT}</span>
+                    <span className="text-mh-slate-500">{' '}{tx('· My Cards:')}{' '}{finalCount} / {MY_CARDS_LIMIT}</span>
                   </p>
                 )}
                 <div className="flex flex-wrap justify-end gap-2">
                   <button type="button" onClick={sendToCompare} disabled={chosen.length === 0} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40">
-                    <Layers size={13} /> Add to compare list instead
+                    <Layers size={13} />{' '}{tx('Add to compare list instead')}
                   </button>
                   <button
                     type="button"
@@ -834,24 +832,24 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                     disabled={!plan || applyUpdate.isPending || (plan.add.length + plan.remove.length + plan.update.length + plan.lock.length + plan.unlock.length === 0)}
                     className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40"
                   >
-                    {applyUpdate.isPending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Update My Cards
+                    {applyUpdate.isPending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}{' '}{tx('Update My Cards')}
                   </button>
                 </div>
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-3 text-[11px] text-mh-slate-300" data-video-save="">
-                <span className="flex-1">Sign in to keep these in My Cards, or compare them on this device.</span>
+                <span className="flex-1">{tx('Sign in to keep these in My Cards, or compare them on this device.')}</span>
                 <button type="button" onClick={() => setLoginOpen(true)} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                  <LogIn size={13} /> Sign in
+                  <LogIn size={13} />{' '}{tx('Sign in')}
                 </button>
                 <button type="button" onClick={sendToCompare} disabled={chosen.length === 0} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold disabled:opacity-40">
-                  <Layers size={13} /> Add {chosen.length} to compare list
+                  <Layers size={13} />{' '}{tx('Add')}{' '}{chosen.length}{' '}{tx('to compare list')}
                 </button>
               </div>
             )}
 
             <button type="button" onClick={reset} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
-              Choose another video
+              {tx('Choose another video')}
             </button>
           </div>
         )}
@@ -864,8 +862,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             {savedInk && (
               <div className="mx-auto max-w-md rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-xs text-amber-100/90">
                 <p className="mb-2">
-                  Next: see which {inkCfg?.name ?? ''} cards to <strong>lock</strong>, which to <strong>assign</strong> to an adventurer and
-                  leave at Lv 1, and which to send to <strong>Visage Meld → Quick Add</strong>.
+                  {tx('Next: see which')}{' '}{inkCfg?.name ?? ''}{' '}{tx('cards to')}{' '}<strong>{tx('lock')}</strong>{tx(', which to')}{' '}<strong>{tx('assign')}</strong>{' '}{tx('to an adventurer and leave at Lv 1, and which to send to')}{' '}<strong>{tx('Visage Meld → Quick Add')}</strong>.
                 </p>
                 <button
                   type="button"
@@ -873,16 +870,16 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                   className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold"
                   data-video-cleanup=""
                 >
-                  Lock, keep or meld these <ArrowRight size={13} />
+                  {tx('Lock, keep or meld these')}{' '}<ArrowRight size={13} />
                 </button>
               </div>
             )}
             <div className="flex flex-wrap justify-center gap-2">
               <Link to="/gallery/my-cards" onClick={close} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                My Cards
+                {tx('My Cards')}
               </Link>
               <Link to="/gallery/compare" state={{ focus: { mode: 'ink' } }} onClick={close} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                Compare <ArrowRight size={13} />
+                {tx('Compare')}{' '}<ArrowRight size={13} />
               </Link>
             </div>
           </div>

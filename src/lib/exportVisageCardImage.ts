@@ -23,6 +23,7 @@ import {
   wrapText,
 } from './exportBuildImage';
 import type { RollRarity } from './visageCalc';
+import { msg } from '../i18n/translate';
 
 export type VisageExportArtMode = 'icon' | 'sketch';
 
@@ -948,7 +949,7 @@ export async function renderVisageCardImage(data: VisageCardImageData): Promise<
         stroke: 'rgba(255,255,255,0.14)',
       }
     : {
-        label: 'BASE ROLL',
+        label: msg('BASE ROLL'),
         value: data.baseVerdict?.badge?.toUpperCase() ?? 'EVALUATED',
         color: data.baseVerdict ? VERDICT_PALETTE[data.baseVerdict.tone].accent : rDark.accent,
         fill: data.baseVerdict ? VERDICT_PALETTE[data.baseVerdict.tone].fill : rDark.fill,
@@ -957,7 +958,7 @@ export async function renderVisageCardImage(data: VisageCardImageData): Promise<
 
   const summaryTiles = [
     {
-      label: 'ROLL RATING',
+      label: msg('ROLL RATING'),
       value:
         data.rating.rank === 'Unranked'
           ? 'UNRANKED'

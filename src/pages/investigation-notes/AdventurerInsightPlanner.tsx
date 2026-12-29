@@ -32,6 +32,7 @@ import { cn } from '../../lib/utils';
 import { InsightRow } from './AdventurerInsight';
 import { useAuthStore } from '../../store/authStore';
 import SpoilerIndicator from '../../components/spoilers/SpoilerIndicator';
+import { useT } from '../../i18n/useT';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const nodeIcon = (level: number, reached: boolean) =>
@@ -98,6 +99,7 @@ export default function AdventurerInsightPlanner({
   onSetInsight,
   layout = 'stacked',
 }: Props) {
+  const tx = useT();
   const wide = layout === 'wide';
   const { data: sets = [], isError } = useAdventurerInsights(adventurer.id);
   const { data: types = [] } = useInsightTypes();
@@ -152,7 +154,7 @@ export default function AdventurerInsightPlanner({
     if (!isRecruited || !onSetInsight) return null;
     return (
       <div className="space-y-2 rounded-xl border border-mh-slate-800 bg-mh-slate-950/80 p-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">Insight Level</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">{tx('Insight Level')}</span>
         <InsightRow level={Math.max(1, insightLevel)} onChange={onSetInsight} />
       </div>
     );
@@ -212,7 +214,7 @@ export default function AdventurerInsightPlanner({
         type="button"
         onClick={() => toggle(i)}
         aria-pressed={picked}
-        title={locked ? `Needs Insight Lv ${lvlFor ?? 7} with your other picks` : undefined}
+        title={locked ? tx('Needs Insight Lv {value} with your other picks', { value: lvlFor ?? 7 }) : undefined}
         className={cn(
           'group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-xl border-2 px-5 py-4 text-left transition-all duration-200',
           picked
@@ -252,7 +254,7 @@ export default function AdventurerInsightPlanner({
               )}
               {!i.is_live && (
                 <span className="rounded-full border border-amber-500/60 bg-amber-950/90 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-200">
-                  Not in game
+                  {tx('Not in game')}
                 </span>
               )}
             </span>
@@ -270,7 +272,7 @@ export default function AdventurerInsightPlanner({
           >
             {free ? (
               <>
-                <s className="mr-0.5 opacity-70">{i.cost}</s>Free
+                <s className="mr-0.5 opacity-70">{i.cost}</s>{tx('Free')}
               </>
             ) : (
               cost
@@ -290,7 +292,7 @@ export default function AdventurerInsightPlanner({
           <span className="relative mt-auto flex items-end justify-between gap-2">
             {locked ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                <Lock size={10} /> {lvlFor ? `Needs Insight Lv ${lvlFor}` : 'Too many points'}
+                <Lock size={10} /> {lvlFor ? tx('Needs Insight Lv {lvlFor}', { lvlFor }) : tx('Too many points')}
               </span>
             ) : (
               <span />
@@ -327,11 +329,11 @@ export default function AdventurerInsightPlanner({
             )}
             <div className="min-w-0">
               <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-300">
-                <Sparkles size={13} /> Insights
+                <Sparkles size={13} />{' '}{tx('Insights')}
               </h4>
               {set.item_name && (
                 <p className="truncate text-[11px] text-mh-slate-400" title={set.item_description ?? ''}>
-                  Points from <span className="text-mh-slate-200">{set.item_name}</span>
+                  {tx('Points from')}{' '}<span className="text-mh-slate-200">{set.item_name}</span>
                 </p>
               )}
               <SpoilerIndicator shown={unreleasedCount} hidden={unreleasedCount} noun="unreleased insights" className="mt-1.5" />
@@ -342,7 +344,7 @@ export default function AdventurerInsightPlanner({
               {used}
               <span className="text-xs font-bold text-mh-slate-400"> / {budget}</span>
             </div>
-            <div className="text-[10px] uppercase tracking-wider text-mh-slate-400">Insight Points</div>
+            <div className="text-[10px] uppercase tracking-wider text-mh-slate-400">{tx('Insight Points')}</div>
           </div>
         </div>
 
@@ -363,7 +365,7 @@ export default function AdventurerInsightPlanner({
                 )}
               >
                 {s.weapon}
-                {!isReleasedSet(s) && <span className="ml-1 text-[9px] font-black uppercase opacity-80">· soon</span>}
+                {!isReleasedSet(s) && <span className="ml-1 text-[9px] font-black uppercase opacity-80">{tx('· soon')}</span>}
               </button>
             ))}
           </div>
@@ -388,7 +390,7 @@ export default function AdventurerInsightPlanner({
                   key={lvl}
                   type="button"
                   onClick={() => setLevel(lvl)}
-                  title={isRecruited ? `Set your Insight level to ${lvl}` : `Preview Insight Lv ${lvl}`}
+                  title={isRecruited ? tx('Set your Insight level to {lvl}', { lvl }) : tx('Preview Insight Lv {lvl}', { lvl })}
                   className="relative z-10 flex flex-col items-center gap-0.5 group"
                 >
                   <span
@@ -404,7 +406,7 @@ export default function AdventurerInsightPlanner({
                   <span className={cn('font-display text-[11px] font-bold', reached ? 'text-mh-gold-300' : 'text-mh-slate-500')}>
                     {ROMAN[idx]}
                   </span>
-                  <span className={cn('font-mono text-[9px]', reached ? 'text-mh-slate-300' : 'text-mh-slate-600')}>{pts} pts</span>
+                  <span className={cn('font-mono text-[9px]', reached ? 'text-mh-slate-300' : 'text-mh-slate-600')}>{pts}{' '}{tx('pts')}</span>
                 </button>
               );
             })}
@@ -425,8 +427,8 @@ export default function AdventurerInsightPlanner({
                 <li className="flex gap-2 border-t border-white/10 pt-1 text-[11px] leading-snug text-emerald-300">
                   <Sparkles size={12} className="mt-0.5 shrink-0" />
                   <span>
-                    <span className="font-semibold">Max Insight bonus: </span>
-                    Common insights cost no points, saving you {freeCommonSavings} points.
+                    <span className="font-semibold">{tx('Max Insight bonus:')}{' '}</span>
+                    {tx('Common insights cost no points, saving you')}{' '}{freeCommonSavings}{' '}{tx('points.')}
                   </span>
                 </li>
               )}
@@ -435,7 +437,7 @@ export default function AdventurerInsightPlanner({
           <p className="mt-1 text-center text-[10px] text-mh-slate-500">
             {isRecruited
               ? `Your Insight level: ${level === INSIGHT_MAX_LEVEL ? 'Max' : `Lv ${level}`}. Tap a medallion to change it.`
-              : 'Not recruited yet: tap a medallion to preview that Insight level.'}
+              : tx('Not recruited yet: tap a medallion to preview that Insight level.')}
           </p>
         </div>
 
@@ -464,22 +466,22 @@ export default function AdventurerInsightPlanner({
             )}
           >
             {!selected.length
-              ? `Tap insights to equip them. Insight Lv ${level} gives ${budget} points.`
+              ? tx('Tap insights to equip them. Insight Lv {level} gives {budget} points.', { level, budget })
               : need === null
-                ? `This selection needs more than the ${maxPoints} points Insight Lv 7 gives.`
+                ? tx('This selection needs more than the {maxPoints} points Insight Lv 7 gives.', { maxPoints })
                 : need <= level
-                  ? `Fits at ${isRecruited ? 'your ' : ''}Insight Lv ${level}: ${used} of ${budget} points used, ${budget - used} spare. Needs Lv ${need} or higher.`
-                  : `Needs Insight Lv ${need} (${needPts} points): ${needPts - budget} more than ${isRecruited ? 'you have at' : ''} Lv ${level}.`}
+                  ? tx('Fits at {value}Insight Lv {level}: {used} of {budget} points used, {value2} spare. Needs Lv {need} or higher.', { value: isRecruited ? 'your ' : '', level, used, budget, value2: budget - used, need })
+                  : tx('Needs Insight Lv {need} ({needPts} points): {value} more than {value2} Lv {level}.', { need, needPts, value: needPts - budget, value2: isRecruited ? 'you have at' : '', level })}
           </p>
         </div>
 
-        <p className="text-[11px] text-mh-slate-500">Tap a card to equip or remove it.</p>
+        <p className="text-[11px] text-mh-slate-500">{tx('Tap a card to equip or remove it.')}</p>
 
         {/* Unique insights */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-            <span>Unique Insights</span>
-            <span className="font-mono normal-case tracking-normal">{uniques[0]?.cost ?? 30} points each</span>
+            <span>{tx('Unique Insights')}</span>
+            <span className="font-mono normal-case tracking-normal">{uniques[0]?.cost ?? 30}{' '}{tx('points each')}</span>
           </div>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2.5">
             {uniques.map((i) => card(i))}
@@ -490,8 +492,8 @@ export default function AdventurerInsightPlanner({
         {commons.length > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-              <span>Common Insights</span>
-              <span className="font-mono normal-case tracking-normal text-emerald-300/80">Free from Lv 7</span>
+              <span>{tx('Common Insights')}</span>
+              <span className="font-mono normal-case tracking-normal text-emerald-300/80">{tx('Free from Lv 7')}</span>
             </div>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2.5">
               {commons.map((i) => card(i))}
@@ -508,7 +510,7 @@ export default function AdventurerInsightPlanner({
               onChange={(e) => setPlanAhead(e.target.checked)}
               className="accent-mh-gold-500"
             />
-            Plan beyond my level
+            {tx('Plan beyond my level')}
           </label>
           <div className="flex flex-wrap items-center gap-1.5">
             {loadouts.map((l) => (
@@ -519,7 +521,7 @@ export default function AdventurerInsightPlanner({
                 className="flex items-center gap-1 rounded-lg border border-mh-gold-500/40 bg-mh-gold-500/10 px-2 py-1 text-[11px] font-semibold text-mh-gold-300 hover:bg-mh-gold-500/20"
                 title={l.cards.join(', ')}
               >
-                <Wand2 size={11} /> Recommended {l.loadout}
+                <Wand2 size={11} />{' '}{tx('Recommended')}{' '}{l.loadout}
               </button>
             ))}
             <button
@@ -528,7 +530,7 @@ export default function AdventurerInsightPlanner({
               disabled={!picks.length}
               className="flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] font-semibold text-mh-slate-300 hover:text-white disabled:opacity-40"
             >
-              <RotateCcw size={11} /> Clear
+              <RotateCcw size={11} />{' '}{tx('Clear')}
             </button>
           </div>
         </div>

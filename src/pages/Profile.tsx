@@ -46,6 +46,19 @@ import ProfileImageUploader from '../components/profile/ProfileImageUploader';
 import { cn } from '../lib/utils';
 import { useRefreshAuthorNames } from '../hooks/useChangeUsername';
 import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../lib/username';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
+import { ENABLED_LOCALES, localeFromPath, withLocale, type Locale } from '../i18n/locales';
+import { rememberLanguage } from '../components/i18n/LanguageSwitcher';
+import { useLocale } from '../i18n/useT';
+
+/** What each language option covers, written in that language. */
+const LANGUAGE_NOTE: Record<string, string> = {
+  en: 'Default terminology (EN)',
+  'zh-Hans': '界面、怪物名称与技能（简体中文）',
+  'zh-Hant': '介面、魔物名稱與技能（繁體中文）',
+  ja: '画面表示・モンスター名・スキル名（日本語）',
+};
 
 // ── Preset Avatars ───────────────────────────────────────────
 const PRESET_AVATARS: { id: string; label: string; url: string }[] = [
@@ -63,15 +76,15 @@ interface LandingPageOption {
 
 const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
   { id: 'field-guide', title: 'Home', desc: 'Overview of the Field Guide', icon: BookOpen },
-  { id: 'updates', title: 'Game Updates', desc: 'Patch notes and game update summaries', icon: ScrollText },
-  { id: 'armory', title: 'Community Builds', desc: 'Browse and upvote builds shared by the community', icon: LayoutGrid },
+  { id: 'updates', title: msg('Game Updates'), desc: 'Patch notes and game update summaries', icon: ScrollText },
+  { id: 'armory', title: msg('Community Builds'), desc: 'Browse and upvote builds shared by the community', icon: LayoutGrid },
   { id: 'armour', title: 'Armour', desc: 'Every armour set with its skills and set bonuses', icon: Shield },
-  { id: 'build-planner', title: 'Build Planner', desc: 'Plan weapons, armour, visage cards and skills', icon: Sword },
-  { id: 'gallery', title: 'Visage Sets', desc: 'Community Visage sets you can build with your cards', icon: Sparkles },
-  { id: 'visage-check', title: 'Check my Card', desc: 'Rate Visage Card base tiers, resketch rolls and upgrade odds', icon: ScanSearch },
-  { id: 'visage-set', title: 'Build Set', desc: 'Create and configure 5-card Visage sets', icon: Layers },
-  { id: 'visage-my-cards', title: 'My Cards', desc: 'Manage the Visage Cards you own', icon: WalletCards },
-  { id: 'challenges', title: 'My Challenges', desc: 'Your hunting targets and personal goals', icon: Target },
+  { id: 'build-planner', title: msg('Build Planner'), desc: 'Plan weapons, armour, visage cards and skills', icon: Sword },
+  { id: 'gallery', title: msg('Visage Sets'), desc: 'Community Visage sets you can build with your cards', icon: Sparkles },
+  { id: 'visage-check', title: msg('Check my Card'), desc: 'Rate Visage Card base tiers, resketch rolls and upgrade odds', icon: ScanSearch },
+  { id: 'visage-set', title: msg('Build Set'), desc: 'Create and configure 5-card Visage sets', icon: Layers },
+  { id: 'visage-my-cards', title: msg('My Cards'), desc: 'Manage the Visage Cards you own', icon: WalletCards },
+  { id: 'challenges', title: msg('My Challenges'), desc: 'Your hunting targets and personal goals', icon: Target },
   { id: 'adventurers', title: 'Adventurers', desc: 'Browse and track your adventurers', icon: UserCheck },
   { id: 'buddies', title: 'Buddies', desc: 'Track which buddies you have collected', icon: Cat },
   { id: 'monsters', title: 'Monsters', desc: 'Monster weaknesses, hitzones and study progress', icon: Footprints },
@@ -80,7 +93,7 @@ const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
   { id: 'objectives', title: 'Objectives', desc: 'Seasonal Anonymous Requests: plan hunts and track daily rewards', icon: ListChecks },
   {
     id: 'admin',
-    title: 'Admin Panel',
+    title: msg('Admin Panel'),
     desc: 'Monster roster, skill mapping, and armour piece management',
     icon: ShieldAlert,
     adminOnly: true,
@@ -102,6 +115,7 @@ function normalizePage(page?: string | null): Page {
 }
 
 export default function ProfilePage() {
+  const t = useT();
   const { user, profile, updateProfile, authLoading, authError, clearAuthError } = useAuthStore();
   const isAdmin = useAuthStore(selectIsAdmin);
   const canModerate = useAuthStore(selectCanModerate);
@@ -115,7 +129,9 @@ export default function ProfilePage() {
   const [username, setUsername] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [selectedDefaultPage, setSelectedDefaultPage] = useState<Page>('field-guide');
-  const [locale, setLocale] = useState('en');
+  // The language being saved starts as the language of the page you are on.
+  const pageLocale = useLocale();
+  const [locale, setLocale] = useState<string>(pageLocale);
   const [gameIds, setGameIds] = useState<string[]>(['mho']);
   const [equipmentGender, setEquipmentGender] = useState<EquipmentGender>('male');
   const [showSpoilers, setShowSpoilers] = useState(false);
@@ -132,7 +148,7 @@ export default function ProfilePage() {
       setDisplayName(profile.display_name ?? '');
       setUsername(profile.username ?? '');
       setSelectedDefaultPage(normalizePage(profile.default_page));
-      setLocale(profile.locale || 'en');
+      setLocale(pageLocale);
       setGameIds(profile.game_ids || ['mho']);
       setEquipmentGender(profile.equipment_gender ?? 'male');
       setShowSpoilers(profile.show_spoilers ?? false);
@@ -176,7 +192,14 @@ export default function ProfilePage() {
 
     if (success) {
       if (usernameChanged) refreshAuthorNames();
-      setSuccessMessage('Hunter profile and default settings saved successfully!');
+      // Saving a different language opens this page in that language.
+      const pageLocale = localeFromPath(window.location.pathname);
+      if (ENABLED_LOCALES.some((l) => l.code === locale) && locale !== pageLocale) {
+        rememberLanguage(locale as Locale);
+        window.location.assign(withLocale(window.location.pathname, locale as Locale) + window.location.search);
+        return;
+      }
+      setSuccessMessage(t('Hunter profile and default settings saved successfully!'));
       setTimeout(() => setSuccessMessage(null), 4000);
     }
   };
@@ -187,7 +210,7 @@ export default function ProfilePage() {
       setUsername(profile.username ?? '');
       setAvatarUrl(profile.avatar_url ?? '');
       setSelectedDefaultPage(normalizePage(profile.default_page));
-      setLocale(profile.locale || 'en');
+      setLocale(pageLocale);
       setGameIds(profile.game_ids || ['mho']);
       setEquipmentGender(profile.equipment_gender ?? 'male');
       setShowSpoilers(profile.show_spoilers ?? false);
@@ -206,13 +229,13 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <User size={20} className="text-mh-gold-400" />
-            <span className="rarity-badge rarity-2">Hunter Profile</span>
+            <span className="rarity-badge rarity-2">{t('Hunter Profile')}</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-mh-slate-100 lg:text-3xl">
-            Profile & Preferences
+            {t('Profile & Preferences')}
           </h1>
           <p className="text-sm text-mh-slate-400">
-            Customize your hunter identity and startup preferences.
+            {t('Customize your hunter identity and startup preferences.')}
           </p>
         </div>
 
@@ -225,7 +248,7 @@ export default function ProfilePage() {
             className="flex items-center gap-2 rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3.5 py-2 text-xs font-semibold text-mh-slate-300 hover:bg-mh-slate-700 transition-colors disabled:opacity-50"
           >
             <RotateCcw size={14} />
-            Reset
+            {t('Reset')}
           </button>
 
           <button
@@ -235,7 +258,7 @@ export default function ProfilePage() {
             className="flex items-center gap-2 rounded-xl bg-mh-gold-500 px-5 py-2.5 text-sm font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors shadow-lg disabled:opacity-50"
           >
             <Save size={16} />
-            {authLoading ? 'Saving...' : 'Save Preferences'}
+            {authLoading ? t('Saving...') : t('Save Preferences')}
           </button>
         </div>
       </div>
@@ -248,9 +271,9 @@ export default function ProfilePage() {
               <Sparkles size={20} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-mh-slate-100">Guest Hunter Mode</p>
+              <p className="text-sm font-semibold text-mh-slate-100">{t('Guest Hunter Mode')}</p>
               <p className="text-xs text-mh-slate-400 mt-0.5">
-                Your settings are saved locally on this browser. Sign in to link your preferences, unlock community challenges, and sync across devices.
+                {t('Your settings are saved locally on this browser. Sign in to link your preferences, unlock community challenges, and sync across devices.')}
               </p>
             </div>
           </div>
@@ -259,7 +282,7 @@ export default function ProfilePage() {
             className="flex items-center gap-2 rounded-lg bg-mh-gold-500 px-4 py-2 text-xs font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors shrink-0"
           >
             <LogIn size={15} />
-            Sign in / Register
+            {t('Sign in / Register')}
           </button>
         </div>
       )}
@@ -288,8 +311,8 @@ export default function ProfilePage() {
                 <User size={18} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-mh-slate-100">Hunter Identity</h2>
-                <p className="text-xs text-mh-slate-500">Your hunter name, avatar, and credentials</p>
+                <h2 className="text-base font-bold text-mh-slate-100">{t('Hunter Identity')}</h2>
+                <p className="text-xs text-mh-slate-500">{t('Your hunter name, avatar, and credentials')}</p>
               </div>
             </div>
 
@@ -330,7 +353,7 @@ export default function ProfilePage() {
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
-                      alt={displayName || 'Hunter avatar'}
+                      alt={displayName || t('Hunter avatar')}
                       className="h-full w-full object-cover"
                       onError={() => setAvatarUrl('')}
                     />
@@ -346,7 +369,7 @@ export default function ProfilePage() {
                 className="flex items-center gap-1.5 rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-1.5 text-xs font-medium text-mh-slate-300 hover:bg-mh-slate-700 transition-colors"
               >
                 <ImageIcon size={13} />
-                {showAvatarPicker ? 'Hide Presets' : 'Choose Monster Avatar'}
+                {showAvatarPicker ? t('Hide Presets') : t('Choose Monster Avatar')}
               </button>
             </div>
 
@@ -354,23 +377,23 @@ export default function ProfilePage() {
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
               <div>
                 <label className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                  Display Name
+                  {t('Display Name')}
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Master Hunter"
+                  placeholder={t('e.g. Master Hunter')}
                   className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-2 text-sm text-mh-slate-100 placeholder-mh-slate-600 outline-none focus:border-mh-gold-500/60 transition-colors"
                 />
                 <p className="text-[11px] text-mh-slate-500 mt-1">
-                  Shown in the menu and on feedback you send.
+                  {t('Shown in the menu and on feedback you send.')}
                 </p>
               </div>
 
               <div>
                 <label htmlFor="settings-username" className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                  Username
+                  {t('Username')}
                 </label>
                 <input
                   id="settings-username"
@@ -380,7 +403,7 @@ export default function ProfilePage() {
                   aria-describedby="settings-username-help"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. hunter99"
+                  placeholder={t('e.g. hunter99')}
                   disabled={!isLoggedIn}
                   className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-2 text-sm text-mh-slate-100 placeholder-mh-slate-600 outline-none focus:border-mh-gold-500/60 disabled:opacity-50 transition-colors"
                 />
@@ -390,29 +413,29 @@ export default function ProfilePage() {
                   className={cn('text-[11px] mt-1', usernameError ? 'text-red-400' : 'text-mh-slate-500')}
                 >
                   {usernameError ??
-                    (isLoggedIn ? `Shown on builds and sets you share, including ones already shared. ${USERNAME_HINT}` : 'Sign in to choose a username.')}
+                    (isLoggedIn ? t('Shown on builds and sets you share, including ones already shared. {USERNAME_HINT}', { USERNAME_HINT }) : t('Sign in to choose a username.'))}
                 </p>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                  Avatar Image URL or Path
+                  {t('Avatar Image URL or Path')}
                 </label>
                 <input
                   type="text"
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://example.com/avatar.png or /images/monsters/..."
+                  placeholder={t('https://example.com/avatar.png or /images/monsters/...')}
                   className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-2 text-sm text-mh-slate-100 placeholder-mh-slate-600 outline-none focus:border-mh-gold-500/60 transition-colors font-mono text-xs"
                 />
                 <p className="text-[11px] text-mh-slate-500 mt-1">
-                  Supports external image URLs or local preset icon paths.
+                  {t('Supports external image URLs or local preset icon paths.')}
                 </p>
               </div>
 
               {isLoggedIn && user?.email && (
                 <div className="sm:col-span-2 rounded-lg border border-mh-slate-800 bg-mh-slate-900/60 p-3 flex items-center justify-between text-xs">
-                  <span className="text-mh-slate-400">Linked Account Email:</span>
+                  <span className="text-mh-slate-400">{t('Linked Account Email:')}</span>
                   <span className="font-semibold text-mh-slate-200 font-mono">{user.email}</span>
                 </div>
               )}
@@ -422,18 +445,18 @@ export default function ProfilePage() {
                 {/* Equipment image preference */}
                 <div>
                   <label className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                    Equipment Images
+                    {t('Equipment Images')}
                   </label>
                   <EquipmentGenderPicker value={equipmentGender} onChange={setEquipmentGender} className="max-w-xs" />
                   <p className="text-[11px] text-mh-slate-500 mt-1.5">
-                    Choose whether armour pieces are shown with male or female equipment images.
+                    {t('Choose whether armour pieces are shown with male or female equipment images.')}
                   </p>
                 </div>
 
                 {/* Show Spoilers toggle */}
                 <div>
                   <label className="block text-xs font-semibold text-mh-slate-300 mb-1.5">
-                    Spoiler Content
+                    {t('Spoiler Content')}
                   </label>
                   <button
                     type="button"
@@ -447,7 +470,7 @@ export default function ProfilePage() {
                   >
                     <span className="flex items-center gap-2">
                       {showSpoilers ? <Eye size={15} className="text-mh-gold-400" /> : <EyeOff size={15} className="text-mh-slate-500" />}
-                      <span>Show Spoilers</span>
+                      <span>{t('Show Spoilers')}</span>
                     </span>
                     <span
                       className={cn(
@@ -461,7 +484,7 @@ export default function ProfilePage() {
                     </span>
                   </button>
                   <p className="text-[11px] text-mh-slate-500 mt-1.5">
-                    Reveal unreleased or spoiler monster data, gear, and story details.
+                    {t('Reveal unreleased or spoiler monster data, gear, and story details.')}
                   </p>
                 </div>
               </div>
@@ -473,9 +496,9 @@ export default function ProfilePage() {
             <div className="rounded-xl border border-mh-slate-700/80 bg-mh-slate-900/90 p-4 mt-2">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-bold text-mh-gold-400 uppercase tracking-wider">
-                  Select a Monster Hunter Icon
+                  {t('Select a Monster Hunter Icon')}
                 </p>
-                <span className="text-[11px] text-mh-slate-500">Click to apply</span>
+                <span className="text-[11px] text-mh-slate-500">{t('Click to apply')}</span>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
                 {PRESET_AVATARS.map((avatar) => {
@@ -497,11 +520,11 @@ export default function ProfilePage() {
                     >
                       <img
                         src={avatar.url}
-                        alt={avatar.label}
+                        alt={t(avatar.label)}
                         className="h-12 w-12 object-contain group-hover:scale-110 transition-transform"
                       />
                       <span className="text-[11px] font-medium text-mh-slate-300 truncate w-full">
-                        {avatar.label}
+                        {t(avatar.label)}
                       </span>
                     </button>
                   );
@@ -521,9 +544,9 @@ export default function ProfilePage() {
               <Compass size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-mh-slate-100">Default Startup Page</h2>
+              <h2 className="text-base font-bold text-mh-slate-100">{t('Default Startup Page')}</h2>
               <p className="text-xs text-mh-slate-500">
-                Choose which page loads automatically when you log in
+                {t('Choose which page loads automatically when you log in')}
               </p>
             </div>
           </div>
@@ -555,7 +578,7 @@ export default function ProfilePage() {
                     >
                       <Icon size={14} />
                     </div>
-                    <span className="font-bold text-sm text-mh-slate-100">{page.title}</span>
+                    <span className="font-bold text-sm text-mh-slate-100">{t(page.title)}</span>
                   </div>
                   <p className="text-mh-slate-400 leading-relaxed">{page.desc}</p>
                 </button>
@@ -573,13 +596,13 @@ export default function ProfilePage() {
               </div>
               <div>
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <span>Section Rarity Themes</span>
+                  <span>{t('Section Rarity Themes')}</span>
                   <span className="text-[10px] font-mono text-[var(--accent-gold)] uppercase px-2 py-0.5 rounded bg-white/5 border border-white/10">
-                    Live Switcher
+                    {t('Live Switcher')}
                   </span>
                 </h2>
                 <p className="text-xs text-[#A3A3A3]">
-                  Customize the color theme and rarity aura for each section of the Field Guide
+                  {t('Customize the color theme and rarity aura for each section of the Field Guide')}
                 </p>
               </div>
             </div>
@@ -590,7 +613,7 @@ export default function ProfilePage() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors w-fit"
             >
               <RotateCcw size={12} />
-              <span>Reset to Defaults</span>
+              <span>{t('Reset to Defaults')}</span>
             </button>
           </div>
 
@@ -607,10 +630,10 @@ export default function ProfilePage() {
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-bold text-sm text-white">
-                        {sec.label}
+                        {t(sec.label)}
                         {!sec.live && (
                           <span className="ml-2 text-[9px] font-mono font-normal uppercase text-[#A3A3A3]/70">
-                            Not applied yet
+                            {t('Not applied yet')}
                           </span>
                         )}
                       </span>
@@ -622,11 +645,11 @@ export default function ProfilePage() {
                           backgroundColor: meta.bgHex,
                         }}
                       >
-                        {meta.label}
+                        {t(meta.label)}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#A3A3A3] leading-relaxed mb-1">
-                      {sec.description}
+                      {t(sec.description)}
                     </p>
                     <span className="text-[10px] font-mono text-[#A3A3A3]/60">{sec.path}</span>
                   </div>
@@ -681,48 +704,39 @@ export default function ProfilePage() {
               <Globe size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-mh-slate-100">Language & Localization</h2>
+              <h2 className="text-base font-bold text-mh-slate-100">{t('Language & Localization')}</h2>
               <p className="text-xs text-mh-slate-500">
-                Choose preferred language for monster names, skills, and UI elements
+                {t('Choose preferred language for monster names, skills, and UI elements')}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button
-              type="button"
-              onClick={() => setLocale('en')}
-              className={cn(
-                'flex-1 flex items-center justify-between p-3.5 rounded-xl border transition-all text-left',
-                locale === 'en'
-                  ? 'border-mh-gold-500/80 bg-mh-gold-500/10 ring-1 ring-mh-gold-500/30'
-                  : 'border-mh-slate-700 bg-mh-slate-800/50 hover:bg-mh-slate-800',
-              )}
-            >
-              <div>
-                <p className="font-bold text-sm text-mh-slate-100">English</p>
-                <p className="text-xs text-mh-slate-400">Default terminology (EN)</p>
-              </div>
-              {locale === 'en' && <CheckCircle2 size={16} className="text-mh-gold-400" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setLocale('ja')}
-              className={cn(
-                'flex-1 flex items-center justify-between p-3.5 rounded-xl border transition-all text-left',
-                locale === 'ja'
-                  ? 'border-mh-gold-500/80 bg-mh-gold-500/10 ring-1 ring-mh-gold-500/30'
-                  : 'border-mh-slate-700 bg-mh-slate-800/50 hover:bg-mh-slate-800',
-              )}
-            >
-              <div>
-                <p className="font-bold text-sm text-mh-slate-100">日本語 (Japanese)</p>
-                <p className="text-xs text-mh-slate-400">モンスター名・スキル名 (JA)</p>
-              </div>
-              {locale === 'ja' && <CheckCircle2 size={16} className="text-mh-gold-400" />}
-            </button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {ENABLED_LOCALES.map((l) => (
+              <button
+                key={l.code}
+                type="button"
+                lang={l.htmlLang}
+                onClick={() => setLocale(l.code)}
+                aria-pressed={locale === l.code}
+                className={cn(
+                  'flex items-center justify-between p-3.5 rounded-xl border transition-all text-left',
+                  locale === l.code
+                    ? 'border-mh-gold-500/80 bg-mh-gold-500/10 ring-1 ring-mh-gold-500/30'
+                    : 'border-mh-slate-700 bg-mh-slate-800/50 hover:bg-mh-slate-800',
+                )}
+              >
+                <div>
+                  <p className="font-bold text-sm text-mh-slate-100">{l.label}</p>
+                  <p className="text-xs text-mh-slate-400">{LANGUAGE_NOTE[l.code]}</p>
+                </div>
+                {locale === l.code && <CheckCircle2 size={16} className="text-mh-gold-400" />}
+              </button>
+            ))}
           </div>
+          <p className="text-[11px] text-mh-slate-500">
+            {t('Saving switches the site to this language. You can also change language at the bottom of any page.')}
+          </p>
         </div>
 
         {/* ── Save Action Bar ── */}
@@ -734,7 +748,7 @@ export default function ProfilePage() {
             className="flex items-center gap-2 rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-4 py-2 text-xs font-semibold text-mh-slate-300 hover:bg-mh-slate-700 transition-colors"
           >
             <RotateCcw size={14} />
-            Reset Changes
+            {t('Reset Changes')}
           </button>
 
           <button
@@ -743,7 +757,7 @@ export default function ProfilePage() {
             className="flex items-center gap-2 rounded-xl bg-mh-gold-500 px-6 py-2.5 text-sm font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-colors shadow-lg disabled:opacity-50"
           >
             <Save size={16} />
-            {authLoading ? 'Saving...' : 'Save Preferences'}
+            {authLoading ? t('Saving...') : t('Save Preferences')}
           </button>
         </div>
       </form>

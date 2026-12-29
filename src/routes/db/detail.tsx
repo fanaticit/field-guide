@@ -8,14 +8,15 @@
 //   background so visitors always end up with current data.
 // No user data is ever read here.
 // ─────────────────────────────────────────────────────────────
-import { data, useLoaderData, useRouteError, isRouteErrorResponse } from 'react-router';
-import type { LoaderFunctionArgs, MetaArgs } from 'react-router';
+import { data, useLoaderData, useRouteError, isRouteErrorResponse } from '../../i18n/router';
+import type { LoaderFunctionArgs, MetaArgs } from '../../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { publicData, type DetailPage } from '../../seo/publicData';
 import { REFERENCE } from '../../seo/pages';
 import { kindFromPath, loaderPath } from '../../seo/reference';
 import { breadcrumbJsonLd, buildMeta } from '../../seo/meta';
-import { absoluteUrl, GAME_NAME } from '../../seo/site';
+import { absoluteUrl, canonicalPath, GAME_NAME } from '../../seo/site';
+import { localeInfo, withLocale } from '../../i18n/locales';
 import {
   AdventurerDetail,
   BuddyDetail,
@@ -31,6 +32,11 @@ import {
   weaponSummary,
 } from '../../seo/summaries';
 import NotFoundView from '../../components/seo/NotFoundView';
+import { localeFromPath } from '../../i18n/locales';
+import { GameNamesProvider, gameNamesFor, type GameNames } from '../../i18n/gameNames';
+import { textFor, type Text } from '../../i18n/text';
+import { getMetaLocale } from '../../seo/meta';
+import { useT } from '../../i18n/useT';
 
 const KIND_SEGMENT = {
   monster: 'monsters',
@@ -40,13 +46,19 @@ const KIND_SEGMENT = {
   visage: 'visages',
 } as const satisfies Record<DetailPage['kind'], string>;
 
-async function loadPage(args: LoaderFunctionArgs): Promise<DetailPage> {
-  const kind = kindFromPath(loaderPath(args));
+/** The page's data, plus the game names it uses in the page's language (none for English). */
+type LoadedPage = DetailPage & { names?: GameNames };
+
+async function loadPage(args: LoaderFunctionArgs): Promise<LoadedPage> {
+  const path = loaderPath(args);
+  const kind = kindFromPath(path);
   const slug = args.params.slug;
   if (!kind || !slug) throw data('Not found', { status: 404 });
   const page = await publicData().page(kind, slug);
   if (!page) throw data('Not found', { status: 404 });
-  return page;
+  const locale = localeFromPath(path);
+  if (locale === 'en') return page;
+  return { ...page, names: await gameNamesFor(locale, page) };
 }
 
 export async function loader(args: LoaderFunctionArgs) {
@@ -57,54 +69,67 @@ export async function clientLoader(args: LoaderFunctionArgs) {
   return loadPage(args);
 }
 
-function describe(page: DetailPage): { name: string; title: string; summary: string; image: string | null } {
+function describe(page: DetailPage, x: Text): { name: string; title: string; summary: string; image: string | null } {
+  const { t } = x;
   switch (page.kind) {
-    case 'monster':
+    case 'monster': {
+      const name = x.name(page.monster.name);
       return {
-        name: page.monster.name,
-        title: `${page.monster.name} – Weaknesses, Hitzones & Stats | ${GAME_NAME}`,
-        summary: monsterSummary(page),
+        name,
+        title: t('{name} – Weaknesses, Hitzones & Stats | {game}', { name, game: t(GAME_NAME) }),
+        summary: monsterSummary(page, x),
         image: page.monster.icon,
       };
-    case 'weapon':
+    }
+    case 'weapon': {
+      const name = x.name(page.weapon.name);
       return {
-        name: page.weapon.name,
-        title: `${page.weapon.name} – Stats & Upgrades | ${GAME_NAME}`,
-        summary: weaponSummary(page),
+        name,
+        title: t('{name} – Stats & Upgrades | {game}', { name, game: t(GAME_NAME) }),
+        summary: weaponSummary(page, x),
         image: page.weapon.image,
       };
-    case 'adventurer':
+    }
+    case 'adventurer': {
+      const name = x.name(page.adventurer.name);
       return {
-        name: page.adventurer.name,
-        title: `${page.adventurer.name} – Skills, Gifts, Role & Weapon | ${GAME_NAME}`,
-        summary: adventurerSummary(page),
+        name,
+        title: t('{name} – Skills, Gifts, Role & Weapon | {game}', { name, game: t(GAME_NAME) }),
+        summary: adventurerSummary(page, x),
         image: page.adventurer.image,
       };
-    case 'buddy':
+    }
+    case 'buddy': {
+      const name = x.name(page.buddy.name);
       return {
-        name: page.buddy.name,
-        title: `${page.buddy.name} – Buddy Skills & Passive | ${GAME_NAME}`,
-        summary: buddySummary(page),
+        name,
+        title: t('{name} – Buddy Skills & Passive | {game}', { name, game: t(GAME_NAME) }),
+        summary: buddySummary(page, x),
         image: page.buddy.image,
       };
-    case 'visage':
+    }
+    case 'visage': {
+      const name = x.name(page.visage.name);
       return {
-        name: page.visage.name,
-        title: `${page.visage.name} Visage Card – Core Effect & Inks | ${GAME_NAME}`,
-        summary: visageSummary(page),
+        name,
+        title: t('{name} Visage Card – Core Effect & Inks | {game}', { name, game: t(GAME_NAME) }),
+        summary: visageSummary(page, x),
         image: page.monster?.icon ?? null,
       };
+    }
   }
 }
 
 export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
   const kind = kindFromPath(location.pathname) ?? 'monsters';
   if (!loaderData) return buildMeta({ title: 'Not found', noindex: true });
-  const info = describe(loaderData);
+  const x = textFor(getMetaLocale(), loaderData.names);
+  const info = describe(loaderData, x);
   const path = `/${kind}/${loaderData.slug}`;
   return buildMeta({
     title: info.title,
     rawTitle: true,
+    translated: true,
     description: info.summary,
     path,
     image: info.image,
@@ -115,9 +140,10 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
         '@type': 'WebPage',
         name: info.title,
         description: info.summary,
-        url: absoluteUrl(`${path}/`),
+        url: absoluteUrl(canonicalPath(withLocale(path, x.locale))),
+        inLanguage: localeInfo(x.locale).htmlLang,
         dateModified: loaderData.fetchedAt,
-        isPartOf: { '@type': 'WebSite', name: 'Monster Hunter Outlanders Field Guide', url: absoluteUrl('/') },
+        isPartOf: { '@type': 'WebSite', name: 'Monster Hunter Outlanders Field Guide', url: absoluteUrl(withLocale('/', x.locale)) },
         about: { '@type': 'VideoGame', name: GAME_NAME },
         mainEntity: {
           '@type': 'Thing',
@@ -127,8 +153,8 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
         },
       },
       breadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: REFERENCE[kind].plural, path: `/${kind}` },
+        { name: x.t('Home'), path: '/' },
+        { name: x.t(REFERENCE[kind].plural), path: `/${kind}` },
         { name: info.name, path },
       ]),
     ],
@@ -136,15 +162,17 @@ export function meta({ loaderData, location }: MetaArgs<typeof loader>) {
 }
 
 export function HydrateFallback() {
-  return <div className="p-8 text-center text-sm text-mh-slate-500">Loading…</div>;
+  const t = useT();
+  return <div className="p-8 text-center text-sm text-mh-slate-500">{t('Loading…')}</div>;
 }
 
 export function ErrorBoundary() {
   const error = useRouteError();
+  const t = useT();
   if (isRouteErrorResponse(error) && error.status === 404) {
-    return <NotFoundView message="We couldn't find that entry. It may have been renamed or removed from the game." />;
+    return <NotFoundView message={t("We couldn't find that entry. It may have been renamed or removed from the game.")} />;
   }
-  return <NotFoundView message="Something went wrong loading this page. Please try again in a moment." />;
+  return <NotFoundView message={t('Something went wrong loading this page. Please try again in a moment.')} />;
 }
 
 export default function ReferenceDetail() {
@@ -160,16 +188,22 @@ export default function ReferenceDetail() {
     staleTime: 5 * 60 * 1000,
   });
 
-  switch (page.kind) {
-    case 'monster':
-      return <MonsterDetail page={page} />;
-    case 'weapon':
-      return <WeaponDetail page={page} />;
-    case 'adventurer':
-      return <AdventurerDetail page={page} />;
-    case 'buddy':
-      return <BuddyDetail page={page} />;
-    case 'visage':
-      return <VisageDetail page={page} />;
-  }
+  return (
+    <GameNamesProvider names={initial.names}>
+      {(() => {
+        switch (page.kind) {
+          case 'monster':
+            return <MonsterDetail page={page} />;
+          case 'weapon':
+            return <WeaponDetail page={page} />;
+          case 'adventurer':
+            return <AdventurerDetail page={page} />;
+          case 'buddy':
+            return <BuddyDetail page={page} />;
+          case 'visage':
+            return <VisageDetail page={page} />;
+        }
+      })()}
+    </GameNamesProvider>
+  );
 }

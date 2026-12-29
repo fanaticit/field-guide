@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Site polls. Every poll's votes go into the one `poll_votes` table;
 // the questions live here.
@@ -40,7 +41,7 @@ export const POLLS: PollDef[] = [
     page: '/gallery/check',
     // Taken off the Visage Card Checker for now (votes so far stay in the admin Polls tab)
     active: false,
-    goal: { answer: 'yes', percent: 50, note: 'Build "save card for set stats" if half the voters say yes.' },
+    goal: { answer: 'yes', percent: 50, note: msg('Build "save card for set stats" if half the voters say yes.') },
     started: '2026-11-25',
   },
 ];

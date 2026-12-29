@@ -10,6 +10,7 @@ import { useAdminWeaponTypes } from '../../hooks/useAdminWeapons';
 import { useWeaponFocus } from '../../hooks/useWeaponFocus';
 import { armourCap, type LabData } from './logic';
 import { useArmourLabStore } from './store';
+import { useT } from '../../i18n/useT';
 
 export interface FocusSkill {
   key: string;
@@ -56,6 +57,7 @@ export function useSelectedFocus(weapons: FocusWeapon[]): FocusWeapon | null {
 }
 
 export function WeaponFocusMenu({ weapons }: { weapons: FocusWeapon[] }) {
+  const tx = useT();
   const { weaponFocus, setWeaponFocus, targets } = useArmourLabStore();
   const selected = weapons.find((w) => w.id === weaponFocus) ?? null;
   const mine = new Set(targets.map((t) => t.key));
@@ -86,14 +88,14 @@ export function WeaponFocusMenu({ weapons }: { weapons: FocusWeapon[] }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        title="Add skills that suit your weapon to Auto Build"
+        title={tx('Add skills that suit your weapon to Auto Build')}
         className={cn(
           'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
           selected || open ? 'border-mh-gold-400 text-mh-gold-200' : 'border-mh-slate-600 text-mh-slate-300 hover:border-mh-gold-400 hover:text-white',
         )}
       >
         <Crosshair size={13} />
-        Weapon focus
+        {tx('Weapon focus')}
         <span className="rounded bg-mh-slate-800 px-1.5 py-0.5 text-[11px] text-white">{selected?.name ?? 'Any'}</span>
         <ChevronDown size={13} className={cn('transition-transform', open && 'rotate-180')} />
       </button>
@@ -101,26 +103,26 @@ export function WeaponFocusMenu({ weapons }: { weapons: FocusWeapon[] }) {
       {open && (
         <div
           role="listbox"
-          aria-label="Weapon focus"
+          aria-label={tx('Weapon focus')}
           className="absolute right-0 top-full z-50 mt-1.5 max-h-[70vh] w-[min(92vw,26rem)] overflow-y-auto rounded-2xl border border-mh-gold-400/50 bg-mh-slate-900/98 p-2 shadow-2xl backdrop-blur"
         >
           <p className="px-2 pb-2 pt-1 text-[11px] text-mh-slate-400">
-            Auto Build adds your weapon&apos;s skills <b className="text-mh-slate-200">after</b> the skills you chose, so yours always come first.
+            {tx('Auto Build adds your weapon\'s skills')}{' '}<b className="text-mh-slate-200">{tx('after')}</b>{' '}{tx('the skills you chose, so yours always come first.')}
           </p>
-          <FocusOption active={!selected} onClick={() => choose(null)} title="Any" subtitle="No extra skills — Auto Build uses only your skills." />
+          <FocusOption active={!selected} onClick={() => choose(null)} title={tx('Any')} subtitle={tx('No extra skills — Auto Build uses only your skills.')} />
           {weapons.map((w) => (
             <FocusOption key={w.id} active={selected?.id === w.id} onClick={() => choose(w.id)} title={w.name} icon={w.icon}>
               {w.skills.length === 0 ? (
-                <p className="text-[11px] italic text-mh-slate-500">No skills set for this weapon yet.</p>
+                <p className="text-[11px] italic text-mh-slate-500">{tx('No skills set for this weapon yet.')}</p>
               ) : (
                 <ul className="space-y-1">
                   {w.skills.map((s) => (
                     <li key={s.key} className={cn('text-[11px] leading-snug', s.cap === 0 && 'opacity-50')}>
                       <span className="font-bold text-mh-gold-300">{s.name}</span>
-                      {mine.has(s.key) && <span className="ml-1.5 text-sky-300">· in your skills (your level is used)</span>}
-                      {s.cap === 0 && <span className="ml-1.5 text-mh-slate-500">· not on any armour yet</span>}
-                      {s.description && <span className="block text-mh-slate-300">{s.description}</span>}
-                      {s.note && <span className="block text-mh-slate-500">{s.note}</span>}
+                      {mine.has(s.key) && <span className="ml-1.5 text-sky-300">{tx('· in your skills (your level is used)')}</span>}
+                      {s.cap === 0 && <span className="ml-1.5 text-mh-slate-500">{tx('· not on any armour yet')}</span>}
+                      {s.description && <span className="block text-mh-slate-300">{tx(s.description)}</span>}
+                      {s.note && <span className="block text-mh-slate-500">{tx(s.note)}</span>}
                     </li>
                   ))}
                 </ul>

@@ -21,6 +21,7 @@ import {
   roundRect,
   wrapText,
 } from '../../lib/exportBuildImage';
+import { msg } from '../../i18n/translate';
 
 export interface ArmourImagePiece {
   slot: string;
@@ -146,10 +147,10 @@ export async function renderArmourImage(data: ArmourImageData): Promise<HTMLCanv
   // Stats: my rarity · defence · wanted (or skill count)
   const met = data.wanted.filter((w) => w.have >= w.target).length;
   const stats = [
-    { label: 'MY RARITY', value: `R${data.rarity}`, color: rarityHex(data.rarity) },
+    { label: msg('MY RARITY'), value: `R${data.rarity}`, color: rarityHex(data.rarity) },
     { label: 'DEFENCE', value: String(data.defence), color: '#e2e8f0' },
     data.wanted.length > 0
-      ? { label: 'WANTED SKILLS', value: `${met}/${data.wanted.length}`, color: met === data.wanted.length ? '#6ee7b7' : '#7dd3fc' }
+      ? { label: msg('WANTED SKILLS'), value: `${met}/${data.wanted.length}`, color: met === data.wanted.length ? '#6ee7b7' : '#7dd3fc' }
       : { label: 'SKILLS', value: String(data.skills.length), color: '#7dd3fc' },
   ];
   const sGap = 8;

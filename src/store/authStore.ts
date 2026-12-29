@@ -9,6 +9,31 @@ import { supabase } from '../lib/supabase';
 import { useUIStore } from './uiStore';
 import { appNavigate } from '../lib/appNavigate';
 import { USERNAME_TAKEN } from '../lib/username';
+import { currentBrowserLocale, ENABLED_LOCALES, stripLocale, withLocale, type Locale } from '../i18n/locales';
+
+/**
+ * Where Google / email sign-in sends the hunter back to: the home page in the
+ * language they are using (e.g. https://…/ja/). Supabase only allows return
+ * addresses on its Redirect URLs list, so that list needs "https://<site>/**"
+ * (not just the bare origin) for the language pages to come back to the right place.
+ */
+/**
+ * Right after signing in: a hunter who saved another language in their
+ * profile (profiles.locale) is taken to that language. Returns true when it
+ * navigated. English pages only, so choosing a language by URL always wins.
+ */
+function goToPreferredLanguage(profile: UserProfile | null, target: string): boolean {
+  const pref = profile?.locale as Locale | undefined;
+  if (!pref || pref === 'en' || currentBrowserLocale() !== 'en') return false;
+  if (!ENABLED_LOCALES.some((l) => l.code === pref)) return false;
+  window.location.assign(withLocale(target, pref));
+  return true;
+}
+
+function localeHome(): string {
+  const home = withLocale('/', currentBrowserLocale());
+  return home === '/' ? window.location.origin : `${window.location.origin}${home}`;
+}
 
 // Map the stored Page identifier to a route path
 export const pageToPath: Record<string, string> = {
@@ -126,7 +151,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: localeHome(),
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
@@ -158,7 +183,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       await useAuthStore.getState().fetchProfile(data.user.id);
       const profile = useAuthStore.getState().profile;
       const target = getLandingPagePath(profile);
-      if (target !== '/' && window.location.pathname === '/') {
+      const onHome = stripLocale(window.location.pathname) === '/';
+      if (goToPreferredLanguage(profile, onHome ? target : window.location.pathname)) return true;
+      if (target !== '/' && onHome) {
         appNavigate(target);
       }
     }
@@ -172,7 +199,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: localeHome(),
         data: { username, equipment_gender: equipmentGender },
       },
     });
@@ -322,6 +349,7 @@ export function initAuth() {
         if (isOAuthCallback) {
           const profile = useAuthStore.getState().profile;
           const target = getLandingPagePath(profile);
+          if (goToPreferredLanguage(profile, target)) return;
           if (target !== '/') {
             appNavigate(target);
           }

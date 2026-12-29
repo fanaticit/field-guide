@@ -14,6 +14,8 @@ import ElementIcon from '../../components/ElementIcon';
 import { WEAPON_ICON_MAP } from './AdventurerCard';
 import { cn } from '../../lib/utils';
 import { useAuthStore } from '../../store/authStore';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 export const PAIRING_RATINGS: {
   rating: BuddyPairingRating;
@@ -22,10 +24,10 @@ export const PAIRING_RATINGS: {
   hint: string;
   open: boolean;
 }[] = [
-  { rating: 'best', label: 'Best', theme: 'superior', hint: 'Triggers the Core Passive with 2+ skills and the element boost applies.', open: true },
-  { rating: 'good', label: 'Good', theme: 'epic', hint: 'Triggers the Core Passive with 1 skill and the element boost applies.', open: true },
-  { rating: 'general', label: 'General', theme: 'rare', hint: 'Squad-wide boost that suits this adventurer.', open: false },
-  { rating: 'trigger_only', label: 'Trigger only', theme: 'fine', hint: 'Triggers the Core Passive, but the adventurer deals a different element so the boost is wasted.', open: false },
+  { rating: 'best', label: 'Best', theme: 'superior', hint: msg('Triggers the Core Passive with 2+ skills and the element boost applies.'), open: true },
+  { rating: 'good', label: 'Good', theme: 'epic', hint: msg('Triggers the Core Passive with 1 skill and the element boost applies.'), open: true },
+  { rating: 'general', label: 'General', theme: 'rare', hint: msg('Squad-wide boost that suits this adventurer.'), open: false },
+  { rating: 'trigger_only', label: msg('Trigger only'), theme: 'fine', hint: msg('Triggers the Core Passive, but the adventurer deals a different element so the boost is wasted.'), open: false },
 ];
 
 type KindFilter = 'all' | 'adventurer' | 'fated';
@@ -82,6 +84,7 @@ export function PairingAvatar({ pairing, size = 'md' }: { pairing: ResolvedPairi
 }
 
 function PairingRow({ p }: { p: ResolvedPairing }) {
+  const t = useT();
   return (
     <li className="flex gap-3 py-2.5">
       <PairingAvatar pairing={p} />
@@ -96,7 +99,7 @@ function PairingRow({ p }: { p: ResolvedPairing }) {
             </span>
           )}
           {p.element_match === false && (
-            <span className="rounded border border-red-500/30 bg-red-500/10 px-1.5 py-px text-[10px] font-bold text-red-300">Element wasted</span>
+            <span className="rounded border border-red-500/30 bg-red-500/10 px-1.5 py-px text-[10px] font-bold text-red-300">{t('Element wasted')}</span>
           )}
         </div>
         {p.trigger_skills.length > 0 && (
@@ -110,7 +113,7 @@ function PairingRow({ p }: { p: ResolvedPairing }) {
         )}
         {p.reason && <p className="text-xs leading-relaxed text-mh-slate-400">{p.reason}</p>}
         {p.bonus_links.length > 0 && (
-          <p className="text-[10px] text-mh-gold-400/90">Bonus: {p.bonus_links.join(' · ')}</p>
+          <p className="text-[10px] text-mh-gold-400/90">{t('Bonus:')}{' '}{p.bonus_links.join(' · ')}</p>
         )}
       </div>
     </li>
@@ -128,6 +131,7 @@ function groupByReason(list: ResolvedPairing[]) {
 }
 
 export default function BuddyPairings({ buddyId, open }: { buddyId: string; open: boolean }) {
+  const t = useT();
   const { data: pairings = [], isLoading } = useBuddyPairings(open ? buddyId : null);
   const showSpoilers = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers });
@@ -145,7 +149,7 @@ export default function BuddyPairings({ buddyId, open }: { buddyId: string; open
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-300">
           <Users size={13} className="text-mh-gold-400" />
-          <span>Adventurer Pairings</span>
+          <span>{t('Adventurer Pairings')}</span>
         </div>
         {hasFated && hasAdventurers && (
           <div className="flex rounded-lg border border-mh-slate-700 bg-mh-slate-950/70 p-0.5 text-[10px] font-bold">
@@ -241,15 +245,16 @@ export function BestPairingIcons({
   max?: number;
   className?: string;
 }) {
+  const t = useT();
   if (!pairings.length) return null;
   const extra = pairings.length - max;
   return (
     <div
       className={cn(rating === 'best' ? 'rarity-theme-superior' : 'rarity-theme-epic', 'flex items-center gap-1.5 min-w-0', className)}
-      aria-label={`${rating === 'best' ? 'Best' : 'Good'} adventurer pairings`}
+      aria-label={t('{value} adventurer pairings', { value: rating === 'best' ? 'Best' : 'Good' })}
     >
       <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500 shrink-0">
-        {rating === 'best' ? 'Best with' : 'Good with'}
+        {rating === 'best' ? t('Best with') : t('Good with')}
       </span>
       <span className="flex flex-wrap items-center gap-1">
         {pairings.slice(0, max).map((p) => (

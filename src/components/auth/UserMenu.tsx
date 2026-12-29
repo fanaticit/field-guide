@@ -7,15 +7,17 @@
 import { useState } from 'react';
 import { LogIn, LogOut, User, ChevronUp, ShieldCheck, Settings } from 'lucide-react';
 import { useAuthStore, selectIsAdmin, selectCanModerate } from '../../store/authStore';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import LoginModal from './LoginModal';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface UserMenuProps {
   collapsed: boolean;
 }
 
 export default function UserMenu({ collapsed }: UserMenuProps) {
+  const t = useT();
   const { user, profile, signOut } = useAuthStore();
   const isAdmin = useAuthStore(selectIsAdmin);
   const canModerate = useAuthStore(selectCanModerate);
@@ -36,7 +38,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
         <div className="shrink-0 border-t border-mh-slate-700 p-3">
           <button
             onClick={() => setLoginOpen(true)}
-            title="Sign in"
+            title={t('Sign in')}
             className={cn(
               'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5',
               'text-sm font-medium text-mh-slate-400 transition-all duration-200',
@@ -46,7 +48,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
             )}
           >
             <LogIn size={17} className="shrink-0" />
-            {!collapsed && <span>Sign in</span>}
+            {!collapsed && <span>{t('Sign in')}</span>}
           </button>
         </div>
 
@@ -92,7 +94,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
           {/* Admin shield badge */}
           {isAdmin && (
             <span
-              title="Admin"
+              title={t('Admin')}
               className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-mh-gold-500 shadow"
             >
               <ShieldCheck size={9} className="text-mh-slate-900" />
@@ -121,7 +123,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
                   </span>
                 )}
               </div>
-              <p className="truncate text-[10px] text-mh-slate-500">Hunter</p>
+              <p className="truncate text-[10px] text-mh-slate-500">{t('Hunter')}</p>
             </div>
             <ChevronUp
               size={14}
@@ -166,14 +168,14 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
             className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-mh-slate-300 transition-colors hover:bg-mh-slate-800 hover:text-mh-gold-400 border-b border-mh-slate-800"
           >
             <Settings size={14} className="shrink-0 text-mh-gold-400" />
-            Profile & Preferences
+            {t('Profile & Preferences')}
           </button>
           <button
             onClick={() => { setMenuOpen(false); signOut(); }}
             className="flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-mh-slate-400 transition-colors hover:bg-mh-slate-800 hover:text-red-400"
           >
             <LogOut size={15} className="shrink-0" />
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
       )}

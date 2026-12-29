@@ -16,6 +16,7 @@ import { useAuthStore } from '../../store/authStore';
 import { hasGuestItems, mergeGuestCollections, type GuestMergeResult } from '../../lib/guestCollections';
 import { cn } from '../../lib/utils';
 import SafeBoundary from './SafeBoundary';
+import { useT } from '../../i18n/useT';
 
 const RETRY_DELAYS_MS = [10_000, 60_000]; // after the first attempt; more retries happen on the next visit
 const inFlight = new Set<string>(); // guards against duplicate runs (React StrictMode, fast re-renders)
@@ -50,6 +51,7 @@ function shouldShowPendingNote(userId: string): boolean {
 type Message = { kind: 'done'; text: string; skipped: number } | { kind: 'pending' };
 
 function Sync() {
+  const tx = useT();
   const userId = useAuthStore((s) => s.user?.id);
   const authLoading = useAuthStore((s) => s.loading);
   const qc = useQueryClient();
@@ -136,22 +138,20 @@ function Sync() {
         <div className="text-xs leading-relaxed flex-1">
           {done ? (
             <p>
-              <span className="font-bold">Collection saved to your account.</span> Added {message.text} from this
-              browser.
+              <span className="font-bold">{tx('Collection saved to your account.')}</span>{' '}{tx('Added')}{' '}{message.text}{' '}{tx('from this browser.')}
               {message.skipped > 0 &&
-                ` ${message.skipped} item${message.skipped === 1 ? " is" : 's are'} no longer on the site and ${message.skipped === 1 ? 'was' : 'were'} skipped.`}
+                tx(' {skipped} item{value} no longer on the site and {value2} skipped.', { skipped: message.skipped, value: message.skipped === 1 ? " is" : 's are', value2: message.skipped === 1 ? 'was' : 'were' })}
             </p>
           ) : (
             <p>
-              <span className="font-bold">You're logged in.</span> We're still copying the collection saved in this
-              browser to your account. It's safe and still shows on your collection pages in the meantime.
+              <span className="font-bold">{tx('You\'re logged in.')}</span>{' '}{tx('We\'re still copying the collection saved in this browser to your account. It\'s safe and still shows on your collection pages in the meantime.')}
             </p>
           )}
         </div>
         <button
           type="button"
           onClick={() => setMessage(null)}
-          aria-label="Dismiss"
+          aria-label={tx('Dismiss')}
           className="text-white/50 hover:text-white transition-colors shrink-0"
         >
           <X size={16} />

@@ -4,7 +4,7 @@
 // The rest of its set sits in a row (Helm → Greaves) to jump between.
 // ─────────────────────────────────────────────────────────────
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Check, Flame, HelpCircle, Lock, Plus, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { SendToChallengesButton } from '../../components/challenges/SendToChallengesButton';
@@ -24,6 +24,7 @@ import { useArmourLabStore } from './store';
 import { useInvestigationJourney, stepUnlocking } from '../../hooks/useInvestigationJourney';
 import type { useTrackPiece } from './hooks';
 import { LOCK_ICON, Modal, PieceIcon, RarityBadge, SkillPips, targetTones, toneFor } from './ui';
+import { useT } from '../../i18n/useT';
 
 export function PieceInspector({ data, pieceId, myRarity, targets, onClose, actions }: {
   data: LabData;
@@ -34,6 +35,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
   /** Buttons shown under the header (equip, track …) */
   actions?: (piece: LabPiece) => ReactNode;
 }) {
+  const tx = useT();
   const [currentId, setCurrentId] = useState(pieceId);
   const { data: journey = [] } = useInvestigationJourney();
   const piece = data.piecesById.get(currentId);
@@ -52,7 +54,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
   return (
     <Modal onClose={onClose}>
       <div className="relative border-b border-mh-slate-800 p-4">
-        <button type="button" onClick={onClose} className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label="Close">
+        <button type="button" onClick={onClose} className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label={tx('Close')}>
           <X size={20} />
         </button>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
@@ -60,17 +62,17 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
           <div className="flex shrink-0 flex-col items-center gap-2">
             <span className="relative">
               <PieceIcon piece={piece} size={136} className="rounded-2xl p-2" />
-              {above && <img src={LOCK_ICON} alt="Above your rarity" className="absolute -bottom-2 -right-2 h-8 w-8 drop-shadow" />}
+              {above && <img src={LOCK_ICON} alt={tx('Above your rarity')} className="absolute -bottom-2 -right-2 h-8 w-8 drop-shadow" />}
             </span>
             {unlockStep && (
               <Link
                 to={`/challenges/monsters?monster=${encodeURIComponent(piece.monsterId)}&journey=1`}
                 onClick={onClose}
                 className="inline-flex max-w-[136px] items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[11px] font-semibold text-sky-300 hover:border-sky-400 hover:text-white"
-                title={`${piece.monsterName} is unlocked on the Investigation Journey (journey ${unlockStep.journey}, step ${unlockStep.step}). Open the monster to see what it needs.`}
+                title={tx('{monsterName} is unlocked on the Investigation Journey (journey {journey}, step {step}). Open the monster to see what it needs.', { monsterName: piece.monsterName, journey: unlockStep.journey, step: unlockStep.step })}
               >
                 <HelpCircle size={12} className="shrink-0" />
-                How to unlock?
+                {tx('How to unlock?')}
               </Link>
             )}
           </div>
@@ -81,15 +83,15 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
               {piece.hasMonster && (
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-mh-slate-300">
                   {piece.monsterIcon && <img src={piece.monsterIcon} alt="" className="h-5 w-5 object-contain" />}
-                  from {piece.monsterName}
+                  {tx('from')}{' '}{piece.monsterName}
                 </p>
               )}
               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-mh-slate-400">
                 <RarityBadge rarity={piece.rarity} /> → <RarityBadge rarity={piece.maxRarity} />
-                <span>· showing R{r}</span>
-                {piece.decoSlots.length > 0 && <span>· Deco slots {piece.decoSlots.join(' · ')}</span>}
+                <span>{tx('· showing R')}{r}</span>
+                {piece.decoSlots.length > 0 && <span>{tx('· Deco slots')}{' '}{piece.decoSlots.join(' · ')}</span>}
                 {piece.comingSoon && (
-                  <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 font-bold text-amber-300">Coming{piece.statusReason ? ` — ${piece.statusReason}` : ''}</span>
+                  <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 font-bold text-amber-300">{tx('Coming')}{piece.statusReason ? ` — ${piece.statusReason}` : ''}</span>
                 )}
               </p>
             </div>
@@ -101,7 +103,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
       <div className="space-y-3 p-4">
         {above && (
           <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            This piece starts at <b>R{piece.rarity}</b>, above your <b>R{myRarity}</b>, so it is shown at R{piece.rarity}.
+            {tx('This piece starts at')}{' '}<b>R{piece.rarity}</b>{tx(', above your')}{' '}<b>R{myRarity}</b>{tx(', so it is shown at R')}{piece.rarity}.
           </p>
         )}
 
@@ -120,10 +122,10 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                 <span className={cn('rounded border px-1.5 text-[10px] font-bold uppercase tracking-wide', tone.chip)}>{s?.category}</span>
                 <span className="ml-auto flex items-center gap-2 text-xs">
                   {lv > 0 ? (
-                    <span className="font-bold text-mh-slate-100">Lv{lv} now</span>
+                    <span className="font-bold text-mh-slate-100">{tx('Lv')}{lv}{' '}{tx('now')}</span>
                   ) : (
                     <span className="flex items-center gap-1 font-bold text-amber-300">
-                      <Lock size={11} /> from R{timeline[0]?.rarity}
+                      <Lock size={11} />{' '}{tx('from R')}{timeline[0]?.rarity}
                     </span>
                   )}
                   <SkillPips level={lv} max={pieceMax} preview={pieceMax - lv} tone={tone} size="sm" />
@@ -155,19 +157,19 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                   {s.trigger && (
                     <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 px-2 py-0.5 font-medium text-purple-300 border border-purple-500/20">
                       <img src="/img/ui/trigger.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                      <span>Trigger: {s.trigger}</span>
+                      <span>{tx('Trigger:')}{' '}{s.trigger}</span>
                     </span>
                   )}
                   {s.duration_s != null && (
                     <span className="inline-flex items-center gap-1 rounded bg-blue-500/10 px-2 py-0.5 font-mono text-blue-300 border border-blue-500/20">
                       <span>⏱️</span>
-                      <span>Duration: {s.duration_s}s</span>
+                      <span>{tx('Duration:')}{' '}{s.duration_s}s</span>
                     </span>
                   )}
                   {s.conditions && (
                     <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-300 border border-emerald-500/20">
                       <img src="/images/comsume/ItemIcon_TalismanInfusion_Green.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                      <span>Condition: {s.conditions}</span>
+                      <span>{tx('Condition:')}{' '}{s.conditions}</span>
                     </span>
                   )}
                 </div>
@@ -191,7 +193,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                       )}
                     >
                       <RarityBadge rarity={t.rarity} className={cn(!reached && 'opacity-70')} />
-                      <span className={cn('w-8 font-mono font-bold', reached ? 'text-mh-slate-100' : 'text-amber-300')}>Lv{t.level}</span>
+                      <span className={cn('w-8 font-mono font-bold', reached ? 'text-mh-slate-100' : 'text-amber-300')}>{tx('Lv')}{t.level}</span>
                       <span className={cn('leading-snug', reached ? 'text-mh-slate-300' : 'text-mh-slate-500')}>
                         {s?.descByLevel[t.level] ?? '—'}
                         {!reached && <Lock size={10} className="ml-1 inline text-amber-400" />}
@@ -203,12 +205,12 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
             </section>
           );
         })}
-        {pieceSkillKeys(piece).length === 0 && <p className="text-sm italic text-mh-slate-500">This piece has no skills.</p>}
+        {pieceSkillKeys(piece).length === 0 && <p className="text-sm italic text-mh-slate-500">{tx('This piece has no skills.')}</p>}
 
         {bonus && (
           <section className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-3 text-xs">
             <p className="flex items-center gap-1.5 font-bold text-orange-300">
-              <Flame size={13} /> Set bonus · wear {bonus.pieces} pieces of {piece.setName}
+              <Flame size={13} />{' '}{tx('Set bonus · wear')}{' '}{bonus.pieces}{' '}{tx('pieces of')}{' '}{piece.setName}
             </p>
             <p className="mt-1 text-mh-slate-200">
               +{bonus.level} {bonusSkill?.name ?? bonus.skillKey}
@@ -223,13 +225,13 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                 {bonusSkill.trigger && (
                   <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 px-2 py-0.5 text-purple-300 border border-purple-500/20">
                     <img src="/img/ui/trigger.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                    <span>Trigger: {bonusSkill.trigger}</span>
+                    <span>{tx('Trigger:')}{' '}{bonusSkill.trigger}</span>
                   </span>
                 )}
                 {bonusSkill.duration_s != null && (
                   <span className="inline-flex items-center gap-1 rounded bg-blue-500/10 px-2 py-0.5 font-mono text-blue-300 border border-blue-500/20">
                     <span>⏱️</span>
-                    <span>Duration: {bonusSkill.duration_s}s</span>
+                    <span>{tx('Duration:')}{' '}{bonusSkill.duration_s}s</span>
                   </span>
                 )}
               </div>
@@ -276,6 +278,7 @@ export function PieceActions({ piece, data, myRarity, tracker }: {
   myRarity: number;
   tracker: ReturnType<typeof useTrackPiece>;
 }) {
+  const tx = useT();
   const { build, equip, unequip, setSlotRarity } = useArmourLabStore();
   const entry = build[piece.slot];
   const equipped = entry?.pieceId === piece.id;
@@ -290,17 +293,17 @@ export function PieceActions({ piece, data, myRarity, tracker }: {
         )}
       >
         {equipped ? <Check size={14} /> : <Plus size={14} />}
-        {equipped ? 'Equipped — tap to remove' : entry ? `Replace ${slotLabel(piece.slot)}` : `Equip ${slotLabel(piece.slot)}`}
+        {equipped ? tx('Equipped — tap to remove') : entry ? tx('Replace {value}', { value: slotLabel(piece.slot) }) : tx('Equip {value}', { value: slotLabel(piece.slot) })}
       </button>
       {equipped && (
         <label className="flex items-center justify-between gap-1.5 text-[11px] text-mh-slate-400">
-          This piece is upgraded to
+          {tx('This piece is upgraded to')}
           <select
             value={entry?.rarity ?? ''}
             onChange={(e) => setSlotRarity(piece.slot, e.target.value ? Number(e.target.value) : null)}
             className="h-8 rounded-lg border border-mh-slate-700 bg-mh-slate-950 px-1 font-mono text-xs font-bold text-mh-slate-100"
           >
-            <option value="">My rarity (R{clampRarity(piece, myRarity)})</option>
+            <option value="">{tx('My rarity (R')}{clampRarity(piece, myRarity)})</option>
             {Array.from({ length: piece.maxRarity - piece.rarity + 1 }, (_, i) => piece.rarity + i).map((v) => (
               <option key={v} value={v}>
                 R{v}
@@ -316,7 +319,7 @@ export function PieceActions({ piece, data, myRarity, tracker }: {
         onAdd={() => tracker.track(piece, data.setsByKey.get(piece.setKey)?.maxRarity ?? piece.maxRarity)}
         onRemove={() => { const c = tracker.challengeFor(piece.id); return c ? tracker.remove(c) : Promise.resolve(); }}
         onRequireLogin={tracker.requireLogin}
-        label="Track to craft"
+        label={tx('Track to craft')}
         trackedLabel="Tracked"
         className="justify-center rounded-xl px-3 py-2 text-xs"
       />

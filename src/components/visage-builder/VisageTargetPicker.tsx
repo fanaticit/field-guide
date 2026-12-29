@@ -11,6 +11,7 @@ import { resolveAdventurerMedia, type DBAdventurer } from '../../data/schemas/ad
 import { VISAGE_TARGET_ELEMENTS, normalizeTargetElement } from '../../lib/visageBuild';
 import ElementIcon, { ELEMENT_LABELS } from '../ElementIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const RARITY_SORT: Record<string, number> = { superior: 0, epic: 1, rare: 2 };
 
@@ -34,6 +35,7 @@ export default function VisageTargetPicker({
   compact = false,
   align = 'left',
 }: Props) {
+  const t = useT();
   const showSpoilers = useAuthStore((s) => Boolean(s.profile?.show_spoilers));
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers });
@@ -108,8 +110,8 @@ export default function VisageTargetPicker({
           onClick={() => setOpenMenu((m) => (m === 'adventurer' ? null : 'adventurer'))}
           title={
             selectedAdv
-              ? `Target Adventurer: ${selectedAdv.name}`
-              : 'Optional: pick a target Adventurer for this set'
+              ? t('Target Adventurer: {name}', { name: selectedAdv.name })
+              : t('Optional: pick a target Adventurer for this set')
           }
           className={cn(
             'flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
@@ -149,7 +151,7 @@ export default function VisageTargetPicker({
             )}
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-bold text-mh-slate-300">
-              <span>Target Adventurer</span>
+              <span>{t('Target Adventurer')}</span>
               {selectedAdv && (
                 <button
                   type="button"
@@ -157,7 +159,7 @@ export default function VisageTargetPicker({
                   className="text-[10px] text-rose-300 hover:text-rose-200 flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-rose-500/10 cursor-pointer"
                 >
                   <X size={10} />
-                  <span>Clear</span>
+                  <span>{t('Clear')}</span>
                 </button>
               )}
             </div>
@@ -176,14 +178,14 @@ export default function VisageTargetPicker({
                 <div className="w-7 h-7 rounded-lg border border-white/15 bg-black/40 flex items-center justify-center shrink-0">
                   <UserX size={14} className="text-mh-slate-400" />
                 </div>
-                <span className="text-xs font-bold flex-1">Any / None</span>
+                <span className="text-xs font-bold flex-1">{t('Any / None')}</span>
                 {!selectedAdv && <Check size={13} className="text-amber-400 shrink-0" />}
               </button>
 
               {groups.owned.length > 0 && (
                 <div className="space-y-1">
                   <span className="text-[10px] font-bold text-mh-slate-400 uppercase tracking-wider block px-1">
-                    Owned Characters
+                    {t('Owned Characters')}
                   </span>
                   <div className="grid grid-cols-5 gap-1.5">
                     {groups.owned.map((adv) => {
@@ -223,7 +225,7 @@ export default function VisageTargetPicker({
               {groups.notOwned.length > 0 && (
                 <div className="space-y-1 pt-1 border-t border-white/10">
                   <span className="text-[10px] font-bold text-mh-slate-500 uppercase tracking-wider block px-1">
-                    Other Characters
+                    {t('Other Characters')}
                   </span>
                   <div className="grid grid-cols-5 gap-1.5">
                     {groups.notOwned.map((adv) => {
@@ -272,8 +274,8 @@ export default function VisageTargetPicker({
           onClick={() => setOpenMenu((m) => (m === 'element' ? null : 'element'))}
           title={
             normElem
-              ? `Target Element: ${ELEMENT_LABELS[normElem] ?? normElem}`
-              : 'Optional: pick a target Element for this set'
+              ? t('Target Element: {value}', { value: ELEMENT_LABELS[normElem] ?? normElem })
+              : t('Optional: pick a target Element for this set')
           }
           className={cn(
             'flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
@@ -307,7 +309,7 @@ export default function VisageTargetPicker({
             )}
           >
             <div className="flex items-center justify-between px-1.5 pb-1 border-b border-white/10 text-[11px] font-bold text-mh-slate-300">
-              <span>Target Element</span>
+              <span>{t('Target Element')}</span>
               {normElem && (
                 <button
                   type="button"
@@ -317,7 +319,7 @@ export default function VisageTargetPicker({
                   }}
                   className="text-[10px] text-rose-300 hover:text-rose-200 cursor-pointer"
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </div>
@@ -334,7 +336,7 @@ export default function VisageTargetPicker({
               )}
             >
               <X size={13} className="text-mh-slate-400" />
-              <span className="flex-1 text-left">None</span>
+              <span className="flex-1 text-left">{t('None')}</span>
               {!normElem && <Check size={12} className="text-amber-400" />}
             </button>
 

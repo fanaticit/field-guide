@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Gift } from 'lucide-react';
 import { useAdventurerGifts, type AdventurerGiftRow, type FavouriteGift } from '../../hooks/useAdminAdventurers';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const BEST_BOND = 1500;
 
@@ -48,11 +49,12 @@ const RECOMMEND_ICON = '/img/ui/Common_Icon_Recommend1.png';
 
 /** The game's "Recommend" icon, used to mark gifts with bonus bond. */
 export function RecommendIcon({ className }: { className?: string }) {
+  const t = useT();
   return (
     <img
       src={RECOMMEND_ICON}
-      alt="Bonus bond"
-      title="Bonus bond"
+      alt={t('Bonus bond')}
+      title={t('Bonus bond')}
       draggable={false}
       className={cn('inline-block shrink-0 object-contain', className)}
     />
@@ -85,9 +87,10 @@ function SmallGiftIcon({ gift, size }: { gift: FavouriteGift; size: 'sm' | 'md' 
 
 /** A row of top bond-gift icons (best & second-best bond tiers, highest first). `size="sm"` for cards, `"md"` for the details panel. */
 export function FavouriteGiftIcons({ gifts, size = 'sm', className }: { gifts: FavouriteGift[]; size?: 'sm' | 'md'; className?: string }) {
+  const t = useT();
   if (!gifts.length) return null;
   return (
-    <div className={cn('flex flex-wrap items-center gap-1', className)} aria-label="Best bond gifts">
+    <div className={cn('flex flex-wrap items-center gap-1', className)} aria-label={t('Best bond gifts')}>
       {gifts.map((g) => (
         <SmallGiftIcon key={g.gift_id} gift={g} size={size} />
       ))}
@@ -96,6 +99,7 @@ export function FavouriteGiftIcons({ gifts, size = 'sm', className }: { gifts: F
 }
 
 export default function AdventurerGifts({ adventurerId, open }: { adventurerId: string; open: boolean }) {
+  const t = useT();
   const { data: gifts = [], isLoading } = useAdventurerGifts(open ? adventurerId : null);
 
   if (isLoading || gifts.length === 0) return null;
@@ -105,13 +109,13 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
           <Gift size={13} className="text-mh-gold-400" />
-          <span>Bond Gifts</span>
+          <span>{t('Bond Gifts')}</span>
         </div>
         <div className="flex items-center gap-2 text-[10px] text-mh-slate-500">
-          <span className="rarity-theme-superior text-[var(--rarity-current)]">Best ({BEST_BOND}+)</span>
-          <span className="rarity-theme-epic text-[var(--rarity-current)]">Favourite</span>
-          <span className="rarity-theme-rare text-[var(--rarity-current)]">Neutral</span>
-          <span className="rarity-theme-fine text-[var(--rarity-current)]">Disliked</span>
+          <span className="rarity-theme-superior text-[var(--rarity-current)]">{t('Best (')}{BEST_BOND}+)</span>
+          <span className="rarity-theme-epic text-[var(--rarity-current)]">{t('Favourite')}</span>
+          <span className="rarity-theme-rare text-[var(--rarity-current)]">{t('Neutral')}</span>
+          <span className="rarity-theme-fine text-[var(--rarity-current)]">{t('Disliked')}</span>
         </div>
       </div>
 
@@ -119,9 +123,9 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-mh-slate-800 text-[10px] uppercase tracking-wider text-mh-slate-500">
-              <th className="py-1.5 pr-2 text-left font-semibold w-12">Gift</th>
-              <th className="py-1.5 pr-2 text-left font-semibold">Description</th>
-              <th className="py-1.5 text-right font-semibold whitespace-nowrap">Bond</th>
+              <th className="py-1.5 pr-2 text-left font-semibold w-12">{t('Gift')}</th>
+              <th className="py-1.5 pr-2 text-left font-semibold">{t('Description')}</th>
+              <th className="py-1.5 text-right font-semibold whitespace-nowrap">{t('Bond')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-mh-slate-800/80">
@@ -141,7 +145,7 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
                       </span>
                     </div>
                     {g.description && (
-                      <p className="mt-0.5 leading-relaxed text-[var(--rarity-current)] opacity-90">{g.description}</p>
+                      <p className="mt-0.5 leading-relaxed text-[var(--rarity-current)] opacity-90">{t(g.description)}</p>
                     )}
                   </td>
                   <td className="py-2 align-top text-right whitespace-nowrap">

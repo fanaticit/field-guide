@@ -7,7 +7,7 @@
 // The average only shows once there are enough ratings (MIN_PUBLIC_RATINGS).
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useId, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation } from '../../i18n/router';
 import { CheckCircle2, Loader2, Star } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
@@ -16,6 +16,7 @@ import { submitFeedback } from '../../hooks/useAdminFeedback';
 import { isRatingPublic } from '../../lib/siteRating';
 import HumanCheck, { useHumanCheck } from '../auth/HumanCheck';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const FEEDBACK_SENT_KEY = 'fg_site_rating_feedback';
 const LABELS = ['', 'Poor', 'Needs work', 'OK', 'Good', 'Excellent'];
@@ -46,6 +47,7 @@ function writeFeedbackSent(rating: number) {
 type Stage = 'ask' | 'feedback' | 'sent' | 'done';
 
 export default function SiteRating() {
+  const tx = useT();
   const { pathname } = useLocation();
   const { user, profile } = useAuthStore();
   const defaultGame = useUIStore((s) => s.defaultGame);
@@ -83,7 +85,7 @@ export default function SiteRating() {
 
   return (
     <section
-      aria-label="Rate the Field Guide"
+      aria-label={tx('Rate the Field Guide')}
       className="w-full max-w-md rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-center"
     >
       {stage === 'done' || stage === 'sent' ? (
@@ -91,23 +93,23 @@ export default function SiteRating() {
           <CheckCircle2 size={14} className="text-emerald-400" aria-hidden="true" />
           <span>
             {stage === 'sent'
-              ? 'Thanks — your feedback has been sent to the site team.'
+              ? tx('Thanks — your feedback has been sent to the site team.')
               : rating === 5
-                ? 'Thanks for rating the Field Guide 5 stars!'
-                : `You rated the Field Guide ${rating}/5.`}
+                ? tx('Thanks for rating the Field Guide 5 stars!')
+                : tx('You rated the Field Guide {rating}/5.', { rating })}
           </span>
           <button
             type="button"
             onClick={changeRating}
             className="font-semibold text-mh-gold-400 underline-offset-2 hover:underline"
           >
-            Change rating
+            {tx('Change rating')}
           </button>
         </div>
       ) : (
         <>
           <p className="text-xs font-semibold text-mh-slate-300">
-            {stage === 'feedback' ? `You rated it ${rating}/5. What would make it 5 stars?` : 'How useful is the Field Guide?'}
+            {stage === 'feedback' ? tx('You rated it {rating}/5. What would make it 5 stars?', { rating }) : tx('How useful is the Field Guide?')}
           </p>
           {stage === 'ask' && (
             <StarPicker
@@ -117,7 +119,7 @@ export default function SiteRating() {
               onSubmit={() => picked && choose(picked)}
             />
           )}
-          {rate.isError && <p className="mt-1 text-[11px] text-red-300">Couldn’t save your rating — please try again.</p>}
+          {rate.isError && <p className="mt-1 text-[11px] text-red-300">{tx('Couldn’t save your rating — please try again.')}</p>}
           {stage === 'feedback' && rating && (
             <RatingFeedbackForm
               rating={rating}
@@ -147,7 +149,7 @@ export default function SiteRating() {
 
       {isRatingPublic(summary) && (
         <p className="mt-1.5 text-[11px] text-mh-slate-500">
-          <span className="text-mh-gold-400">★</span> {summary.value.toFixed(1)} out of 5 from {summary.count.toLocaleString('en-GB')} hunter ratings
+          <span className="text-mh-gold-400">★</span> {summary.value.toFixed(1)}{' '}{tx('out of 5 from')}{' '}{summary.count.toLocaleString('en-GB')}{' '}{tx('hunter ratings')}
         </p>
       )}
     </section>
@@ -171,6 +173,7 @@ function StarPicker({
   saving: boolean;
   onSubmit: () => void;
 }) {
+  const tx = useT();
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? picked;
   const t = shown ? tone(shown) : null;
@@ -191,7 +194,7 @@ function StarPicker({
       <div className="mx-auto w-fit">
         <div
           role="radiogroup"
-          aria-label="Your rating, 1 (not useful) to 5 (very useful)"
+          aria-label={tx('Your rating, 1 (not useful) to 5 (very useful)')}
           className="flex items-end justify-center gap-1.5"
           onMouseLeave={() => setHover(null)}
           onKeyDown={onKeyDown}
@@ -209,7 +212,7 @@ function StarPicker({
                 disabled={saving}
                 onClick={() => onPick(n)}
                 onMouseEnter={() => setHover(n)}
-                aria-label={`${n} out of 5 – ${LABELS[n]}`}
+                aria-label={tx('{n} out of 5 – {value}', { n, value: LABELS[n] })}
                 className={cn(
                   'flex flex-col items-center gap-0.5 rounded-lg px-1.5 pb-1 pt-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-mh-gold-400 disabled:opacity-50',
                   isPicked ? 'bg-white/10 ring-1 ring-white/25' : 'hover:bg-white/5',
@@ -222,14 +225,14 @@ function StarPicker({
           })}
         </div>
         <div className="mt-0.5 flex justify-between px-1 text-[10px] text-mh-slate-500" aria-hidden="true">
-          <span>← Not useful</span>
-          <span>Very useful →</span>
+          <span>{tx('← Not useful')}</span>
+          <span>{tx('Very useful →')}</span>
         </div>
       </div>
 
       {/* What the current star means, in words */}
       <p className={cn('mt-1.5 h-4 text-xs font-semibold', t ? t.text : 'text-mh-slate-500')} aria-live="polite">
-        {shown ? `${shown} out of 5 – ${LABELS[shown]}` : 'Tap a star, then submit'}
+        {shown ? tx('{shown} out of 5 – {value}', { shown, value: LABELS[shown] }) : tx('Tap a star, then submit')}
       </p>
 
       {picked && (
@@ -243,7 +246,7 @@ function StarPicker({
           )}
         >
           {saving && <Loader2 size={12} className="animate-spin" />}
-          Submit {picked}-star rating
+          {tx('Submit')}{' '}{picked}{tx('-star rating')}
         </button>
       )}
     </div>
@@ -263,6 +266,7 @@ function RatingFeedbackForm({
   submit: (text: string, contact: string) => Promise<void>;
   signedIn: boolean;
 }) {
+  const tx = useT();
   const textId = useId();
   const contactId = useId();
   const [text, setText] = useState('');
@@ -293,7 +297,7 @@ function RatingFeedbackForm({
   return (
     <form onSubmit={send} className="mt-2 space-y-2 text-left">
       <label htmlFor={textId} className="sr-only">
-        What would make the Field Guide 5 stars?
+        {tx('What would make the Field Guide 5 stars?')}
       </label>
       <textarea
         id={textId}
@@ -301,20 +305,20 @@ function RatingFeedbackForm({
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={2000}
-        placeholder={rating <= 2 ? 'What went wrong, or what was missing?' : 'A missing feature, a bug, wrong data…'}
+        placeholder={rating <= 2 ? tx('What went wrong, or what was missing?') : tx('A missing feature, a bug, wrong data…')}
         className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-950 p-2.5 text-xs text-white placeholder-mh-slate-500 focus:border-mh-gold-500 focus:outline-none focus:ring-1 focus:ring-mh-gold-500"
       />
       {!signedIn && (
         <>
           <label htmlFor={contactId} className="sr-only">
-            Contact info (optional)
+            {tx('Contact info (optional)')}
           </label>
           <input
             id={contactId}
             type="text"
             value={contact}
             onChange={(e) => setContact(e.target.value)}
-            placeholder="Contact (optional) — Discord or email if you’d like a reply"
+            placeholder={tx('Contact (optional) — Discord or email if you’d like a reply')}
             className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-mh-slate-500 focus:border-mh-gold-500 focus:outline-none focus:ring-1 focus:ring-mh-gold-500"
           />
         </>
@@ -331,7 +335,7 @@ function RatingFeedbackForm({
       {error && <p className="text-[11px] text-red-300">{error}</p>}
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-mh-slate-500">
-          {signedIn ? 'You’ll see our reply under Feedback → My Reports.' : 'Goes straight to the site team.'}
+          {signedIn ? tx('You’ll see our reply under Feedback → My Reports.') : tx('Goes straight to the site team.')}
         </span>
         <span className="flex shrink-0 gap-1.5">
           <button
@@ -339,7 +343,7 @@ function RatingFeedbackForm({
             onClick={onSkip}
             className="rounded-lg px-3 py-1.5 text-xs font-semibold text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white"
           >
-            No thanks
+            {tx('No thanks')}
           </button>
           <button
             type="submit"
@@ -347,7 +351,7 @@ function RatingFeedbackForm({
             className="inline-flex items-center gap-1.5 rounded-lg bg-mh-gold-500 px-3 py-1.5 text-xs font-bold text-mh-slate-950 hover:bg-mh-gold-400 disabled:pointer-events-none disabled:opacity-50"
           >
             {sending && <Loader2 size={12} className="animate-spin" />}
-            Send
+            {tx('Send')}
           </button>
         </span>
       </div>

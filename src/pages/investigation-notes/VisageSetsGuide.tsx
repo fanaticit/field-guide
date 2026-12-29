@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useVisageSetsData } from '../../hooks/useVisageSets';
 import { type DBVisage, getInkConfig } from '../../data/schemas/visage';
-import { useNavigate, useSearchParams, Link, Navigate } from 'react-router';
+import { useNavigate, useSearchParams, Link, Navigate } from '../../i18n/router';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import {
   useHunterChallenges,
@@ -31,6 +31,8 @@ import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
 import VisageAlbumReward from '../../components/visage/VisageAlbumReward';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 // Shared pill styles that mirror the home page's gold button / panel look
 const ACTIVE_PILL =
@@ -42,6 +44,7 @@ const FIELD_INPUT =
 const INTRO_HIDDEN_KEY = 'visage-collection-intro-hidden';
 
 export default function VisageSetsGuide() {
+  const t = useT();
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
   const toggleIntro = () => {
     const next = !introHidden;
@@ -370,28 +373,22 @@ export default function VisageSetsGuide() {
             <Link
               to="/gallery"
               className="btn-mho-panel group !px-2.5 sm:!px-3 !py-1.5 !text-xs shrink-0"
-              title="Back to Gallery"
-              aria-label="Back to Gallery"
+              title={t('Back to Gallery')}
+              aria-label={t('Back to Gallery')}
             >
               <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
-              <span className="hidden sm:inline">Back to Gallery</span>
+              <span className="hidden sm:inline">{t('Back to Gallery')}</span>
             </Link>
           }
           icon="/img/ui/Visage%20Icon.png"
-          title="Road to Visage Album Lv25"
+          title={t('Road to Visage Album Lv25')}
           hidden={introHidden}
           onToggleHidden={toggleIntro}
           description={
             <>
-              <span className="text-mh-slate-200 font-semibold">Your first goal with Visage cards.</span> The Visage Album
-              levels up each time you get a monster’s card at a rarity you didn’t have, and higher Album levels bring rarer
-              drops. Level 25 comes when every monster’s card is Superior. Tick off each card as you get it (rarity and how
-              many), then on <span className="text-mh-slate-200 font-semibold">By Monster</span> use{' '}
-              <span className="text-mh-slate-200 font-semibold">Not yet at</span> to see which monsters still need Superior,
-              or any rarity you pick, and hunt those next. Send a missing card to your challenges to keep track of it. Cards
-              you save in <span className="text-mh-slate-200 font-semibold">My Cards</span> count as Superior here
-              automatically. Reached level 25 in the game? Use <span className="text-mh-slate-200 font-semibold">Album Lv 25</span>{' '}
-              to add a Superior copy of every card, then carry on with My Cards and Build Set.
+              <span className="text-mh-slate-200 font-semibold">{t('Your first goal with Visage cards.')}</span>{' '}{t('The Visage Album levels up each time you get a monster’s card at a rarity you didn’t have, and higher Album levels bring rarer drops. Level 25 comes when every monster’s card is Superior. Tick off each card as you get it (rarity and how many), then on')}{' '}<span className="text-mh-slate-200 font-semibold">{t('By Monster')}</span>{' '}{t('use')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{t('Not yet at')}</span>{' '}{t('to see which monsters still need Superior, or any rarity you pick, and hunt those next. Send a missing card to your challenges to keep track of it. Cards you save in')}{' '}<span className="text-mh-slate-200 font-semibold">{t('My Cards')}</span>{' '}{t('count as Superior here automatically. Reached level 25 in the game? Use')}{' '}<span className="text-mh-slate-200 font-semibold">{t('Album Lv 25')}</span>{' '}
+              {t('to add a Superior copy of every card, then carry on with My Cards and Build Set.')}
             </>
           }
         >
@@ -415,7 +412,7 @@ export default function VisageSetsGuide() {
                 <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
                   <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[#FFD700]">
                     <Bookmark size={10} />
-                    <span>Collected</span>
+                    <span>{t('Collected')}</span>
                   </div>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="font-display text-sm sm:text-base font-black text-white">{collectionStats.totalCollected}</span>
@@ -426,7 +423,7 @@ export default function VisageSetsGuide() {
 
                 {/* SSR (Gold) */}
                 <div className="px-2 py-0.5 text-center">
-                  <span className="block text-[9px] font-bold text-amber-400">SSR (Gold)</span>
+                  <span className="block text-[9px] font-bold text-amber-400">{t('SSR (Gold)')}</span>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="font-display text-xs sm:text-sm font-bold text-amber-300">{collectionStats.ssrCount}</span>
                     <span className="text-[9px] text-amber-400/80 font-bold">({collectionStats.ssrPct}%)</span>
@@ -435,7 +432,7 @@ export default function VisageSetsGuide() {
 
                 {/* SR (Purple) */}
                 <div className="px-2 py-0.5 text-center">
-                  <span className="block text-[9px] font-bold text-purple-400">SR (Purple)</span>
+                  <span className="block text-[9px] font-bold text-purple-400">{t('SR (Purple)')}</span>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="font-display text-xs sm:text-sm font-bold text-purple-300">{collectionStats.srCount}</span>
                     <span className="text-[9px] text-purple-400/80 font-bold">({collectionStats.srPct}%)</span>
@@ -444,7 +441,7 @@ export default function VisageSetsGuide() {
 
                 {/* Rare (Blue) */}
                 <div className="px-2 py-0.5 text-center">
-                  <span className="block text-[9px] font-bold text-sky-400">Rare (Blue)</span>
+                  <span className="block text-[9px] font-bold text-sky-400">{t('Rare (Blue)')}</span>
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="font-display text-xs sm:text-sm font-bold text-sky-300">{collectionStats.rCount}</span>
                     <span className="text-[9px] text-sky-400/80 font-bold">({collectionStats.rPct}%)</span>
@@ -458,7 +455,7 @@ export default function VisageSetsGuide() {
                   type="button"
                   onClick={() => setShowCollectedModal((prev) => !prev)}
                   className="flex items-center gap-1.5 bg-black/30 hover:bg-black/50 border border-[var(--border-subtle)] hover:border-[#FFD700] rounded-lg px-2.5 py-1 text-xs transition-all shadow-sm active:scale-95"
-                  title="Click to view full collection breakdown"
+                  title={t('Click to view full collection breakdown')}
                 >
                   <Bookmark size={12} className="text-mh-gold-400" />
                   <span className="font-display font-bold text-emerald-400 text-xs">{collectionStats.progressPct}%</span>
@@ -476,7 +473,7 @@ export default function VisageSetsGuide() {
                     <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-[var(--border-subtle)]">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFD700] flex items-center gap-1">
                         <Bookmark size={11} />
-                        <span>Collection Status</span>
+                        <span>{t('Collection Status')}</span>
                       </span>
                       <span className="font-mono text-xs font-bold text-emerald-400">
                         {collectionStats.progressPct}%
@@ -484,14 +481,14 @@ export default function VisageSetsGuide() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-1 border-b border-white/10">
-                      <span className="text-mh-slate-300 font-medium text-[11px]">Total Collected</span>
+                      <span className="text-mh-slate-300 font-medium text-[11px]">{t('Total Collected')}</span>
                       <span className="font-mono font-bold text-white text-xs">
                         {collectionStats.totalCollected} / {collectionStats.totalSlots}
                       </span>
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-1">
-                      <span className="text-amber-400 font-bold text-[11px]">SSR (Gold)</span>
+                      <span className="text-amber-400 font-bold text-[11px]">{t('SSR (Gold)')}</span>
                       <div className="flex items-center gap-1">
                         <span className="font-mono font-bold text-amber-300 text-xs">{collectionStats.ssrCount}</span>
                         <span className="text-[10px] text-amber-400/80 font-mono">({collectionStats.ssrPct}%)</span>
@@ -499,7 +496,7 @@ export default function VisageSetsGuide() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-1">
-                      <span className="text-purple-400 font-bold text-[11px]">SR (Purple)</span>
+                      <span className="text-purple-400 font-bold text-[11px]">{t('SR (Purple)')}</span>
                       <div className="flex items-center gap-1">
                         <span className="font-mono font-bold text-purple-300 text-xs">{collectionStats.srCount}</span>
                         <span className="text-[10px] text-purple-400/80 font-mono">({collectionStats.srPct}%)</span>
@@ -507,7 +504,7 @@ export default function VisageSetsGuide() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs py-1">
-                      <span className="text-sky-400 font-bold text-[11px]">Rare (Blue)</span>
+                      <span className="text-sky-400 font-bold text-[11px]">{t('Rare (Blue)')}</span>
                       <div className="flex items-center gap-1">
                         <span className="font-mono font-bold text-sky-300 text-xs">{collectionStats.rCount}</span>
                         <span className="text-[10px] text-sky-400/80 font-mono">({collectionStats.rPct}%)</span>
@@ -533,11 +530,11 @@ export default function VisageSetsGuide() {
                 navigate('/gallery/set');
               }}
               className="btn-mho-gold shrink-0 !px-2.5 sm:!px-3 !py-1.5 !text-xs flex items-center gap-1.5 font-bold"
-              title="New Visage Build"
-              aria-label="New Visage Build"
+              title={t('New Visage Build')}
+              aria-label={t('New Visage Build')}
             >
               <Plus size={15} />
-              <span className="hidden sm:inline">New Visage Build</span>
+              <span className="hidden sm:inline">{t('New Visage Build')}</span>
             </button>
           </div>
         </PageTitlePanel>
@@ -557,7 +554,7 @@ export default function VisageSetsGuide() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search sets or monsters…"
+                    placeholder={t('Search sets or monsters…')}
                     className={cn(FIELD_INPUT, 'rounded-md py-1 pl-7 pr-7')}
                   />
                   {searchQuery && (
@@ -565,7 +562,7 @@ export default function VisageSetsGuide() {
                       type="button"
                       onClick={() => setSearchQuery('')}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-white transition-colors p-0.5"
-                      title="Clear search"
+                      title={t('Clear search')}
                     >
                       <X size={12} />
                     </button>
@@ -582,7 +579,7 @@ export default function VisageSetsGuide() {
                       filterMode === m ? ACTIVE_PILL : INACTIVE_PILL,
                     )}
                   >
-                    {m === 'all' ? `All (${sets.length})` : m}
+                    {m === 'all' ? t('All ({count})', { count: sets.length }) : m}
                   </button>
                 ))}
               </div>
@@ -654,7 +651,7 @@ export default function VisageSetsGuide() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search sets or monsters…"
+                    placeholder={t('Search sets or monsters…')}
                     className={cn(FIELD_INPUT, 'rounded-lg py-1.5 pl-8 pr-7')}
                   />
                   {searchQuery && (
@@ -662,7 +659,7 @@ export default function VisageSetsGuide() {
                       type="button"
                       onClick={() => setSearchQuery('')}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-white transition-colors p-0.5"
-                      title="Clear search"
+                      title={t('Clear search')}
                     >
                       <X size={13} />
                     </button>
@@ -678,7 +675,7 @@ export default function VisageSetsGuide() {
                     filterMode === 'all' ? ACTIVE_PILL : INACTIVE_PILL,
                   )}
                 >
-                  All ({sets.length})
+                  {t('All (')}{sets.length})
                 </button>
                 <button
                   onClick={() => setFilterMode('complete')}
@@ -687,7 +684,7 @@ export default function VisageSetsGuide() {
                     filterMode === 'complete' ? ACTIVE_PILL : INACTIVE_PILL,
                   )}
                 >
-                  Complete
+                  {t('Complete')}
                 </button>
                 <button
                   onClick={() => setFilterMode('incomplete')}
@@ -696,7 +693,7 @@ export default function VisageSetsGuide() {
                     filterMode === 'incomplete' ? ACTIVE_PILL : INACTIVE_PILL,
                   )}
                 >
-                  Incomplete
+                  {t('Incomplete')}
                 </button>
               </div>
             </div>
@@ -705,7 +702,7 @@ export default function VisageSetsGuide() {
             <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1.5">
               {filteredSets.length === 0 ? (
                 <div className="p-6 text-center text-xs text-mh-slate-500">
-                  No ink sets match your search criteria.
+                  {t('No ink sets match your search criteria.')}
                 </div>
               ) : (
                 filteredSets.map((s) => {
@@ -748,7 +745,7 @@ export default function VisageSetsGuide() {
                             {s.shortName || s.name}
                           </span>
                           <span className="text-[10px] text-mh-slate-400 block -mt-0.5">
-                            {s.cards.length} Visages
+                            {s.cards.length}{' '}{t('Visages')}
                           </span>
                         </div>
                       </div>
@@ -780,7 +777,7 @@ export default function VisageSetsGuide() {
             {isLoading ? (
               <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center">
                 <Loader2 size={32} className="animate-spin text-[#FFD700] mb-3" />
-                <p className="text-sm font-bold text-mh-slate-300">Loading Visage Sets…</p>
+                <p className="text-sm font-bold text-mh-slate-300">{t('Loading Visage Sets…')}</p>
               </div>
             ) : activeSet ? (
               <div className={cn('mx-auto space-y-4 sm:space-y-6', viewMode === 'monster' ? 'max-w-7xl' : 'max-w-6xl')}>
@@ -811,7 +808,7 @@ export default function VisageSetsGuide() {
                           <VisageInkRollButton
                             ink={activeSet.id}
                             onRequireLogin={() => setLoginModalOpen(true)}
-                            label="Roll whole set"
+                            label={t('Roll whole set')}
                             className="py-1"
                           />
                         </div>
@@ -823,7 +820,7 @@ export default function VisageSetsGuide() {
                         </div>
                         <div className="flex items-center gap-2.5">
                           <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-wide uppercase">
-                            Monsters
+                            {t('Monsters')}
                           </h1>
                           <span className="font-mono text-xs font-bold text-green-400 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded-md">
                             {monsterStats.unlockedSlots}/{monsterStats.totalSlots}
@@ -841,10 +838,10 @@ export default function VisageSetsGuide() {
                           'px-2.5 py-1 rounded font-medium transition-colors flex items-center gap-1.5',
                           viewMode === 'set' ? ACTIVE_PILL : INACTIVE_PILL,
                         )}
-                        title="View cards grouped by Ink Set"
+                        title={t('View cards grouped by Ink Set')}
                       >
                         <Layers size={13} />
-                        <span>By Set</span>
+                        <span>{t('By Set')}</span>
                       </button>
                       <button
                         type="button"
@@ -853,10 +850,10 @@ export default function VisageSetsGuide() {
                           'px-2.5 py-1 rounded font-medium transition-colors flex items-center gap-1.5',
                           viewMode === 'monster' ? ACTIVE_PILL : INACTIVE_PILL,
                         )}
-                        title="View cards grouped by Large Monster"
+                        title={t('View cards grouped by Large Monster')}
                       >
                         <Target size={13} />
-                        <span>By Monster</span>
+                        <span>{t('By Monster')}</span>
                       </button>
                     </div>
                   </div>
@@ -864,8 +861,8 @@ export default function VisageSetsGuide() {
                   <div className="text-xs flex items-center gap-1.5">
                     <span className="text-[var(--text-secondary)]">
                       {viewMode === 'set'
-                        ? 'Click any card to inspect stats & effect'
-                        : 'Row 1: 1st Ink · Row 2: 2nd Ink · Click to inspect'}
+                        ? t('Click any card to inspect stats & effect')
+                        : t('Row 1: 1st Ink · Row 2: 2nd Ink · Click to inspect')}
                     </span>
                   </div>
                 </div>
@@ -886,7 +883,7 @@ export default function VisageSetsGuide() {
                               <div className="flex items-center gap-1.5">
                                 <span className="text-[#FFD700] text-xs">❖</span>
                                 <span className="font-display text-sm font-bold uppercase tracking-wide text-white">
-                                  Points: {col.points}
+                                  {t('Points:')}{' '}{col.points}
                                 </span>
                               </div>
                               <div className="flex items-center gap-2">
@@ -894,7 +891,7 @@ export default function VisageSetsGuide() {
                                   ink={activeSet.id}
                                   points={col.points}
                                   onRequireLogin={() => setLoginModalOpen(true)}
-                                  label="Roll"
+                                  label={t('Roll')}
                                   className="px-2 py-0.5"
                                 />
                                 <span className="font-mono text-xs font-semibold text-green-400">
@@ -932,11 +929,11 @@ export default function VisageSetsGuide() {
                         </div>
                         <h3 className="font-display text-sm font-bold text-mh-slate-300">
                           {searchQuery.trim()
-                            ? `No cards in ${activeSet.name} match "${searchQuery}"`
-                            : `No Visage cards for ${activeSet.name} in Supabase yet`}
+                            ? t('No cards in {name} match "{searchQuery}"', { name: activeSet.name, searchQuery })
+                            : t('No Visage cards for {name} in Supabase yet', { name: activeSet.name })}
                         </h3>
                         <p className="text-xs text-mh-slate-500 mt-1 max-w-sm">
-                          Cards assigned to this ink in the database will automatically appear here grouped by their points.
+                          {t('Cards assigned to this ink in the database will automatically appear here grouped by their points.')}
                         </p>
                         {isAdmin && (
                           <button
@@ -944,7 +941,7 @@ export default function VisageSetsGuide() {
                             className="mt-4 flex items-center gap-1.5 rounded-lg bg-mh-gold-500/15 border border-mh-gold-500/30 px-3.5 py-1.5 text-xs font-bold text-mh-gold-300 hover:bg-mh-gold-500/25 transition-colors"
                           >
                             <Plus size={13} />
-                            Add Cards in Admin Panel
+                            {t('Add Cards in Admin Panel')}
                           </button>
                         )}
                       </div>
@@ -965,7 +962,7 @@ export default function VisageSetsGuide() {
                             <span className="text-mh-gold-400 font-bold mt-0.5">•</span>
                             <div>
                               <span className="font-display font-bold text-mh-gold-300 mr-2">
-                                [ {tier.pieces}-Piece Set ]
+                                [ {tier.pieces}{t('-Piece Set ]')}
                               </span>
                               <span className="text-mh-slate-100">
                                 {tier.description}
@@ -985,9 +982,9 @@ export default function VisageSetsGuide() {
                     {(() => {
                       const total = rarityFilterCounts.all;
                       const steps = [
-                        { key: 'fine' as const, label: 'Any card', done: total - rarityFilterCounts.fine, bar: 'bg-emerald-400' },
-                        { key: 'rare' as const, label: 'Rare+', done: total - rarityFilterCounts.rare, bar: 'bg-sky-400' },
-                        { key: 'epic' as const, label: 'Epic+', done: total - rarityFilterCounts.epic, bar: 'bg-purple-400' },
+                        { key: 'fine' as const, label: msg('Any card'), done: total - rarityFilterCounts.fine, bar: 'bg-emerald-400' },
+                        { key: 'rare' as const, label: msg('Rare+'), done: total - rarityFilterCounts.rare, bar: 'bg-sky-400' },
+                        { key: 'epic' as const, label: msg('Epic+'), done: total - rarityFilterCounts.epic, bar: 'bg-purple-400' },
                         { key: 'superior' as const, label: 'Superior', done: total - rarityFilterCounts.superior, bar: 'bg-amber-400' },
                       ];
                       const superiorDone = steps[3].done;
@@ -995,9 +992,9 @@ export default function VisageSetsGuide() {
                       return (
                         <div className="mho-panel p-2.5 sm:p-3 space-y-2" data-album-road="" data-album-superior={superiorDone} data-album-total={total}>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-[#FFD700]">Road to Album Lv 25</span>
+                            <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-[#FFD700]">{t('Road to Album Lv 25')}</span>
                             <span className="text-[11px] text-mh-slate-300">
-                              <strong className="text-white">{superiorDone}</strong> of {total} monsters at Superior
+                              <strong className="text-white">{superiorDone}</strong>{' '}{t('of')}{' '}{total}{' '}{t('monsters at Superior')}
                             </span>
                             {!complete && rarityFilterCounts.superior > 0 && monsterRarityFilter !== 'superior' && (
                               <button
@@ -1005,7 +1002,7 @@ export default function VisageSetsGuide() {
                                 onClick={() => setMonsterRarityFilter('superior')}
                                 className="ml-auto rounded-lg border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/25"
                               >
-                                Show the {rarityFilterCounts.superior} still to go
+                                {t('Show the')}{' '}{rarityFilterCounts.superior}{' '}{t('still to go')}
                               </button>
                             )}
                           </div>
@@ -1019,7 +1016,7 @@ export default function VisageSetsGuide() {
                                 className="space-y-0.5 text-left"
                               >
                                 <div className="flex items-baseline justify-between text-[10px]">
-                                  <span className="font-semibold text-mh-slate-300">{st.label}</span>
+                                  <span className="font-semibold text-mh-slate-300">{t(st.label)}</span>
                                   <span className="font-mono text-mh-slate-400">
                                     {st.done}/{total}
                                   </span>
@@ -1032,13 +1029,13 @@ export default function VisageSetsGuide() {
                           </div>
                           {complete && (
                             <p className="rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-100">
-                              <strong>Every monster is Superior: that’s the road to Album Lv 25 done.</strong> Next, keep your best copies in{' '}
+                              <strong>{t('Every monster is Superior: that’s the road to Album Lv 25 done.')}</strong>{' '}{t('Next, keep your best copies in')}{' '}
                               <Link to="/gallery/my-cards" className="font-bold underline">
-                                My Cards
+                                {t('My Cards')}
                               </Link>{' '}
-                              and fill a set for each adventurer in{' '}
+                              {t('and fill a set for each adventurer in')}{' '}
                               <Link to="/gallery/set" className="font-bold underline">
-                                Build Set
+                                {t('Build Set')}
                               </Link>
                               .
                             </p>
@@ -1057,7 +1054,7 @@ export default function VisageSetsGuide() {
                             type="text"
                             value={monsterSearchQuery}
                             onChange={(e) => setMonsterSearchQuery(e.target.value)}
-                            placeholder="Search monsters…"
+                            placeholder={t('Search monsters…')}
                             className={cn(FIELD_INPUT, 'rounded-md py-1 pl-7 pr-7')}
                           />
                           {monsterSearchQuery && (
@@ -1065,7 +1062,7 @@ export default function VisageSetsGuide() {
                               type="button"
                               onClick={() => setMonsterSearchQuery('')}
                               className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-white transition-colors p-0.5"
-                              title="Clear search"
+                              title={t('Clear search')}
                             >
                               <X size={12} />
                             </button>
@@ -1073,7 +1070,7 @@ export default function VisageSetsGuide() {
                         </div>
 
                         {/* Rarity Filter Pills: show the monsters that haven't reached a rarity yet */}
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 shrink-0">Not yet at</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 shrink-0">{t('Not yet at')}</span>
                         <div className="flex rounded-md border border-[var(--border-subtle)] bg-black/30 p-0.5 text-[10px] shrink-0 flex-wrap gap-0.5" data-album-filter={monsterRarityFilter}>
                           <button
                             type="button"
@@ -1083,7 +1080,7 @@ export default function VisageSetsGuide() {
                               monsterRarityFilter === 'all' ? ACTIVE_PILL : 'text-mh-slate-300 hover:text-white',
                             )}
                           >
-                            Show all ({rarityFilterCounts.all})
+                            {t('Show all (')}{rarityFilterCounts.all})
                           </button>
                           <button
                             type="button"
@@ -1094,9 +1091,9 @@ export default function VisageSetsGuide() {
                                 ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/60 shadow-[0_0_8px_rgba(16,185,129,0.3)]'
                                 : 'border-transparent text-emerald-400/80 hover:text-emerald-300',
                             )}
-                            title="Monsters you don't have any card of yet"
+                            title={t('Monsters you don\'t have any card of yet')}
                           >
-                            Fine ({rarityFilterCounts.fine})
+                            {t('Fine (')}{rarityFilterCounts.fine})
                           </button>
                           <button
                             type="button"
@@ -1107,9 +1104,9 @@ export default function VisageSetsGuide() {
                                 ? 'bg-sky-500/25 text-sky-300 border-sky-500/60 shadow-[0_0_8px_rgba(14,165,233,0.3)]'
                                 : 'border-transparent text-sky-400/80 hover:text-sky-300',
                             )}
-                            title="Monsters with no Rare (or better) card yet"
+                            title={t('Monsters with no Rare (or better) card yet')}
                           >
-                            Rare ({rarityFilterCounts.rare})
+                            {t('Rare (')}{rarityFilterCounts.rare})
                           </button>
                           <button
                             type="button"
@@ -1120,9 +1117,9 @@ export default function VisageSetsGuide() {
                                 ? 'bg-purple-500/25 text-purple-300 border-purple-500/60 shadow-[0_0_8px_rgba(168,85,247,0.3)]'
                                 : 'border-transparent text-purple-400/80 hover:text-purple-300',
                             )}
-                            title="Monsters with no Epic (or better) card yet"
+                            title={t('Monsters with no Epic (or better) card yet')}
                           >
-                            Epic ({rarityFilterCounts.epic})
+                            {t('Epic (')}{rarityFilterCounts.epic})
                           </button>
                           <button
                             type="button"
@@ -1133,17 +1130,17 @@ export default function VisageSetsGuide() {
                                 ? 'bg-amber-500/25 text-amber-300 border-amber-500/60 shadow-[0_0_8px_rgba(245,158,11,0.3)]'
                                 : 'border-transparent text-amber-400/80 hover:text-amber-300',
                             )}
-                            title="Monsters with no Superior card yet: what stands between you and Album Lv 25"
+                            title={t('Monsters with no Superior card yet: what stands between you and Album Lv 25')}
                           >
-                            Superior ({rarityFilterCounts.superior})
+                            {t('Superior (')}{rarityFilterCounts.superior})
                           </button>
                         </div>
                       </div>
 
                       <div className="text-[11px] text-[var(--text-secondary)] shrink-0 hidden sm:block">
                         {monsterRarityFilter === 'all'
-                          ? 'Showing all monsters'
-                          : `Showing monsters with no ${monsterRarityFilter.charAt(0).toUpperCase()}${monsterRarityFilter.slice(1)} card yet`}
+                          ? t('Showing all monsters')
+                          : t('Showing monsters with no {value}{value2} card yet', { value: monsterRarityFilter.charAt(0).toUpperCase(), value2: monsterRarityFilter.slice(1) })}
                       </div>
                     </div>
 
@@ -1157,13 +1154,13 @@ export default function VisageSetsGuide() {
                               <div className="flex items-center gap-2">
                                 <span className="text-[#FFD700] text-sm">❖</span>
                                 <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
-                                   Large Monsters
+                                   {t('Large Monsters')}
                                 </h2>
                                 <span className="font-mono text-xs font-semibold text-[#FFD700] bg-[#FFD700]/10 border border-[#FFD700]/30 px-2 py-0.5 rounded-md">
                                   {filteredLargeMonsters.length}{filteredLargeMonsters.length !== allMonsterVisages.large.length ? ` / ${allMonsterVisages.large.length}` : ''}
                                 </span>
                               </div>
-                              <span className="text-[11px] text-[var(--text-secondary)]">3–4 Points</span>
+                              <span className="text-[11px] text-[var(--text-secondary)]">{t('3–4 Points')}</span>
                             </div>
 
                             <div className="flex flex-wrap gap-3 sm:gap-4 items-start">
@@ -1188,7 +1185,7 @@ export default function VisageSetsGuide() {
                                         <Link
                                           to={`/challenges/monsters?monster=${monster.monster_id || encodeURIComponent(monster.name)}`}
                                           className="block group/icon relative hover:scale-110 active:scale-95 transition-transform"
-                                          title={`View ${monster.name} details in Monster Field Guide`}
+                                          title={t('View {name} details in Monster Field Guide', { name: monster.name })}
                                         >
                                           {monster.monster_icon ? (
                                             <img
@@ -1214,7 +1211,7 @@ export default function VisageSetsGuide() {
                                         {monster.name}
                                       </span>
                                       <span className="text-[10px] text-mh-slate-400 font-mono">
-                                        {monster.points} Pts
+                                        {monster.points}{' '}{t('Pts')}
                                       </span>
                                     </div>
 
@@ -1278,13 +1275,13 @@ export default function VisageSetsGuide() {
                               <div className="flex items-center gap-2">
                                 <span className="text-emerald-400 text-sm">❖</span>
                                 <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
-                                  Small Monsters
+                                  {t('Small Monsters')}
                                 </h2>
                                 <span className="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
                                   {filteredSmallMonsters.length}{filteredSmallMonsters.length !== allMonsterVisages.small.length ? ` / ${allMonsterVisages.small.length}` : ''}
                                 </span>
                               </div>
-                              <span className="text-[11px] text-[var(--text-secondary)]">1 Point</span>
+                              <span className="text-[11px] text-[var(--text-secondary)]">{t('1 Point')}</span>
                             </div>
 
                             <div className="flex flex-wrap gap-3 sm:gap-4 items-start">
@@ -1309,7 +1306,7 @@ export default function VisageSetsGuide() {
                                         <Link
                                           to={`/challenges/monsters?monster=${monster.monster_id || encodeURIComponent(monster.name)}`}
                                           className="block group/icon relative hover:scale-110 active:scale-95 transition-transform"
-                                          title={`View ${monster.name} details in Monster Field Guide`}
+                                          title={t('View {name} details in Monster Field Guide', { name: monster.name })}
                                         >
                                           {monster.monster_icon ? (
                                             <img
@@ -1335,7 +1332,7 @@ export default function VisageSetsGuide() {
                                         {monster.name}
                                       </span>
                                       <span className="text-[10px] text-mh-slate-400 font-mono">
-                                        {monster.points} Pt
+                                        {monster.points}{' '}{t('Pt')}
                                       </span>
                                     </div>
 
@@ -1396,12 +1393,12 @@ export default function VisageSetsGuide() {
                       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 py-12 px-6 text-center">
                         <Target size={32} className="text-mh-gold-400/50 mb-2" />
                         <h3 className="font-display text-sm font-bold text-mh-slate-300">
-                          No monsters match your filters
+                          {t('No monsters match your filters')}
                         </h3>
                         <p className="text-xs text-mh-slate-500 mt-1 max-w-sm">
                           {monsterRarityFilter !== 'all'
-                            ? `All monsters have already reached ${monsterRarityFilter.toUpperCase()} rarity for all their cards!`
-                            : 'Try resetting the search query to see more monsters.'}
+                            ? t('All monsters have already reached {value} rarity for all their cards!', { value: monsterRarityFilter.toUpperCase() })
+                            : t('Try resetting the search query to see more monsters.')}
                         </p>
                         <button
                           type="button"
@@ -1412,7 +1409,7 @@ export default function VisageSetsGuide() {
                           className="mt-3 flex items-center gap-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 px-3 py-1.5 text-xs text-mh-slate-300 transition-colors"
                         >
                           <RotateCcw size={12} />
-                          <span>Reset Filters</span>
+                          <span>{t('Reset Filters')}</span>
                         </button>
                       </div>
                     )}
@@ -1423,10 +1420,10 @@ export default function VisageSetsGuide() {
               <div className="flex flex-col items-center justify-center p-12 text-center text-mh-slate-500 min-h-[300px]">
                 <Layers size={48} className="mb-3 opacity-30 text-mh-gold-400" />
                 <h3 className="font-display text-base font-bold text-mh-slate-300">
-                  No Visage Sets Found in Database
+                  {t('No Visage Sets Found in Database')}
                 </h3>
                 <p className="text-xs text-mh-slate-400 mt-1 max-w-md">
-                  Sets are automatically generated when Visage cards are added to Supabase and linked to a set bonus skill or ink type.
+                  {t('Sets are automatically generated when Visage cards are added to Supabase and linked to a set bonus skill or ink type.')}
                 </p>
                 {isAdmin && (
                   <button
@@ -1434,7 +1431,7 @@ export default function VisageSetsGuide() {
                     className="mt-4 flex items-center gap-1.5 rounded-lg bg-mh-gold-500/15 border border-mh-gold-500/30 px-4 py-2 text-xs font-bold text-mh-gold-300 hover:bg-mh-gold-500/25 transition-colors shadow-sm"
                   >
                     <Plus size={14} />
-                    Manage Visages in Admin Panel
+                    {t('Manage Visages in Admin Panel')}
                   </button>
                 )}
               </div>

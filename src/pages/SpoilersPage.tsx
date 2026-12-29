@@ -7,7 +7,7 @@
 // event info (Impending Storm), and recruitment pity mechanics breakdown.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from '../i18n/router';
 import {
   Eye,
   EyeOff,
@@ -35,11 +35,13 @@ import LoginModal from '../components/auth/LoginModal';
 import { cn } from '../lib/utils';
 import BannerSchedule from '../components/banners/BannerSchedule';
 import GeneralSpoilers from '../components/spoilers/GeneralSpoilers';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 type SpoilerTab = 'recruitment' | 'general';
 const SPOILER_TABS: { id: SpoilerTab; label: string }[] = [
   { id: 'general', label: 'General' },
-  { id: 'recruitment', label: 'Recruitment & Events' },
+  { id: 'recruitment', label: msg('Recruitment & Events') },
 ];
 
 const EVENT_REWARDS = [
@@ -67,7 +69,7 @@ function computeDateStatus(startIso: string, endIso: string): DateStatus {
   const end = new Date(endIso);
 
   if (now < start) {
-    return { state: 'upcoming', label: 'Coming Soon' };
+    return { state: 'upcoming', label: msg('Coming Soon') };
   }
   if (now > end) {
     return { state: 'ended', label: 'Ended' };
@@ -84,6 +86,7 @@ const IMPENDING_STORM_EVENT = {
 };
 
 export default function SpoilersPage() {
+  const tx = useT();
   const { user, profile, updateProfile, authLoading } = useAuthStore();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [modalImage, setModalImage] = useState<{ src: string; alt: string } | null>(null);
@@ -123,29 +126,28 @@ export default function SpoilersPage() {
           className="inline-flex items-center gap-2 text-xs font-semibold text-mh-slate-400 hover:text-mh-gold-400 transition-colors uppercase tracking-wider"
         >
           <ArrowLeft size={14} />
-          Back to Home
+          {tx('Back to Home')}
         </Link>
 
         <div className="rounded-2xl border border-amber-500/40 bg-gradient-to-b from-mh-slate-900/90 to-mh-slate-950 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3 shadow-inner mb-6">
             <img
               src="/img/ui/AggPageIcon_Recruit.png"
-              alt="Spoilers"
+              alt={tx('Spoilers')}
               className="h-full w-full object-contain opacity-70"
             />
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300 mb-3">
             <EyeOff size={14} />
-            <span>Spoiler Content Gated</span>
+            <span>{tx('Spoiler Content Gated')}</span>
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mb-3">
-            Authentication Required
+            {tx('Authentication Required')}
           </h1>
           <p className="text-sm text-mh-slate-300 max-w-xl mx-auto leading-relaxed mb-8">
-            This page contains unreleased character details, datamined schedule dates, and recruitment leak summaries.
-            Please sign in to your Hunter account and enable <strong>Show Spoilers</strong> in your Profile & Settings before viewing.
+            {tx('This page contains unreleased character details, datamined schedule dates, and recruitment leak summaries. Please sign in to your Hunter account and enable')}{' '}<strong>{tx('Show Spoilers')}</strong>{' '}{tx('in your Profile & Settings before viewing.')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -155,13 +157,13 @@ export default function SpoilersPage() {
               className="flex items-center gap-2 rounded-xl bg-mh-gold-500 px-6 py-3 text-sm font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-all shadow-lg hover:shadow-mh-gold-500/20"
             >
               <Lock size={16} />
-              Login to Field Guide
+              {tx('Login to Field Guide')}
             </button>
             <Link
               to="/settings"
               className="flex items-center gap-2 rounded-xl border border-mh-slate-700 bg-mh-slate-800/80 px-6 py-3 text-sm font-semibold text-mh-slate-200 hover:bg-mh-slate-700 transition-all"
             >
-              Profile & Settings
+              {tx('Profile & Settings')}
             </Link>
           </div>
         </div>
@@ -180,28 +182,28 @@ export default function SpoilersPage() {
           className="inline-flex items-center gap-2 text-xs font-semibold text-mh-slate-400 hover:text-mh-gold-400 transition-colors uppercase tracking-wider"
         >
           <ArrowLeft size={14} />
-          Back to Home
+          {tx('Back to Home')}
         </Link>
 
         <div className="rounded-2xl border border-mh-gold-500/30 bg-gradient-to-b from-mh-slate-900/90 to-mh-slate-950 p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-mh-gold-500/10 border border-mh-gold-500/30 p-3 shadow-inner mb-6">
             <img
               src="/img/ui/AggPageIcon_Recruit.png"
-              alt="Spoilers"
+              alt={tx('Spoilers')}
               className="h-full w-full object-contain"
             />
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-mh-gold-500/15 border border-mh-gold-500/30 text-mh-gold-300 mb-3">
             <ShieldAlert size={14} />
-            <span>Spoilers Disabled in Profile</span>
+            <span>{tx('Spoilers Disabled in Profile')}</span>
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-white mb-3">
-            Spoilers Are Hidden
+            {tx('Spoilers Are Hidden')}
           </h1>
           <p className="text-sm text-mh-slate-300 max-w-xl mx-auto leading-relaxed mb-8">
-            Your hunter profile is currently set to hide spoiler content. You can enable <strong>Show Spoilers</strong> right here or via your Profile & Settings page to reveal upcoming banner schedules, datamined adventurers, and pity mechanics.
+            {tx('Your hunter profile is currently set to hide spoiler content. You can enable')}{' '}<strong>{tx('Show Spoilers')}</strong>{' '}{tx('right here or via your Profile & Settings page to reveal upcoming banner schedules, datamined adventurers, and pity mechanics.')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -212,13 +214,13 @@ export default function SpoilersPage() {
               className="flex items-center gap-2 rounded-xl bg-mh-gold-500 px-6 py-3 text-sm font-bold text-mh-slate-950 hover:bg-mh-gold-400 transition-all shadow-lg hover:shadow-mh-gold-500/20 disabled:opacity-50"
             >
               <Eye size={16} />
-              {enablingSpoilers ? 'Enabling...' : 'Turn On Show Spoilers'}
+              {enablingSpoilers ? tx('Enabling...') : tx('Turn On Show Spoilers')}
             </button>
             <Link
               to="/settings"
               className="flex items-center gap-2 rounded-xl border border-mh-slate-700 bg-mh-slate-800/80 px-6 py-3 text-sm font-semibold text-mh-slate-200 hover:bg-mh-slate-700 transition-all"
             >
-              Manage in Settings
+              {tx('Manage in Settings')}
             </Link>
           </div>
         </div>
@@ -236,7 +238,7 @@ export default function SpoilersPage() {
           className="inline-flex items-center gap-2 text-xs font-semibold text-mh-slate-400 hover:text-mh-gold-400 transition-colors uppercase tracking-wider"
         >
           <ArrowLeft size={14} />
-          Back to Home
+          {tx('Back to Home')}
         </Link>
       </div>
 
@@ -255,7 +257,7 @@ export default function SpoilersPage() {
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mh-gold-500/10 border border-mh-gold-500/30 p-2 shadow-inner">
               <img
                 src="/img/ui/AggPageIcon_Recruit.png"
-                alt="Recruitment Spoilers"
+                alt={tx('Recruitment Spoilers')}
                 className="h-full w-full object-contain"
                 draggable={false}
               />
@@ -263,26 +265,26 @@ export default function SpoilersPage() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-mh-gold-500/15 border border-mh-gold-500/30 text-mh-gold-300 mb-1.5">
                 <span>❖</span>
-                <span>Unreleased Intel & Schedule</span>
+                <span>{tx('Unreleased Intel & Schedule')}</span>
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Spoilers & Recruitment Schedule
+                {tx('Spoilers & Recruitment Schedule')}
               </h1>
               <p className="text-xs sm:text-sm text-mh-slate-400 mt-1 max-w-2xl">
-                Upcoming banner timeline, rotating pools, {showImpendingStorm ? 'Kushala Daora event details, ' : ''}and pity mechanics breakdown.
+                {tx('Upcoming banner timeline, rotating pools,')}{' '}{showImpendingStorm ? tx('Kushala Daora event details, ') : ''}{tx('and pity mechanics breakdown.')}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 text-xs text-mh-slate-300">
             <Sparkles size={15} className="text-mh-gold-400" />
-            <span>Spoiler Mode: <strong className="text-emerald-400">Active</strong></span>
+            <span>{tx('Spoiler Mode:')}{' '}<strong className="text-emerald-400">{tx('Active')}</strong></span>
           </div>
         </div>
       </div>
 
       {/* ── Tabs ── */}
-      <div role="tablist" aria-label="Spoiler sections" className="flex flex-wrap gap-2 border-b border-mh-slate-700/80 pb-3">
+      <div role="tablist" aria-label={tx('Spoiler sections')} className="flex flex-wrap gap-2 border-b border-mh-slate-700/80 pb-3">
         {SPOILER_TABS.map((t) => (
           <button
             key={t.id}
@@ -297,7 +299,7 @@ export default function SpoilersPage() {
                 : 'border-white/10 bg-mh-slate-900/60 text-mh-slate-400 hover:text-white hover:border-white/25',
             )}
           >
-            {t.label}
+            {tx(t.label)}
           </button>
         ))}
       </div>
@@ -318,16 +320,16 @@ export default function SpoilersPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white font-display">Limited-Time Event: Impending Storm</h2>
+                <h2 className="text-lg font-bold text-white font-display">{tx('Limited-Time Event: Impending Storm')}</h2>
                 {impendingStormStatus.state === 'current' && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm animate-pulse">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Happening Now
+                    {tx('Happening Now')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-mh-slate-400">
-                {impendingStormStatus.state === 'current' ? 'Active event: ' : ''}Kushala Daora arrival, challenge quests, Omens modifiers, point rewards, and gear leaks.
+                {impendingStormStatus.state === 'current' ? tx('Active event: ') : ''}{tx('Kushala Daora arrival, challenge quests, Omens modifiers, point rewards, and gear leaks.')}
               </p>
             </div>
           </div>
@@ -344,21 +346,21 @@ export default function SpoilersPage() {
                 {impendingStormStatus.state === 'current' ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm animate-pulse">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    Happening Now
+                    {tx('Happening Now')}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40">
                     <Clock size={12} />
-                    Coming Soon
+                    {tx('Coming Soon')}
                   </span>
                 )}
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-                  Impending Storm — Kushala Daora
+                  {tx('Impending Storm — Kushala Daora')}
                 </h3>
               </div>
               <div className="flex items-center gap-2 text-xs text-mh-slate-300 font-mono bg-black/40 px-3 py-1.5 rounded-lg border border-white/5">
                 <Calendar size={13} className="text-mh-gold-400" />
-                <span>November 13, 2026 → November 26, 2026</span>
+                <span>{tx('November 13, 2026 → November 26, 2026')}</span>
               </div>
             </div>
 
@@ -370,12 +372,12 @@ export default function SpoilersPage() {
               >
                 <img
                   src="/images/events/Impending Storm.png"
-                  alt="Impending Storm Event Artwork"
+                  alt={tx('Impending Storm Event Artwork')}
                   className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3">
-                  <span className="text-xs font-semibold text-white drop-shadow">Click to inspect</span>
+                  <span className="text-xs font-semibold text-white drop-shadow">{tx('Click to inspect')}</span>
                   <Maximize2 size={16} className="text-white drop-shadow" />
                 </div>
               </div>
@@ -383,33 +385,33 @@ export default function SpoilersPage() {
 
             <div className="lg:col-span-7 space-y-3 text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
               <p className="font-semibold text-white text-base">
-                Event Hunt Modes & Challenge Quests
+                {tx('Event Hunt Modes & Challenge Quests')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="rounded-xl bg-black/40 border border-white/5 p-3.5 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-mh-gold-300 font-bold text-xs uppercase tracking-wide">
                     <Swords size={14} />
-                    <span>Challenge Quests</span>
+                    <span>{tx('Challenge Quests')}</span>
                   </div>
                   <ul className="text-xs text-mh-slate-300 list-disc list-inside space-y-1">
-                    <li>Hunt Kushala Daora once</li>
-                    <li>Break Kushala Daora’s head twice</li>
-                    <li>Clear with 400 and 500 points</li>
-                    <li>Clear with Omens: <em>Dazed Rampage</em> and <em>Expanded Wind Pressure</em></li>
+                    <li>{tx('Hunt Kushala Daora once')}</li>
+                    <li>{tx('Break Kushala Daora’s head twice')}</li>
+                    <li>{tx('Clear with 400 and 500 points')}</li>
+                    <li>{tx('Clear with Omens:')}{' '}<em>{tx('Dazed Rampage')}</em>{' '}{tx('and')}{' '}<em>{tx('Expanded Wind Pressure')}</em></li>
                   </ul>
                 </div>
 
                 <div className="rounded-xl bg-black/40 border border-white/5 p-3.5 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-blue-300 font-bold text-xs uppercase tracking-wide">
                     <Trophy size={14} />
-                    <span>Hunt Types</span>
+                    <span>{tx('Hunt Types')}</span>
                   </div>
                   <div className="text-xs text-mh-slate-300 space-y-2">
                     <p>
-                      <strong>Tryout Hunt:</strong> Solo mode with trial adventurers. Costs <strong>0 Energy</strong>, yields no drops, and counts toward quests.
+                      <strong>{tx('Tryout Hunt:')}</strong>{' '}{tx('Solo mode with trial adventurers. Costs')}{' '}<strong>{tx('0 Energy')}</strong>{tx(', yields no drops, and counts toward quests.')}
                     </p>
                     <p>
-                      <strong>Kushala Daora Descends:</strong> Limited 4-player hunt (AI fills open slots). Select Omens to raise difficulty and earn points (no material drops).
+                      <strong>{tx('Kushala Daora Descends:')}</strong>{' '}{tx('Limited 4-player hunt (AI fills open slots). Select Omens to raise difficulty and earn points (no material drops).')}
                     </p>
                   </div>
                 </div>
@@ -419,8 +421,8 @@ export default function SpoilersPage() {
               <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-emerald-200 flex items-start gap-2.5">
                 <Gift size={16} className="text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-emerald-300 block">Support Hunt Rewards:</span>
-                  <span>Helping other hunters in Support Hunts grants <strong>10 Mega Potions</strong>, <strong>10 Flash Pods</strong>, <strong>10 Tranq Launchers</strong>, and <strong>200 Crimson Crest Coins</strong>.</span>
+                  <span className="font-bold text-emerald-300 block">{tx('Support Hunt Rewards:')}</span>
+                  <span>{tx('Helping other hunters in Support Hunts grants')}{' '}<strong>{tx('10 Mega Potions')}</strong>, <strong>{tx('10 Flash Pods')}</strong>, <strong>{tx('10 Tranq Launchers')}</strong>{tx(', and')}{' '}<strong>{tx('200 Crimson Crest Coins')}</strong>.</span>
                 </div>
               </div>
             </div>
@@ -431,10 +433,10 @@ export default function SpoilersPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-display text-sm font-bold text-white flex items-center gap-2">
                 <Gift size={15} className="text-mh-gold-400" />
-                Point Milestones & Rewards (0 → 2,000 Points)
+                {tx('Point Milestones & Rewards (0 → 2,000 Points)')}
               </h4>
               <span className="text-[11px] font-semibold text-purple-300 bg-purple-500/15 border border-purple-500/30 px-2.5 py-0.5 rounded-full">
-                Second half unlocks on Day 7
+                {tx('Second half unlocks on Day 7')}
               </span>
             </div>
 
@@ -450,9 +452,9 @@ export default function SpoilersPage() {
                   )}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="font-mono font-bold text-mh-gold-400">{item.points} pts</span>
+                    <span className="font-mono font-bold text-mh-gold-400">{item.points}{' '}{tx('pts')}</span>
                     {item.day7 && (
-                      <span className="text-[9px] uppercase font-bold text-purple-400 tracking-wider">Day 7</span>
+                      <span className="text-[9px] uppercase font-bold text-purple-400 tracking-wider">{tx('Day 7')}</span>
                     )}
                   </div>
                   <span className="font-medium text-white text-[11px] leading-tight">{item.reward}</span>
@@ -465,46 +467,46 @@ export default function SpoilersPage() {
           <div className="space-y-3 pt-2 border-t border-white/10">
             <h4 className="font-display text-sm font-bold text-white flex items-center gap-2">
               <AlertTriangle size={15} className="text-amber-400" />
-              Omens Modifiers (15 Total • 10 or 20 Points Each • 6 Unlock on Day 7)
+              {tx('Omens Modifiers (15 Total • 10 or 20 Points Each • 6 Unlock on Day 7)')}
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-3.5 space-y-1.5">
                 <span className="font-bold text-red-400 uppercase tracking-wide text-[11px] block">
-                  Debuffs on You
+                  {tx('Debuffs on You')}
                 </span>
                 <ul className="text-mh-slate-300 space-y-1 list-disc list-inside">
-                  <li>Stamina −50</li>
-                  <li>Health −40%</li>
-                  <li>No recovery items</li>
-                  <li>2 fewer faints allowed</li>
-                  <li>Stamina recovery −50%</li>
-                  <li>Defense −100</li>
-                  <li>Your damage −25%</li>
+                  <li>{tx('Stamina −50')}</li>
+                  <li>{tx('Health −40%')}</li>
+                  <li>{tx('No recovery items')}</li>
+                  <li>{tx('2 fewer faints allowed')}</li>
+                  <li>{tx('Stamina recovery −50%')}</li>
+                  <li>{tx('Defense −100')}</li>
+                  <li>{tx('Your damage −25%')}</li>
                 </ul>
               </div>
 
               <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3.5 space-y-1.5">
                 <span className="font-bold text-amber-400 uppercase tracking-wide text-[11px] block">
-                  Monster Buffs
+                  {tx('Monster Buffs')}
                 </span>
                 <ul className="text-mh-slate-300 space-y-1 list-disc list-inside">
-                  <li>Health +70%</li>
-                  <li>Damage +60%</li>
-                  <li>No attack warnings</li>
-                  <li>Weak-point damage −40%</li>
+                  <li>{tx('Health +70%')}</li>
+                  <li>{tx('Damage +60%')}</li>
+                  <li>{tx('No attack warnings')}</li>
+                  <li>{tx('Weak-point damage −40%')}</li>
                 </ul>
               </div>
 
               <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-3.5 space-y-1.5">
                 <span className="font-bold text-cyan-400 uppercase tracking-wide text-[11px] block">
-                  Kushala Daora Mechanics
+                  {tx('Kushala Daora Mechanics')}
                 </span>
                 <ul className="text-mh-slate-300 space-y-1 list-disc list-inside">
-                  <li>More vulnerable to big hits while dazed</li>
-                  <li>Larger wind pressure range</li>
-                  <li>Tornadoes merge into one giant tornado</li>
-                  <li>Wind pressure builds to full power faster</li>
+                  <li>{tx('More vulnerable to big hits while dazed')}</li>
+                  <li>{tx('Larger wind pressure range')}</li>
+                  <li>{tx('Tornadoes merge into one giant tornado')}</li>
+                  <li>{tx('Wind pressure builds to full power faster')}</li>
                 </ul>
               </div>
             </div>
@@ -514,16 +516,16 @@ export default function SpoilersPage() {
           <div className="space-y-3 pt-2 border-t border-white/10">
             <h4 className="font-display text-sm font-bold text-white flex items-center gap-2">
               <Shield size={15} className="text-blue-400" />
-              Kushala Daora Equipment & Leaked Items
+              {tx('Kushala Daora Equipment & Leaked Items')}
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl bg-black/40 border border-white/5 p-3.5 space-y-2">
                 <span className="font-bold text-mh-gold-300 uppercase tracking-wide text-[11px] block">
-                  Kushala Weapons (7 Weapon Types)
+                  {tx('Kushala Weapons (7 Weapon Types)')}
                 </span>
                 <p className="text-mh-slate-300 leading-relaxed">
-                  Follows the Apex Weapon template: <strong>1 base physical version</strong> plus 5 elemental variants (<strong>Water, Fire, Ice, Thunder, Dragon</strong>).
+                  {tx('Follows the Apex Weapon template:')}{' '}<strong>{tx('1 base physical version')}</strong>{' '}{tx('plus 5 elemental variants (')}<strong>{tx('Water, Fire, Ice, Thunder, Dragon')}</strong>).
                 </p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {['Long Sword', 'Great Sword', 'Dual Blades', 'Lance', 'Hammer', 'Bow', 'Heavy Bowgun'].map((w) => (
@@ -536,17 +538,17 @@ export default function SpoilersPage() {
 
               <div className="rounded-xl bg-black/40 border border-white/5 p-3.5 space-y-2">
                 <span className="font-bold text-blue-300 uppercase tracking-wide text-[11px] block">
-                  Armour, Monster Data & Cosmetics
+                  {tx('Armour, Monster Data & Cosmetics')}
                 </span>
                 <ul className="text-mh-slate-300 space-y-1.5 leading-relaxed list-disc list-inside">
                   <li>
-                    <strong>Kushala Daora Set IV:</strong> 5 pieces at Rarity 10, 145 Defence, 2-piece Tremor Resistance +1 set bonus (skills and crafting recipes TBD; Sets V & VI exist as names).
+                    <strong>{tx('Kushala Daora Set IV:')}</strong>{' '}{tx('5 pieces at Rarity 10, 145 Defence, 2-piece Tremor Resistance +1 set bonus (skills and crafting recipes TBD; Sets V & VI exist as names).')}
                   </li>
                   <li>
-                    <strong>Monster Details:</strong> Part breaks (Head, Wings, Tail), tail carve, Gold Crown field version, and Visage set.
+                    <strong>{tx('Monster Details:')}</strong>{' '}{tx('Part breaks (Head, Wings, Tail), tail carve, Gold Crown field version, and Visage set.')}
                   </li>
                   <li>
-                    <strong>Achievements & Cosmetics:</strong> 5 event achievements (finish without fainting, beat timer, etc.), α and β layered armour sets, and a Kushala Daora Style Crate.
+                    <strong>{tx('Achievements & Cosmetics:')}</strong>{' '}{tx('5 event achievements (finish without fainting, beat timer, etc.), α and β layered armour sets, and a Kushala Daora Style Crate.')}
                   </li>
                 </ul>
               </div>
@@ -563,9 +565,9 @@ export default function SpoilersPage() {
             <HelpCircle size={18} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white font-display">Recruitment Guide & Odds</h2>
+            <h2 className="text-lg font-bold text-white font-display">{tx('Recruitment Guide & Odds')}</h2>
             <p className="text-xs text-mh-slate-400">
-              The game’s own help text explains both banner types, and the guarantee table gives the pity numbers. Everything below is from the game’s English text unless noted as inference/calculation.
+              {tx('The game’s own help text explains both banner types, and the guarantee table gives the pity numbers. Everything below is from the game’s English text unless noted as inference/calculation.')}
             </p>
           </div>
         </div>
@@ -575,7 +577,7 @@ export default function SpoilersPage() {
           <div className="bg-gradient-to-r from-mh-slate-950 via-mh-slate-900 to-mh-slate-950 px-6 py-4 border-b border-white/10">
             <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
               <Zap size={16} className="text-mh-gold-400" />
-              Featured Recruitment vs Rotating Recruitment
+              {tx('Featured Recruitment vs Rotating Recruitment')}
             </h3>
           </div>
 
@@ -583,35 +585,35 @@ export default function SpoilersPage() {
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-black/40 text-mh-slate-400 uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/4">Criteria</th>
+                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/4">{tx('Criteria')}</th>
                   <th className="py-3 px-4 sm:px-6 font-semibold text-mh-gold-300 w-3/8">
-                    Featured Recruitment (e.g. Midori, Freya, Stylia)
+                    {tx('Featured Recruitment (e.g. Midori, Freya, Stylia)')}
                   </th>
                   <th className="py-3 px-4 sm:px-6 font-semibold text-blue-300 w-3/8">
-                    Rotating Recruitment (e.g. Rhodes, Arkaya)
+                    {tx('Rotating Recruitment (e.g. Rhodes, Arkaya)')}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-mh-slate-200">
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">Currency</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-400 font-medium">Featured Contracts</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-blue-400 font-medium">Standard Contracts</td>
+                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">{tx('Currency')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-400 font-medium">{tx('Featured Contracts')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-blue-400 font-medium">{tx('Standard Contracts')}</td>
                 </tr>
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">Featured SSR Afterwards</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">Not added to the Standard Recruitment when the banner ends</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">Can also be pulled at the normal rate in the Standard Recruitment</td>
+                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">{tx('Featured SSR Afterwards')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('Not added to the Standard Recruitment when the banner ends')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('Can also be pulled at the normal rate in the Standard Recruitment')}</td>
                 </tr>
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">SSR Pool</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">SSR Adventurers only</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">SSR Adventurers and SSR Buddies</td>
+                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">{tx('SSR Pool')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('SSR Adventurers only')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('SSR Adventurers and SSR Buddies')}</td>
                 </tr>
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">Pity Counter</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">Carries over only to recruitments of the same kind (Featured → Featured, Festival → Festival)</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">Counted separately; doesn't affect any other banner</td>
+                  <td className="py-3.5 px-4 sm:px-6 font-semibold text-white">{tx('Pity Counter')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('Carries over only to recruitments of the same kind (Featured → Featured, Festival → Festival)')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300">{tx('Counted separately; doesn\'t affect any other banner')}</td>
                 </tr>
               </tbody>
             </table>
@@ -620,7 +622,7 @@ export default function SpoilersPage() {
           <div className="bg-mh-slate-950/80 px-6 py-3 border-t border-white/5 text-xs text-mh-slate-400 flex items-center gap-2">
             <Info size={14} className="text-mh-gold-400 shrink-0" />
             <span>
-              <strong>Festival Recruitment note:</strong> A Festival Recruitment (Freya’s rerun is one) follows the Featured rules and shares its pity counter.
+              <strong>{tx('Festival Recruitment note:')}</strong>{' '}{tx('A Festival Recruitment (Freya’s rerun is one) follows the Featured rules and shares its pity counter.')}
             </span>
           </div>
         </div>
@@ -629,44 +631,44 @@ export default function SpoilersPage() {
         <div className="rounded-2xl border border-white/10 bg-mh-slate-900/80 p-6 sm:p-7 space-y-5 shadow-lg">
           <div className="flex items-center gap-2 text-white font-display font-bold text-base border-b border-white/10 pb-3">
             <Coins size={18} className="text-mh-gold-400" />
-            <h3>Chances for Featured and Rotating Banners</h3>
+            <h3>{tx('Chances for Featured and Rotating Banners')}</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="rounded-xl border border-mh-gold-500/30 bg-mh-gold-500/5 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">SSR Base Rate</span>
-              <p className="text-xl font-bold text-white">0.6% <span className="text-xs text-mh-slate-400 font-normal">(0.3% featured)</span></p>
-              <p className="text-xs text-mh-slate-300">One SSR is guaranteed within <strong>90 pulls</strong>.</p>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{tx('SSR Base Rate')}</span>
+              <p className="text-xl font-bold text-white">0.6% <span className="text-xs text-mh-slate-400 font-normal">{tx('(0.3% featured)')}</span></p>
+              <p className="text-xs text-mh-slate-300">{tx('One SSR is guaranteed within')}{' '}<strong>{tx('90 pulls')}</strong>.</p>
             </div>
 
             <div className="rounded-xl border border-purple-500/30 bg-purple-500/5 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-400">50 / 50 Mechanic</span>
-              <p className="text-xl font-bold text-white">50% Win Rate</p>
-              <p className="text-xs text-mh-slate-300">When you get an SSR, it’s the featured one 50% of the time. If you lose, your next SSR is guaranteed featured.</p>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-400">{tx('50 / 50 Mechanic')}</span>
+              <p className="text-xl font-bold text-white">{tx('50% Win Rate')}</p>
+              <p className="text-xs text-mh-slate-300">{tx('When you get an SSR, it’s the featured one 50% of the time. If you lose, your next SSR is guaranteed featured.')}</p>
             </div>
 
             <div className="rounded-xl border border-blue-500/30 bg-blue-500/5 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400">Featured Guarantee</span>
-              <p className="text-xl font-bold text-white">120 Pulls Cap</p>
-              <p className="text-xs text-mh-slate-300">Once per banner period, you’re guaranteed the featured SSR within 120 pulls. This 120 count does not carry over.</p>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400">{tx('Featured Guarantee')}</span>
+              <p className="text-xl font-bold text-white">{tx('120 Pulls Cap')}</p>
+              <p className="text-xs text-mh-slate-300">{tx('Once per banner period, you’re guaranteed the featured SSR within 120 pulls. This 120 count does not carry over.')}</p>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">SR Rates</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('SR Rates')}</span>
               <p className="text-xl font-bold text-white">9.4%</p>
-              <p className="text-xs text-mh-slate-300">7.05% SR Adventurer, 2.35% SR Buddy. 1 SR guaranteed every 10 pulls.</p>
+              <p className="text-xs text-mh-slate-300">{tx('7.05% SR Adventurer, 2.35% SR Buddy. 1 SR guaranteed every 10 pulls.')}</p>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">R Rates</span>
-              <p className="text-xl font-bold text-white">90% Base</p>
-              <p className="text-xs text-mh-slate-300">Consists of R Buddies.</p>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('R Rates')}</span>
+              <p className="text-xl font-bold text-white">{tx('90% Base')}</p>
+              <p className="text-xs text-mh-slate-300">{tx('Consists of R Buddies.')}</p>
             </div>
 
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Real Average Chances (With Pity)</span>
-              <p className="text-sm font-semibold text-white">Any SSR: 1.6063%</p>
-              <p className="text-xs text-mh-slate-300">Featured SSR: 1.0709% • Any SR: 14.3105% • R: 84.0832%</p>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">{tx('Real Average Chances (With Pity)')}</span>
+              <p className="text-sm font-semibold text-white">{tx('Any SSR: 1.6063%')}</p>
+              <p className="text-xs text-mh-slate-300">{tx('Featured SSR: 1.0709% • Any SR: 14.3105% • R: 84.0832%')}</p>
             </div>
           </div>
         </div>
@@ -676,7 +678,7 @@ export default function SpoilersPage() {
           <div className="bg-gradient-to-r from-mh-slate-950 via-mh-slate-900 to-mh-slate-950 px-6 py-4 border-b border-white/10">
             <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
               <Coins size={16} className="text-mh-gold-400" />
-              Other Banners
+              {tx('Other Banners')}
             </h3>
           </div>
 
@@ -684,35 +686,35 @@ export default function SpoilersPage() {
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-black/40 text-mh-slate-400 uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/4">Banner</th>
-                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/6">SSR</th>
-                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/6">SR</th>
-                  <th className="py-3 px-4 sm:px-6 font-semibold">Notes</th>
+                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/4">{tx('Banner')}</th>
+                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/6">{tx('SSR')}</th>
+                  <th className="py-3 px-4 sm:px-6 font-semibold w-1/6">{tx('SR')}</th>
+                  <th className="py-3 px-4 sm:px-6 font-semibold">{tx('Notes')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 text-mh-slate-200">
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">Standard</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-300 font-medium">0.6% <span className="text-[11px] text-mh-slate-400 block">(1.0709% w/ pity)</span></td>
+                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">{tx('Standard')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-300 font-medium">0.6% <span className="text-[11px] text-mh-slate-400 block">{tx('(1.0709% w/ pity)')}</span></td>
                   <td className="py-3.5 px-4 sm:px-6 text-purple-300 font-medium">9.4%</td>
                   <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300 text-xs leading-relaxed">
-                    SSR within 90 pulls. If your last two SSRs were both Buddies, the next is guaranteed to be an Adventurer. After 300 pulls, a one-time free pick of any SSR.
+                    {tx('SSR within 90 pulls. If your last two SSRs were both Buddies, the next is guaranteed to be an Adventurer. After 300 pulls, a one-time free pick of any SSR.')}
                   </td>
                 </tr>
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">Buddy</td>
-                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-300 font-medium">0.6% <span className="text-[11px] text-mh-slate-400 block">(Featured Buddy)</span></td>
+                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">{tx('Buddy')}</td>
+                  <td className="py-3.5 px-4 sm:px-6 text-mh-gold-300 font-medium">0.6% <span className="text-[11px] text-mh-slate-400 block">{tx('(Featured Buddy)')}</span></td>
                   <td className="py-3.5 px-4 sm:px-6 text-purple-300 font-medium">9.4%</td>
                   <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300 text-xs leading-relaxed">
-                    SSR within 90 pulls; the counter carries over between Buddy banners. SR pool is 7.05% SR Buddy, 2.35% SR Adventurer.
+                    {tx('SSR within 90 pulls; the counter carries over between Buddy banners. SR pool is 7.05% SR Buddy, 2.35% SR Adventurer.')}
                   </td>
                 </tr>
                 <tr className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">Beginner’s</td>
+                  <td className="py-3.5 px-4 sm:px-6 font-bold text-white">{tx('Beginner’s')}</td>
                   <td className="py-3.5 px-4 sm:px-6 text-mh-gold-300 font-medium">0.6%</td>
                   <td className="py-3.5 px-4 sm:px-6 text-purple-300 font-medium">9.4%</td>
                   <td className="py-3.5 px-4 sm:px-6 text-mh-slate-300 text-xs leading-relaxed">
-                    SSR guaranteed within 50 pulls, 50 pulls maximum, 10-pull at 20% off.
+                    {tx('SSR guaranteed within 50 pulls, 50 pulls maximum, 10-pull at 20% off.')}
                   </td>
                 </tr>
               </tbody>
@@ -722,7 +724,7 @@ export default function SpoilersPage() {
           <div className="bg-mh-slate-950/80 px-6 py-3 border-t border-white/5 text-xs text-mh-slate-400 flex items-start gap-2">
             <Info size={14} className="text-mh-gold-400 shrink-0 mt-0.5" />
             <span>
-              <strong>Note on Standard row:</strong> Including pity, the game gives SSR Adventurer 0.9179% and SSR Buddy 0.6884% (1.6063% combined), and SR 14.3105%.
+              <strong>{tx('Note on Standard row:')}</strong>{' '}{tx('Including pity, the game gives SSR Adventurer 0.9179% and SSR Buddy 0.6884% (1.6063% combined), and SR 14.3105%.')}
             </span>
           </div>
         </div>
@@ -731,16 +733,16 @@ export default function SpoilersPage() {
         <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-mh-slate-900 to-mh-slate-950 p-6 space-y-3 shadow-lg">
           <div className="flex items-center gap-2 text-cyan-300 font-display font-bold text-base">
             <TrendingUp size={18} />
-            <h3>Probability Analysis: Soft Pity, Likely From Pull 74</h3>
+            <h3>{tx('Probability Analysis: Soft Pity, Likely From Pull 74')}</h3>
           </div>
           <p className="text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
-            The game text explicitly states “guaranteed within 90”. However, the internal guarantee table contains a second number for every SSR counter: <strong>73</strong>.
+            {tx('The game text explicitly states “guaranteed within 90”. However, the internal guarantee table contains a second number for every SSR counter:')}{' '}<strong>73</strong>.
           </p>
           <p className="text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
-            If the pull rate stayed flat at 0.6% until a sudden hard guarantee at 90, the mathematical average SSR chance would only be ~1.44%. The game’s stated average of <strong>1.6063%</strong> mathematically works out when odds climb from about <strong>pull 74</strong>, escalating by roughly 6% per pull until reaching 100% at pull 90.
+            {tx('If the pull rate stayed flat at 0.6% until a sudden hard guarantee at 90, the mathematical average SSR chance would only be ~1.44%. The game’s stated average of')}{' '}<strong>1.6063%</strong>{' '}{tx('mathematically works out when odds climb from about')}{' '}<strong>{tx('pull 74')}</strong>{tx(', escalating by roughly 6% per pull until reaching 100% at pull 90.')}
           </p>
           <p className="text-[11px] text-mh-slate-400 italic">
-            * Note: While the guarantee table confirms the 73 checkpoint, the climbing curve is a mathematical calculation rather than explicit in-game text. We refer to this as “soft pity, likely from pull 74”. The SR guarantee has no secondary number; its table straightforwardly states 10.
+            {tx('* Note: While the guarantee table confirms the 73 checkpoint, the climbing curve is a mathematical calculation rather than explicit in-game text. We refer to this as “soft pity, likely from pull 74”. The SR guarantee has no secondary number; its table straightforwardly states 10.')}
           </p>
         </div>
       </section>
@@ -764,7 +766,7 @@ export default function SpoilersPage() {
               type="button"
               onClick={() => setModalImage(null)}
               className="absolute top-4 right-4 z-10 rounded-full bg-black/70 p-2 text-mh-slate-300 hover:bg-black hover:text-white transition-colors"
-              aria-label="Close image preview"
+              aria-label={tx('Close image preview')}
             >
               <X size={20} />
             </button>

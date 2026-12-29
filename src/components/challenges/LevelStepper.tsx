@@ -13,6 +13,7 @@ import { cn } from '../../lib/utils';
 import { challengeLevels, challengeMaxRarity, isVisageRollChallenge, type HunterChallenge } from '../../hooks/useHunterChallenges';
 import { adventurerInsightLabel } from '../../data/schemas/adventurer';
 import { getRarityBadgeStyle } from '../../data/schemas/weapon';
+import { useT } from '../../i18n/useT';
 
 type Kind = 'gear' | 'visage' | 'roll' | 'adventurer' | 'buddy' | 'monster';
 
@@ -96,6 +97,7 @@ export function LevelStepper({
   busy?: boolean;
   compact?: boolean;
 }) {
+  const t = useT();
   const kind = kindOf(c);
   const levels = challengeLevels(c);
   const cur = c.current_rarity ?? 0;
@@ -107,7 +109,7 @@ export function LevelStepper({
   const reachedGoal = cur >= goal;
 
   const bar = steps.length > 1 && (
-    <div className="flex items-center gap-0.5" role="group" aria-label="Set level">
+    <div className="flex items-center gap-0.5" role="group" aria-label={t('Set level')}>
       {steps.map((l) => {
         const reached = l <= cur;
         return (
@@ -116,8 +118,8 @@ export function LevelStepper({
             type="button"
             disabled={busy || l === cur}
             onClick={() => onSetLevel(l)}
-            title={l === cur ? `${levelName(c, l)} (now)` : `Set to ${levelName(c, l)}`}
-            aria-label={`Set to ${levelName(c, l)}`}
+            title={l === cur ? t('{value} (now)', { value: levelName(c, l) }) : t('Set to {value}', { value: levelName(c, l) })}
+            aria-label={t('Set to {value}', { value: levelName(c, l) })}
             className={cn(
               'flex-1 rounded-sm transition-all disabled:cursor-default',
               compact ? 'h-1.5' : 'h-2.5',
@@ -139,15 +141,15 @@ export function LevelStepper({
             onClick={() => prev !== null && onSetLevel(prev)}
             disabled={busy || prev === null}
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/10 bg-black/30 text-sky-300 hover:text-white disabled:opacity-30"
-            title={prev !== null ? `Back to ${levelName(c, prev)}` : undefined}
-            aria-label="Back one step"
+            title={prev !== null ? t('Back to {value}', { value: levelName(c, prev) }) : undefined}
+            aria-label={t('Back one step')}
           >
             <ChevronLeft size={13} />
           </button>
           <span className={cn('rounded border px-1.5 py-0.5 text-[11px] font-bold', chipStyle(c, cur))}>
             {levelName(c, cur)}
           </span>
-          <span className="truncate text-[10px] text-sky-500">of {levelName(c, goal)}</span>
+          <span className="truncate text-[10px] text-sky-500">{t('of')}{' '}{levelName(c, goal)}</span>
           <button
             type="button"
             onClick={() => next !== null && onSetLevel(next)}
@@ -158,7 +160,7 @@ export function LevelStepper({
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-yellow-500/40 bg-yellow-500/15 text-yellow-300 hover:bg-yellow-500/25',
             )}
-            title={next !== null ? upLabel(c, cur, next) : 'Goal reached'}
+            title={next !== null ? upLabel(c, cur, next) : t('Goal reached')}
           >
             {busy ? <Loader2 size={12} className="animate-spin" /> : reachedGoal && next === null ? <Check size={12} /> : <ChevronRight size={13} />}
             {next !== null ? levelName(c, next) : 'Done'}
@@ -179,7 +181,7 @@ export function LevelStepper({
           </span>
         </div>
         <span className={cn('text-[11px] font-semibold', reachedGoal ? 'text-emerald-300' : 'text-sky-400')}>
-          {reachedGoal ? <><Check size={11} className="mr-0.5 inline" />Goal reached</> : <>Goal {levelName(c, goal)}</>}
+          {reachedGoal ? <><Check size={11} className="mr-0.5 inline" />{t('Goal reached')}</> : <>{t('Goal')}{' '}{levelName(c, goal)}</>}
         </span>
       </div>
 
@@ -192,10 +194,10 @@ export function LevelStepper({
             onClick={() => onSetLevel(prev)}
             disabled={busy}
             className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs font-bold text-sky-300 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
-            title="Go back one step, e.g. if you tapped by mistake"
+            title={t('Go back one step, e.g. if you tapped by mistake')}
           >
             <Undo2 size={13} />
-            {cur > 0 && prev === 0 ? 'Undo' : `Back to ${levelName(c, prev)}`}
+            {cur > 0 && prev === 0 ? 'Undo' : t('Back to {value}', { value: levelName(c, prev) })}
           </button>
         )}
         {next !== null ? (
@@ -215,7 +217,7 @@ export function LevelStepper({
           </button>
         ) : (
           <span className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-bold text-emerald-300">
-            <Check size={13} /> {kind === 'gear' ? `R${cur} — goal reached` : 'Complete'}
+            <Check size={13} /> {kind === 'gear' ? t('R{cur} — goal reached', { cur }) : 'Complete'}
           </span>
         )}
       </div>

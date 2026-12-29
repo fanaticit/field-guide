@@ -41,6 +41,7 @@ import { SendToChallengesButton } from '../../components/challenges/SendToChalle
 import { cn } from '../../lib/utils';
 import ChallengeIcon from '../../components/ChallengeIcon';
 import ElementIcon from '../../components/ElementIcon';
+import { useT } from '../../i18n/useT';
 
 const ELEMENT_GLOWS: Record<WeaponElementType, string> = {
   raw: 'from-mh-gold-500/10 via-mh-slate-900 to-mh-slate-950',
@@ -81,6 +82,7 @@ export default function WeaponModal({
   onSetCraftedRarity,
   onRemoveCrafted,
 }: Props) {
+  const t = useT();
   const { user } = useAuthStore();
   const { data: monsters = [] } = useAdminMonsters({ isActive: true });
   const { data: upgrades = [] } = useWeaponUpgrades(open && weapon ? weapon.id : null);
@@ -270,7 +272,7 @@ export default function WeaponModal({
                 getRarityBadgeStyle(activeCraftedRarity ?? weapon.rarity ?? 1).badge,
               )}
             >
-              {activeCraftedRarity ? `✓ R${activeCraftedRarity} Crafted` : getRarityBadgeStyle(weapon.rarity || 1).label}
+              {activeCraftedRarity ? t('✓ R{activeCraftedRarity} Crafted', { activeCraftedRarity }) : t(getRarityBadgeStyle(weapon.rarity || 1).label)}
             </span>
 
             <span className="rounded-lg bg-mh-slate-900/90 border border-mh-slate-750 px-2.5 py-1 text-xs font-bold text-mh-slate-200 shadow-sm">
@@ -279,7 +281,7 @@ export default function WeaponModal({
 
             {weapon.is_spoiler && (
               <span className="rounded-lg bg-amber-500/15 border border-amber-500/40 px-2.5 py-1 text-[11px] font-bold text-amber-300 uppercase shadow-sm">
-                Spoiler
+                {t('Spoiler')}
               </span>
             )}
           </div>
@@ -298,7 +300,7 @@ export default function WeaponModal({
             ) : (
               <div className="flex flex-col items-center justify-center text-mh-slate-600 gap-2">
                 <Sword size={64} />
-                <span className="text-xs font-semibold text-mh-slate-500">No weapon artwork</span>
+                <span className="text-xs font-semibold text-mh-slate-500">{t('No weapon artwork')}</span>
               </div>
             )}
           </div>
@@ -316,7 +318,7 @@ export default function WeaponModal({
                 )}
               >
                 <ElementIcon element={weapon.element_type} size={15} />
-                <span>{elemCfg.label}</span>
+                <span>{t(elemCfg.label)}</span>
               </span>
 
               {/* Source Origin */}
@@ -328,7 +330,7 @@ export default function WeaponModal({
                   srcCfg.border,
                 )}
               >
-                {monsterObj ? `Monster: ${monsterObj.name}` : srcCfg.label}
+                {monsterObj ? t('Monster: {name}', { name: monsterObj.name }) : t(srcCfg.label)}
               </span>
             </div>
 
@@ -336,7 +338,7 @@ export default function WeaponModal({
             {weapon.description && (
               <div className="rounded-xl bg-mh-slate-950/70 border border-mh-slate-800/80 p-3 shadow-inner">
                 <p className="text-xs text-mh-slate-300 italic leading-relaxed">
-                  "{weapon.description}"
+                  "{t(weapon.description)}"
                 </p>
               </div>
             )}
@@ -357,7 +359,7 @@ export default function WeaponModal({
                 </h2>
                 {getWeaponDisplayName(weapon, activeCraftedRarity) !== weapon.name && (
                   <span className="text-xs text-mh-slate-400 font-medium hidden sm:inline truncate">
-                    (Base: {weapon.name})
+                    {t('(Base:')}{' '}{weapon.name})
                   </span>
                 )}
                 {weapon.name_ja && (
@@ -369,7 +371,7 @@ export default function WeaponModal({
 
               <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <span className={cn('rounded px-2 py-0.5 text-[10px] font-bold border font-mono shadow-xs', getRarityBadgeStyle(activeCraftedRarity ?? weapon.rarity ?? 1).badge)}>
-                  {activeCraftedRarity ? `✓ R${activeCraftedRarity}` : getRarityBadgeStyle(weapon.rarity || 1).label}
+                  {activeCraftedRarity ? `✓ R${activeCraftedRarity}` : t(getRarityBadgeStyle(weapon.rarity || 1).label)}
                 </span>
                 <span className="rounded bg-mh-slate-800 border border-mh-slate-750 px-2 py-0.5 text-[10px] font-bold text-mh-slate-300 shadow-xs">
                   {weaponTypeObj?.name || weapon.weapon_type_id}
@@ -386,7 +388,7 @@ export default function WeaponModal({
               type="button"
               onClick={onClose}
               className="rounded-full p-1.5 sm:p-2 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors shrink-0"
-              aria-label="Close dialog"
+              aria-label={t('Close dialog')}
             >
               <X size={18} />
             </button>
@@ -425,7 +427,7 @@ export default function WeaponModal({
                   )}
                 >
                   <ElementIcon element={weapon.element_type} size={13} />
-                  <span>{elemCfg.label}</span>
+                  <span>{t(elemCfg.label)}</span>
                 </span>
                 <span
                   className={cn(
@@ -435,12 +437,12 @@ export default function WeaponModal({
                     srcCfg.border,
                   )}
                 >
-                  {monsterObj ? `Monster: ${monsterObj.name}` : srcCfg.label}
+                  {monsterObj ? t('Monster: {name}', { name: monsterObj.name }) : t(srcCfg.label)}
                 </span>
               </div>
               {weapon.description && (
                 <p className="relative z-10 text-[11px] text-mh-slate-300 italic mt-2 max-w-md leading-relaxed">
-                  "{weapon.description}"
+                  "{t(weapon.description)}"
                 </p>
               )}
             </div>
@@ -450,18 +452,18 @@ export default function WeaponModal({
                 <div className="flex items-center gap-2">
                   <Hammer size={18} className="text-mh-gold-400" />
                   <h3 className="font-display text-sm font-bold text-mh-slate-100 uppercase tracking-wider">
-                    Crafting Status &amp; Level
+                    {t('Crafting Status & Level')}
                   </h3>
                 </div>
                 {isUserCrafted && activeCraftedRarity && (
                   <div className="flex items-center gap-2">
                     <span className={cn('rounded px-2.5 py-0.5 text-xs font-bold border font-mono', getRarityBadgeStyle(activeCraftedRarity).badge)}>
-                      ✓ Crafted R{activeCraftedRarity}
+                      {t('✓ Crafted R')}{activeCraftedRarity}
                     </span>
                     <button
                       type="button"
                       onClick={() => onRemoveCrafted?.(weapon.id)}
-                      title="Mark as uncrafted"
+                      title={t('Mark as uncrafted')}
                       className="p-1.5 rounded-lg text-mh-slate-400 hover:text-rose-400 hover:bg-mh-slate-800 transition-colors"
                     >
                       <Trash2 size={15} />
@@ -472,7 +474,7 @@ export default function WeaponModal({
 
               <div className="space-y-2">
                 <p className="text-xs text-mh-slate-400">
-                  Track whether you have crafted this weapon and select your current upgrade rarity:
+                  {t('Track whether you have crafted this weapon and select your current upgrade rarity:')}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {rarityRange.map((r) => {
@@ -490,7 +492,7 @@ export default function WeaponModal({
                             : 'border-mh-slate-750 bg-mh-slate-900 text-mh-slate-300 hover:border-mh-gold-400 hover:text-white',
                         )}
                       >
-                        <span className="font-mono">{rStyle.label}</span>
+                        <span className="font-mono">{t(rStyle.label)}</span>
                         {isSelected && <Check size={13} className="stroke-[3]" />}
                       </button>
                     );
@@ -505,7 +507,7 @@ export default function WeaponModal({
                 <div className="flex items-center gap-2">
                   <ChallengeIcon size={22} />
                   <h3 className="font-display text-sm font-bold text-yellow-200 uppercase tracking-wider">
-                    Hunter's Weapon Challenge
+                    {t('Hunter\'s Weapon Challenge')}
                   </h3>
                 </div>
 
@@ -522,15 +524,15 @@ export default function WeaponModal({
                       )}
                     >
                       {isCompleted
-                        ? '✓ Mastered R16'
+                        ? t('✓ Mastered R16')
                         : isCrafted
-                        ? `Upgrading (R${currentRarity} / R${maxR})`
-                        : `Craft Goal (R${craftR})`}
+                        ? t('Upgrading (R{currentRarity} / R{maxR})', { currentRarity, maxR })
+                        : t('Craft Goal (R{craftR})', { craftR })}
                     </span>
                     <button
                       type="button"
                       onClick={handleDelete}
-                      title="Remove challenge"
+                      title={t('Remove challenge')}
                       className="p-1 rounded-lg text-mh-slate-500 hover:text-red-400 hover:bg-mh-slate-800 transition-colors"
                     >
                       <Trash2 size={15} />
@@ -546,16 +548,16 @@ export default function WeaponModal({
                   <p className="text-mh-slate-200 font-semibold">
                     {monsterObj ? (
                       <>
-                        Hunt Target: <strong className="text-orange-300">{monsterObj.name}</strong>
+                        {t('Hunt Target:')}{' '}<strong className="text-orange-300">{monsterObj.name}</strong>
                       </>
                     ) : (
                       <>
-                        Material Source: <strong className="text-amber-300">{srcCfg.label}</strong>
+                        {t('Material Source:')}{' '}<strong className="text-amber-300">{t(srcCfg.label)}</strong>
                       </>
                     )}
                   </p>
                   <p className="text-[11px] text-mh-slate-400 mt-0.5">
-                    Hunt {monsterObj?.name || 'field materials'} in investigations to forge and upgrade this weapon.
+                    {t('Hunt')}{' '}{monsterObj?.name || t('field materials')}{' '}{t('in investigations to forge and upgrade this weapon.')}
                   </p>
                 </div>
               </div>
@@ -571,8 +573,8 @@ export default function WeaponModal({
                 /* User Not Logged In */
                 <div className="flex items-center justify-between rounded-xl bg-mh-slate-950/80 border border-mh-slate-750 p-4">
                   <div>
-                    <p className="text-xs font-bold text-mh-slate-200">Track Your Forging Progress</p>
-                    <p className="text-[11px] text-mh-slate-400 mt-0.5">Sign in to save starting rarity and set personal upgrade goals.</p>
+                    <p className="text-xs font-bold text-mh-slate-200">{t('Track Your Forging Progress')}</p>
+                    <p className="text-[11px] text-mh-slate-400 mt-0.5">{t('Sign in to save starting rarity and set personal upgrade goals.')}</p>
                   </div>
                   <button
                     type="button"
@@ -580,7 +582,7 @@ export default function WeaponModal({
                     className="flex items-center gap-1.5 rounded-xl bg-mh-gold-500 hover:bg-mh-gold-400 text-slate-950 px-3 py-1.5 text-xs font-bold transition-all shadow-md shrink-0"
                   >
                     <LogIn size={14} />
-                    <span>Sign In</span>
+                    <span>{t('Sign In')}</span>
                   </button>
                 </div>
               ) : !isTracked ? (
@@ -588,7 +590,7 @@ export default function WeaponModal({
                 <div className="space-y-3 rounded-xl bg-mh-slate-950/70 border border-mh-slate-750 p-4">
                   <div>
                     <label className="text-xs font-bold text-mh-slate-300 block mb-1.5">
-                      Select Starting Forged Rarity Tier:
+                      {t('Select Starting Forged Rarity Tier:')}
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {rarityRange.map((r) => {
@@ -606,7 +608,7 @@ export default function WeaponModal({
                                 : 'bg-mh-slate-800 text-mh-slate-300 border-mh-slate-700 hover:border-mh-slate-500',
                             )}
                           >
-                            {badge.label}
+                            {t(badge.label)}
                           </button>
                         );
                       })}
@@ -616,7 +618,7 @@ export default function WeaponModal({
                   {/* Target Max Rarity Selector */}
                   <div>
                     <label className="text-xs font-bold text-mh-slate-300 block mb-1.5">
-                      Target Max Rarity:
+                      {t('Target Max Rarity:')}
                     </label>
                     <div className="flex flex-wrap gap-1.5">
                       {rarityRange.filter((r) => r >= selectedCraftRarity).map((r) => {
@@ -634,7 +636,7 @@ export default function WeaponModal({
                                 : 'bg-mh-slate-800 text-mh-slate-300 border-mh-slate-700 hover:border-mh-slate-500',
                             )}
                           >
-                            {badge.label}
+                            {t(badge.label)}
                           </button>
                         );
                       })}
@@ -643,7 +645,7 @@ export default function WeaponModal({
 
                   <div className="flex items-center justify-between pt-2 border-t border-mh-slate-800">
                     <div className="text-xs text-mh-slate-400">
-                      Goal: <span className="font-bold text-yellow-300">R{selectedCraftRarity} &rarr; R{selectedMaxRarity}</span>
+                      {t('Goal:')}{' '}<span className="font-bold text-yellow-300">R{selectedCraftRarity}{' '}{t('→ R')}{selectedMaxRarity}</span>
                     </div>
                     <SendToChallengesButton
                       userId={user.id}
@@ -651,7 +653,7 @@ export default function WeaponModal({
                       itemName={`${weapon.name} · R${selectedCraftRarity} → R${selectedMaxRarity}`}
                       onAdd={handleAddChallenge}
                       onRequireLogin={onOpenLogin}
-                      label="Add to Hunter Challenges"
+                      label={t('Add to Hunter Challenges')}
                       className="rounded-xl px-4 py-2 text-xs"
                     />
                   </div>
@@ -662,7 +664,7 @@ export default function WeaponModal({
                   {/* Rarity Step Progress Slider / Badges */}
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2 border-b border-mh-slate-800 pb-3">
-                      <span className="text-[11px] text-mh-slate-400">Projects, or remove it from your challenges:</span>
+                      <span className="text-[11px] text-mh-slate-400">{t('Projects, or remove it from your challenges:')}</span>
                       {challenge && (
                         <SendToChallengesButton
                           userId={user.id}
@@ -676,9 +678,9 @@ export default function WeaponModal({
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs font-bold mb-2">
-                      <span className="text-mh-slate-300">Progression Tier</span>
+                      <span className="text-mh-slate-300">{t('Progression Tier')}</span>
                       <span className="text-yellow-300 font-mono">
-                        {isCrafted ? `R${currentRarity} of R${maxR}` : `Not Crafted (Goal: R${craftR})`}
+                        {isCrafted ? t('R{currentRarity} of R{maxR}', { currentRarity, maxR }) : t('Not Crafted (Goal: R{craftR})', { craftR })}
                       </span>
                     </div>
 
@@ -727,16 +729,16 @@ export default function WeaponModal({
                   <div className="flex items-center justify-between pt-2 border-t border-mh-slate-800">
                     <span className="text-[11px] text-mh-slate-400">
                       {isCompleted
-                        ? 'Challenge finished! You mastered this weapon.'
+                        ? t('Challenge finished! You mastered this weapon.')
                         : isCrafted
-                        ? `Next Milestone: Rarity ${currentRarity + 1}`
-                        : `Craft this weapon to unlock tracking.`}
+                        ? t('Next Milestone: Rarity {value}', { value: currentRarity + 1 })
+                        : t('Craft this weapon to unlock tracking.')}
                     </span>
 
                     {isCompleted ? (
                       <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-300">
                         <CheckCircle2 size={14} className="text-emerald-400" />
-                        <span>Mastered</span>
+                        <span>{t('Mastered')}</span>
                       </span>
                     ) : (
                       <button
@@ -746,7 +748,7 @@ export default function WeaponModal({
                         className="flex items-center gap-1.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 px-4 py-1.5 text-xs font-bold transition-all shadow-md disabled:opacity-50"
                       >
                         <ChevronRight size={15} />
-                        <span>{isCrafted ? `Upgrade to R${currentRarity + 1}` : `Mark as Crafted (R${craftR})`}</span>
+                        <span>{isCrafted ? t('Upgrade to R{value}', { value: currentRarity + 1 }) : t('Mark as Crafted (R{craftR})', { craftR })}</span>
                       </button>
                     )}
                   </div>
@@ -758,8 +760,8 @@ export default function WeaponModal({
             <div className="rounded-2xl border border-mh-slate-750 bg-mh-slate-950/60 p-5 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">
-                  Stats at R{activeStats.rarity}
-                  {showingMaxStats ? ' (Max Grade)' : ''}
+                  {t('Stats at R')}{activeStats.rarity}
+                  {showingMaxStats ? t(' (Max Grade)') : ''}
                 </h4>
                 {hasMaxUpgrade && maxUpgrade && (
                   <div className="flex items-center rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-0.5 text-[11px]">
@@ -773,7 +775,7 @@ export default function WeaponModal({
                           : 'text-mh-slate-400 hover:text-white',
                       )}
                     >
-                      Base (R{weapon.rarity})
+                      {t('Base (R')}{weapon.rarity})
                     </button>
                     <button
                       type="button"
@@ -785,18 +787,18 @@ export default function WeaponModal({
                           : 'text-mh-slate-400 hover:text-white',
                       )}
                     >
-                      Max (R{maxUpgrade.rarity})
+                      {t('Max (R')}{maxUpgrade.rarity})
                     </button>
                   </div>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
-                  <div className="text-[10px] uppercase text-mh-slate-500">Attack</div>
+                  <div className="text-[10px] uppercase text-mh-slate-500">{t('Attack')}</div>
                   <div className="font-mono text-sm font-bold text-mh-slate-100">{activeStats.attack ?? '—'}</div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
-                  <div className="text-[10px] uppercase text-mh-slate-500">Affinity</div>
+                  <div className="text-[10px] uppercase text-mh-slate-500">{t('Affinity')}</div>
                   <div
                     className={cn(
                       'font-mono text-sm font-bold',
@@ -813,14 +815,14 @@ export default function WeaponModal({
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
                   <div className="text-[10px] uppercase text-mh-slate-500 flex items-center gap-1">
                     <ElementIcon element={activeStats.element_type} size={11} />
-                    <span>{activeElemCfg.label}</span>
+                    <span>{t(activeElemCfg.label)}</span>
                   </div>
                   <div className={cn('font-mono text-sm font-bold', activeStats.element_type !== 'raw' ? activeElemCfg.text : 'text-mh-slate-100')}>
                     {activeStats.element_damage ?? '—'}
                   </div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
-                  <div className="text-[10px] uppercase text-mh-slate-500">Sharpness</div>
+                  <div className="text-[10px] uppercase text-mh-slate-500">{t('Sharpness')}</div>
                   <div className="flex h-5 items-center">
                     {activeStats.sharpness && WEAPON_SHARPNESS_ICONS[activeStats.sharpness] ? (
                       <img src={WEAPON_SHARPNESS_ICONS[activeStats.sharpness]} alt={activeStats.sharpness} className="h-3.5 w-auto" />
@@ -831,7 +833,7 @@ export default function WeaponModal({
                 </div>
               </div>
               {weapon.deco_slots.length > 0 && (
-                <p className="text-[11px] text-mh-slate-500">Deco slots: {weapon.deco_slots.join(' · ')}</p>
+                <p className="text-[11px] text-mh-slate-500">{t('Deco slots:')}{' '}{weapon.deco_slots.join(' · ')}</p>
               )}
               {weapon.source_detail && <p className="text-[11px] text-mh-slate-400">{weapon.source_detail}</p>}
             </div>
@@ -845,13 +847,13 @@ export default function WeaponModal({
                   ) : (
                     <Sparkles size={16} className="text-mh-gold-400" />
                   )}
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">Apex Effect</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">{t('Apex Effect')}</h4>
                 </div>
                 <p className="font-display text-sm font-bold text-mh-slate-100 break-words leading-tight">{weapon.apex_effect.name}</p>
-                <p className="text-xs text-mh-slate-300 leading-relaxed">{weapon.apex_effect.description}</p>
+                <p className="text-xs text-mh-slate-300 leading-relaxed">{t(weapon.apex_effect.description)}</p>
                 {weapon.awakening_slots && (
                   <div className="space-y-1 border-t border-mh-gold-500/20 pt-2">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Awakening slots</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Awakening slots')}</p>
                     {weapon.awakening_slots.unlock_rarities.map((r, i) => (
                       <p key={r} className="text-[11px] text-mh-slate-300">
                         <span className="font-mono font-bold text-mh-gold-300">R{r}</span>
@@ -868,19 +870,19 @@ export default function WeaponModal({
             {/* Upgrade path */}
             {upgrades.length > 1 && (
               <div className="rounded-2xl border border-mh-slate-750 bg-mh-slate-950/60 p-5 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">Upgrade Path</h4>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-mh-slate-200">{t('Upgrade Path')}</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[11px]">
                     <thead className="text-[10px] uppercase tracking-wider text-mh-slate-500">
                       <tr>
-                        <th className="py-1 pr-2">Rarity</th>
-                        <th className="py-1 pr-2">Name</th>
-                        <th className="py-1 pr-2">Attack</th>
-                        <th className="py-1 pr-2">Affinity</th>
-                        <th className="py-1 pr-2">{pathElemCfg.label}</th>
-                        {hasAnySharpness && <th className="py-1 pr-2">Sharp</th>}
-                        <th className="py-1 pr-2">Lv</th>
-                        <th className="py-1">Materials</th>
+                        <th className="py-1 pr-2">{t('Rarity')}</th>
+                        <th className="py-1 pr-2">{t('Name')}</th>
+                        <th className="py-1 pr-2">{t('Attack')}</th>
+                        <th className="py-1 pr-2">{t('Affinity')}</th>
+                        <th className="py-1 pr-2">{t(pathElemCfg.label)}</th>
+                        {hasAnySharpness && <th className="py-1 pr-2">{t('Sharp')}</th>}
+                        <th className="py-1 pr-2">{t('Lv')}</th>
+                        <th className="py-1">{t('Materials')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-mh-slate-800">
@@ -892,7 +894,7 @@ export default function WeaponModal({
                         return (
                           <tr key={u.rarity} className={cn(isCrafted && u.rarity === currentRarity && 'bg-yellow-500/10')}>
                             <td className="py-1.5 pr-2">
-                              <span className={cn('rounded border px-1.5 py-0.5 text-[10px] font-bold font-mono', rs.badge)}>{rs.label}</span>
+                              <span className={cn('rounded border px-1.5 py-0.5 text-[10px] font-bold font-mono', rs.badge)}>{t(rs.label)}</span>
                             </td>
                             <td className="py-2 pr-2 font-medium text-mh-slate-200 whitespace-nowrap">
                               <div className="flex items-center gap-2 sm:gap-2.5">
@@ -937,7 +939,7 @@ export default function WeaponModal({
                             {hasAnySharpness && (
                               <td className="py-1.5 pr-2 whitespace-nowrap">
                                 {u.sharpness && WEAPON_SHARPNESS_ICONS[u.sharpness] ? (
-                                  <img src={WEAPON_SHARPNESS_ICONS[u.sharpness]} alt={u.sharpness} title={`${u.sharpness} sharpness`} className="h-3 w-auto" />
+                                  <img src={WEAPON_SHARPNESS_ICONS[u.sharpness]} alt={u.sharpness} title={t('{sharpness} sharpness', { sharpness: u.sharpness })} className="h-3 w-auto" />
                                 ) : (
                                   <span className="text-mh-slate-600">—</span>
                                 )}
@@ -961,7 +963,7 @@ export default function WeaponModal({
               <div className="rounded-2xl border border-mh-slate-750 bg-mh-slate-950/40 p-4 space-y-1.5">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-400">
                   <Info size={13} />
-                  <span>Field Notes</span>
+                  <span>{t('Field Notes')}</span>
                 </div>
                 <p className="text-xs text-mh-slate-300 leading-relaxed">
                   {weapon.notes}

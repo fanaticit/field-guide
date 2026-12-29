@@ -41,6 +41,7 @@ import { VisageChallengeButton } from './VisageChallengeButton';
 import { VisageRollChallengeButton } from './VisageRollChallengeButton';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
+import { useT } from '../../i18n/useT';
 
 interface VisageCardProps {
   card: DBVisage;
@@ -137,6 +138,7 @@ export default function VisageCard({
   buildDisabledReason,
   onInspect,
 }: VisageCardProps) {
+  const t = useT();
   const [showRarityMenu, setShowRarityMenu] = useState(false);
   const [showQtyMenu, setShowQtyMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -257,7 +259,7 @@ export default function VisageCard({
           >
             <img
               src="/img/ui/Challenge%20Icon.png"
-              alt="In Challenges"
+              alt={t('In Challenges')}
               draggable={false}
               className="h-[18px] w-[18px] object-contain drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]"
             />
@@ -272,9 +274,9 @@ export default function VisageCard({
               isInBuild ? 'top-6 left-1' : 'top-1 left-1',
               'border-amber-500/60 bg-amber-500/30 text-amber-300 backdrop-blur-xs',
             )}
-            title={card.status_reason || 'Coming — Not in game yet'}
+            title={card.status_reason || t('Coming — Not in game yet')}
           >
-            Coming
+            {t('Coming')}
           </div>
         )}
 
@@ -289,9 +291,9 @@ export default function VisageCard({
                     ? 'bg-rarity-5 text-slate-950 ring-rarity-5/60'
                     : 'bg-mh-gold-400 text-slate-950 ring-white/50',
                 )}
-                title={isCoreCard ? `Core Card (Slot 1): ${card.core_effect || 'No core effect'}` : 'Equipped in build'}
+                title={isCoreCard ? t('Core Card (Slot 1): {value}', { value: card.core_effect || 'No core effect' }) : t('Equipped in build')}
               >
-                {isCoreCard ? '⭐ Core' : buildCount > 1 ? `×${buildCount}` : '✓'}
+                {isCoreCard ? t('⭐ Core') : buildCount > 1 ? `×${buildCount}` : '✓'}
               </div>
             )}
             {onInspect && (
@@ -301,7 +303,7 @@ export default function VisageCard({
                   e.stopPropagation();
                   onInspect();
                 }}
-                title="Inspect card"
+                title={t('Inspect card')}
                 className={cn(
                   'absolute bottom-1 left-1 z-10 h-4 w-4 rounded-full bg-black/80 text-[9px] font-bold text-white ring-1 ring-white/30',
                   'opacity-0 group-hover:opacity-100 transition-opacity hover:bg-mh-gold-500 hover:text-slate-950',
@@ -326,15 +328,15 @@ export default function VisageCard({
                 )}
               >
                 {isInBuild ? (
-                  isCoreCard ? '− Remove Core' : '− Remove'
+                  isCoreCard ? t('− Remove Core') : t('− Remove')
                 ) : buildDisabled ? (
                   <img
                     src="/img/ui/lock.png"
-                    alt="Locked"
+                    alt={t('Locked')}
                     className="w-3 h-3 object-contain inline-block"
                   />
                 ) : (
-                  '+ Add'
+                  t('+ Add')
                 )}
               </span>
             </div>
@@ -380,8 +382,8 @@ export default function VisageCard({
                 }}
                 title={
                   isOwned && currentRarity
-                    ? `Rarity: ${VISAGE_RARITY_CONFIG[currentRarity].name} (Click to change)`
-                    : 'Click to mark as owned in collection'
+                    ? t('Rarity: {name} (Click to change)', { name: VISAGE_RARITY_CONFIG[currentRarity].name })
+                    : t('Click to mark as owned in collection')
                 }
                 className={cn(
                   'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
@@ -408,7 +410,7 @@ export default function VisageCard({
                     setShowRarityMenu(false);
                     setShowQtyMenu((prev) => !prev);
                   }}
-                  title={`Quantity owned: ${currentQty >= 5 ? '5+' : currentQty} (Click to change)`}
+                  title={t('Quantity owned: {value} (Click to change)', { value: currentQty >= 5 ? '5+' : currentQty })}
                   className={cn(
                     'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm transition-transform hover:scale-125 focus:outline-none',
                     'bg-black/85 border border-amber-500/40 text-amber-300 hover:border-amber-400',
@@ -423,7 +425,7 @@ export default function VisageCard({
           ) : isOwned && currentRarity ? (
             <>
               <span
-                title={`Owned in My Cards (${VISAGE_RARITY_CONFIG[currentRarity].name})`}
+                title={t('Owned in My Cards ({name})', { name: VISAGE_RARITY_CONFIG[currentRarity].name })}
                 className={cn(
                   'flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full shadow-sm ring-1',
                   VISAGE_RARITY_CONFIG[currentRarity].dotClass,
@@ -434,7 +436,7 @@ export default function VisageCard({
                 </span>
               </span>
               <span
-                title={`${currentQty >= 5 ? '5+' : currentQty} saved in My Cards`}
+                title={t('{value} saved in My Cards', { value: currentQty >= 5 ? '5+' : currentQty })}
                 className="flex h-4 w-4 sm:h-4.5 sm:w-4.5 items-center justify-center rounded-full bg-black/85 border border-amber-500/40 text-amber-300 shadow-sm"
               >
                 <span className="text-[8px] sm:text-[9px] font-black leading-none">
@@ -455,8 +457,8 @@ export default function VisageCard({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-mh-slate-400 border-b border-mh-slate-800 flex items-center justify-between">
-                <span>Card Rarity</span>
-                <span className="text-[8px] text-mh-gold-400">4 Tiers</span>
+                <span>{t('Card Rarity')}</span>
+                <span className="text-[8px] text-mh-gold-400">{t('4 Tiers')}</span>
               </div>
 
               <div className="py-1 space-y-0.5">
@@ -496,20 +498,20 @@ export default function VisageCard({
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 rounded-lg">
                       <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
-                      <span className="truncate">Found (Superior)</span>
+                      <span className="truncate">{t('Found (Superior)')}</span>
                     </div>
                     <VisageRollChallengeButton
                       card={card}
                       ink={currentInk || 'flames'}
                       onRequireLogin={challengeActions.onRequireLogin}
-                      label="Hunt a better roll"
+                      label={t('Hunt a better roll')}
                       className="w-full justify-center rounded-lg px-2 py-1.5"
                     />
                   </div>
                 ) : isMaxed ? (
                   <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 rounded-lg">
                     <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
-                    <span className="truncate">Found (Superior)</span>
+                    <span className="truncate">{t('Found (Superior)')}</span>
                   </div>
                 ) : challengeActions ? (
                   <VisageChallengeButton
@@ -518,7 +520,7 @@ export default function VisageCard({
                     currentRarity={currentRarity}
                     challenge={challenge}
                     actions={challengeActions}
-                    label={`Search: ${nextRarityName.split(' ')[0]}`}
+                    label={t('Search: {value}', { value: nextRarityName.split(' ')[0] })}
                     className="w-full justify-center rounded-lg px-2 py-1.5"
                   />
                 ) : null}
@@ -536,7 +538,7 @@ export default function VisageCard({
                     className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1 text-[10px] font-semibold text-rose-400 hover:bg-rose-500/15 transition-colors"
                   >
                     <Trash2 size={11} />
-                    <span>Unown / Remove</span>
+                    <span>{t('Unown / Remove')}</span>
                   </button>
                 </div>
               )}
@@ -554,7 +556,7 @@ export default function VisageCard({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-mh-slate-400 border-b border-mh-slate-800">
-                Count Owned
+                {t('Count Owned')}
               </div>
 
               <div className="grid grid-cols-5 gap-1 py-1.5 px-0.5">

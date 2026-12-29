@@ -22,6 +22,7 @@ import {
 } from './objectivesLogic';
 import { MonsterBadges, TargetCard, WeaknessChips } from './monsterInfo';
 import { useMonsterInfo } from './monsterInfoContext';
+import { useT } from '../../i18n/useT';
 
 const OBJECTIVE_ICON = '/img/ui/Objective.png';
 const WEAPONS_ICON = '/img/ui/weapons.png';
@@ -32,10 +33,11 @@ function Chip({ children, className }: { children: ReactNode; className?: string
 
 /** Biome-styled region pill with mini RegionIcon when available. */
 function RegionChip({ region, areasByName }: { region: string | null; areasByName?: ReadonlyMap<string, AreaRecord> }) {
+  const t = useT();
   if (!region) {
     return (
       <Chip className="inline-flex items-center gap-1 border border-purple-400/30 bg-purple-500/15 text-purple-100">
-        Any region
+        {t('Any region')}
       </Chip>
     );
   }
@@ -67,6 +69,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
   hideRegionChip?: boolean;
   onDone: () => void;
 }) {
+  const t = useT();
   const r = item.req;
   const missing = r.mode === 'free_hunt' && !item.quest;
   const { openMonster } = useMonsterInfo();
@@ -85,7 +88,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
           <button
             type="button"
             onClick={() => openMonster(item.monster!.id)}
-            title={`Open ${item.monster.name}`}
+            title={t('Open {name}', { name: item.monster.name })}
             className="block rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
           >
             <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={item.monster.name} className="h-12 w-12 object-contain" draggable={false} />
@@ -96,33 +99,33 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
         <img src={OBJECTIVE_ICON} alt="" className="h-12 w-12 shrink-0 object-contain" draggable={false} />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-bold text-white" title={item.quest?.objective ?? item.label}>
+        <p className="truncate text-[13px] font-bold text-white" title={item.quest?.objective ?? t(item.label)}>
           {targetName(item)}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           {r.mode === 'free_hunt' ? (
-            !hideRegionChip && <Chip className="bg-white/10 text-mh-slate-200">Free Hunt · {ROMAN[difficulty]}</Chip>
+            !hideRegionChip && <Chip className="bg-white/10 text-mh-slate-200">{t('Free Hunt ·')}{' '}{ROMAN[difficulty]}</Chip>
           ) : (
             !hideRegionChip && <RegionChip region={r.region} areasByName={areasByName} />
           )}
           {r.capture ? (
-            <Chip className="bg-sky-500/20 text-sky-200">Capture</Chip>
+            <Chip className="bg-sky-500/20 text-sky-200">{t('Capture')}</Chip>
           ) : (
             hideRegionChip && r.mode === 'field' && !r.radiant && (
-              <Chip className="bg-emerald-500/15 text-emerald-200">Hunt</Chip>
+              <Chip className="bg-emerald-500/15 text-emerald-200">{t('Hunt')}</Chip>
             )
           )}
-          {r.radiant && <Chip className="bg-amber-500/20 text-amber-200">Radiant</Chip>}
+          {r.radiant && <Chip className="bg-amber-500/20 text-amber-200">{t('Radiant')}</Chip>}
           {r.weapon !== 'any' && <Chip className="bg-purple-500/20 text-purple-200">{weaponLabel(r.weapon).replace(/^a /, '')}</Chip>}
           {isDuplicate && (
             <Chip className="flex items-center gap-1 bg-emerald-600 text-white">
-              <Copy size={15} /> Duplicate
+              <Copy size={15} />{' '}{t('Duplicate')}
             </Chip>
           )}
           {r.mode === 'free_hunt' && r.monsterId && <WeaknessChips monsterId={r.monsterId} />}
           {missing && (
             <Chip className="flex items-center gap-1 bg-amber-500/20 text-amber-200">
-              <AlertTriangle size={15} /> Not offered at Difficulty {ROMAN[difficulty]}
+              <AlertTriangle size={15} />{' '}{t('Not offered at Difficulty')}{' '}{ROMAN[difficulty]}
             </Chip>
           )}
         </div>
@@ -130,8 +133,8 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
       <button
         type="button"
         onClick={onDone}
-        title="Mark this quest complete"
-        aria-label={`Complete: ${item.label}`}
+        title={t('Mark this quest complete')}
+        aria-label={t('Complete: {label}', { label: item.label })}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[var(--theme-accent)]/60 text-[var(--theme-accent)] transition-all hover:bg-[var(--theme-accent)] hover:text-[var(--theme-on-accent)] active:scale-90"
       >
         <Check size={18} strokeWidth={3} />
@@ -160,6 +163,7 @@ function GroupCard({ group, dupCount, flash, difficulty, areasByName, onDone }: 
   areasByName?: ReadonlyMap<string, AreaRecord>;
   onDone: (uids: string[]) => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const multi = group.items.length > 1;
   const groupRegion = group.items.find((i) => i.req.mode === 'field' && i.req.region)?.req.region ?? null;
@@ -203,18 +207,18 @@ function GroupCard({ group, dupCount, flash, difficulty, areasByName, onDone }: 
           <p className="text-[11px] text-mh-slate-400">
             {multi ? (
               <>
-                <strong className="text-[var(--theme-accent)]">{group.items.length} quests in one hunt</strong>
-                {group.hasDuplicate && <span className="text-emerald-300"> · includes duplicates</span>}
+                <strong className="text-[var(--theme-accent)]">{group.items.length}{' '}{t('quests in one hunt')}</strong>
+                {group.hasDuplicate && <span className="text-emerald-300">{' '}{t('· includes duplicates')}</span>}
               </>
             ) : (
-              'On its own'
+              t('On its own')
             )}
           </p>
         </div>
         {multi &&
           (confirming ? (
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-mh-slate-300">Complete all {group.items.length}?</span>
+              <span className="text-[11px] text-mh-slate-300">{t('Complete all')}{' '}{group.items.length}?</span>
               <button
                 type="button"
                 onClick={() => {
@@ -223,10 +227,10 @@ function GroupCard({ group, dupCount, flash, difficulty, areasByName, onDone }: 
                 }}
                 className="rounded-lg bg-[var(--theme-accent)] px-2.5 py-1 text-xs font-bold text-[var(--theme-on-accent)]"
               >
-                Yes, complete
+                {t('Yes, complete')}
               </button>
               <button type="button" onClick={() => setConfirming(false)} className="rounded-lg border border-mh-slate-600 px-2 py-1 text-xs text-mh-slate-300 hover:text-white">
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           ) : (
@@ -235,7 +239,7 @@ function GroupCard({ group, dupCount, flash, difficulty, areasByName, onDone }: 
               onClick={() => setConfirming(true)}
               className="flex items-center gap-1 rounded-lg border border-[var(--theme-accent)]/60 px-2.5 py-1 text-xs font-bold text-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-on-accent)]"
             >
-              <CheckCheck size={14} /> Complete all
+              <CheckCheck size={14} />{' '}{t('Complete all')}
             </button>
           ))}
       </div>
@@ -295,6 +299,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
   areasByName?: ReadonlyMap<string, AreaRecord>;
   onDone: (uids: string[]) => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
 
   const isFreeHunt = area.id === 'free_hunt';
@@ -415,7 +420,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
         {area.items.length > 1 &&
           (confirming ? (
             <div className="flex items-center gap-1.5 rounded-lg bg-black/70 px-2 py-1 backdrop-blur-sm">
-              <span className="text-[11px] text-mh-slate-200">Clear all {area.items.length}?</span>
+              <span className="text-[11px] text-mh-slate-200">{t('Clear all')}{' '}{area.items.length}?</span>
               <button
                 type="button"
                 onClick={() => {
@@ -424,14 +429,14 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
                 }}
                 className="rounded-md bg-[var(--theme-accent)] px-2 py-0.5 text-[11px] font-bold text-[var(--theme-on-accent)]"
               >
-                Yes
+                {t('Yes')}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
                 className="rounded-md border border-mh-slate-600 px-2 py-0.5 text-[11px] text-mh-slate-300 hover:text-white"
               >
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           ) : (
@@ -440,7 +445,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
               onClick={() => setConfirming(true)}
               className="flex items-center gap-1 rounded-lg border border-white/25 bg-black/55 px-2 py-1 text-[11px] font-bold text-white backdrop-blur-[2px] transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent)] hover:text-[var(--theme-on-accent)]"
             >
-              <CheckCheck size={13} /> Complete area
+              <CheckCheck size={13} />{' '}{t('Complete area')}
             </button>
           ))}
       </div>
@@ -449,7 +454,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
       {piggybackQuests.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-b border-purple-400/20 bg-purple-950/35 px-3 py-1.5 text-[11px] text-purple-100">
           <Sparkles size={13} className="shrink-0 text-purple-300" />
-          <span className="font-semibold text-purple-200">Can also clear here:</span>
+          <span className="font-semibold text-purple-200">{t('Can also clear here:')}</span>
           {piggybackQuests.map((pq) => (
             <span
               key={pq.uid}

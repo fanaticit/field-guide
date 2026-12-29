@@ -1,12 +1,15 @@
-import { Link } from 'react-router';
+import { Link } from '../i18n/router';
+import { useT } from '../i18n/useT';
+import EnglishOnlyNotice from '../components/i18n/EnglishOnlyNotice';
 import { ArrowLeft, Scale } from 'lucide-react';
 
 export default function TermsOfService() {
+  const t = useT();
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <Link to="/?home=true" className="inline-flex items-center gap-2 text-sm font-medium text-mh-slate-400 hover:text-mh-gold-400 transition-colors mb-8">
         <ArrowLeft size={16} />
-        Back to Home
+        {t('Back to Home')}
       </Link>
 
       <div className="rounded-2xl border border-mh-slate-800 bg-mh-slate-900/50 p-6 md:p-10 shadow-xl">
@@ -15,12 +18,13 @@ export default function TermsOfService() {
             <Scale size={24} />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-bold text-white">Terms of Service</h1>
+            <h1 className="font-display text-3xl font-bold text-white">{t('Terms of Service')}</h1>
             <p className="text-sm text-mh-slate-400 mt-1">Last updated: November 21, 2026</p>
           </div>
         </div>
 
-        <div className="prose prose-invert prose-slate max-w-none text-mh-slate-300">
+        <EnglishOnlyNotice />
+        <div lang="en" className="prose prose-invert prose-slate max-w-none text-mh-slate-300">
           <p>
             By accessing and using the Monster Hunter Outlanders Field Guide ("the Site"), you agree to comply with and be bound by the following Terms of Service. If you do not agree to these terms, please do not use the Site.
           </p>

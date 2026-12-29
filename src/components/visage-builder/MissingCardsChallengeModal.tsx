@@ -9,6 +9,7 @@ import { getInkConfig } from '../../data/schemas/visage';
 import { missingKeyOf, missingLabel, type MissingCard } from '../../lib/visageBuild';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   open: boolean;
@@ -24,6 +25,7 @@ interface Props {
 const NEW_PROJECT = '__new__';
 
 export default function MissingCardsChallengeModal({ open, missing, adding, error, projects = [], onConfirm, onDecline }: Props) {
+  const t = useT();
   const [projectChoice, setProjectChoice] = useState('');
   const [newName, setNewName] = useState('');
   if (!open || missing.length === 0) return null;
@@ -48,14 +50,14 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
               draggable={false}
               className="h-9 w-9 shrink-0 object-contain"
             />
-            <h3 className="font-display text-base font-bold text-[#FFD700]">Add to Personal Hunter's Challenge?</h3>
+            <h3 className="font-display text-base font-bold text-[#FFD700]">{t('Add to Personal Hunter\'s Challenge?')}</h3>
           </div>
           <button
             type="button"
             onClick={onDecline}
             disabled={adding}
             className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <X size={18} />
           </button>
@@ -63,13 +65,12 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
 
         <div className="flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
           <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
-          <span>Your Visage set has been saved!</span>
+          <span>{t('Your Visage set has been saved!')}</span>
         </div>
 
         <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-          This set uses {missing.length === 1 ? 'a card' : `${missing.length} cards`} not in your My Cards yet. Would you
-          like to add {missing.length === 1 ? 'it' : 'them'} to your Personal Hunter's Challenge so you can hunt{' '}
-          {missing.length === 1 ? 'it' : 'them'} down?
+          {t('This set uses')}{' '}{missing.length === 1 ? t('a card') : t('{count} cards', { count: missing.length })}{' '}{t('not in your My Cards yet. Would you like to add')}{' '}{missing.length === 1 ? 'it' : 'them'}{' '}{t('to your Personal Hunter\'s Challenge so you can hunt')}{' '}
+          {missing.length === 1 ? 'it' : 'them'}{' '}{t('down?')}
         </p>
 
         <ul className="max-h-56 overflow-y-auto space-y-1.5">
@@ -85,7 +86,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
                 </div>
                 <span className="flex-1 truncate text-xs font-bold text-white">{missingLabel(m)}</span>
                 <span className="text-[10px] font-mono text-[var(--text-secondary)]">
-                  {m.owned}/{m.needed} owned
+                  {m.owned}/{m.needed}{' '}{t('owned')}
                 </span>
               </li>
             );
@@ -96,16 +97,16 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
         <div className="space-y-1.5">
           <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
             <FolderKanban size={13} className="shrink-0 text-sky-400" />
-            <span className="shrink-0">Project</span>
+            <span className="shrink-0">{t('Project')}</span>
             <select
               value={projectChoice}
               onChange={(e) => setProjectChoice(e.target.value)}
               disabled={adding}
               className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-xs text-white"
             >
-              <option value="">No project — just Challenges</option>
+              <option value="">{t('No project — just Challenges')}</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              <option value={NEW_PROJECT}>+ New project…</option>
+              <option value={NEW_PROJECT}>{t('+ New project…')}</option>
             </select>
           </label>
           {projectChoice === NEW_PROJECT && (
@@ -114,7 +115,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
               value={newName}
               maxLength={60}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New project name"
+              placeholder={t('New project name')}
               className="w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-xs text-white placeholder:text-sky-700"
             />
           )}
@@ -129,7 +130,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
             disabled={adding}
             className="rounded-lg px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:text-white disabled:opacity-40 cursor-pointer"
           >
-            No thanks
+            {t('No thanks')}
           </button>
           <button
             type="button"
@@ -141,7 +142,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
             className="btn-mho-gold !px-4 !py-1.5 disabled:opacity-50"
           >
             {adding && <Loader2 size={14} className="animate-spin" />}
-            <span>Add to Challenges</span>
+            <span>{t('Add to Challenges')}</span>
           </button>
         </div>
       </div>

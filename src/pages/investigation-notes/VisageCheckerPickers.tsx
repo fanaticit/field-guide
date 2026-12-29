@@ -10,6 +10,8 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import type { DBVisage, VisageRarity } from '../../data/schemas/visage';
 import VisageIcon from '../../components/visage/VisageIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type Quality = 'Superior' | 'Epic' | 'Rare';
 
@@ -44,6 +46,7 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
 }
 
 export function QualityIconPicker({ value, onChange }: { value: Quality; onChange: (q: Quality) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), ref);
@@ -52,8 +55,8 @@ export function QualityIconPicker({ value, onChange }: { value: Quality; onChang
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        title={`Card quality: ${value} (change)`}
-        aria-label={`Card quality: ${value}`}
+        title={t('Card quality: {value} (change)', { value })}
+        aria-label={t('Card quality: {value}', { value })}
         aria-haspopup="listbox"
         aria-expanded={open}
         className="-my-1 flex items-center gap-0.5 rounded-md px-0.5 hover:bg-white/5 transition-colors"
@@ -64,7 +67,7 @@ export function QualityIconPicker({ value, onChange }: { value: Quality; onChang
       {open && (
         <div
           role="listbox"
-          aria-label="Card quality"
+          aria-label={t('Card quality')}
           className="absolute right-0 top-full z-40 mt-1 flex gap-1 rounded-xl border border-white/15 bg-mh-slate-900 p-1.5 shadow-2xl normal-case tracking-normal"
         >
           {(['Superior', 'Epic', 'Rare'] as Quality[]).map((q) => (
@@ -103,9 +106,10 @@ export function SelectionModeToggle({
   /** Show details: the words "Monster → Ink"; hidden details: the icons */
   showText: boolean;
 }) {
+  const t = useT();
   const modes = [
-    { id: 'monster' as const, first: MONSTER_ICON, second: INK_ICON, label: 'Monster → Ink' },
-    { id: 'ink' as const, first: INK_ICON, second: MONSTER_ICON, label: 'Ink → Monster' },
+    { id: 'monster' as const, first: MONSTER_ICON, second: INK_ICON, label: msg('Monster → Ink') },
+    { id: 'ink' as const, first: INK_ICON, second: MONSTER_ICON, label: msg('Ink → Monster') },
   ];
   return (
     <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10">
@@ -114,8 +118,8 @@ export function SelectionModeToggle({
           key={m.id}
           type="button"
           onClick={() => onChange(m.id)}
-          title={`Pick by ${m.label}`}
-          aria-label={m.label}
+          title={t('Pick by {label}', { label: m.label })}
+          aria-label={t(m.label)}
           aria-pressed={value === m.id}
           className={cn(
             'flex items-center justify-center gap-1 rounded-lg border transition-all',
@@ -128,7 +132,7 @@ export function SelectionModeToggle({
           )}
         >
           {showText ? (
-            m.label
+            t(m.label)
           ) : (
             <>
               <img src={m.first} alt="" className="h-6 w-6 object-contain" />
@@ -162,6 +166,7 @@ export function MonsterIconPicker({
   /** Show the monsters as one row of icons when they all fit (Ink → Monster) */
   preferRow?: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -208,7 +213,7 @@ export function MonsterIconPicker({
   return (
     <div ref={ref} className="relative">
       {asRow ? (
-        <div className="flex flex-wrap" style={{ gap: GAP }} role="group" aria-label="Monster">
+        <div className="flex flex-wrap" style={{ gap: GAP }} role="group" aria-label={t('Monster')}>
           {options.map((v) => iconButton(v))}
         </div>
       ) : (
@@ -218,7 +223,7 @@ export function MonsterIconPicker({
             onClick={() => setOpen((o) => !o)}
             aria-haspopup="listbox"
             aria-expanded={open}
-            title={selected ? `${selected.name} (change monster)` : 'Choose a monster'}
+            title={selected ? t('{name} (change monster)', { name: selected.name }) : t('Choose a monster')}
             className={cn(
               'flex items-center gap-2 rounded-xl border border-white/15 bg-mh-slate-900 p-1 pr-2 hover:border-mh-gold-400 transition-colors',
               showName && 'w-full',
@@ -233,7 +238,7 @@ export function MonsterIconPicker({
             )}
             {showName && (
               <span className="min-w-0 flex-1 truncate text-left text-xs font-semibold text-white">
-                {selected ? selected.name.replace(/^Visage:\s*/, '') : 'Choose a monster'}
+                {selected ? selected.name.replace(/^Visage:\s*/, '') : t('Choose a monster')}
               </span>
             )}
             <ChevronDown size={14} className={cn('shrink-0 text-mh-slate-400 transition-transform', open && 'rotate-180')} />
@@ -241,7 +246,7 @@ export function MonsterIconPicker({
           {open && (
             <div
               role="listbox"
-              aria-label="Monsters"
+              aria-label={t('Monsters')}
               className="absolute left-0 top-full z-40 mt-1 max-h-80 w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-white/15 bg-mh-slate-900 p-2 shadow-2xl"
             >
               <div className="flex flex-wrap" style={{ gap: GAP }}>

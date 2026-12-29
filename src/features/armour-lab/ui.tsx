@@ -19,6 +19,7 @@ import {
   type LabSlot,
   type LabTarget,
 } from './logic';
+import { useT } from '../../i18n/useT';
 
 // ── Colours per game skill category ──────────────────────────
 
@@ -103,22 +104,24 @@ export const LOCK_ICON = '/img/ui/lock.png';
 // ── Small building blocks ────────────────────────────────────
 
 export function RarityBadge({ rarity, className, title }: { rarity: number; className?: string; title?: string }) {
+  const tx = useT();
   const s = getRarityBadgeStyle(rarity);
   return (
     <span
       title={title}
       className={cn('inline-flex items-center rounded border px-1.5 py-px font-mono text-[10px] font-bold leading-4', s.bg, s.text, s.border, className)}
     >
-      {s.label}
+      {tx(s.label)}
     </span>
   );
 }
 
 /** Level pips. `preview` draws extra hollow pips for levels still to come. */
 export function SkillPips({ level, max, preview = 0, tone, size = 'md' }: { level: number; max: number; preview?: number; tone?: Tone; size?: 'sm' | 'md' }) {
+  const tx = useT();
   const full = level >= max;
   return (
-    <span className="inline-flex items-center gap-[2px]" aria-label={`Level ${level} of ${max}`}>
+    <span className="inline-flex items-center gap-[2px]" aria-label={tx('Level {level} of {max}', { level, max })}>
       {Array.from({ length: max }).map((_, i) => (
         <span
           key={i}
@@ -203,6 +206,7 @@ export function RarityControl({ value, min, max, onChange, onPick, compact }: {
   onPick?: (r: number) => void;
   compact?: boolean;
 }) {
+  const tx = useT();
   const values = Array.from({ length: max - min + 1 }, (_, i) => min + i);
   return (
     <div className="@container flex items-center gap-2">
@@ -211,7 +215,7 @@ export function RarityControl({ value, min, max, onChange, onPick, compact }: {
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mh-slate-700 bg-mh-slate-900 text-mh-slate-200 hover:border-mh-gold-400 disabled:opacity-30"
-        aria-label="Lower rarity"
+        aria-label={tx('Lower rarity')}
       >
         <ChevronLeft size={16} />
       </button>
@@ -221,7 +225,7 @@ export function RarityControl({ value, min, max, onChange, onPick, compact }: {
           compact && 'hidden sm:grid',
         )}
         role="radiogroup"
-        aria-label="Armour rarity"
+        aria-label={tx('Armour rarity')}
       >
         {values.map((r) => {
           const s = getRarityBadgeStyle(r);
@@ -253,7 +257,7 @@ export function RarityControl({ value, min, max, onChange, onPick, compact }: {
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mh-slate-700 bg-mh-slate-900 text-mh-slate-200 hover:border-mh-gold-400 disabled:opacity-30"
-        aria-label="Raise rarity"
+        aria-label={tx('Raise rarity')}
       >
         <ChevronRight size={16} />
       </button>
@@ -282,6 +286,8 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
   onPick: (key: string) => void;
   placeholder?: string;
 }) {
+  const tSkill = useT();
+  const tx = useT();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [browse, setBrowse] = useState(false);
@@ -364,7 +370,7 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                 setOpen(false);
               }
             }}
-            placeholder={placeholder}
+            placeholder={tSkill(placeholder)}
             className="h-10 w-full rounded-xl border border-mh-slate-700 bg-mh-slate-950 pl-9 pr-3 text-sm text-mh-slate-100 placeholder:text-mh-slate-500 focus:border-mh-gold-400 focus:outline-none"
             role="combobox"
             aria-expanded={open}
@@ -386,10 +392,10 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                     <span className={cn('h-2 w-2 shrink-0 rounded-full', toneFor(s.category).dot)} />
                     <span className="flex-1 truncate font-semibold">{s.name}</span>
                     <span className="hidden text-[10px] text-mh-slate-500 sm:inline">{s.category}</span>
-                    <span className="font-mono text-[10px] text-mh-slate-400">max {s.maxLevel}</span>
+                    <span className="font-mono text-[10px] text-mh-slate-400">{tx('max')}{' '}{s.maxLevel}</span>
                     <span className="w-16 text-right text-[10px] text-mh-slate-500">
-                      {(counts.get(s.key) ?? 0) > 0 ? `${counts.get(s.key)} pcs` : 'set bonus'}
-                      {bonusSets.get(s.key) ? <span className="block text-orange-300/90">+{bonusSets.get(s.key)} set{bonusSets.get(s.key)! > 1 ? 's' : ''}</span> : null}
+                      {(counts.get(s.key) ?? 0) > 0 ? tx('{value} pcs', { value: counts.get(s.key) }) : tx('set bonus')}
+                      {bonusSets.get(s.key) ? <span className="block text-orange-300/90">+{bonusSets.get(s.key)}{' '}{tx('set')}{bonusSets.get(s.key)! > 1 ? 's' : ''}</span> : null}
                     </span>
                   </button>
                 </li>
@@ -405,7 +411,7 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
             browse ? 'border-mh-gold-400 text-mh-gold-300' : 'border-mh-slate-700 text-mh-slate-300 hover:text-white',
           )}
         >
-          Browse <ChevronDown size={14} className={cn('transition-transform', browse && 'rotate-180')} />
+          {tx('Browse')}{' '}<ChevronDown size={14} className={cn('transition-transform', browse && 'rotate-180')} />
         </button>
       </div>
 
@@ -443,6 +449,7 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
   onLevel: (key: string, level: number) => void;
   onRemove: (key: string) => void;
 }) {
+  const tx = useT();
   const tones = targetTones(targets);
   if (targets.length === 0) return null;
   return (
@@ -455,7 +462,7 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
         return (
           <div key={t.key} className={cn('flex items-center gap-1.5 rounded-xl border py-1 pl-2 pr-1 text-xs', tone.chip)}>
             {targets.length > 1 && (
-              <span className="font-mono text-[10px] font-bold text-mh-gold-400" title={`Priority ${i + 1} for Auto Build`}>{i + 1}</span>
+              <span className="font-mono text-[10px] font-bold text-mh-gold-400" title={tx('Priority {value} for Auto Build', { value: i + 1 })}>{i + 1}</span>
             )}
             {met ? <CheckCircle2 size={13} className="text-emerald-300" /> : <span className={cn('h-2.5 w-2.5 rounded-full', tone.dot)} />}
             <span className="font-bold text-mh-slate-100">{s?.name ?? t.key}</span>
@@ -465,11 +472,11 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
               </span>
             )}
             <span className="ml-1 flex items-center rounded-lg border border-mh-slate-700 bg-mh-slate-950">
-              <button type="button" className="px-1.5 text-mh-slate-400 hover:text-white disabled:opacity-30" disabled={t.level <= 1} onClick={() => onLevel(t.key, t.level - 1)} aria-label="Lower target level">−</button>
-              <span className="px-0.5 font-mono text-[11px] text-mh-slate-200" title="Target level">Lv{t.level}</span>
-              <button type="button" className="px-1.5 text-mh-slate-400 hover:text-white disabled:opacity-30" disabled={t.level >= (s?.maxLevel ?? 5)} onClick={() => onLevel(t.key, t.level + 1)} aria-label="Raise target level">+</button>
+              <button type="button" className="px-1.5 text-mh-slate-400 hover:text-white disabled:opacity-30" disabled={t.level <= 1} onClick={() => onLevel(t.key, t.level - 1)} aria-label={tx('Lower target level')}>−</button>
+              <span className="px-0.5 font-mono text-[11px] text-mh-slate-200" title={tx('Target level')}>{tx('Lv')}{t.level}</span>
+              <button type="button" className="px-1.5 text-mh-slate-400 hover:text-white disabled:opacity-30" disabled={t.level >= (s?.maxLevel ?? 5)} onClick={() => onLevel(t.key, t.level + 1)} aria-label={tx('Raise target level')}>+</button>
             </span>
-            <button type="button" onClick={() => onRemove(t.key)} className="rounded-md p-0.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label={`Remove ${s?.name}`}>
+            <button type="button" onClick={() => onRemove(t.key)} className="rounded-md p-0.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white" aria-label={tx('Remove {name}', { name: s?.name })}>
               <X size={13} />
             </button>
           </div>
@@ -534,13 +541,14 @@ export function Modal({ onClose, children, wide }: { onClose: () => void; childr
 
 /** Loading / error states shared by the lab pages */
 export function LabStatus({ isLoading, error }: { isLoading: boolean; error: unknown }) {
+  const tx = useT();
   if (error) {
-    return <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300">Could not load armour data. Please refresh the page.</p>;
+    return <p className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300">{tx('Could not load armour data. Please refresh the page.')}</p>;
   }
   if (isLoading) {
     return (
       <div className="flex items-center gap-3 p-8 text-sm text-mh-slate-400">
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-mh-gold-400 border-t-transparent" /> Loading armour…
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-mh-gold-400 border-t-transparent" />{' '}{tx('Loading armour…')}
       </div>
     );
   }
@@ -561,6 +569,7 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
   /** Extra buttons in the title bar, after the rarity ones (e.g. Weapon focus) */
   controls?: ReactNode;
 }) {
+  const tx = useT();
   const introKey = `${current}-intro-hidden`;
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(introKey) === '1');
   const { myRarity: saved, setMyRarity, hideAbove, setHideAbove } = useArmourLabStore();
@@ -591,26 +600,26 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          title="Change the rarity your armour is at"
+          title={tx('Change the rarity your armour is at')}
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-colors',
             open ? 'border-mh-gold-400 text-mh-gold-200' : 'border-mh-slate-600 text-mh-slate-300 hover:border-mh-gold-400 hover:text-white',
           )}
         >
-          My rarity <RarityBadge rarity={rarity} className="px-2 py-0.5 text-xs" />
+          {tx('My rarity')}{' '}<RarityBadge rarity={rarity} className="px-2 py-0.5 text-xs" />
           <ChevronDown size={13} className={cn('transition-transform', open && 'rotate-180')} />
         </button>
         <button
           type="button"
           onClick={() => setHideAbove(!hideAbove)}
-          title={hideAbove ? 'Show armour above your rarity too' : 'Hide armour that starts above your rarity'}
+          title={hideAbove ? tx('Show armour above your rarity too') : tx('Hide armour that starts above your rarity')}
           className={cn(
             'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold',
             hideAbove ? 'border-mh-gold-400/70 text-mh-gold-200' : 'border-mh-slate-600 text-mh-slate-400 hover:text-white',
           )}
         >
           {hideAbove ? <EyeOff size={13} /> : <Eye size={13} />}
-          {hideAbove ? `Hiding above R${rarity}` : 'Showing all rarities'}
+          {hideAbove ? tx('Hiding above R{rarity}', { rarity }) : tx('Showing all rarities')}
         </button>
         {controls}
       </PageTitlePanel>
@@ -619,15 +628,15 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
         <div className="rounded-2xl border border-mh-gold-400/50 bg-mh-slate-900/95 px-3 py-2.5 shadow-xl">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="shrink-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">My armour rarity</p>
-              <p className="text-[11px] text-mh-slate-400">{saved === null ? 'Pick the rarity your armour is upgraded to' : 'Everything on the page updates to match'}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{tx('My armour rarity')}</p>
+              <p className="text-[11px] text-mh-slate-400">{saved === null ? tx('Pick the rarity your armour is upgraded to') : tx('Everything on the page updates to match')}</p>
             </div>
             <div className="min-w-[240px] flex-1">
               <RarityControl value={rarity} min={minRarity} max={maxRarity} onChange={(r) => change(r, false)} onPick={(r) => change(r, true)} />
             </div>
             {saved !== null && (
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-mh-gold-500 px-3 py-1.5 text-xs font-bold text-black">
-                Done
+                {tx('Done')}
               </button>
             )}
           </div>
@@ -650,10 +659,11 @@ export function PieceSkillList({ data, piece, rarity, wanted, tones, allSteps }:
   /** Show every future level, not just the next one */
   allSteps?: boolean;
 }) {
+  const tx = useT();
   const r = clampRarity(piece, rarity);
   const now = skillsAt(piece, r);
   const keys = pieceSkillKeys(piece);
-  if (keys.length === 0) return <p className="text-[11px] italic text-mh-slate-500">No skills</p>;
+  if (keys.length === 0) return <p className="text-[11px] italic text-mh-slate-500">{tx('No skills')}</p>;
   return (
     <ul className="space-y-0.5">
       {keys.map((key) => {
@@ -682,7 +692,7 @@ export function PieceSkillList({ data, piece, rarity, wanted, tones, allSteps }:
               <Lock size={9} className="shrink-0 text-amber-400" />
             )}
             {shown.map((f) => (
-              <span key={f.rarity} className={cn('whitespace-nowrap font-mono text-[10px]', tt ? 'opacity-90' : 'text-amber-300/90')} title={`Level ${f.level} at rarity ${f.rarity}`}>
+              <span key={f.rarity} className={cn('whitespace-nowrap font-mono text-[10px]', tt ? 'opacity-90' : 'text-amber-300/90')} title={tx('Level {level} at rarity {rarity}', { level: f.level, rarity: f.rarity })}>
                 {lv > 0 || f !== shown[0] ? `→${f.level}` : f.level} R{f.rarity}
               </span>
             ))}
@@ -704,6 +714,7 @@ export function BuildRow({ data, build, myRarity, onSlot, onRemove, active, size
   active?: LabSlot | null;
   size?: 'sm' | 'md' | 'lg';
 }) {
+  const tx = useT();
   const icon = size === 'lg' ? 56 : size === 'sm' ? 32 : 42;
   return (
     <div className="grid grid-cols-5 gap-1.5">
@@ -723,21 +734,21 @@ export function BuildRow({ data, build, myRarity, onSlot, onRemove, active, size
                 locked && 'border-rose-500/70 bg-rose-500/10',
                 active === id && 'border-mh-gold-400 bg-mh-gold-500/10 ring-2 ring-mh-gold-400/40',
               )}
-              title={p ? (locked ? `${p.setName} ${label} — can't be crafted until R${p.rarity}` : `${p.setName} ${label}`) : `Choose a ${label}`}
+              title={p ? (locked ? tx('{setName} {label} — can\'t be crafted until R{rarity}', { setName: p.setName, label, rarity: p.rarity }) : `${p.setName} ${label}`) : tx('Choose a {label}', { label })}
             >
               <span className="relative">
                 <PieceIcon piece={p} slot={id} size={icon} className={cn(!p && 'border-0 bg-transparent', locked && 'opacity-60')} />
-                {locked && <img src={LOCK_ICON} alt="Locked" className="absolute -bottom-1 -right-1.5 h-5 w-5 drop-shadow" />}
+                {locked && <img src={LOCK_ICON} alt={tx('Locked')} className="absolute -bottom-1 -right-1.5 h-5 w-5 drop-shadow" />}
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wide text-mh-gold-400">{label}</span>
               {size !== 'sm' && (
                 <span className="line-clamp-2 min-h-[2.4em] w-full text-[10px] leading-tight text-mh-slate-300">
-                  {p ? p.setName : <span className="text-mh-slate-500">+ Add</span>}
+                  {p ? p.setName : <span className="text-mh-slate-500">{tx('+ Add')}</span>}
                 </span>
               )}
               {r !== null &&
                 (locked ? (
-                  <span className="rounded border border-rose-500/60 bg-rose-500/15 px-1 font-mono text-[10px] font-bold text-rose-200">needs R{p!.rarity}</span>
+                  <span className="rounded border border-rose-500/60 bg-rose-500/15 px-1 font-mono text-[10px] font-bold text-rose-200">{tx('needs R')}{p!.rarity}</span>
                 ) : (
                   <RarityBadge rarity={r} />
                 ))}
@@ -746,7 +757,7 @@ export function BuildRow({ data, build, myRarity, onSlot, onRemove, active, size
               <button
                 type="button"
                 onClick={() => onRemove(id)}
-                aria-label={`Remove ${label}`}
+                aria-label={tx('Remove {label}', { label })}
                 className="absolute right-0.5 top-0.5 rounded-md bg-mh-slate-900/80 p-0.5 text-mh-slate-500 hover:text-white"
               >
                 <X size={11} />

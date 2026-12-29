@@ -30,6 +30,7 @@ import {
   type RollGoal,
 } from '../../lib/visageRoll';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const inkLabel = (ink: string) => ink.charAt(0).toUpperCase() + ink.slice(1);
 
@@ -111,12 +112,13 @@ export function VisageRollChallengeButton({
 
 /** The base effects a Superior copy can roll: chance per slot and value range. */
 export function VisageRollEffectsInfo({ card, className }: { card: DBVisage; className?: string }) {
+  const t = useT();
   const { options, goals, isLoading } = useVisageRollGoals(card);
   if (isLoading || options.length === 0) return null;
   return (
     <div className={cn('rounded-lg border border-amber-500/25 bg-amber-500/5 p-2.5 space-y-1.5', className)}>
       <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-        <Dices size={12} /> Superior base effects (2 slots)
+        <Dices size={12} />{' '}{t('Superior base effects (2 slots)')}
       </p>
       <ul className="space-y-0.5">
         {options.map((o) => (
@@ -124,13 +126,13 @@ export function VisageRollEffectsInfo({ card, className }: { card: DBVisage; cla
             <span className="font-semibold text-mh-slate-200">{o.effect}</span>
             <span className="text-mh-slate-400">
               {o.minValue && o.maxValue ? `${o.minValue} – ${o.maxValue}` : null}
-              <span className="ml-2 font-mono text-amber-300">{formatChance(o.chance)} / slot</span>
+              <span className="ml-2 font-mono text-amber-300">{formatChance(o.chance)}{' '}{t('/ slot')}</span>
             </span>
           </li>
         ))}
       </ul>
       <p className="text-[10px] text-mh-slate-500">
-        Chance a new copy rolls: {goals.map((g) => `${g.shortLabel} ${formatChance(g.chance)}`).join(' · ')}
+        {t('Chance a new copy rolls:')}{' '}{goals.map((g) => `${g.shortLabel} ${formatChance(g.chance)}`).join(' · ')}
       </p>
     </div>
   );

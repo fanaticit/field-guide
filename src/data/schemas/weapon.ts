@@ -1,6 +1,7 @@
 import type { AnyElement } from './monster.js';
 import type { ArmourSkill } from './armour.js';
 import { WEAPON_RARITY_NAMES, WEAPON_MAX_NAMES } from '../core/weapon-names.js';
+import { msg } from '../../i18n/translate';
 
 export type WeaponCategory = 'melee' | 'ranged';
 
@@ -39,13 +40,13 @@ export const WEAPON_SOURCE_CONFIG: Record<
     border: 'border-orange-500/30',
   },
   apex_forge: {
-    label: 'Apex Weapon',
+    label: msg('Apex Weapon'),
     bg: 'bg-amber-500/15',
     text: 'text-amber-400',
     border: 'border-amber-500/30',
   },
   apex_variant: {
-    label: 'Apex Variant',
+    label: msg('Apex Variant'),
     bg: 'bg-purple-500/15',
     text: 'text-purple-400',
     border: 'border-purple-500/30',
@@ -57,7 +58,7 @@ export const WEAPON_SOURCE_CONFIG: Record<
     border: 'border-cyan-500/30',
   },
   unknown: {
-    label: 'No source',
+    label: msg('No source'),
     bg: 'bg-mh-slate-800',
     text: 'text-mh-slate-300',
     border: 'border-mh-slate-700',

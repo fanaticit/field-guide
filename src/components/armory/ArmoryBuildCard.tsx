@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { getInkConfig } from '../../data/schemas/visage';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { Sparkles, Sword, Video } from 'lucide-react';
@@ -13,6 +13,7 @@ import { getWeaponMaxName, type DBWeapon } from '../../data/schemas/weapon';
 import { useAuthStore } from '../../store/authStore';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
 import AuthorLink from '../profile/AuthorLink';
+import { useT } from '../../i18n/useT';
 
 interface ArmoryBuildCardProps {
   build: ArmoryBuild;
@@ -22,6 +23,7 @@ interface ArmoryBuildCardProps {
 }
 
 export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: ArmoryBuildCardProps) {
+  const t = useT();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const adventurer = useMemo(
     () => (build.adventurer ? resolveAdventurerMedia(build.adventurer, gender) ?? build.adventurer : null),
@@ -127,7 +129,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
         <div className="flex items-center gap-1 shrink-0">
           {/* Adventurer Icon */}
           <div
-            title={`Adventurer: ${adventurer?.name || 'Default'}`}
+            title={t('Adventurer: {value}', { value: adventurer?.name || 'Default' })}
             className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg bg-mh-slate-800 border border-mh-slate-700/80 overflow-hidden flex items-center justify-center shrink-0 shadow-sm group-hover:border-rarity-5/60 transition-colors"
           >
             {adventurer?.image ? (
@@ -137,13 +139,13 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-[9px] text-mh-slate-500 font-bold uppercase tracking-wider">Adv</span>
+              <span className="text-[9px] text-mh-slate-500 font-bold uppercase tracking-wider">{t('Adv')}</span>
             )}
           </div>
 
           {/* Buddy Icon */}
           <div
-            title={`Buddy: ${build.buddy?.name || 'None'}`}
+            title={t('Buddy: {value}', { value: build.buddy?.name || 'None' })}
             className="w-8 h-8 rounded-md bg-mh-slate-800 border border-mh-slate-700/80 overflow-hidden flex items-center justify-center shrink-0 shadow-sm group-hover:border-rarity-4/50 transition-colors"
           >
             {build.buddy?.image ? (
@@ -153,13 +155,13 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-[7px] text-mh-slate-600 font-bold uppercase">Buddy</span>
+              <span className="text-[7px] text-mh-slate-600 font-bold uppercase">{t('Buddy')}</span>
             )}
           </div>
 
           {/* Weapon Type Icon */}
           <div
-            title={build.weapon_type?.name ? `Weapon Type: ${build.weapon_type.name}` : 'Weapon Type'}
+            title={build.weapon_type?.name ? t('Weapon Type: {name}', { name: build.weapon_type.name }) : t('Weapon Type')}
             className="w-6 h-6 rounded bg-mh-slate-800 border border-mh-slate-700/80 p-0.5 flex items-center justify-center shrink-0 shadow-sm"
           >
             {build.weapon_type?.icon ? (
@@ -180,28 +182,28 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             <div className="flex items-center gap-1">
               {build.youtube_url && (
                 <span
-                  title="Has video guide"
+                  title={t('Has video guide')}
                   className="bg-red-500/15 text-red-400 border border-red-500/30 rounded px-1 py-0 text-[8px] font-bold uppercase tracking-wider flex items-center gap-0.5 shrink-0"
                 >
                   <Video size={9} className="text-red-400" />
-                  <span>Video</span>
+                  <span>{t('Video')}</span>
                 </span>
               )}
               {role === 'main' ? (
                 <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded px-1.5 py-0 text-[8px] font-bold uppercase tracking-wider shrink-0">
-                  Main
+                  {t('Main')}
                 </span>
               ) : (
                 <span className="bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded px-1.5 py-0 text-[8px] font-bold uppercase tracking-wider shrink-0">
-                  Non-Main
+                  {t('Non-Main')}
                 </span>
               )}
               {hasMastery && (
                 <span
-                  title="Proof of Mastery — Hunting Master I Active"
+                  title={t('Proof of Mastery — Hunting Master I Active')}
                   className="bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 rounded px-1 py-0 text-[8px] font-bold uppercase tracking-wider flex items-center gap-0.5 shrink-0"
                 >
-                  <span>❖ Mastery I</span>
+                  <span>{t('❖ Mastery I')}</span>
                 </span>
               )}
             </div>
@@ -211,11 +213,11 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
           </div>
 
           <h3 className="font-display font-bold text-sm text-mh-slate-100 group-hover:text-white transition-colors truncate">
-            {build.title}
+            {t(build.title)}
           </h3>
           {!hideAuthor && (
             <p className="text-[10px] text-mh-slate-400 truncate">
-              by{' '}
+              {t('by')}{' '}
               <AuthorLink
                 insideLink
                 userId={build.author_id}
@@ -285,7 +287,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                   />
                 )}
                 <span className="absolute bottom-0 right-0 text-[6px] font-black text-mh-slate-400/80 bg-black/60 rounded px-0.5 leading-none pointer-events-none">
-                  {slot.label}
+                  {t(slot.label)}
                 </span>
               </div>
             );
@@ -305,7 +307,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                 const cfgB = getInkConfig(highestInk.inks[1]);
                 return (
                   <div
-                    title={`Tied Inks: ${cfgA.name} & ${cfgB.name} (${highestInk.count} pieces each)`}
+                    title={t('Tied Inks: {name} & {name2} ({count} pieces each)', { name: cfgA.name, name2: cfgB.name, count: highestInk.count })}
                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-md relative overflow-hidden border border-mh-slate-700/90 shadow-sm"
                     style={{
                       background: `linear-gradient(135deg, ${cfgA.glowColor.replace('0.4', '0.25')} 0%, ${cfgA.glowColor.replace('0.4', '0.25')} 48%, rgba(100, 116, 139, 0.5) 50%, ${cfgB.glowColor.replace('0.4', '0.25')} 52%, ${cfgB.glowColor.replace('0.4', '0.25')} 100%)`,
@@ -328,7 +330,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                 const cfg = getInkConfig(highestInk.inks[0]);
                 return (
                   <div
-                    title={`${cfg.name} (${highestInk.count} pieces)`}
+                    title={t('{name} ({count} pieces)', { name: cfg.name, count: highestInk.count })}
                     className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center border relative shadow-sm ${cfg.bg} ${cfg.border}`}
                   >
                     <InkIconComponent iconName={cfg.iconName} size={14} className={cfg.text} />
@@ -338,7 +340,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             )
           ) : (
             <div
-              title="No visages or inks active"
+              title={t('No visages or inks active')}
               className="w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center border border-dashed border-mh-slate-750 bg-mh-slate-850/30"
             >
               <Sparkles size={11} className="text-mh-slate-600" />
@@ -358,7 +360,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
       <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-mh-slate-750/40 text-[10px] text-mh-slate-500">
         <span>{new Date(build.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
         <span className="text-rarity-5/80 font-bold group-hover:text-rarity-5 flex items-center gap-0.5 transition-colors">
-          View Build <span className="transition-transform group-hover:translate-x-0.5">→</span>
+          {t('View Build')}{' '}<span className="transition-transform group-hover:translate-x-0.5">→</span>
         </span>
       </div>
     </Link>

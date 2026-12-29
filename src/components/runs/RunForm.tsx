@@ -17,6 +17,7 @@ import { parseVideo, VIDEO_SITE_NAMES } from '../../lib/video';
 import { cn } from '../../lib/utils';
 import { AdventurerIcon, Choice, PeriodSelect, resultText } from './parts';
 import { Field, INPUT, SquadFields, squadFrom, squadIds, squadValues, type Squad } from './SquadFields';
+import { useT } from '../../i18n/useT';
 
 const MIN_MS = 20_000;
 const MAX_TIPS = 600;
@@ -38,6 +39,7 @@ interface RunFormProps {
 }
 
 export default function RunForm({ userId, boards, mode: startMode, boardId: startBoard, coOp: startCoOp, myRuns, run, onClose, onSaved }: RunFormProps) {
+  const t = useT();
   const uid = useId();
   const { save } = useRunActions();
   const adventurerMap = useRunAdventurers();
@@ -153,9 +155,9 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
       >
         <div className="flex items-center gap-3 border-b border-mh-slate-700 px-5 py-3.5">
           <h2 id={`${uid}-title`} className="flex-1 font-display text-lg font-bold text-white">
-            {run ? 'Edit your run' : 'Add your run'}
+            {run ? t('Edit your run') : t('Add your run')}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white">
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="rounded-lg p-2 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white">
             <X size={18} />
           </button>
         </div>
@@ -163,10 +165,10 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
         <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5">
           <div className="flex flex-col gap-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field id={`${uid}-mode`} label="Challenge">
+              <Field id={`${uid}-mode`} label={t('Challenge')}>
                 <select id={`${uid}-mode`} value={board.mode} onChange={(e) => changeMode(e.target.value as RunMode)} className={INPUT}>
                   {MODE_IDS.filter((m) => boards.some((b) => b.mode === m)).map((m) => (
-                    <option key={m} value={m}>{MODES[m].label}</option>
+                    <option key={m} value={m}>{t(MODES[m].label)}</option>
                   ))}
                 </select>
               </Field>
@@ -191,22 +193,22 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               </Field>
             )}
             <p aria-live="polite" className="text-sm text-mh-slate-300">
-              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{!isRadiant && `S rank ${formatTime(board.s_ms)}, `}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
+              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{!isRadiant && t('S rank {value}, ', { value: formatTime(board.s_ms) })}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
             </p>
           </div>
 
           <Field
             id={`${uid}-video`}
-            label="Video link"
+            label={t('Video link')}
             bad={videoBad}
             help={videoBad ? `Paste a link from ${VIDEO_SITE_NAMES.slice(0, -1).join(', ')} or ${VIDEO_SITE_NAMES.at(-1)}.` : parsedVideo ? `${parsedVideo.site} link found.` : 'YouTube, TikTok, Twitch or another video site.'}
           >
-            <input id={`${uid}-video`} autoFocus type="url" inputMode="url" value={video} onChange={(e) => setVideo(e.target.value)} aria-invalid={videoBad} aria-describedby={`${uid}-video-help`} placeholder="Paste the link" className={INPUT} />
+            <input id={`${uid}-video`} autoFocus type="url" inputMode="url" value={video} onChange={(e) => setVideo(e.target.value)} aria-invalid={videoBad} aria-describedby={`${uid}-video-help`} placeholder={t('Paste the link')} className={INPUT} />
           </Field>
 
           <Field
             id={`${uid}-time`}
-            label="Clear time"
+            label={t('Clear time')}
             bad={timeBad}
             help={
               timeOk
@@ -220,8 +222,8 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
           </Field>
 
           {isSoloArena && (
-            <Field label="Adventurer you played" bad={tried && !adventurerId} help={tried && !adventurerId ? 'Pick who you played.' : undefined}>
-              <div role="group" aria-label="Adventurer you played" className="grid grid-cols-3 gap-2">
+            <Field label={t('Adventurer you played')} bad={tried && !adventurerId} help={tried && !adventurerId ? 'Pick who you played.' : undefined}>
+              <div role="group" aria-label={t('Adventurer you played')} className="grid grid-cols-3 gap-2">
                 {board.adventurer_ids.map((id) => (
                   <button
                     key={id}
@@ -243,17 +245,17 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
 
           {isRadiant && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Field id={`${uid}-difficulty`} label="Difficulty" help="Higher difficulties rank above lower ones.">
+              <Field id={`${uid}-difficulty`} label={t('Difficulty')} help="Higher difficulties rank above lower ones.">
                 <select id={`${uid}-difficulty`} aria-describedby={`${uid}-difficulty-help`} value={difficulty} onChange={(e) => setDifficulty(Number(e.target.value))} className={INPUT}>
                   {DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>Difficulty {d}</option>
+                    <option key={d} value={d}>{t('Difficulty')}{' '}{d}</option>
                   ))}
                 </select>
               </Field>
               {difficulty === MAX_DIFFICULTY && (
-                <Field label="Advanced Challenges">
+                <Field label={t('Advanced Challenges')}>
                   <div>
-                    <Choice label="Advanced Challenges" options={['0', '1', '2', '3'].map((n) => ({ id: n, label: n }))} value={String(modifiers)} onChange={(n) => setModifiers(Number(n))} />
+                    <Choice label={t('Advanced Challenges')} options={['0', '1', '2', '3'].map((n) => ({ id: n, label: n }))} value={String(modifiers)} onChange={(n) => setModifiers(Number(n))} />
                   </div>
                 </Field>
               )}
@@ -261,9 +263,9 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
           )}
 
           {mode.coOp && (
-            <Field label="Hunters">
+            <Field label={t('Hunters')}>
               <div>
-                <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
+                <Choice label={t('Hunters')} options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
               </div>
             </Field>
           )}
@@ -272,7 +274,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
             squads.slice(0, mode.squads).map((squad, i) => (
               <SquadFields
                 key={i}
-                title={mode.squads === 2 ? `${i ? 'Second' : 'First'} fight: ${(i ? board.monster_2 : board.monster)?.name ?? ''}` : undefined}
+                title={mode.squads === 2 ? t('{value} fight: {value2}', { value: i ? 'Second' : 'First', value2: (i ? board.monster_2 : board.monster)?.name ?? '' }) : undefined}
                 squad={squad}
                 onChange={(next) => setSquads(i ? [squads[0], next] : [next, squads[1]])}
                 usedElsewhere={mode.squads === 2 ? squadIds(squads[1 - i]) : []}
@@ -285,40 +287,40 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
             ))}
           {twice.length > 0 && (
             <p role="alert" className="text-sm text-red-300">
-              {twice.map((id) => adventurerMap.get(id)?.name).join(' and ')} can’t be in both squads.
+              {twice.map((id) => adventurerMap.get(id)?.name).join(' and ')}{' '}{t('can’t be in both squads.')}
             </p>
           )}
 
           {mode.squads > 0 && (
-            <Field id={`${uid}-power`} label="Hunting Power" optional>
+            <Field id={`${uid}-power`} label={t('Hunting Power')} optional>
               <input id={`${uid}-power`} value={power} onChange={(e) => setPower(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" placeholder="11200" className={cn(INPUT, 'max-w-40 tabular-nums')} />
             </Field>
           )}
 
-          <Field label="Controls" optional>
+          <Field label={t('Controls')} optional>
             <div>
-              <Choice label="Controls" options={CONTROLS} value={controls} onChange={(c) => setControls(c === controls ? null : c)} />
+              <Choice label={t('Controls')} options={CONTROLS} value={controls} onChange={(c) => setControls(c === controls ? null : c)} />
             </div>
           </Field>
 
-          <Field id={`${uid}-tips`} label="Tips for other hunters" optional help={tips.length > MAX_TIPS - 100 ? `${tips.length} of ${MAX_TIPS} characters` : undefined}>
-            <textarea id={`${uid}-tips`} value={tips} onChange={(e) => setTips(e.target.value)} maxLength={MAX_TIPS} rows={3} placeholder="Opener, when you broke parts, where you saved time" className={INPUT} />
+          <Field id={`${uid}-tips`} label={t('Tips for other hunters')} optional help={tips.length > MAX_TIPS - 100 ? `${tips.length} of ${MAX_TIPS} characters` : undefined}>
+            <textarea id={`${uid}-tips`} value={tips} onChange={(e) => setTips(e.target.value)} maxLength={MAX_TIPS} rows={3} placeholder={t('Opener, when you broke parts, where you saved time')} className={INPUT} />
           </Field>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-mh-slate-700 px-5 py-3.5">
           <div className="min-w-0 flex-1 basis-48 text-sm" role="status">
             {save.isError ? (
-              <span className="text-red-300">{save.error.message}</span>
+              <span className="text-red-300">{t(save.error.message)}</span>
             ) : replaces ? (
               <span className={isWorse ? 'text-amber-300' : 'text-mh-slate-300'}>
-                {isWorse ? `Your ${resultText(replaces)} ranks higher, and this will replace it.` : `This will replace your ${resultText(replaces)}.`}
+                {isWorse ? t('Your {value} ranks higher, and this will replace it.', { value: resultText(replaces) }) : t('This will replace your {value}.', { value: resultText(replaces) })}
               </span>
             ) : null}
           </div>
           <button type="submit" disabled={save.isPending} className="btn-mho-gold ml-auto !px-5 !py-2.5">
             {save.isPending && <Loader2 size={15} className="animate-spin" />}
-            {run ? 'Save changes' : 'Add run'}
+            {run ? t('Save changes') : t('Add run')}
           </button>
         </div>
       </form>

@@ -24,6 +24,7 @@ import { useAdminMonsters } from '../../hooks/useAdminMonsters';
 import { useWeaponUpgrades } from '../../hooks/useAdminWeapons';
 import { cn } from '../../lib/utils';
 import ElementIcon from '../../components/ElementIcon';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   weapon1: DBWeapon;
@@ -40,6 +41,7 @@ export default function WeaponCompareModal({
   onClose,
   onClearBoth,
 }: Props) {
+  const t = useT();
   const { data: monsters = [] } = useAdminMonsters({ isActive: true });
   const monstersMap = useMemo(() => new Map(monsters.map((m) => [m.id, m])), [monsters]);
 
@@ -155,10 +157,10 @@ export default function WeaponCompareModal({
             </div>
             <div>
               <h2 className="font-display text-sm sm:text-base font-bold text-white tracking-wide">
-                Weapon Comparison
+                {t('Weapon Comparison')}
               </h2>
               <p className="text-[11px] text-mh-slate-400">
-                Comparing stats across all available rarity tiers
+                {t('Comparing stats across all available rarity tiers')}
               </p>
             </div>
           </div>
@@ -168,7 +170,7 @@ export default function WeaponCompareModal({
               type="button"
               onClick={onClose}
               className="rounded-xl p-1.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
-              title="Close comparison"
+              title={t('Close comparison')}
             >
               <X size={18} />
             </button>
@@ -198,7 +200,7 @@ export default function WeaponCompareModal({
                     {wt1?.name || weapon1.weapon_type_id}
                   </span>
                   <span className="font-mono text-[9px] font-bold text-mh-gold-400">
-                    R{weapon1.rarity || 1} &rarr; R{weapon1.max_rarity || 14}
+                    R{weapon1.rarity || 1}{' '}{t('→ R')}{weapon1.max_rarity || 14}
                   </span>
                 </div>
                 <h3 className="font-display text-xs sm:text-sm font-bold text-white truncate mt-0.5">
@@ -208,12 +210,12 @@ export default function WeaponCompareModal({
                   {monster1 ? (
                     <span className="text-orange-400 font-semibold truncate">{monster1.name}</span>
                   ) : (
-                    <span className={cn('truncate', src1.text)}>{src1.label}</span>
+                    <span className={cn('truncate', src1.text)}>{t(src1.label)}</span>
                   )}
-                  <span>&bull;</span>
+                  <span>{t('•')}</span>
                   <span className={cn('inline-flex items-center gap-1', elemCfg1.text)}>
                     <ElementIcon element={weapon1.element_type} size={11} />
-                    <span>{elemCfg1.label}</span>
+                    <span>{t(elemCfg1.label)}</span>
                   </span>
                 </div>
               </div>
@@ -222,7 +224,7 @@ export default function WeaponCompareModal({
             {/* Central VS Badge */}
             <div className="flex flex-col items-center justify-center px-1 sm:px-2">
               <span className="rounded-full bg-mh-gold-500/20 border border-mh-gold-500/40 px-2 py-1 text-[11px] font-black uppercase tracking-wider text-mh-gold-400 shadow-sm">
-                VS
+                {t('VS')}
               </span>
             </div>
 
@@ -231,7 +233,7 @@ export default function WeaponCompareModal({
               <div className="min-w-0 flex-1 text-right">
                 <div className="flex items-center justify-end gap-1.5 flex-wrap">
                   <span className="font-mono text-[9px] font-bold text-mh-gold-400">
-                    R{weapon2.rarity || 1} &rarr; R{weapon2.max_rarity || 14}
+                    R{weapon2.rarity || 1}{' '}{t('→ R')}{weapon2.max_rarity || 14}
                   </span>
                   <span className="rounded bg-mh-slate-800 border border-mh-slate-750 px-1.5 py-0.5 text-[9px] font-bold text-mh-slate-300">
                     {wt2?.name || weapon2.weapon_type_id}
@@ -243,13 +245,13 @@ export default function WeaponCompareModal({
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-mh-slate-400 truncate mt-0.5">
                   <span className={cn('inline-flex items-center gap-1', elemCfg2.text)}>
                     <ElementIcon element={weapon2.element_type} size={11} />
-                    <span>{elemCfg2.label}</span>
+                    <span>{t(elemCfg2.label)}</span>
                   </span>
-                  <span>&bull;</span>
+                  <span>{t('•')}</span>
                   {monster2 ? (
                     <span className="text-orange-400 font-semibold truncate">{monster2.name}</span>
                   ) : (
-                    <span className={cn('truncate', src2.text)}>{src2.label}</span>
+                    <span className={cn('truncate', src2.text)}>{t(src2.label)}</span>
                   )}
                 </div>
               </div>
@@ -348,7 +350,7 @@ export default function WeaponCompareModal({
                                   : 'text-mh-slate-100',
                               )}
                             >
-                              ATK {atk1 ?? '—'}
+                              {t('ATK')}{' '}{atk1 ?? '—'}
                             </span>
                             {isAtk1Higher && (
                               <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-1 py-0.2 text-[10px] font-bold text-emerald-300">
@@ -374,7 +376,7 @@ export default function WeaponCompareModal({
                                 )}
                               >
                                 <ElementIcon element={elem1} size={11} />
-                                <span>{elemCfgRow1.label}{elemDmg1 ? ` ${elemDmg1}` : ''}</span>
+                                <span>{t(elemCfgRow1.label)}{elemDmg1 ? ` ${elemDmg1}` : ''}</span>
                               </span>
                             )}
 
@@ -382,7 +384,7 @@ export default function WeaponCompareModal({
                               <img
                                 src={WEAPON_SHARPNESS_ICONS[sharp1]}
                                 alt={sharp1}
-                                title={`${sharp1} Sharpness`}
+                                title={t('{sharp1} Sharpness', { sharp1 })}
                                 className="h-3 w-auto"
                               />
                             )}
@@ -390,7 +392,7 @@ export default function WeaponCompareModal({
                             {/* Gains if any */}
                             {u1.gains?.Attack ? (
                               <span className="text-[9px] text-emerald-400/90 font-mono">
-                                +{u1.gains.Attack} Atk
+                                +{u1.gains.Attack}{' '}{t('Atk')}
                               </span>
                             ) : null}
                           </div>
@@ -402,8 +404,8 @@ export default function WeaponCompareModal({
                         <Sword size={14} className="shrink-0 text-mh-slate-600" />
                         <span className="truncate">
                           {r < (weapon1.rarity || 1)
-                            ? `Crafts at R${weapon1.rarity || 1}`
-                            : `Maxed at R${weapon1.max_rarity || 14}`}
+                            ? t('Crafts at R{value}', { value: weapon1.rarity || 1 })
+                            : t('Maxed at R{value}', { value: weapon1.max_rarity || 14 })}
                         </span>
                       </div>
                     )}
@@ -417,7 +419,7 @@ export default function WeaponCompareModal({
                         rarityStyle.badge,
                       )}
                     >
-                      {rarityStyle.label}
+                      {t(rarityStyle.label)}
                     </span>
 
                     {/* Quick difference indicators */}
@@ -428,10 +430,10 @@ export default function WeaponCompareModal({
                           className="flex items-center justify-center gap-1 text-[11px]"
                           title={
                             isAtk1Higher
-                              ? `${name1AtRarity} has higher Attack (+${atkDiff})`
+                              ? t('{name1AtRarity} has higher Attack (+{atkDiff})', { name1AtRarity, atkDiff })
                               : isAtk2Higher
-                              ? `${name2AtRarity} has higher Attack (+${Math.abs(atkDiff)})`
-                              : 'Attack is equal'
+                              ? t('{name2AtRarity} has higher Attack (+{value})', { name2AtRarity, value: Math.abs(atkDiff) })
+                              : t('Attack is equal')
                           }
                         >
                           <Sword size={11} className="text-mh-slate-400 shrink-0" />
@@ -456,7 +458,7 @@ export default function WeaponCompareModal({
                               ? `${name2AtRarity} has higher ${elemCfgRow2.label}${elemDmg2 ? ` (${elemDmg2})` : ''}`
                               : elemVal1 > 0
                               ? `Element is equal (${elemCfgRow1.label}${elemDmg1 ? ` ${elemDmg1}` : ''})`
-                              : 'Neither weapon has an element'
+                              : t('Neither weapon has an element')
                           }
                         >
                           <ElementIcon
@@ -500,7 +502,7 @@ export default function WeaponCompareModal({
                                   : 'text-mh-slate-100',
                               )}
                             >
-                              ATK {atk2 ?? '—'}
+                              {t('ATK')}{' '}{atk2 ?? '—'}
                             </span>
                             {u2.affinity !== null && u2.affinity !== 0 && (
                               <span className="text-[10px] font-mono text-mh-slate-400">
@@ -514,7 +516,7 @@ export default function WeaponCompareModal({
                             {/* Gains if any */}
                             {u2.gains?.Attack ? (
                               <span className="text-[9px] text-emerald-400/90 font-mono">
-                                +{u2.gains.Attack} Atk
+                                +{u2.gains.Attack}{' '}{t('Atk')}
                               </span>
                             ) : null}
 
@@ -522,7 +524,7 @@ export default function WeaponCompareModal({
                               <img
                                 src={WEAPON_SHARPNESS_ICONS[sharp2]}
                                 alt={sharp2}
-                                title={`${sharp2} Sharpness`}
+                                title={t('{sharp2} Sharpness', { sharp2 })}
                                 className="h-3 w-auto"
                               />
                             )}
@@ -537,7 +539,7 @@ export default function WeaponCompareModal({
                                 )}
                               >
                                 <ElementIcon element={elem2} size={11} />
-                                <span>{elemCfgRow2.label}{elemDmg2 ? ` ${elemDmg2}` : ''}</span>
+                                <span>{t(elemCfgRow2.label)}{elemDmg2 ? ` ${elemDmg2}` : ''}</span>
                               </span>
                             )}
                           </div>
@@ -561,8 +563,8 @@ export default function WeaponCompareModal({
                       <div className="flex items-center justify-end gap-2 rounded-xl border border-dashed border-mh-slate-800 bg-mh-slate-900/40 p-2.5 text-[11px] text-mh-slate-500 text-right">
                         <span className="truncate">
                           {r < (weapon2.rarity || 1)
-                            ? `Crafts at R${weapon2.rarity || 1}`
-                            : `Maxed at R${weapon2.max_rarity || 14}`}
+                            ? t('Crafts at R{value}', { value: weapon2.rarity || 1 })
+                            : t('Maxed at R{value}', { value: weapon2.max_rarity || 14 })}
                         </span>
                         <Sword size={14} className="shrink-0 text-mh-slate-600" />
                       </div>
@@ -577,7 +579,7 @@ export default function WeaponCompareModal({
         {/* ── Footer ── */}
         <div className="border-t border-mh-slate-800 bg-mh-slate-950/90 px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
           <p className="text-[11px] text-mh-slate-400 truncate">
-            Exiting leaves <span className="text-mh-gold-300 font-bold">{weapon1.name}</span> selected at the top.
+            {t('Exiting leaves')}{' '}<span className="text-mh-gold-300 font-bold">{weapon1.name}</span>{' '}{t('selected at the top.')}
           </p>
 
           <div className="flex items-center gap-2">
@@ -587,7 +589,7 @@ export default function WeaponCompareModal({
                 onClick={onClearBoth}
                 className="rounded-xl border border-mh-slate-700 bg-mh-slate-800/80 px-3 py-1.5 text-xs font-semibold text-mh-slate-300 hover:bg-mh-slate-750 hover:text-white transition-colors"
               >
-                Clear Selection
+                {t('Clear Selection')}
               </button>
             )}
             <button
@@ -595,7 +597,7 @@ export default function WeaponCompareModal({
               onClick={onClose}
               className="rounded-xl bg-mh-gold-500 hover:bg-mh-gold-400 px-4 py-1.5 text-xs font-bold text-slate-950 transition-colors shadow-sm"
             >
-              Close
+              {t('Close')}
             </button>
           </div>
         </div>

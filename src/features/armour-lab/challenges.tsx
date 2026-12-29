@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { ArrowRight, CheckCircle2, Loader2, Target, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import {
@@ -17,10 +17,12 @@ import {
 import { LAB_SLOTS, slotLabel, type LabPiece, type LabSlot } from './logic';
 import type { LabPage } from './page-kit';
 import { CopyChoice } from '../../components/challenges/CopyChoice';
+import { useT } from '../../i18n/useT';
 
 type Destination = 'new' | 'existing' | 'none';
 
 export function AddSetToChallenges({ lab, className }: { lab: LabPage; className?: string }) {
+  const t = useT();
   const navigate = useNavigate();
   const { data, store, myRarity, tracker } = lab;
   const userId = tracker.userId;
@@ -101,10 +103,10 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
         type="button"
         disabled={empty}
         onClick={openDialog}
-        title="Put every piece of this set in your Hunter's Challenges, or in a project"
+        title={t('Put every piece of this set in your Hunter\'s Challenges, or in a project')}
         className={cn('border-sky-500/60 bg-sky-500/10 text-sky-200 hover:bg-sky-500/25', className)}
       >
-        <Target size={13} /> Add set to Challenges
+        <Target size={13} />{' '}{t('Add set to Challenges')}
       </button>
 
       {open && createPortal(
@@ -115,9 +117,9 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
           <div className="mho-panel flex max-h-[92vh] w-full max-w-md flex-col gap-3 p-4 text-white shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide">
-                <span className="text-xs text-[#FFD700]">❖</span> Add Set to Challenges
+                <span className="text-xs text-[#FFD700]">❖</span>{' '}{t('Add Set to Challenges')}
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white" title="Close">
+              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white" title={t('Close')}>
                 <X size={18} />
               </button>
             </div>
@@ -127,22 +129,22 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                 <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-200">
                   <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-400" />
                   <div>
-                    <p className="font-bold">The set is in {result.label}.</p>
+                    <p className="font-bold">{t('The set is in')}{' '}{t(result.label)}.</p>
                     <p className="mt-1 text-xs text-emerald-300/90">
-                      {result.added} new piece{result.added === 1 ? '' : 's'} added
-                      {result.alreadyTracked > 0 && `, ${result.alreadyTracked} already in your challenges`}
-                      {result.alreadyDone > 0 && ` · ${result.alreadyDone} already at R${target}`}.
+                      {result.added}{' '}{t('new piece')}{result.added === 1 ? '' : 's'}{' '}{t('added')}
+                      {result.alreadyTracked > 0 && t(', {alreadyTracked} already in your challenges', { alreadyTracked: result.alreadyTracked })}
+                      {result.alreadyDone > 0 && t(' · {alreadyDone} already at R{target}', { alreadyDone: result.alreadyDone, target })}.
                     </p>
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">Close</button>
+                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">{t('Close')}</button>
                   <button
                     type="button"
                     onClick={() => navigate(result.projectId ? `/challenges?project=${encodeURIComponent(result.projectId)}` : '/challenges?all=1')}
                     className="btn-mho-gold !px-3 !py-1.5 !text-sm"
                   >
-                    {result.projectId ? 'Open project' : 'Open Challenges'} <ArrowRight size={14} />
+                    {result.projectId ? t('Open project') : t('Open Challenges')} <ArrowRight size={14} />
                   </button>
                 </div>
               </div>
@@ -150,7 +152,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
               <>
                 {/* Where to */}
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Add to</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Add to')}</span>
                   <div className="grid grid-cols-3 gap-1.5" role="radiogroup">
                     {([
                       { id: 'new', label: 'New Project' },
@@ -164,13 +166,13 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                         aria-checked={dest === o.id}
                         disabled={o.disabled}
                         onClick={() => setDest(o.id)}
-                        title={o.disabled ? 'You have no projects yet' : undefined}
+                        title={o.disabled ? t('You have no projects yet') : undefined}
                         className={cn(
                           'rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors disabled:opacity-40',
                           dest === o.id ? 'border-[#FFD700] bg-[#FFD700]/15 text-white' : 'border-white/15 bg-black/30 text-mh-slate-300 hover:text-white',
                         )}
                       >
-                        {o.label}
+                        {t(o.label)}
                       </button>
                     ))}
                   </div>
@@ -178,7 +180,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
 
                 {dest === 'new' && (
                   <label className="block space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Project name</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Project name')}</span>
                     <input
                       type="text"
                       value={name}
@@ -190,7 +192,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                 )}
                 {dest === 'existing' && (
                   <label className="block space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Project</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Project')}</span>
                     <select
                       value={projectId}
                       onChange={(e) => setProjectId(e.target.value)}
@@ -198,29 +200,29 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                     >
                       {projects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{p.name}</option>)}
                     </select>
-                    <span className="block text-[10px] text-mh-slate-500">The pieces are added; everything already in the project stays.</span>
+                    <span className="block text-[10px] text-mh-slate-500">{t('The pieces are added; everything already in the project stays.')}</span>
                   </label>
                 )}
 
                 <label className="block space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Done at</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Done at')}</span>
                   <select
                     value={target}
                     onChange={(e) => setTarget(Number(e.target.value))}
                     className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                   >
                     {Array.from({ length: maxR - minR + 1 }, (_, i) => minR + i).map((r) => (
-                      <option key={r} value={r}>Rarity {r}{r === myRarity ? ' (your rarity)' : ''}</option>
+                      <option key={r} value={r}>{t('Rarity')}{' '}{r}{r === myRarity ? t(' (your rarity)') : ''}</option>
                     ))}
                   </select>
-                  <span className="block text-[10px] text-mh-slate-500">Pieces that can't reach it stop at their highest rarity.</span>
+                  <span className="block text-[10px] text-mh-slate-500">{t('Pieces that can\'t reach it stop at their highest rarity.')}</span>
                 </label>
 
                 <div className="max-h-48 divide-y divide-white/5 overflow-y-auto rounded-lg border border-white/10 bg-black/30">
                   {pieces.some((p) => tracked(p.piece.id)) && (
                     <p className="px-3 py-1.5 text-[10px] text-mh-slate-400">
-                      You already track some of these. <b className="text-mh-slate-200">Same one</b> shares their progress;
-                      {' '}<b className="text-mh-slate-200">Another</b> starts a separate copy.
+                      {t('You already track some of these.')}{' '}<b className="text-mh-slate-200">{t('Same one')}</b>{' '}{t('shares their progress;')}
+                      {' '}<b className="text-mh-slate-200">{t('Another')}</b>{' '}{t('starts a separate copy.')}
                     </p>
                   )}
                   {pieces.map(({ slot, piece }) => (
@@ -231,7 +233,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                       {tracked(piece.id) ? (
                         <CopyChoice another={Boolean(another[slot])} onChange={(v) => setAnother((a) => ({ ...a, [slot]: v }))} />
                       ) : (
-                        <span className="text-[10px] text-emerald-300">New</span>
+                        <span className="text-[10px] text-emerald-300">{t('New')}</span>
                       )}
                     </div>
                   ))}
@@ -240,7 +242,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                 {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
 
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">Cancel</button>
+                  <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">{t('Cancel')}</button>
                   <button
                     type="button"
                     onClick={submit}
@@ -248,7 +250,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                     className="btn-mho-gold !px-3 !py-1.5 !text-sm disabled:opacity-50"
                   >
                     {save.isPending ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} />}
-                    {dest === 'new' ? 'Create project' : dest === 'existing' ? 'Add to project' : 'Add to Challenges'}
+                    {dest === 'new' ? t('Create project') : dest === 'existing' ? t('Add to project') : t('Add to Challenges')}
                   </button>
                 </div>
               </>

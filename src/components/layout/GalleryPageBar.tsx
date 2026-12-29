@@ -8,7 +8,7 @@
 // confirmed, the Road to Album Lv25 page leaves the bar.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation } from '../../i18n/router';
 import { Check, Pin } from 'lucide-react';
 import { ALBUM_PAGE_ID, GALLERY_GUIDE_PATH, GALLERY_PAGES } from '../../lib/galleryPages';
 import { useAlbumRewardClaim } from '../../hooks/useAlbumRewardClaim';
@@ -16,8 +16,10 @@ import { useUIStore } from '../../store/uiStore';
 import { useVisageBuilderStore } from '../../store/visageBuilderStore';
 import { linkPath } from '../../seo/site';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export default function GalleryPageBar() {
+  const t = useT();
   const { pathname } = useLocation();
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   const { claimedAt } = useAlbumRewardClaim();
@@ -35,17 +37,17 @@ export default function GalleryPageBar() {
     <div className="gallery-bar" data-gallery-bar="">
       {pinMode && (
         <p className="pointer-events-auto mx-auto mb-1 w-fit rounded-lg bg-black/80 px-2 py-0.5 text-center text-[10px] text-mh-slate-300">
-          Tap a page to pin it to the main bar, so it’s one tap away from anywhere on the site.
+          {t('Tap a page to pin it to the main bar, so it’s one tap away from anywhere on the site.')}
         </p>
       )}
       <nav
-        aria-label="Gallery pages"
+        aria-label={t('Gallery pages')}
         className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-2xl border border-[var(--border-active)]/40 bg-mh-slate-900/95 p-1 shadow-[0_8px_30px_rgba(0,0,0,0.6)] backdrop-blur-md"
       >
         <Link
           to={linkPath(GALLERY_GUIDE_PATH)}
           aria-current={onGuide ? 'page' : undefined}
-          title="Gallery Guide"
+          title={t('Gallery Guide')}
           className={cn(item, onGuide ? 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]' : 'text-mh-slate-300 hover:bg-white/5 hover:text-white')}
           data-gallery-bar-item="guide"
         >
@@ -56,7 +58,7 @@ export default function GalleryPageBar() {
             className="h-6 w-6 object-contain"
             style={{ transform: 'scale(1.25)' }}
           />
-          <span className={cn(!onGuide && 'hidden xl:inline')}>Guide</span>
+          <span className={cn(!onGuide && 'hidden xl:inline')}>{t('Guide')}</span>
         </Link>
         <span className="mx-0.5 h-6 w-px shrink-0 bg-white/10" aria-hidden="true" />
 
@@ -73,7 +75,7 @@ export default function GalleryPageBar() {
                 className="h-6 w-6 object-contain"
                 style={{ transform: `scale(${(p.iconZoom ?? 1) * 1.25})` }}
               />
-              <span className={cn(!active && !pinMode && 'hidden xl:inline', pinMode && 'hidden sm:inline')}>{p.short}</span>
+              <span className={cn(!active && !pinMode && 'hidden xl:inline', pinMode && 'hidden sm:inline')}>{t(p.short)}</span>
               {(pinMode || pinned) && (
                 <Pin
                   size={pinMode ? 11 : 8}
@@ -93,8 +95,8 @@ export default function GalleryPageBar() {
               type="button"
               onClick={() => togglePinnedNav(p.id)}
               aria-pressed={pinned}
-              aria-label={pinned ? `Unpin ${p.label} from the main bar` : `Pin ${p.label} to the main bar`}
-              title={pinned ? 'Unpin from the main bar' : 'Pin to the main bar'}
+              aria-label={pinned ? t('Unpin {label} from the main bar', { label: p.label }) : t('Pin {label} to the main bar', { label: p.label })}
+              title={pinned ? t('Unpin from the main bar') : t('Pin to the main bar')}
               className={cn(item, pinned ? 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]' : 'text-mh-slate-300 hover:bg-white/5 hover:text-white')}
               data-gallery-bar-item={p.id}
             >
@@ -105,7 +107,7 @@ export default function GalleryPageBar() {
               key={p.id}
               to={linkPath(to)}
               aria-current={active ? 'page' : undefined}
-              title={p.label}
+              title={t(p.label)}
               className={cn(item, active ? 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)]' : 'text-mh-slate-300 hover:bg-white/5 hover:text-white')}
               data-gallery-bar-item={p.id}
             >
@@ -120,7 +122,7 @@ export default function GalleryPageBar() {
           onClick={() => setPinMode((v) => !v)}
           aria-pressed={pinMode}
           title={pinMode ? 'Done' : 'Pin'}
-          aria-label={pinMode ? 'Done pinning' : 'Pin pages to the main bar'}
+          aria-label={pinMode ? t('Done pinning') : t('Pin pages to the main bar')}
           className={cn(
             item,
             pinMode ? 'bg-[var(--accent-gold)] text-slate-950' : 'text-mh-slate-400 hover:bg-white/5 hover:text-white',

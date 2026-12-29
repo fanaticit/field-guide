@@ -3,7 +3,7 @@
 // browser (after the page loads). At build time the page summary, a guide/FAQ
 // and the full list of armour sets (from public game data) are pre-rendered, so search engines and
 // AI assistants can read them. The guide is also shown under the tool.
-import { useLoaderData } from 'react-router';
+import { useLoaderData } from '../i18n/router';
 import { useHydrated } from '../hooks/useHydrated';
 import ArmourExplorer from '../features/armour-lab/ArmourV2';
 import ToolFallback from '../components/seo/ToolFallback';

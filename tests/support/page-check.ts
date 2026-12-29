@@ -140,6 +140,7 @@ export async function checkPage(page: Page, path: string, opts: CheckOptions = {
 /** First, middle and last items — a cheap spread across a long list. */
 export function sample<T>(items: T[], count = 3): T[] {
   if (items.length <= count) return items;
+  if (count <= 1) return items.slice(0, Math.max(count, 0));
   const picks = new Set<number>();
   for (let i = 0; i < count; i++) picks.add(Math.round((i * (items.length - 1)) / (count - 1)));
   return [...picks].map((i) => items[i]);

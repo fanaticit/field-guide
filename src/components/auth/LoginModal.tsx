@@ -9,6 +9,7 @@ import HumanCheck, { useHumanCheck } from './HumanCheck';
 import EquipmentGenderPicker from './EquipmentGenderPicker';
 import { cn } from '../../lib/utils';
 import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../../lib/username';
+import { useT } from '../../i18n/useT';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
@@ -30,6 +31,7 @@ function GoogleLogo() {
 }
 
 export default function LoginModal({ open, onClose }: LoginModalProps) {
+  const t = useT();
   const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, authLoading, authError, clearAuthError } = useAuthStore();
 
   const [mode, setMode] = useState<Mode>('signin');
@@ -144,7 +146,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
         {/* Close */}
         <button
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t('Close')}
           className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-md text-mh-slate-500 transition-colors hover:bg-mh-slate-800 hover:text-mh-slate-300"
         >
           <X size={16} />
@@ -158,7 +160,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
               className="mb-4 flex items-center gap-1.5 text-xs text-mh-slate-500 hover:text-mh-slate-300 transition-colors"
             >
               <ArrowLeft size={13} />
-              Back to sign in
+              {t('Back to sign in')}
             </button>
           )}
 
@@ -166,7 +168,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center">
             <img
               src="/images/ui/field-guide-icon-removebg-preview.png"
-              alt="Field Guide Logo"
+              alt={t('Field Guide Logo')}
               className="h-full w-full object-contain drop-shadow-lg"
             />
           </div>
@@ -211,13 +213,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                 )}
               >
                 {authLoading ? <Loader2 size={16} className="animate-spin" /> : <GoogleLogo />}
-                Continue with Google
+                {t('Continue with Google')}
               </button>
 
               {/* Divider */}
               <div className="flex items-center gap-3">
                 <div className="h-px flex-1 bg-mh-slate-800" />
-                <span className="text-xs text-mh-slate-600">or</span>
+                <span className="text-xs text-mh-slate-600">{t('or')}</span>
                 <div className="h-px flex-1 bg-mh-slate-800" />
               </div>
 
@@ -225,7 +227,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
               <form onSubmit={handleEmailSignIn} className="space-y-3">
                 <div>
                   <label htmlFor="signin-email" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                    Email
+                    {t('Email')}
                   </label>
                   <input
                     id="signin-email"
@@ -234,7 +236,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="hunter@example.com"
+                    placeholder={t('hunter@example.com')}
                     className={cn(
                       'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5',
                       'text-sm text-mh-slate-200 placeholder-mh-slate-600',
@@ -246,14 +248,14 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <label htmlFor="signin-password" className="text-xs font-medium text-mh-slate-400">
-                      Password
+                      {t('Password')}
                     </label>
                     <button
                       type="button"
                       onClick={() => setMode('forgot')}
                       className="text-xs text-mh-slate-500 hover:text-mh-gold-400 transition-colors"
                     >
-                      Forgot password?
+                      {t('Forgot password?')}
                     </button>
                   </div>
                   <div className="relative">
@@ -275,7 +277,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-mh-slate-600 hover:text-mh-slate-400"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('Hide password') : t('Show password')}
                     >
                       {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
@@ -301,14 +303,14 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   )}
                 >
                   {authLoading && <Loader2 size={15} className="animate-spin" />}
-                  Sign in
+                  {t('Sign in')}
                 </button>
               </form>
 
               <p className="pt-1 text-center text-xs text-mh-slate-600">
-                No account?{' '}
+                {t('No account?')}{' '}
                 <button onClick={() => setMode('signup')} className="font-semibold text-mh-gold-500 hover:text-mh-gold-400 transition-colors">
-                  Create one
+                  {t('Create one')}
                 </button>
               </p>
             </div>
@@ -319,7 +321,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
             <form onSubmit={handleEmailSignUp} className="space-y-3">
               <div>
                 <label htmlFor="signup-username" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                  Username
+                  {t('Username')}
                 </label>
                 <input
                   id="signup-username"
@@ -339,13 +341,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   )}
                 />
                 <p id="signup-username-help" className="mt-1 text-[10px] text-mh-slate-500">
-                  Shown on builds you share. {USERNAME_HINT} You can change it later.
+                  {t('Shown on builds you share.')}{' '}{USERNAME_HINT}{' '}{t('You can change it later.')}
                 </p>
               </div>
 
               <div>
                 <label htmlFor="signup-email" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                  Email
+                  {t('Email')}
                 </label>
                 <input
                   id="signup-email"
@@ -354,7 +356,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hunter@example.com"
+                  placeholder={t('hunter@example.com')}
                   className={cn(
                     'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5',
                     'text-sm text-mh-slate-200 placeholder-mh-slate-600',
@@ -365,7 +367,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
 
               <div>
                 <label htmlFor="signup-password" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                  Password
+                  {t('Password')}
                 </label>
                 <div className="relative">
                   <input
@@ -376,7 +378,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Min. 8 characters"
+                    placeholder={t('Min. 8 characters')}
                     className={cn(
                       'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5 pr-10',
                       'text-sm text-mh-slate-200 placeholder-mh-slate-600',
@@ -387,7 +389,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-mh-slate-600 hover:text-mh-slate-400"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('Hide password') : t('Show password')}
                   >
                     {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                   </button>
@@ -396,11 +398,11 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
 
               <div>
                 <span className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                  Equipment images
+                  {t('Equipment images')}
                 </span>
                 <EquipmentGenderPicker value={equipmentGender} onChange={setEquipmentGender} />
                 <p className="mt-1 text-[10px] text-mh-slate-600">
-                  Show male or female armour. You can change this later in your profile.
+                  {t('Show male or female armour. You can change this later in your profile.')}
                 </p>
               </div>
 
@@ -423,13 +425,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                 )}
               >
                 {(authLoading || checkingName) && <Loader2 size={15} className="animate-spin" />}
-                Create account
+                {t('Create account')}
               </button>
 
               <p className="pt-1 text-center text-xs text-mh-slate-600">
-                Already a hunter?{' '}
+                {t('Already a hunter?')}{' '}
                 <button onClick={() => setMode('signin')} className="font-semibold text-mh-gold-500 hover:text-mh-gold-400 transition-colors">
-                  Sign in
+                  {t('Sign in')}
                 </button>
               </p>
             </form>
@@ -440,7 +442,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
             <form onSubmit={handleForgotPassword} className="space-y-3">
               <div>
                 <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-medium text-mh-slate-400">
-                  Email address
+                  {t('Email address')}
                 </label>
                 <input
                   id="forgot-email"
@@ -449,7 +451,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hunter@example.com"
+                  placeholder={t('hunter@example.com')}
                   className={cn(
                     'w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5',
                     'text-sm text-mh-slate-200 placeholder-mh-slate-600',
@@ -469,7 +471,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                 )}
               >
                 {authLoading && <Loader2 size={15} className="animate-spin" />}
-                Send reset link
+                {t('Send reset link')}
               </button>
             </form>
           )}

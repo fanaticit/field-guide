@@ -1,25 +1,28 @@
 import { BookOpen, CheckSquare, Sword, Star, Flame } from 'lucide-react';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 const stats = [
-  { label: 'Active Quests', value: '0', icon: Sword, color: 'text-mh-gold-400' },
+  { label: msg('Active Quests'), value: '0', icon: Sword, color: 'text-mh-gold-400' },
   { label: 'Completed', value: '0', icon: CheckSquare, color: 'text-rarity-2' },
-  { label: 'On Fire 🔥', value: '0', icon: Flame, color: 'text-el-fire' },
+  { label: msg('On Fire 🔥'), value: '0', icon: Flame, color: 'text-el-fire' },
 ];
 
 export default function FieldGuide() {
+  const t = useT();
   return (
     <div className="flex flex-col gap-8 p-6 lg:p-8">
       {/* Page header */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
           <BookOpen size={20} className="text-mh-gold-500" />
-          <span className="rarity-badge rarity-5">Field Guide</span>
+          <span className="rarity-badge rarity-5">{t('Field Guide')}</span>
         </div>
         <h1 className="font-display text-2xl font-bold text-mh-slate-100 lg:text-3xl">
-          Quest Board
+          {t('Quest Board')}
         </h1>
         <p className="text-sm text-mh-slate-500">
-          Track your self-imposed hunter challenges and daily goals.
+          {t('Track your self-imposed hunter challenges and daily goals.')}
         </p>
       </div>
 
@@ -44,15 +47,14 @@ export default function FieldGuide() {
           <Star size={28} className="text-mh-gold-400 text-glow-gold" />
         </div>
         <div>
-          <h2 className="font-display text-lg font-bold text-mh-slate-200">Quest Board Coming Soon</h2>
+          <h2 className="font-display text-lg font-bold text-mh-slate-200">{t('Quest Board Coming Soon')}</h2>
           <p className="mt-1 max-w-sm text-sm text-mh-slate-500">
-            Create, track, and complete your personalised Monster Hunter Outlanders challenges.
-            Filter by monster, weapon type, or element.
+            {t('Create, track, and complete your personalised Monster Hunter Outlanders challenges. Filter by monster, weapon type, or element.')}
           </p>
         </div>
         <button className="btn-mh mt-2">
           <CheckSquare size={16} />
-          Add First Quest
+          {t('Add First Quest')}
         </button>
       </div>
     </div>

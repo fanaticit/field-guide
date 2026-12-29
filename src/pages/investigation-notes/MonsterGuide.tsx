@@ -43,7 +43,9 @@ import {
 } from '../../hooks/useInvestigationJourney';
 import ElementIcon from '../../components/ElementIcon';
 import { cn } from '../../lib/utils';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../../i18n/router';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type ViewMode = 'table' | 'grid';
 type SortOrder = 'name-asc' | 'tier-desc' | 'default';
@@ -52,14 +54,14 @@ type StudyFilter = 'all' | 'studied' | 'finished' | 'untracked';
 const INTRO_HIDDEN_KEY = 'monsters-intro-hidden';
 
 const SPECIES_CONFIG: Record<string, { label: string; icon?: string }> = {
-  flying_wyvern:  { label: 'Flying Wyvern' },
-  brute_wyvern:   { label: 'Brute Wyvern' },
-  bird_wyvern:    { label: 'Bird Wyvern' },
-  fanged_wyvern:  { label: 'Fanged Wyvern' },
-  fanged_beast:   { label: 'Fanged Beast' },
+  flying_wyvern:  { label: msg('Flying Wyvern') },
+  brute_wyvern:   { label: msg('Brute Wyvern') },
+  bird_wyvern:    { label: msg('Bird Wyvern') },
+  fanged_wyvern:  { label: msg('Fanged Wyvern') },
+  fanged_beast:   { label: msg('Fanged Beast') },
   leviathan:      { label: 'Leviathan' },
-  elder_dragon:   { label: 'Elder Dragon' },
-  piscine_wyvern: { label: 'Piscine Wyvern' },
+  elder_dragon:   { label: msg('Elder Dragon') },
+  piscine_wyvern: { label: msg('Piscine Wyvern') },
   carapaceon:     { label: 'Carapaceon' },
   temnoceran:     { label: 'Temnoceran' },
   neopteron:      { label: 'Neopteron' },
@@ -116,6 +118,7 @@ const AVAILABLE_ELEMENTS = [
 ];
 
 export default function MonsterGuide() {
+  const tx = useT();
   const { user, profile } = useAuthStore();
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
 
@@ -474,15 +477,13 @@ export default function MonsterGuide() {
       {/* ── Page Title & Metrics Panel ── */}
       <PageTitlePanel
         icon="/img/ui/monster.png"
-        title="Monster Field Guide"
+        title={tx('Monster Field Guide')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Browse every monster, their species classification, elements, and vulnerabilities.
-            Filter by species to locate regional fauna and track your <span className="text-mh-gold-400 font-semibold">Study Progress</span> checklist
-            (Unlocked, Photo Taken, Ecological Behavior, Hunted 10+, and Custom Goals). Any research task can be sent to your
-            <span className="text-sky-300 font-semibold"> Hunter's Challenges</span> to monitor during hunts!
+            {tx('Browse every monster, their species classification, elements, and vulnerabilities. Filter by species to locate regional fauna and track your')}{' '}<span className="text-mh-gold-400 font-semibold">{tx('Study Progress')}</span>{' '}{tx('checklist (Unlocked, Photo Taken, Ecological Behavior, Hunted 10+, and Custom Goals). Any research task can be sent to your')}
+            <span className="text-sky-300 font-semibold">{' '}{tx('Hunter\'s Challenges')}</span>{' '}{tx('to monitor during hunts!')}
           </>
         }
       >
@@ -492,7 +493,7 @@ export default function MonsterGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-mh-gold-400">
               <Footprints size={10} />
-              <span>Studied</span>
+              <span>{tx('Studied')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{stats.studiedCount}</span>
@@ -507,7 +508,7 @@ export default function MonsterGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-emerald-400">
               <Bookmark size={10} />
-              <span>Finished</span>
+              <span>{tx('Finished')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{stats.finishedCount}</span>
@@ -520,7 +521,7 @@ export default function MonsterGuide() {
 
           {/* Challenges Tracked Metric */}
           <div className="px-2 py-0.5 text-center">
-            <span className="block text-[9px] font-bold text-sky-400">In Challenges</span>
+            <span className="block text-[9px] font-bold text-sky-400">{tx('In Challenges')}</span>
             <span className="font-display text-xs font-bold text-sky-300">{stats.challengesTracked}</span>
           </div>
         </div>
@@ -532,10 +533,10 @@ export default function MonsterGuide() {
           <div className="flex items-center gap-2">
             <Footprints size={16} className="text-mh-gold-400" />
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-mh-slate-200">
-              Monsters Roster
+              {tx('Monsters Roster')}
             </h3>
             <span className="rounded-full bg-mh-slate-800 border border-mh-slate-750 px-2 py-0.5 text-xs text-mh-slate-400 font-semibold">
-              {filteredMonsters.length} of {monsters.length}
+              {filteredMonsters.length}{' '}{tx('of')}{' '}{monsters.length}
             </span>
           </div>
 
@@ -561,7 +562,7 @@ export default function MonsterGuide() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search monsters, species, elements…"
+              placeholder={tx('Search monsters, species, elements…')}
               className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-800 py-1.5 pl-8 pr-7 text-xs text-mh-slate-200 placeholder-mh-slate-500 focus:border-mh-gold-500/50 focus:outline-none"
             />
             {search && (
@@ -589,7 +590,7 @@ export default function MonsterGuide() {
               )}
             >
               <Footprints size={13} className="text-mh-gold-400 shrink-0" />
-              <span>{selectedSpeciesObj ? selectedSpeciesObj.label : 'All Species'}</span>
+              <span>{selectedSpeciesObj ? tx(selectedSpeciesObj.label) : tx('All Species')}</span>
               {selectedSpeciesObj && (
                 <span className="rounded-full bg-mh-gold-500/20 px-1.5 py-0.2 text-[10px] text-mh-gold-300 font-bold">
                   {selectedSpeciesObj.count}
@@ -619,7 +620,7 @@ export default function MonsterGuide() {
                   >
                     <div className="flex items-center gap-2">
                       <Footprints size={14} className="text-mh-gold-400" />
-                      <span>All Species</span>
+                      <span>{tx('All Species')}</span>
                     </div>
                     {filterSpecies === 'all' && <Check size={13} className="text-mh-gold-400" />}
                   </button>
@@ -643,7 +644,7 @@ export default function MonsterGuide() {
                             : 'text-mh-slate-300 hover:bg-mh-slate-800 hover:text-white',
                         )}
                       >
-                        <span className="truncate">{sp.label}</span>
+                        <span className="truncate">{tx(sp.label)}</span>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span className="text-[10px] text-mh-slate-500 font-semibold">{sp.count}</span>
                           {isSelected && <Check size={13} className="text-mh-gold-400" />}
@@ -676,7 +677,7 @@ export default function MonsterGuide() {
               ) : (
                 <Shield size={13} className="text-mh-slate-400 shrink-0" />
               )}
-              <span>{filterWeakness !== 'all' ? `Weak to: ${ELEMENT_LABELS[filterWeakness] || filterWeakness}` : 'All Weaknesses'}</span>
+              <span>{filterWeakness !== 'all' ? tx('Weak to: {value}', { value: ELEMENT_LABELS[filterWeakness] || filterWeakness }) : tx('All Weaknesses')}</span>
               <ChevronDown
                 size={13}
                 className={cn('text-mh-slate-400 transition-transform duration-200 shrink-0', weaknessOpen && 'rotate-180')}
@@ -701,7 +702,7 @@ export default function MonsterGuide() {
                   >
                     <div className="flex items-center gap-2">
                       <Shield size={14} className="text-mh-slate-400" />
-                      <span>All Weaknesses</span>
+                      <span>{tx('All Weaknesses')}</span>
                     </div>
                     {filterWeakness === 'all' && <Check size={13} className="text-mh-gold-400" />}
                   </button>
@@ -744,12 +745,12 @@ export default function MonsterGuide() {
             onChange={(e) => setFilterTier(e.target.value)}
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
           >
-            <option value="all">All Threat Ranks</option>
-            <option value="small">Small Monsters</option>
-            <option value="low">Low Rank</option>
-            <option value="high">High Rank</option>
-            <option value="elder">Elder Dragons</option>
-            <option value="collab">Collab / Event</option>
+            <option value="all">{tx('All Threat Ranks')}</option>
+            <option value="small">{tx('Small Monsters')}</option>
+            <option value="low">{tx('Low Rank')}</option>
+            <option value="high">{tx('High Rank')}</option>
+            <option value="elder">{tx('Elder Dragons')}</option>
+            <option value="collab">{tx('Collab / Event')}</option>
           </select>
 
           {/* Study Progress Filter */}
@@ -758,10 +759,10 @@ export default function MonsterGuide() {
             onChange={(e) => setFilterStudy(e.target.value as StudyFilter)}
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
           >
-            <option value="all">All Study States</option>
-            <option value="studied">Studied (Any Progress)</option>
-            <option value="finished">Finished / Mastered</option>
-            <option value="untracked">Not Yet Studied</option>
+            <option value="all">{tx('All Study States')}</option>
+            <option value="studied">{tx('Studied (Any Progress)')}</option>
+            <option value="finished">{tx('Finished / Mastered')}</option>
+            <option value="untracked">{tx('Not Yet Studied')}</option>
           </select>
 
           {/* Sort Order */}
@@ -770,9 +771,9 @@ export default function MonsterGuide() {
             onChange={(e) => setSortOrder(e.target.value as SortOrder)}
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
           >
-            <option value="default">Game Order (Default)</option>
-            <option value="name-asc">Large First, Then Small (A to Z)</option>
-            <option value="tier-desc">Threat: High to Low</option>
+            <option value="default">{tx('Game Order (Default)')}</option>
+            <option value="name-asc">{tx('Large First, Then Small (A to Z)')}</option>
+            <option value="tier-desc">{tx('Threat: High to Low')}</option>
           </select>
 
           {/* View Mode Toggle */}
@@ -780,7 +781,7 @@ export default function MonsterGuide() {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              title="Grid View (Default)"
+              title={tx('Grid View (Default)')}
               className={cn(
                 'rounded-lg p-1.5 transition-colors',
                 viewMode === 'grid'
@@ -793,7 +794,7 @@ export default function MonsterGuide() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              title="List / Table View"
+              title={tx('List / Table View')}
               className={cn(
                 'rounded-lg p-1.5 transition-colors',
                 viewMode === 'table'
@@ -816,7 +817,7 @@ export default function MonsterGuide() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-mh-slate-750 bg-mh-slate-900/40 p-12 text-center">
           <Footprints size={36} className="text-mh-slate-600 mb-2" />
           <p className="text-xs font-semibold text-mh-slate-400">
-            No monsters match your active search and filter criteria.
+            {tx('No monsters match your active search and filter criteria.')}
           </p>
         </div>
       ) : viewMode === 'table' ? (
@@ -826,17 +827,17 @@ export default function MonsterGuide() {
             <thead className="border-b border-mh-slate-750 bg-mh-slate-950/80 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
               <tr>
                 {/* 1. Monster (Icon + Name) */}
-                <th className="py-2.5 sm:py-3.5 pl-3 sm:pl-5 pr-2 sm:pr-3">Monster</th>
+                <th className="py-2.5 sm:py-3.5 pl-3 sm:pl-5 pr-2 sm:pr-3">{tx('Monster')}</th>
                 {/* 2. Species */}
-                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5">Species</th>
+                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5">{tx('Species')}</th>
                 {/* 3. Weak To */}
-                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5">Weak to</th>
+                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5">{tx('Weak to')}</th>
                 {/* 4. Elements */}
-                <th className="hidden md:table-cell px-2 sm:px-3 py-2.5 sm:py-3.5">Element</th>
+                <th className="hidden md:table-cell px-2 sm:px-3 py-2.5 sm:py-3.5">{tx('Element')}</th>
                 {/* 5. Study Progress */}
-                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5 text-center">Study Progress</th>
+                <th className="px-2 sm:px-3 py-2.5 sm:py-3.5 text-center">{tx('Study Progress')}</th>
                 {/* 6. Action */}
-                <th className="py-2.5 sm:py-3.5 pl-2 sm:pl-3 pr-3 sm:pr-5 text-right">Details</th>
+                <th className="py-2.5 sm:py-3.5 pl-2 sm:pl-3 pr-3 sm:pr-5 text-right">{tx('Details')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-mh-slate-800/80">
@@ -900,15 +901,15 @@ export default function MonsterGuide() {
 
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className={`rarity-badge ${tierCfg.cls}`}>{tierCfg.label}</span>
+                            <span className={`rarity-badge ${tierCfg.cls}`}>{tx(tierCfg.label)}</span>
                             {monster.is_variant && (
                               <span className="rounded bg-purple-500/20 px-1 py-px text-[8px] font-bold uppercase tracking-wider text-purple-300">
-                                Variant
+                                {tx('Variant')}
                               </span>
                             )}
                             {monster.is_radiant && (
                               <span className="rounded bg-amber-500/20 px-1 py-px text-[8px] font-bold uppercase tracking-wider text-amber-400">
-                                Radiant
+                                {tx('Radiant')}
                               </span>
                             )}
                           </div>
@@ -971,7 +972,7 @@ export default function MonsterGuide() {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-[10px] text-mh-slate-600">Physical</span>
+                        <span className="text-[10px] text-mh-slate-600">{tx('Physical')}</span>
                       )}
                     </td>
 
@@ -982,15 +983,15 @@ export default function MonsterGuide() {
                       ) : isFinished ? (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
                           <img src="/img/ui/my_challenges_selected.png" alt="" className="w-3.5 h-3.5 object-contain" />
-                          <span>Finished</span>
+                          <span>{tx('Finished')}</span>
                         </span>
                       ) : completedCount > 0 ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-mh-gold-500/15 border border-mh-gold-500/30 px-2.5 py-0.5 text-[10px] font-bold text-mh-gold-300">
                           <span>{completedCount}/{totalTasks}</span>
-                          <span className="text-mh-slate-500">done</span>
+                          <span className="text-mh-slate-500">{tx('done')}</span>
                         </span>
                       ) : (
-                        <span className="text-[10px] text-mh-slate-600 italic">Not started</span>
+                        <span className="text-[10px] text-mh-slate-600 italic">{tx('Not started')}</span>
                       )}
                     </td>
 
@@ -1004,7 +1005,7 @@ export default function MonsterGuide() {
                         }}
                         className="rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-2.5 py-1 text-[11px] font-semibold text-mh-slate-300 hover:border-mh-gold-500/50 hover:bg-mh-slate-750 hover:text-mh-gold-300 transition-colors shadow-sm"
                       >
-                        Inspect
+                        {tx('Inspect')}
                       </button>
                     </td>
                   </tr>

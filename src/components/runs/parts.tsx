@@ -1,5 +1,5 @@
 // Small pieces shared by the speed run board, its form and hunter profiles.
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { User } from 'lucide-react';
 import {
   boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, linkedGear, MODES, PERIOD_LABEL, samePeriod,
@@ -9,6 +9,8 @@ import ElementIcon from '../ElementIcon';
 import { profileIconUrl } from '../../lib/profileImage';
 import type { RunAdventurer } from '../../hooks/useRuns';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const GRADE_CLASS: Record<Grade, string> = {
   S: 'badge-superior',
@@ -25,12 +27,13 @@ export const resultText = (r: Result) =>
 
 /** S/A/B/C rank, or the difficulty for Radiant Hunt */
 export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
+  const t = useT();
   if (!run.difficulty) return <GradeBadge board={board} ms={run.time_ms} />;
   const title = `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}`;
   return (
     <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', run.modifiers ? 'badge-superior' : run.difficulty === 10 ? 'badge-epic' : 'badge-rare')}>
       <span aria-hidden="true">
-        <span className="hidden sm:inline">Difficulty </span>
+        <span className="hidden sm:inline">{t('Difficulty')}{' '}</span>
         {run.difficulty}
         {run.modifiers > 0 && ` +${run.modifiers}`}
       </span>
@@ -41,6 +44,7 @@ export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
 
 /** A board's monster with what it is weak to */
 export function MonsterName({ monster, big }: { monster: BoardMonster | null; big?: boolean }) {
+  const t = useT();
   if (!monster) return null;
   return (
     <span className="flex min-w-0 items-center gap-3">
@@ -49,7 +53,7 @@ export function MonsterName({ monster, big }: { monster: BoardMonster | null; bi
         <span className={cn('block font-display font-bold text-white', big ? 'text-xl sm:text-2xl' : 'text-base')}>{monster.name}</span>
         {Boolean(monster.weaknesses?.length) && (
           <span className="flex items-center gap-1.5 text-xs font-normal text-mh-slate-300">
-            Weak to {monster.weaknesses!.map((w) => <ElementIcon key={w} element={w} size={16} />)}
+            {t('Weak to')}{' '}{monster.weaknesses!.map((w) => <ElementIcon key={w} element={w} size={16} />)}
           </span>
         )}
       </span>
@@ -58,10 +62,11 @@ export function MonsterName({ monster, big }: { monster: BoardMonster | null; bi
 }
 
 export function GradeBadge({ board, ms }: { board: RunBoard; ms: number }) {
+  const t = useT();
   const grade = gradeOf(board, ms);
   return (
     <span
-      title={`${grade} rank time`}
+      title={t('{grade} rank time', { grade })}
       className={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded font-display text-sm font-bold', GRADE_CLASS[grade])}
     >
       {grade}
@@ -112,7 +117,7 @@ export function ReminderDot({ className }: { className?: string }) {
 /** The menu's own icons for the two kinds of gear a run can link to */
 const GEAR = {
   // This picture has more empty space around it
-  build: { icon: '/img/ui/build_planner.png', label: 'Build Planner build', zoom: 'scale-[1.35]' },
+  build: { icon: '/img/ui/build_planner.png', label: msg('Build Planner build'), zoom: 'scale-[1.35]' },
   armour: { icon: '/img/ui/Equipment%20Icon.png', label: 'Armour', zoom: '' },
 };
 export const GearIcon = ({ kind, className }: { kind: keyof typeof GEAR; className?: string }) => (
@@ -121,11 +126,12 @@ export const GearIcon = ({ kind, className }: { kind: keyof typeof GEAR; classNa
 
 /** Links on a run's row to the gear it was done with */
 export function GearLinks({ run, name }: { run: Run; name: string }) {
+  const t = useT();
   return linkedGear(run).map(({ kind, path }, i) => (
     <Link
       key={i}
       to={path}
-      title={`See the ${kind === 'build' ? 'build' : 'armour'}`}
+      title={t('See the {value}', { value: kind === 'build' ? 'build' : 'armour' })}
       aria-label={`${name}’s ${GEAR[kind].label}`}
       onClick={(e) => e.stopPropagation()}
       className="shrink-0 rounded-md border border-[var(--theme-accent)] bg-black/30 p-0.5 transition-colors hover:bg-white/15"
@@ -147,6 +153,7 @@ export function Choice<T extends string>({
   value: T | null;
   onChange: (id: T) => void;
 }) {
+  const t = useT();
   return (
     <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-white/10 bg-black/30 p-1">
       {options.map((o) => (
@@ -160,7 +167,7 @@ export function Choice<T extends string>({
             o.id === value ? 'bg-[var(--theme-accent)] text-[var(--theme-on-accent)]' : 'text-mh-slate-300 hover:bg-white/10'
           )}
         >
-          {o.label}
+          {t(o.label)}
           {o.news && (
             <>
               <ReminderDot className="absolute -right-1 -top-1" />
@@ -193,6 +200,7 @@ export function PeriodSelect({
   className: string;
   invalid?: boolean;
 }) {
+  const t = useT();
   const option = (b: RunBoard) => (
     <option key={b.id} value={b.id}>
       {isHunt(mode) ? boardMonsters(b) : `${boardPeriod(b)}${isLive(b) ? ' (now)' : ''}`}
@@ -210,7 +218,7 @@ export function PeriodSelect({
       {emptyLabel && <option value="">{emptyLabel}</option>}
       {isHunt(mode)
         ? MODES[mode].variants.map((v) => (
-            <optgroup key={v.id} label={v.label}>{periods.filter((b) => b.variant === v.id).map(option)}</optgroup>
+            <optgroup key={v.id} label={t(v.label)}>{periods.filter((b) => b.variant === v.id).map(option)}</optgroup>
           ))
         : periods.map(option)}
     </select>

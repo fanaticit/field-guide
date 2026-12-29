@@ -14,6 +14,7 @@
 // readRegion reads one part of a screen at a set scale and page mode (the loadout scan).
 // ─────────────────────────────────────────────────────────────
 import type { OcrLine } from './visageScan';
+import { msg } from '../i18n/translate';
 
 const BASE = '/tesseract';
 
@@ -88,9 +89,9 @@ export interface ReaderLoad {
 
 /** Tesseract's loading steps → one bar: the engine (≈4 MB), the English data (≈5 MB), then setting up */
 const LOAD_STEPS: Array<{ match: RegExp; from: number; to: number; label: string }> = [
-  { match: /core/i, from: 0, to: 0.45, label: 'Downloading the card reader' },
-  { match: /traineddata|language/i, from: 0.45, to: 0.9, label: 'Downloading the text data' },
-  { match: /initiali[sz]/i, from: 0.9, to: 1, label: 'Starting the card reader' },
+  { match: /core/i, from: 0, to: 0.45, label: msg('Downloading the card reader') },
+  { match: /traineddata|language/i, from: 0.45, to: 0.9, label: msg('Downloading the text data') },
+  { match: /initiali[sz]/i, from: 0.9, to: 1, label: msg('Starting the card reader') },
 ];
 
 async function getWorker(): Promise<TesseractWorker> {
@@ -135,7 +136,7 @@ export const isScanReaderReady = () => workerReady;
  */
 export async function loadScanReader(progress?: (p: ReaderLoad) => void): Promise<void> {
   if (workerReady) {
-    progress?.({ progress: 1, label: 'Card reader ready' });
+    progress?.({ progress: 1, label: msg('Card reader ready') });
     return;
   }
   onLoad = progress ?? null;
@@ -145,7 +146,7 @@ export async function loadScanReader(progress?: (p: ReaderLoad) => void): Promis
     } catch {
       await getWorker();
     }
-    progress?.({ progress: 1, label: 'Card reader ready' });
+    progress?.({ progress: 1, label: msg('Card reader ready') });
   } finally {
     if (onLoad === progress) onLoad = null;
   }

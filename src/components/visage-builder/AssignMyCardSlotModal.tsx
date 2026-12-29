@@ -31,6 +31,7 @@ import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageIcon from '../visage/VisageIcon';
 import VisageStatIcon from './VisageStatIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   open: boolean;
@@ -57,6 +58,7 @@ export default function AssignMyCardSlotModal({
   onAssign,
   onClose,
 }: Props) {
+  const t = useT();
   const [selectedCopyId, setSelectedCopyId] = useState<string>('');
 
   useEffect(() => {
@@ -101,7 +103,7 @@ export default function AssignMyCardSlotModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Assign card from My Cards to slot"
+        aria-label={t('Assign card from My Cards to slot')}
         onMouseDown={(e) => e.stopPropagation()}
         className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-mh-gold-500/40 bg-[#141824] p-4 sm:p-5 shadow-2xl space-y-4 text-white"
       >
@@ -120,7 +122,7 @@ export default function AssignMyCardSlotModal({
             </div>
             <div className="min-w-0">
               <h3 className="font-display text-sm sm:text-base font-bold text-white truncate">
-                Assign {card.name} to Slot
+                {t('Assign')}{' '}{card.name}{' '}{t('to Slot')}
               </h3>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span
@@ -135,10 +137,10 @@ export default function AssignMyCardSlotModal({
                   {cardInkCfg.shortName}
                 </span>
                 <span className="text-[11px] font-mono text-amber-300 font-bold">
-                  {card.points} pt{card.points === 1 ? '' : 's'}
+                  {card.points}{' '}{t('pt')}{card.points === 1 ? '' : 's'}
                 </span>
                 <span className="text-[11px] text-mh-slate-400">
-                  · {copies.length} {copies.length === 1 ? 'copy' : 'copies'} in My Cards
+                  · {copies.length} {copies.length === 1 ? 'copy' : 'copies'}{' '}{t('in My Cards')}
                 </span>
               </div>
             </div>
@@ -146,7 +148,7 @@ export default function AssignMyCardSlotModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('Close')}
             className="p-1 rounded-lg text-mh-slate-400 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
           >
             <X size={18} />
@@ -170,15 +172,11 @@ export default function AssignMyCardSlotModal({
           <p>
             {matchesAnySlotCleanly ? (
               <>
-                Pick which slot to assign this card from <strong>My Cards</strong>. Your original set blueprint stays
-                unchanged — close <strong>Match My Cards</strong> to edit the base set.
+                {t('Pick which slot to assign this card from')}{' '}<strong>{t('My Cards')}</strong>{t('. Your original set blueprint stays unchanged — close')}{' '}<strong>{t('Match My Cards')}</strong>{' '}{t('to edit the base set.')}
               </>
             ) : (
               <>
-                This card does not match the Ink or points cost of an open slot. Choose which slot you want to place it
-                in as a <strong>placeholder from My Cards</strong> — it will be saved with your linked cards without
-                changing the original set&apos;s placing. It stands in for the planned card: you can set a challenge to get the
-                planned one from the Match My Cards panel.
+                {t('This card does not match the Ink or points cost of an open slot. Choose which slot you want to place it in as a')}{' '}<strong>{t('placeholder from My Cards')}</strong>{' '}{t('— it will be saved with your linked cards without changing the original set\'s placing. It stands in for the planned card: you can set a challenge to get the planned one from the Match My Cards panel.')}
               </>
             )}
           </p>
@@ -188,7 +186,7 @@ export default function AssignMyCardSlotModal({
         {copies.length > 1 && (
           <div className="space-y-1.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-              1. Choose which copy from My Cards
+              {t('1. Choose which copy from My Cards')}
             </span>
             <div className="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
               {copies.map((copy, idx) => {
@@ -220,15 +218,15 @@ export default function AssignMyCardSlotModal({
                         >
                           {selected && <Check size={10} strokeWidth={3} />}
                         </span>
-                        <span className="text-xs font-bold text-white">Copy #{idx + 1}</span>
+                        <span className="text-xs font-bold text-white">{t('Copy #')}{idx + 1}</span>
                         <span className="rounded bg-black/50 border border-white/10 px-1.5 py-0.2 font-mono text-[10px] font-bold text-amber-200">
-                          Lv.{copy.level}
+                          {t('Lv.')}{copy.level}
                         </span>
                         {copy.is_locked && <Lock size={11} className="text-amber-400" />}
                       </div>
                       {assignedSlot && (
                         <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 text-[9px] font-bold text-emerald-300">
-                          In {slotLabel(assignedSlot)}
+                          {t('In')}{' '}{slotLabel(assignedSlot)}
                         </span>
                       )}
                     </div>
@@ -270,7 +268,7 @@ export default function AssignMyCardSlotModal({
         {/* Slot Picker */}
         <div className="space-y-1.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 block">
-            {copies.length > 1 ? '2. Pick which slot to assign it to' : 'Pick which slot to assign it to'}
+            {copies.length > 1 ? t('2. Pick which slot to assign it to') : t('Pick which slot to assign it to')}
           </span>
           <div className="space-y-1.5">
             {VISAGE_BUILD_SLOTS.map((slot) => {
@@ -353,7 +351,7 @@ export default function AssignMyCardSlotModal({
                         {slotLabel(slot)}
                       </span>
                       <span className="text-xs font-bold text-white truncate">
-                        {bpVisage ? bpVisage.name : bpFilled && bpInkCfg ? `Any ${bpPts}pt ${bpInkCfg.shortName} card` : 'Empty blueprint slot'}
+                        {bpVisage ? bpVisage.name : bpFilled && bpInkCfg ? t('Any {bpPts}pt {shortName} card', { bpPts, shortName: bpInkCfg.shortName }) : t('Empty blueprint slot')}
                       </span>
                       {bpInkCfg && (
                         <span className={cn('inline-flex items-center gap-0.5 text-[10px] font-semibold', bpInkCfg.text)}>
@@ -369,7 +367,7 @@ export default function AssignMyCardSlotModal({
                       </span>
                       {curAssignedVisage && curAssignedRow && (
                         <span className="text-[10px] text-mh-slate-400 truncate">
-                          Currently: <strong className="text-mh-slate-200">{curAssignedVisage.name}</strong> (Lv.
+                          {t('Currently:')}{' '}<strong className="text-mh-slate-200">{curAssignedVisage.name}</strong>{' '}{t('(Lv.')}
                           {curAssignedRow.level})
                         </span>
                       )}
@@ -377,7 +375,7 @@ export default function AssignMyCardSlotModal({
                   </div>
 
                   <span className="shrink-0 rounded-lg border border-mh-gold-400/50 bg-mh-gold-500/15 px-2 py-1 text-[10px] font-bold text-mh-gold-300">
-                    Place
+                    {t('Place')}
                   </span>
                 </button>
               );
@@ -392,7 +390,7 @@ export default function AssignMyCardSlotModal({
             onClick={onClose}
             className="rounded-lg px-3 py-1.5 text-xs font-semibold text-mh-slate-400 hover:text-white cursor-pointer"
           >
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       </div>

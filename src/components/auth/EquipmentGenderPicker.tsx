@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import type { EquipmentGender } from '../../store/authStore';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const OPTIONS: { id: EquipmentGender; label: string }[] = [
   { id: 'male', label: 'Male' },
@@ -17,8 +18,9 @@ interface EquipmentGenderPickerProps {
 }
 
 export default function EquipmentGenderPicker({ value, onChange, className }: EquipmentGenderPickerProps) {
+  const t = useT();
   return (
-    <div role="radiogroup" aria-label="Equipment images" className={cn('flex gap-2', className)}>
+    <div role="radiogroup" aria-label={t('Equipment images')} className={cn('flex gap-2', className)}>
       {OPTIONS.map((opt) => {
         const active = value === opt.id;
         return (
@@ -35,7 +37,7 @@ export default function EquipmentGenderPicker({ value, onChange, className }: Eq
                 : 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-500 hover:text-mh-slate-300',
             )}
           >
-            {opt.label}
+            {t(opt.label)}
           </button>
         );
       })}

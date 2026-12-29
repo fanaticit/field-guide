@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
+import { msg } from '../i18n/translate';
 
 export interface PatchReaction {
   id: string;
@@ -9,10 +10,10 @@ export interface PatchReaction {
 }
 
 export const DEFAULT_REACTION_EMOJIS = [
-  { emoji: '🔥', label: 'Love it' },
-  { emoji: '👍', label: 'Like it' },
+  { emoji: '🔥', label: msg('Love it') },
+  { emoji: '👍', label: msg('Like it') },
   { emoji: '😐', label: 'Indifferent' },
-  { emoji: '👎', label: 'Dislike it' },
+  { emoji: '👎', label: msg('Dislike it') },
 ];
 
 export function usePatchReactions(patchVersion: string) {

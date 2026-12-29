@@ -23,6 +23,7 @@ import { focusForCards, normInk, scanToStats, COMPARE_QUALITY, type CardStats, t
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { InkIconComponent } from './VisageCard';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 /** What the checker is filled with. */
 export interface ScanApply {
@@ -67,11 +68,12 @@ const newReadId = () =>
 export const SCAN_LIST_LIMIT = COMPARE_LIMIT;
 
 export function ScanCardButton({ onClick, className, label = 'Scan a card from a screenshot' }: { onClick: () => void; className?: string; label?: string }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
-      title="Read a card from a game screenshot"
+      title={t('Read a card from a game screenshot')}
       className={cn(
         'w-full flex items-center justify-center gap-2 rounded-xl border border-mh-gold-500/50 bg-mh-gold-500/10 px-3 py-2 text-xs font-bold text-mh-gold-300 hover:bg-mh-gold-500/20 hover:text-mh-gold-200 transition-colors',
         className,
@@ -104,6 +106,7 @@ export default function VisageScanModal({
   /** "Update from a video": open the video import */
   onOpenVideo?: () => void;
 }) {
+  const t = useT();
   const { data: baseEffects = [] } = useVisageBaseEffects();
   const readImage = useScanReader(visages);
 
@@ -397,7 +400,7 @@ export default function VisageScanModal({
         data-open-compare=""
         className={cn('btn-mho-gold flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold', className)}
       >
-        Compare ({compareCount}) <ArrowRight size={13} />
+        {t('Compare (')}{compareCount}) <ArrowRight size={13} />
       </button>
     ) : null;
 
@@ -407,7 +410,7 @@ export default function VisageScanModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Scan a card"
+        aria-label={t('Scan a card')}
         onDragOver={(e) => {
           e.preventDefault();
           if (phase !== 'reading') setDragging(true);
@@ -424,12 +427,12 @@ export default function VisageScanModal({
         <div className="flex items-start gap-3">
           <ScanLine size={22} className="mt-0.5 shrink-0 text-mh-gold-400" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-base font-bold">{phase === 'batch' ? 'Cards read' : 'Scan a card'}</h2>
+            <h2 className="font-display text-base font-bold">{phase === 'batch' ? t('Cards read') : t('Scan a card')}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300/90">
-              <ShieldCheck size={12} /> Read on your device: the screenshot is never uploaded.
+              <ShieldCheck size={12} />{' '}{t('Read on your device: the screenshot is never uploaded.')}
             </p>
           </div>
-          <button type="button" onClick={close} disabled={phase === 'reading'} className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40" title="Close">
+          <button type="button" onClick={close} disabled={phase === 'reading'} className="text-[var(--text-secondary)] hover:text-white disabled:opacity-40" title={t('Close')}>
             <X size={18} />
           </button>
         </div>
@@ -458,9 +461,9 @@ export default function VisageScanModal({
               )}
             >
               <ImageUp size={28} className="text-mh-gold-400" />
-              <span className="text-sm font-bold">Choose screenshots</span>
+              <span className="text-sm font-bold">{t('Choose screenshots')}</span>
               <span className="text-[11px] text-[var(--text-secondary)]">
-                One card, or several to compare them. You can also drop them here or paste one (Ctrl/⌘ + V).
+                {t('One card, or several to compare them. You can also drop them here or paste one (Ctrl/⌘ + V).')}
               </span>
             </button>
 
@@ -481,7 +484,7 @@ export default function VisageScanModal({
               >
                 <Film size={15} className="shrink-0 text-sky-300" />
                 <span className="flex-1">
-                  <strong>Got a screen recording?</strong> Read every card of an ink from one video.
+                  <strong>{t('Got a screen recording?')}</strong>{' '}{t('Read every card of an ink from one video.')}
                 </span>
                 <ArrowRight size={13} className="shrink-0" />
               </button>
@@ -490,7 +493,7 @@ export default function VisageScanModal({
             {compareCount > 0 && onOpenCompare && (
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] text-mh-slate-300">
                 <span className="flex-1">
-                  <strong className="text-white">{compareCount}</strong> card{compareCount === 1 ? '' : 's'} in your compare list
+                  <strong className="text-white">{compareCount}</strong>{' '}{t('card')}{compareCount === 1 ? '' : 's'}{' '}{t('in your compare list')}
                 </span>
                 {compareButton('!py-1.5')}
               </div>
@@ -498,26 +501,23 @@ export default function VisageScanModal({
 
             {/* How to get the best result */}
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">For the best result</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{t('For the best result')}</p>
               <img
                 src="/images/scan/scan-example-upgrade.webp"
-                alt="Example: the card's Upgrade screen in the game"
+                alt={t('Example: the card\'s Upgrade screen in the game')}
                 loading="lazy"
                 className="w-full rounded-lg border border-white/10"
               />
               <ol className="list-decimal space-y-1 pl-4 text-[11px] text-mh-slate-300">
                 <li>
-                  In the game open <strong className="text-white">Visage</strong>, tap the card, then{' '}
-                  <strong className="text-white">Upgrade</strong>: it shows the name, level and every effect clearly. The
-                  card’s details screen (where you equip it) and the card popup (e.g. after a hunt or from the
-                  shop) work just as well.
+                  {t('In the game open')}{' '}<strong className="text-white">{t('Visage')}</strong>{t(', tap the card, then')}{' '}
+                  <strong className="text-white">{t('Upgrade')}</strong>{t(': it shows the name, level and every effect clearly. The card’s details screen (where you equip it) and the card popup (e.g. after a hunt or from the shop) work just as well.')}
                 </li>
-                <li>Take a normal full-screen screenshot: no need to crop it.</li>
-                <li>Choose one or more above. Every Superior card read goes into your compare list, where copies are compared side by side.</li>
+                <li>{t('Take a normal full-screen screenshot: no need to crop it.')}</li>
+                <li>{t('Choose one or more above. Every Superior card read goes into your compare list, where copies are compared side by side.')}</li>
               </ol>
               <p className="text-[10px] text-mh-slate-500">
-                The adventurer loadout screen only shows the big card’s base effects, not its resketch slots. The first
-                scan downloads the reader (about 9 MB); after that it’s quick.
+                {t('The adventurer loadout screen only shows the big card’s base effects, not its resketch slots. The first scan downloads the reader (about 9 MB); after that it’s quick.')}
               </p>
             </div>
           </>
@@ -528,8 +528,8 @@ export default function VisageScanModal({
             {batch.preview && <img src={batch.preview} alt="" className="max-h-40 rounded-lg border border-white/10 opacity-60" />}
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {batch.total > 1 && <span className="text-mh-gold-300">Card {batch.done + 1} of {batch.total}:</span>}
-              {pass === 2 ? 'Taking a closer look…' : stage === 'loading' ? 'Loading the reader…' : `Reading… ${pct}%`}
+              {batch.total > 1 && <span className="text-mh-gold-300">{t('Card')}{' '}{batch.done + 1}{' '}{t('of')}{' '}{batch.total}:</span>}
+              {pass === 2 ? t('Taking a closer look…') : stage === 'loading' ? t('Loading the reader…') : t('Reading… {pct}%', { pct })}
             </p>
             <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-mh-gold-400 transition-all" style={{ width: `${stage === 'loading' ? Math.max(5, pct * 0.3) : 30 + pct * 0.7}%` }} />
@@ -541,13 +541,13 @@ export default function VisageScanModal({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-xs text-mh-slate-300">
-                <strong className="text-white">{batchRows.length}</strong> card{batchRows.length === 1 ? '' : 's'} read
+                <strong className="text-white">{batchRows.length}</strong>{' '}{t('card')}{batchRows.length === 1 ? '' : 's'}{' '}{t('read')}
                 {batchRows.some((x) => x.entry.notSuperior) && (
-                  <> · {batchRows.filter((x) => x.entry.notSuperior).length} Rare / Epic won’t be compared</>
+                  <> · {batchRows.filter((x) => x.entry.notSuperior).length}{' '}{t('Rare / Epic won’t be compared')}</>
                 )}
               </p>
               <button type="button" onClick={openPicker} className="ml-auto btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                <Plus size={13} /> Add screenshots
+                <Plus size={13} />{' '}{t('Add screenshots')}
               </button>
             </div>
 
@@ -572,7 +572,7 @@ export default function VisageScanModal({
                           setPhase('detail');
                         }}
                         className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-                        title="See this card in full"
+                        title={t('See this card in full')}
                       >
                         {x.card ? (
                           <VisageIcon visage={x.card} rarity={rar} className="h-11 w-11 shrink-0" />
@@ -583,17 +583,17 @@ export default function VisageScanModal({
                         )}
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-xs font-bold text-white">{x.card?.name ?? 'Unknown card'}</span>
-                            {x.entry.needsCheck && <span className="text-[9px] font-bold text-amber-300">check</span>}
+                            <span className="truncate text-xs font-bold text-white">{x.card?.name ?? t('Unknown card')}</span>
+                            {x.entry.needsCheck && <span className="text-[9px] font-bold text-amber-300">{t('check')}</span>}
                             {x.entry.notSuperior && (
-                              <span className="rounded border border-white/15 px-1 text-[9px] font-bold text-mh-slate-400" title="Only Superior cards are compared and saved">
-                                Not added
+                              <span className="rounded border border-white/15 px-1 text-[9px] font-bold text-mh-slate-400" title={t('Only Superior cards are compared and saved')}>
+                                {t('Not added')}
                               </span>
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                             <span className={cn('rounded border px-1', VISAGE_RARITY_CONFIG[rar].badgeClass)}>{r.quality}</span>
-                            <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">Lv {r.level ?? '?'}</span>
+                            <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{r.level ?? '?'}</span>
                             {ink && (
                               <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
                                 <InkIconComponent iconName={ink.iconName} size={9} />
@@ -603,8 +603,8 @@ export default function VisageScanModal({
                             {x.verdict && <span className={cn('rounded border px-1 normal-case', x.verdict.badgeStyle)}>{x.verdict.shortLabel}</span>}
                           </div>
                           <p className="truncate text-[10px] text-mh-slate-400">
-                            {r.base.map((b) => `${b.effect.replace('Ultimate Charge Rate', 'Ult. Charge').replace('Elemental damage', 'Element')} T${b.tier ?? '?'}`).join(' · ') || 'No base effects read'}
-                            {r.slots.length > 0 && ` · ${r.slots.length} slot${r.slots.length === 1 ? '' : 's'}`}
+                            {r.base.map((b) => `${b.effect.replace('Ultimate Charge Rate', 'Ult. Charge').replace('Elemental damage', 'Element')} T${b.tier ?? '?'}`).join(' · ') || t('No base effects read')}
+                            {r.slots.length > 0 && t(' · {count} slot{value}', { count: r.slots.length, value: r.slots.length === 1 ? '' : 's' })}
                           </p>
                         </div>
                       </button>
@@ -612,8 +612,8 @@ export default function VisageScanModal({
                         type="button"
                         onClick={() => removeBatchCard(x.entry.id)}
                         className="shrink-0 rounded-md p-1.5 text-mh-slate-500 hover:bg-red-500/15 hover:text-red-300"
-                        title="Remove from the compare list"
-                        aria-label={`Remove ${x.card?.name ?? 'card'}`}
+                        title={t('Remove from the compare list')}
+                        aria-label={t('Remove {value}', { value: x.card?.name ?? 'card' })}
                       >
                         <X size={14} />
                       </button>
@@ -624,16 +624,15 @@ export default function VisageScanModal({
             </ul>
 
             <p className="text-[10px] text-mh-slate-500">
-              Tap a card to check what was read. On Compare each card gets a suggested action (lock, assign or meld); copies of the
-              same card, or cards of one ink and cost, are shown side by side.
+              {t('Tap a card to check what was read. On Compare each card gets a suggested action (lock, assign or meld); copies of the same card, or cards of one ink and cost, are shown side by side.')}
             </p>
             {onOpenCompare && batchToSend > 0 ? (
               <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3" data-scan-send="">
                 <p className="text-xs text-amber-100">
-                  Compare these <strong>{batchToSend}</strong> card{batchToSend === 1 ? '' : 's'}
+                  {t('Compare these')}{' '}<strong>{batchToSend}</strong>{' '}{t('card')}{batchToSend === 1 ? '' : 's'}
                   {compareCount > 0 ? (
                     <>
-                      : your compare list already has <strong>{compareCount}</strong> card{compareCount === 1 ? '' : 's'}.
+                      {t(': your compare list already has')}{' '}<strong>{compareCount}</strong>{' '}{t('card')}{compareCount === 1 ? '' : 's'}.
                     </>
                   ) : (
                     '.'
@@ -647,7 +646,7 @@ export default function VisageScanModal({
                       className="btn-mho-gold flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                       data-scan-send-clear=""
                     >
-                      Clear the list, then compare
+                      {t('Clear the list, then compare')}
                     </button>
                     <button
                       type="button"
@@ -655,7 +654,7 @@ export default function VisageScanModal({
                       className="btn-mho-panel flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                       data-scan-send-add=""
                     >
-                      <Plus size={13} /> Add to the list and compare
+                      <Plus size={13} />{' '}{t('Add to the list and compare')}
                     </button>
                   </div>
                 ) : (
@@ -665,7 +664,7 @@ export default function VisageScanModal({
                     className="btn-mho-gold flex w-full items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                     data-scan-send-add=""
                   >
-                    Compare these {batchToSend} <ArrowRight size={13} />
+                    {t('Compare these')}{' '}{batchToSend} <ArrowRight size={13} />
                   </button>
                 )}
               </div>
@@ -685,7 +684,7 @@ export default function VisageScanModal({
             data-scan-level={result.level ?? ''}
           >
             <div className="flex flex-col sm:flex-row gap-3">
-              {preview && <img src={preview} alt="Your screenshot" className="sm:w-56 w-full rounded-lg border border-white/10 object-contain self-start" />}
+              {preview && <img src={preview} alt={t('Your screenshot')} className="sm:w-56 w-full rounded-lg border border-white/10 object-contain self-start" />}
 
               <div className="min-w-0 flex-1 space-y-2.5">
                 {/* Card */}
@@ -699,7 +698,7 @@ export default function VisageScanModal({
                           {result.quality}{!result.qualitySure && ' ?'}
                         </span>
                         <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-mh-slate-200">
-                          Lv {result.level ?? '?'}
+                          {t('Lv')}{' '}{result.level ?? '?'}
                         </span>
                         {inkCfg && (
                           <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5', inkCfg.bg, inkCfg.border, inkCfg.text)}>
@@ -713,15 +712,14 @@ export default function VisageScanModal({
                 ) : (
                   <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-                    Couldn’t tell which card this is{result.cardText ? ` (read “${result.cardText}”)` : ''}. Try the Upgrade
-                    screen, or pick the card yourself.
+                    {t('Couldn’t tell which card this is')}{result.cardText ? t(' (read “{cardText}”)', { cardText: result.cardText }) : ''}{t('. Try the Upgrade screen, or pick the card yourself.')}
                   </p>
                 )}
 
                 {/* Base effects */}
                 <div>
                   <p className="mb-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">
-                    Base effects
+                    {t('Base effects')}
                     {verdict && (
                       <span className={cn('rounded border px-1.5 py-0.5 text-[9px] normal-case tracking-normal', verdict.badgeStyle)}>
                         {verdict.shortLabel}
@@ -729,7 +727,7 @@ export default function VisageScanModal({
                     )}
                   </p>
                   {result.base.length === 0 ? (
-                    <p className="text-[11px] text-mh-slate-500">None found</p>
+                    <p className="text-[11px] text-mh-slate-500">{t('None found')}</p>
                   ) : (
                     <ul className="space-y-0.5">
                       {result.base.map((b, i) => (
@@ -738,9 +736,9 @@ export default function VisageScanModal({
                           <span className="text-mh-slate-200">{b.effect}</span>
                           <span className="font-mono text-mh-slate-400">+{b.value}%</span>
                           {b.tier ? (
-                            <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] font-bold text-mh-slate-200">Tier {b.tier}</span>
+                            <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] font-bold text-mh-slate-200">{t('Tier')}{' '}{b.tier}</span>
                           ) : (
-                            <span className="ml-auto text-[10px] text-amber-300">check</span>
+                            <span className="ml-auto text-[10px] text-amber-300">{t('check')}</span>
                           )}
                         </li>
                       ))}
@@ -751,9 +749,9 @@ export default function VisageScanModal({
                 {/* Resketch slots */}
                 {result.layout !== 'loadout' && (
                   <div>
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Resketch slots</p>
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Resketch slots')}</p>
                     {result.slots.length === 0 ? (
-                      <p className="text-[11px] text-mh-slate-500">{(result.level ?? 0) < 2 ? 'None yet (unlock at Lv 2)' : 'None found'}</p>
+                      <p className="text-[11px] text-mh-slate-500">{(result.level ?? 0) < 2 ? t('None yet (unlock at Lv 2)') : t('None found')}</p>
                     ) : (
                       <ul className="space-y-0.5">
                         {result.slots.map((s, i) => (
@@ -764,7 +762,7 @@ export default function VisageScanModal({
                               +{s.value}
                               {/(Damage)$/.test(s.effect) ? '%' : ''}
                             </span>
-                            {!s.valid && <span className="ml-auto text-[10px] text-amber-300">check</span>}
+                            {!s.valid && <span className="ml-auto text-[10px] text-amber-300">{t('check')}</span>}
                           </li>
                         ))}
                       </ul>
@@ -782,14 +780,13 @@ export default function VisageScanModal({
                   {odds && (
                     <p className="font-semibold">
                       {odds.chanceBetter <= 0
-                        ? `No resketch beats these slots for a ${odds.weightsLabel} build: they're as good as it gets.`
-                        : `About ${odds.chanceBetter >= 0.1 ? Math.round(odds.chanceBetter * 100) : (odds.chanceBetter * 100).toFixed(1)}% of resketches would beat these slots for a ${odds.weightsLabel} build (around ${Math.ceil(odds.attempts).toLocaleString()} ${odds.brush} attempt${Math.ceil(odds.attempts) === 1 ? '' : 's'} on average).`}
+                        ? t('No resketch beats these slots for a {weightsLabel} build: they\'re as good as it gets.', { weightsLabel: odds.weightsLabel })
+                        : t('About {value}% of resketches would beat these slots for a {weightsLabel} build (around {value2} {brush} attempt{value3} on average).', { value: odds.chanceBetter >= 0.1 ? Math.round(odds.chanceBetter * 100) : (odds.chanceBetter * 100).toFixed(1), weightsLabel: odds.weightsLabel, value2: Math.ceil(odds.attempts).toLocaleString(), brush: odds.brush, value3: Math.ceil(odds.attempts) === 1 ? '' : 's' })}
                     </p>
                   )}
                   {onApply && (
                     <p className="opacity-90">
-                      <strong>Fill in the checker</strong> to see more options, such as other stat weights and each slot’s roll, and pick which
-                      adventurer this card is for to find out its power level.
+                      <strong>{t('Fill in the checker')}</strong>{' '}{t('to see more options, such as other stat weights and each slot’s roll, and pick which adventurer this card is for to find out its power level.')}
                     </p>
                   )}
                 </div>
@@ -811,10 +808,10 @@ export default function VisageScanModal({
 
             <p className="text-[10px] text-mh-slate-500">
               {selectedEntry?.notSuperior
-                ? `Not added to your compare list: only Superior cards are compared and saved.`
+                ? t('Not added to your compare list: only Superior cards are compared and saved.')
                 : selectedEntry?.compareId
-                  ? `Added to your compare list (${compareCount} card${compareCount === 1 ? '' : 's'}).`
-                  : 'Already in your compare list with the same rolls.'}
+                  ? t('Added to your compare list ({compareCount} card{value}).', { compareCount, value: compareCount === 1 ? '' : 's' })
+                  : t('Already in your compare list with the same rolls.')}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -827,7 +824,7 @@ export default function VisageScanModal({
                   }}
                   className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                 >
-                  <ArrowLeft size={13} /> Cards read ({readCards.length})
+                  <ArrowLeft size={13} />{' '}{t('Cards read (')}{readCards.length})
                 </button>
               ) : (
                 <button
@@ -839,7 +836,7 @@ export default function VisageScanModal({
                   }}
                   className="btn-mho-panel flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                 >
-                  <Plus size={13} /> Scan more
+                  <Plus size={13} />{' '}{t('Scan more')}
                 </button>
               )}
               {compareButton('flex-1')}
@@ -850,7 +847,7 @@ export default function VisageScanModal({
                   disabled={!card}
                   className="btn-mho-gold flex flex-1 items-center justify-center gap-1.5 !py-2 !text-xs font-bold disabled:opacity-50"
                 >
-                  <Check size={13} /> Fill in the checker
+                  <Check size={13} />{' '}{t('Fill in the checker')}
                 </button>
               )}
             </div>

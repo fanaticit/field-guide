@@ -10,6 +10,7 @@ import {
   buddyTierLevelLabel,
 } from '../../data/schemas/buddy';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 function useDismissable(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -30,6 +31,7 @@ const LEVEL_CLASSES = 'bg-mh-slate-900/90 text-mh-slate-200 border-mh-slate-600'
 
 /** Small "Tier 0" / "Tier 1" / "Tier 2 (Max)" pill. */
 export function BuddyTierLevelPill({ level, className }: { level: number; className?: string }) {
+  const t = useT();
   const isMax = level >= BUDDY_MAX_TIER_LEVEL;
   return (
     <span
@@ -40,7 +42,7 @@ export function BuddyTierLevelPill({ level, className }: { level: number; classN
       )}
     >
       <Layers size={10} className={isMax ? 'text-slate-950' : 'text-mh-gold-400'} />
-      <span>{isMax ? 'Tier Max (2)' : `Tier ${level}`}</span>
+      <span>{isMax ? t('Tier Max (2)') : t('Tier {level}', { level })}</span>
     </span>
   );
 }
@@ -52,6 +54,7 @@ interface BuddyTierPickerProps {
 
 /** Card & table control: button pill that opens a Tier 0, 1, 2 menu. */
 export function BuddyTierPicker({ level, onChange }: BuddyTierPickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useDismissable(open, () => setOpen(false));
   const isMax = level >= BUDDY_MAX_TIER_LEVEL;
@@ -61,21 +64,21 @@ export function BuddyTierPicker({ level, onChange }: BuddyTierPickerProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        title="Set buddy tier level (Tier 0, 1, or 2 Max)"
+        title={t('Set buddy tier level (Tier 0, 1, or 2 Max)')}
         className={cn(
           'flex h-6 items-center gap-1 rounded-full border px-2 text-[10px] font-black leading-none transition-transform hover:scale-105 active:scale-95 whitespace-nowrap',
           isMax ? MAX_CLASSES : LEVEL_CLASSES,
         )}
       >
         <Layers size={10} className={isMax ? 'text-slate-950' : 'text-mh-gold-400'} />
-        <span>{isMax ? 'Max' : `Tier ${level}`}</span>
+        <span>{isMax ? 'Max' : t('Tier {level}', { level })}</span>
         <ChevronDown size={10} />
       </button>
 
       {open && (
         <div className="absolute top-full sm:bottom-full sm:top-auto right-0 z-50 my-1 sm:mb-2 w-36 overflow-hidden rounded-xl border border-mh-slate-700 bg-mh-slate-950 p-1 shadow-2xl animate-in fade-in zoom-in-95 duration-100">
           <p className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 border-b border-mh-slate-800">
-            Buddy Tier Level
+            {t('Buddy Tier Level')}
           </p>
           {[...BUDDY_TIER_LEVELS].reverse().map((lvl) => (
             <button
@@ -104,6 +107,7 @@ export function BuddyTierPicker({ level, onChange }: BuddyTierPickerProps) {
 
 /** Modal control: all 3 levels laid out as toggle buttons. */
 export function BuddyTierRow({ level, onChange }: BuddyTierPickerProps) {
+  const t = useT();
   return (
     <div className="grid grid-cols-3 gap-1.5">
       {BUDDY_TIER_LEVELS.map((lvl) => {
@@ -115,7 +119,7 @@ export function BuddyTierRow({ level, onChange }: BuddyTierPickerProps) {
             key={lvl}
             type="button"
             onClick={() => onChange(lvl)}
-            title={isMaxBtn ? 'Max tier level' : `Tier ${lvl}`}
+            title={isMaxBtn ? t('Max tier level') : t('Tier {lvl}', { lvl })}
             className={cn(
               'rounded-lg border py-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95',
               isExact
@@ -127,7 +131,7 @@ export function BuddyTierRow({ level, onChange }: BuddyTierPickerProps) {
                   : 'bg-mh-slate-800 border-mh-slate-700 text-mh-slate-400 hover:border-mh-gold-500/40 hover:text-white',
             )}
           >
-            {isMaxBtn ? 'Tier 2 (Max)' : `Tier ${lvl}`}
+            {isMaxBtn ? t('Tier 2 (Max)') : t('Tier {lvl}', { lvl })}
           </button>
         );
       })}

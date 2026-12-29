@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Adventurer (MHO Playable Characters) Schema & Configuration
 // ─────────────────────────────────────────────────────────────
@@ -24,7 +25,7 @@ export const ADVENTURER_ROLE_CONFIG: Record<'Assault' | 'Disrupter' | 'Support',
     text: 'text-red-400',
     border: 'border-red-500/30',
     dotColor: 'bg-red-500',
-    description: 'High-damage combat specialist focused on relentless offensive combos and part breaks.',
+    description: msg('High-damage combat specialist focused on relentless offensive combos and part breaks.'),
   },
   Disrupter: {
     role: 'Disrupter',
@@ -34,7 +35,7 @@ export const ADVENTURER_ROLE_CONFIG: Record<'Assault' | 'Disrupter' | 'Support',
     text: 'text-purple-400',
     border: 'border-purple-500/30',
     dotColor: 'bg-purple-400',
-    description: 'Tactical specialist specializing in crowd control, status ailments, stuns, and monster interruptions.',
+    description: msg('Tactical specialist specializing in crowd control, status ailments, stuns, and monster interruptions.'),
   },
   Support: {
     role: 'Support',
@@ -44,7 +45,7 @@ export const ADVENTURER_ROLE_CONFIG: Record<'Assault' | 'Disrupter' | 'Support',
     text: 'text-emerald-400',
     border: 'border-emerald-500/30',
     dotColor: 'bg-emerald-400',
-    description: 'Team coordinator providing heals, stat buffs, utility, and survival enhancements.',
+    description: msg('Team coordinator providing heals, stat buffs, utility, and survival enhancements.'),
   },
 };
 
@@ -71,9 +72,9 @@ export const ADVENTURER_RARITY_CONFIG: Record<
   AdventurerRarity,
   { label: string; short: string; color: string; bg: string }
 > = {
-  superior: { label: 'SSR (Gold)',  short: 'SSR',  color: 'var(--rarity-superior)', bg: 'var(--bg-superior)' },
-  epic:     { label: 'SR (Purple)', short: 'SR',   color: 'var(--rarity-epic)',     bg: 'var(--bg-epic)' },
-  rare:     { label: 'Rare (Blue)', short: 'Rare', color: 'var(--rarity-rare)',     bg: 'var(--bg-rare)' },
+  superior: { label: msg('SSR (Gold)'),  short: 'SSR',  color: 'var(--rarity-superior)', bg: 'var(--bg-superior)' },
+  epic:     { label: msg('SR (Purple)'), short: 'SR',   color: 'var(--rarity-epic)',     bg: 'var(--bg-epic)' },
+  rare:     { label: msg('Rare (Blue)'), short: 'Rare', color: 'var(--rarity-rare)',     bg: 'var(--bg-rare)' },
 };
 
 /** Insight levels run 1-7; the top level is shown as "Max". */
@@ -109,7 +110,7 @@ export const ELEMENT_OPTIONS: Record<string, ElementOption> = {
   paralysis: { id: 'paralysis', label: 'Paralysis', color: 'text-amber-400', border: 'border-amber-500/40', bg: 'bg-amber-500/15', text: 'text-amber-300' },
   sleep: { id: 'sleep', label: 'Sleep', color: 'text-indigo-400', border: 'border-indigo-500/40', bg: 'bg-indigo-500/15', text: 'text-indigo-300' },
   blast: { id: 'blast', label: 'Blast', color: 'text-rose-400', border: 'border-rose-500/40', bg: 'bg-rose-500/15', text: 'text-rose-300' },
-  raw: { id: 'raw', label: 'Raw / Physical', color: 'text-mh-slate-300', border: 'border-mh-slate-600', bg: 'bg-mh-slate-800', text: 'text-mh-slate-300' },
+  raw: { id: 'raw', label: msg('Raw / Physical'), color: 'text-mh-slate-300', border: 'border-mh-slate-600', bg: 'bg-mh-slate-800', text: 'text-mh-slate-300' },
 };
 
 export type AdventurerStatus = 'in_game' | 'not_in_game';

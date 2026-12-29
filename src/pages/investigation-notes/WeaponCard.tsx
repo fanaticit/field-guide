@@ -33,6 +33,7 @@ import { SendToChallengesButton, type ItemChallengeActions } from '../../compone
 import { cn } from '../../lib/utils';
 import ChallengeIcon from '../../components/ChallengeIcon';
 import ElementIcon from '../../components/ElementIcon';
+import { useT } from '../../i18n/useT';
 
 const ELEMENT_GLOWS: Record<WeaponElementType, string> = {
   raw: 'from-mh-gold-500/10 via-mh-slate-900 to-mh-slate-950',
@@ -79,6 +80,7 @@ export default function WeaponCard({
   onSetCraftedRarity,
   onRemoveCrafted,
 }: Props) {
+  const t = useT();
   const { data: monsters = [] } = useAdminMonsters({ isActive: true });
   const [showRarityMenu, setShowRarityMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -209,7 +211,7 @@ export default function WeaponCard({
                   e.stopPropagation();
                   setShowRarityMenu((prev) => !prev);
                 }}
-                title={`Crafted at Rarity ${activeCraftedRarity}. Click to change level.`}
+                title={t('Crafted at Rarity {activeCraftedRarity}. Click to change level.', { activeCraftedRarity })}
                 className={cn(
                   'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold border font-mono shadow-sm transition-transform hover:scale-105',
                   craftedBadgeStyle?.badge,
@@ -226,11 +228,11 @@ export default function WeaponCard({
                 )}
                 title={
                   statsMode === 'max'
-                    ? `Max Grade: R${resolved.rarity} (Crafts at R${weapon.rarity || 1})`
-                    : `Starting Rarity: R${weapon.rarity || 1}`
+                    ? t('Max Grade: R{rarity} (Crafts at R{value})', { rarity: resolved.rarity, value: weapon.rarity || 1 })
+                    : t('Starting Rarity: R{value}', { value: weapon.rarity || 1 })
                 }
               >
-                {getRarityBadgeStyle(resolved.rarity).label}
+                {t(getRarityBadgeStyle(resolved.rarity).label)}
               </span>
             )}
 
@@ -242,7 +244,7 @@ export default function WeaponCard({
                   e.stopPropagation();
                   setShowRarityMenu((prev) => !prev);
                 }}
-                title="Click to select crafted rarity level"
+                title={t('Click to select crafted rarity level')}
                 className="flex h-5 w-5 items-center justify-center rounded border border-dashed border-mh-slate-500 bg-black/60 text-mh-slate-300 hover:border-mh-gold-400 hover:text-white hover:scale-110 transition-all shadow-xs"
               >
                 <Plus size={11} />
@@ -258,7 +260,7 @@ export default function WeaponCard({
           {/* Comparing Badge */}
           {isSelectedForCompare && (
             <span className="rounded bg-amber-500/30 border border-amber-400/60 px-1.5 py-0.5 text-[9px] font-bold text-amber-300 shadow-sm">
-              Comparing
+              {t('Comparing')}
             </span>
           )}
         </div>
@@ -291,7 +293,7 @@ export default function WeaponCard({
             )}
           >
             <ElementIcon element={resolved.element_type} size={13} />
-            <span>{elemCfg.label}</span>
+            <span>{t(elemCfg.label)}</span>
           </span>
 
           {/* Source Origin */}
@@ -303,7 +305,7 @@ export default function WeaponCard({
               srcCfg.border,
             )}
           >
-            {monsterObj ? monsterObj.name : srcCfg.label}
+            {monsterObj ? monsterObj.name : t(srcCfg.label)}
           </span>
         </div>
       </div>
@@ -335,7 +337,7 @@ export default function WeaponCard({
 
             {displayName !== weapon.name && (
               <p className="text-[10px] text-mh-slate-400 font-medium break-words mt-0.5">
-                Base: {weapon.name}
+                {t('Base:')}{' '}{weapon.name}
               </p>
             )}
 
@@ -344,7 +346,7 @@ export default function WeaponCard({
             )}
             {weapon.is_spoiler && (
               <span className="mt-1 inline-block rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
-                Spoiler
+                {t('Spoiler')}
               </span>
             )}
 
@@ -363,10 +365,10 @@ export default function WeaponCard({
                   <ChallengeIcon size={16} />
                   <span className="truncate">
                     {isCompleted
-                      ? `✓ R${challenge.max_rarity} Mastered`
+                      ? t('✓ R{max_rarity} Mastered', { max_rarity: challenge.max_rarity })
                       : activeCraftedRarity
                       ? `R${activeCraftedRarity} / R${challenge.max_rarity}`
-                      : `Craft Goal (R${challenge.craft_rarity})`}
+                      : t('Craft Goal (R{craft_rarity})', { craft_rarity: challenge.craft_rarity })}
                   </span>
                 </div>
                 <span className="font-mono text-yellow-400 shrink-0 ml-1">
@@ -384,19 +386,19 @@ export default function WeaponCard({
                   'rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold',
                   getRarityBadgeStyle(resolved.rarity).badge,
                 )}
-                title={`Stats shown at Max Grade R${resolved.rarity}`}
+                title={t('Stats shown at Max Grade R{rarity}', { rarity: resolved.rarity })}
               >
-                Max R{resolved.rarity}
+                {t('Max R')}{resolved.rarity}
               </span>
             )}
             {resolved.attack !== null && (
               <span className="rounded bg-mh-slate-900 border border-mh-slate-750 px-1.5 py-0.5 font-mono text-mh-slate-200">
-                ATK <span className="font-bold text-mh-gold-400">{resolved.attack}</span>
+                {t('ATK')}{' '}<span className="font-bold text-mh-gold-400">{resolved.attack}</span>
               </span>
             )}
             {affinityLabel !== null && (
               <span className="rounded bg-mh-slate-900 border border-mh-slate-750 px-1.5 py-0.5 font-mono text-mh-slate-300">
-                AFF{' '}
+                {t('AFF')}{' '}
                 <span
                   className={cn(
                     'font-bold',
@@ -414,11 +416,11 @@ export default function WeaponCard({
             {resolved.element_type !== 'raw' && (
               <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono', elemCfg.bg, elemCfg.text, elemCfg.border)}>
                 <ElementIcon element={resolved.element_type} size={12} />
-                {elemCfg.label}{resolved.element_damage ? ` ${resolved.element_damage}` : ''}
+                {t(elemCfg.label)}{resolved.element_damage ? ` ${resolved.element_damage}` : ''}
               </span>
             )}
             {resolved.sharpness && WEAPON_SHARPNESS_ICONS[resolved.sharpness] && (
-              <img src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]} alt={resolved.sharpness} title={`${resolved.sharpness} sharpness`} className="h-3 w-auto" />
+              <img src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]} alt={resolved.sharpness} title={t('{sharpness} sharpness', { sharpness: resolved.sharpness })} className="h-3 w-auto" />
             )}
           </div>
 
@@ -444,8 +446,8 @@ export default function WeaponCard({
                 }}
                 title={
                   isUserCrafted
-                    ? `Crafted at Rarity ${activeCraftedRarity}. Click to change level.`
-                    : 'Click to mark as crafted at a rarity level'
+                    ? t('Crafted at Rarity {activeCraftedRarity}. Click to change level.', { activeCraftedRarity })
+                    : t('Click to mark as crafted at a rarity level')
                 }
                 className={cn(
                   'inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition-all shadow-sm',
@@ -461,7 +463,7 @@ export default function WeaponCard({
                 )}
               >
                 <Hammer size={12} className={isUserCrafted ? 'text-current' : 'text-mh-slate-400'} />
-                <span>{isUserCrafted && activeCraftedRarity ? `R${activeCraftedRarity} Crafted` : '+ Craft'}</span>
+                <span>{isUserCrafted && activeCraftedRarity ? t('R{activeCraftedRarity} Crafted', { activeCraftedRarity }) : t('+ Craft')}</span>
               </button>
 
               {/* Challenge Button (standard pop-up: projects, remove) */}
@@ -472,14 +474,14 @@ export default function WeaponCard({
                 onAdd={() => challengeActions.onAdd(weapon)}
                 onRemove={challenge ? () => challengeActions.onRemove(challenge) : undefined}
                 onRequireLogin={challengeActions.onRequireLogin}
-                label="Challenge"
+                label={t('Challenge')}
                 trackedLabel="In Challenges"
                 className="rounded-xl px-2 py-1 text-xs"
               />
             </div>
 
             <span className="text-[11px] text-mh-slate-500 font-medium group-hover:text-mh-slate-300 shrink-0">
-              Inspect &rarr;
+              {t('Inspect →')}
             </span>
           </div>
 
@@ -499,7 +501,7 @@ export default function WeaponCard({
               )}
             >
               <ArrowLeftRight size={13} className={isSelectedForCompare ? 'text-amber-400' : 'text-mh-slate-400'} />
-              <span>{isSelectedForCompare ? 'De-Select to Compare' : 'Select to Compare'}</span>
+              <span>{isSelectedForCompare ? t('De-Select to Compare') : t('Select to Compare')}</span>
             </button>
           )}
         </div>
@@ -518,7 +520,7 @@ export default function WeaponCard({
           }}
         >
           <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 border-b border-mh-slate-800 flex items-center justify-between">
-            <span>Crafted Level</span>
+            <span>{t('Crafted Level')}</span>
             <span className="text-[9px] text-mh-gold-400">R{minRarity} - R{maxRarity}</span>
           </div>
 
@@ -544,9 +546,9 @@ export default function WeaponCard({
                 >
                   <div className="flex items-center gap-2">
                     <span className={cn('rounded px-1.5 py-0.5 text-[10px] font-mono font-bold border', rStyle.badge)}>
-                      {rStyle.label}
+                      {t(rStyle.label)}
                     </span>
-                    <span>Rarity {r}</span>
+                    <span>{t('Rarity')}{' '}{r}</span>
                   </div>
                   {isSelected && <Check size={13} className="text-mh-gold-400 shrink-0" />}
                 </button>
@@ -566,7 +568,7 @@ export default function WeaponCard({
                 className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-bold text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors"
               >
                 <Trash2 size={12} className="shrink-0" />
-                <span>Mark as Uncrafted</span>
+                <span>{t('Mark as Uncrafted')}</span>
               </button>
             </div>
           )}

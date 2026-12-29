@@ -3,7 +3,7 @@
 // effects of one of the hunter's open roll challenges. Yes completes it (a set roll
 // completes for every card in its group); the link opens the project it's in.
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Check, ExternalLink, Loader2, X } from 'lucide-react';
 import type { DBVisage } from '../../data/schemas/visage';
 import { useAuthStore } from '../../store/authStore';
@@ -17,6 +17,7 @@ import {
 import { useChallengeProjects } from '../../hooks/useChallengeProjects';
 import { describeRollEffects } from '../../lib/visageRoll';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const normInk = (ink: string) => (ink === 'fire' ? 'flames' : ink).toLowerCase();
 
@@ -45,6 +46,7 @@ export default function RollChallengeMatchPrompt({
   compact?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { data: challenges = [] } = useHunterChallenges(user?.id);
   const { data: projects = [] } = useChallengeProjects(user?.id);
@@ -98,7 +100,7 @@ export default function RollChallengeMatchPrompt({
     <Link
       to={link}
       className="inline-flex shrink-0 items-center gap-1 font-semibold text-sky-300 hover:text-white"
-      title={project ? `Open the project “${project.name}”` : 'Open it in Challenges'}
+      title={project ? t('Open the project “{name}”', { name: project.name }) : t('Open it in Challenges')}
     >
       <ExternalLink size={compact ? 11 : 12} />
       <span className={cn(compact && 'hidden md:inline')}>{project ? project.name : 'Challenges'}</span>
@@ -115,9 +117,9 @@ export default function RollChallengeMatchPrompt({
         )}
       >
         <Check size={compact ? 12 : 14} className="shrink-0 text-emerald-400" />
-        <span className="min-w-0 truncate">Challenge closed: {name}</span>
+        <span className="min-w-0 truncate">{t('Challenge closed:')}{' '}{name}</span>
         {linkEl}
-        <button type="button" onClick={() => setClosed(null)} className="ml-auto shrink-0 text-emerald-400 hover:text-white" title="Hide">
+        <button type="button" onClick={() => setClosed(null)} className="ml-auto shrink-0 text-emerald-400 hover:text-white" title={t('Hide')}>
           <X size={12} />
         </button>
       </div>
@@ -140,7 +142,7 @@ export default function RollChallengeMatchPrompt({
         className={cn('shrink-0 object-contain', compact ? 'h-4 w-4' : 'h-6 w-6')}
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-bold">Did that close this challenge?</p>
+        <p className="truncate font-bold">{t('Did that close this challenge?')}</p>
         {!compact && <p className="truncate text-[10px] text-amber-200/80" title={name}>{name}</p>}
       </div>
       {linkEl}
@@ -149,19 +151,19 @@ export default function RollChallengeMatchPrompt({
         onClick={confirm}
         disabled={busy}
         className="flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-300 hover:bg-emerald-500/25 disabled:opacity-50"
-        title={shown.roll_group_id ? 'Mark it found: completes every card in this roll challenge' : 'Mark it found'}
+        title={shown.roll_group_id ? t('Mark it found: completes every card in this roll challenge') : t('Mark it found')}
       >
         {busy ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
-        Yes
+        {t('Yes')}
       </button>
       <button
         type="button"
         onClick={dismiss}
         disabled={busy}
         className="shrink-0 rounded-md border border-white/10 bg-black/30 px-2 py-0.5 font-bold text-mh-slate-300 hover:text-white disabled:opacity-50"
-        title="Not yet: keep the challenge open"
+        title={t('Not yet: keep the challenge open')}
       >
-        No
+        {t('No')}
       </button>
     </div>
   );

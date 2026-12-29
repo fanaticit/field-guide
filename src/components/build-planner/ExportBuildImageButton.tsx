@@ -12,6 +12,7 @@ import { getRoleIconSrc } from '../RoleIcon';
 import { renderBuildImage, solidInkColor, type ExportBuildData, type ExportInk, type ExportInkSet } from '../../lib/exportBuildImage';
 import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
+import { useT } from '../../i18n/useT';
 
 // Same colours as the Skills panel categories
 const CATEGORY_HEX: Record<string, string> = {
@@ -47,6 +48,7 @@ function slugify(s: string) {
 }
 
 export function ExportBuildImageButton() {
+  const t = useT();
   const store = useBuildPlannerStore();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const { data: skillsData = [] } = useAdminSkills({ isActive: true, isSetBonus: false });
@@ -253,10 +255,10 @@ export function ExportBuildImageButton() {
         className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
         data-tip="Export this build as an image to share"
         data-tip-label="Export Image"
-        aria-label="Export Image"
+        aria-label={t('Export Image')}
       >
         <ImageDown size={14} />
-        <span className="fit-label-minor">Export Image</span>
+        <span className="fit-label-minor">{t('Export Image')}</span>
       </button>
 
       {open && createPortal(
@@ -267,9 +269,9 @@ export function ExportBuildImageButton() {
           <div className="mho-panel w-full max-w-4xl max-h-[92vh] flex flex-col gap-3 p-4 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-base font-bold uppercase tracking-wide text-white flex items-center gap-2">
-                <span className="text-[#FFD700] text-xs">❖</span>Export Build Image
+                <span className="text-[#FFD700] text-xs">❖</span>{t('Export Build Image')}
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white cursor-pointer" title="Close">
+              <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-400 hover:text-white cursor-pointer" title={t('Close')}>
                 <X size={18} />
               </button>
             </div>
@@ -277,10 +279,10 @@ export function ExportBuildImageButton() {
             <div className="flex-1 min-h-[200px] overflow-auto rounded-lg border border-white/10 bg-black/40 flex items-start justify-center">
               {busy ? (
                 <div className="flex items-center gap-2 text-sm text-mh-slate-400 self-center">
-                  <Loader2 size={16} className="animate-spin" /> Rendering build…
+                  <Loader2 size={16} className="animate-spin" />{' '}{t('Rendering build…')}
                 </div>
               ) : previewUrl ? (
-                <img src={previewUrl} alt="Build preview" className="w-full h-auto" />
+                <img src={previewUrl} alt={t('Build preview')} className="w-full h-auto" />
               ) : null}
             </div>
 
@@ -292,20 +294,20 @@ export function ExportBuildImageButton() {
                 onClick={copyLink}
                 disabled={!buildLink}
                 className="btn-mho-panel !text-sm !py-1.5 !px-3 disabled:opacity-50 disabled:cursor-not-allowed"
-                title={buildLink ? buildLink : 'Save the build first to get a link'}
+                title={buildLink ? buildLink : t('Save the build first to get a link')}
               >
                 {linkCopied ? <Check size={14} className="text-emerald-400" /> : <Link2 size={14} />}
-                <span>{linkCopied ? 'Link Copied!' : 'Copy Link'}</span>
+                <span>{linkCopied ? t('Link Copied!') : t('Copy Link')}</span>
               </button>
               {canCopy && (
                 <button type="button" onClick={copy} disabled={!blob || busy} className="btn-mho-panel !text-sm !py-1.5 !px-3 disabled:opacity-50">
                   {copied ? <Check size={14} className="text-emerald-400" /> : <ClipboardCopy size={14} />}
-                  <span>{copied ? 'Copied!' : 'Copy Image'}</span>
+                  <span>{copied ? t('Copied!') : t('Copy Image')}</span>
                 </button>
               )}
               <button type="button" onClick={download} disabled={!previewUrl || busy} className="btn-mho-gold !text-sm !py-1.5 !px-3.5 flex items-center gap-1.5 disabled:opacity-50">
                 <Download size={14} />
-                <span>Download PNG</span>
+                <span>{t('Download PNG')}</span>
               </button>
             </div>
           </div>

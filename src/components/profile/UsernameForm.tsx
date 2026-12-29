@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useChangeUsername } from '../../hooks/useChangeUsername';
 import { USERNAME_HINT, USERNAME_MAX } from '../../lib/username';
+import { useT } from '../../i18n/useT';
 
 interface UsernameFormProps {
   initial?: string;
@@ -12,6 +13,7 @@ interface UsernameFormProps {
 }
 
 export default function UsernameForm({ initial = '', cancelLabel, onSaved, onCancel }: UsernameFormProps) {
+  const t = useT();
   const id = useId();
   const changeUsername = useChangeUsername();
   const [name, setName] = useState(initial);
@@ -30,7 +32,7 @@ export default function UsernameForm({ initial = '', cancelLabel, onSaved, onCan
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-2">
       <label htmlFor={id} className="text-xs font-semibold text-mh-slate-300">
-        Username
+        {t('Username')}
       </label>
       <input
         id={id}
@@ -55,7 +57,7 @@ export default function UsernameForm({ initial = '', cancelLabel, onSaved, onCan
           className="inline-flex items-center gap-2 rounded-lg bg-mh-gold-500 px-4 py-2 text-xs font-bold text-mh-slate-950 transition-colors hover:bg-mh-gold-400 disabled:opacity-50"
         >
           {saving && <Loader2 size={14} className="animate-spin" />}
-          Save username
+          {t('Save username')}
         </button>
         <button
           type="button"

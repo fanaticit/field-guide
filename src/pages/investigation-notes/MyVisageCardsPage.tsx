@@ -8,7 +8,7 @@
 import { useMemo, useState } from 'react';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate } from '../../i18n/router';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, Film, Layers, Loader2, LogIn, ScanLine, Search, Sparkles, StickyNote, Trash2, X } from 'lucide-react';
 import { useAdminVisages } from '../../hooks/useAdminVisages';
 import { useVisageCalculatorEngine } from '../../hooks/useVisageCalculatorData';
@@ -39,11 +39,13 @@ import { analyseCompareCard, normInk, shortEffect, slotValueText, type CardAnaly
 import { WEIGHT_PRESETS } from '../../lib/visageWeights';
 import type { RollRarity } from '../../lib/visageCalc';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const rarityBadge = (r: RollRarity | null) =>
   r ? VISAGE_RARITY_CONFIG[r.toLowerCase() as VisageRarity].badgeClass : 'border-white/15 bg-white/5 text-mh-slate-300';
 
 export default function MyVisageCardsPage() {
+  const t = useT();
   const navigate = useNavigate();
   const galleryTheme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   const user = useAuthStore((s) => s.user);
@@ -169,15 +171,15 @@ export default function MyVisageCardsPage() {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
             to="/gallery"
-            title="Back to Gallery"
+            title={t('Back to Gallery')}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
           >
             <ArrowLeft size={14} />
-            <span className="hidden sm:inline">Gallery</span>
+            <span className="hidden sm:inline">{t('Gallery')}</span>
           </Link>
           <div className="flex items-center gap-2">
             <span className="text-[#FFD700] text-lg">❖</span>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase whitespace-nowrap">My Cards</h1>
+            <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase whitespace-nowrap">{t('My Cards')}</h1>
             {user && !missingTable && (
               <span className="rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[11px] text-mh-slate-300" data-my-cards-count="">
                 {cards.length} / {MY_CARDS_LIMIT}
@@ -188,73 +190,70 @@ export default function MyVisageCardsPage() {
             <button
               type="button"
               onClick={() => setVideoOpen(true)}
-              title="Read every card of an ink from a screen recording"
+              title={t('Read every card of an ink from a screen recording')}
               className="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-200 hover:bg-sky-500/20"
             >
-              <Film size={13} /> <span className="hidden sm:inline">Update from a video</span><span className="sm:hidden">Video</span>
+              <Film size={13} /> <span className="hidden sm:inline">{t('Update from a video')}</span><span className="sm:hidden">{t('Video')}</span>
             </button>
             <button
               type="button"
               onClick={() => setScanOpen(true)}
               className="flex items-center gap-1.5 rounded-lg border border-mh-gold-500/50 bg-mh-gold-500/10 px-2.5 py-1.5 text-[11px] font-bold text-mh-gold-300 hover:bg-mh-gold-500/20"
             >
-              <ScanLine size={13} /> <span className="hidden sm:inline">Scan screenshots</span><span className="sm:hidden">Scan</span>
+              <ScanLine size={13} /> <span className="hidden sm:inline">{t('Scan screenshots')}</span><span className="sm:hidden">{t('Scan')}</span>
             </button>
             <Link
               to="/gallery/compare"
               state={{ focus: { mode: 'ink' } }}
               className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-mh-slate-200 hover:text-white"
             >
-              Compare{compareEntries.length > 0 ? ` (${compareEntries.length})` : ''} <ArrowRight size={13} />
+              {t('Compare')}{compareEntries.length > 0 ? ` (${compareEntries.length})` : ''} <ArrowRight size={13} />
             </Link>
           </div>
         </div>
         <p className="text-[11px] leading-snug text-mh-slate-400">
-          Every copy you own, saved to your account. Pick an ink and press{' '}
-          <span className="text-mh-slate-200 font-semibold">Lock, keep or meld</span> to see which cards to lock in the game, which to
-          assign to an adventurer at Lv 1, and which to leave for Visage Meld’s Quick Add. Cards
-          get here from a video, from scanned screenshots (saved on the Compare page), or from Check my Card’s Save button. When a card changes in game, scan it again, save
-          the new copy and remove the old one.
+          {t('Every copy you own, saved to your account. Pick an ink and press')}{' '}
+          <span className="text-mh-slate-200 font-semibold">{t('Lock, keep or meld')}</span>{' '}{t('to see which cards to lock in the game, which to assign to an adventurer at Lv 1, and which to leave for Visage Meld’s Quick Add. Cards get here from a video, from scanned screenshots (saved on the Compare page), or from Check my Card’s Save button. When a card changes in game, scan it again, save the new copy and remove the old one.')}
         </p>
       </div>
 
       {loading ? (
         <div className="flex flex-col items-center justify-center p-12 text-mh-slate-400 gap-3">
           <Sparkles className="animate-spin text-amber-400" size={28} />
-          <p className="font-display text-sm tracking-wide">Loading your cards…</p>
+          <p className="font-display text-sm tracking-wide">{t('Loading your cards…')}</p>
         </div>
       ) : !user ? (
         <div className="mho-panel rounded-2xl border border-white/10 p-6 text-center space-y-3" data-my-cards-signed-out="">
-          <p className="font-display text-sm font-bold">Sign in to keep your cards</p>
+          <p className="font-display text-sm font-bold">{t('Sign in to keep your cards')}</p>
           <p className="mx-auto max-w-md text-xs text-mh-slate-400">
-            You can scan and compare cards without an account (they stay on this device). Sign in to save the copies you own, up to{' '}
-            {MY_CARDS_LIMIT} cards, and see them on any device.
+            {t('You can scan and compare cards without an account (they stay on this device). Sign in to save the copies you own, up to')}{' '}
+            {MY_CARDS_LIMIT}{' '}{t('cards, and see them on any device.')}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setLoginOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-              <LogIn size={13} /> Sign in
+              <LogIn size={13} />{' '}{t('Sign in')}
             </button>
             <Link to="/gallery/compare" state={{ focus: { mode: 'ink' } }} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-              Compare cards <ArrowRight size={13} />
+              {t('Compare cards')}{' '}<ArrowRight size={13} />
             </Link>
           </div>
         </div>
       ) : missingTable ? (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0" /> My Cards isn’t set up on the server yet (the user_visage_cards table is missing).
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />{' '}{t('My Cards isn’t set up on the server yet (the user_visage_cards table is missing).')}
         </p>
       ) : cards.length === 0 ? (
         <div className="mho-panel rounded-2xl border border-white/10 p-6 text-center space-y-3" data-my-cards-empty="">
-          <p className="font-display text-sm font-bold">No saved cards yet</p>
+          <p className="font-display text-sm font-bold">{t('No saved cards yet')}</p>
           <p className="mx-auto max-w-md text-xs text-mh-slate-400">
-            Screen-record your cards one ink at a time and read them all from the video, scan screenshots and save them from the Compare page, or enter a card on Check my Card and press Save.
+            {t('Screen-record your cards one ink at a time and read them all from the video, scan screenshots and save them from the Compare page, or enter a card on Check my Card and press Save.')}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setVideoOpen(true)} className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-              <Film size={13} /> Update from a video
+              <Film size={13} />{' '}{t('Update from a video')}
             </button>
             <button type="button" onClick={() => setScanOpen(true)} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-              <ScanLine size={13} /> Scan screenshots
+              <ScanLine size={13} />{' '}{t('Scan screenshots')}
             </button>
           </div>
         </div>
@@ -275,7 +274,7 @@ export default function MyVisageCardsPage() {
                   ink === 'all' ? 'border-amber-400/70 bg-amber-500/15 text-amber-200' : 'border-white/10 bg-white/5 text-mh-slate-300 hover:text-white',
                 )}
               >
-                All inks <span className="opacity-70">({cards.length})</span>
+                {t('All inks')}{' '}<span className="opacity-70">({cards.length})</span>
               </button>
               {inks.map(([k, n]) => {
                 const cfg = getInkConfig(k);
@@ -307,13 +306,13 @@ export default function MyVisageCardsPage() {
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search card or notes"
+                  placeholder={t('Search card or notes')}
                   className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-mh-slate-500"
                 />
               </label>
               <label className="flex items-center gap-1.5 text-[11px] font-semibold text-mh-slate-300">
                 <input type="checkbox" checked={lockedOnly} onChange={(e) => setLockedOnly(e.target.checked)} className="accent-amber-400" />
-                Locked only
+                {t('Locked only')}
               </label>
               <div className="ml-auto flex flex-wrap items-center gap-2">
                 {ink !== 'all' && inkCards.length > 0 && (
@@ -325,11 +324,11 @@ export default function MyVisageCardsPage() {
                         key: `ink:${ink}:${Math.max(0, ...inkCards.map((c) => visageOf(c)?.points ?? 0))}`,
                       })
                     }
-                    title="Open Compare with advice on what to lock, keep at Lv 1 (assigned) or send to Visage Meld"
+                    title={t('Open Compare with advice on what to lock, keep at Lv 1 (assigned) or send to Visage Meld')}
                     className="btn-mho-gold flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
                     data-my-cards-cleanup=""
                   >
-                    Lock, keep or meld {getInkConfig(ink).shortName} <ArrowRight size={12} />
+                    {t('Lock, keep or meld')}{' '}{getInkConfig(ink).shortName} <ArrowRight size={12} />
                   </button>
                 )}
                 {shown.length > 1 && (
@@ -338,7 +337,7 @@ export default function MyVisageCardsPage() {
                     onClick={() => sendToCompare(shown, { mode: 'ink' })}
                     className="btn-mho-panel flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
                   >
-                    <Layers size={12} /> Compare all shown ({shown.length})
+                    <Layers size={12} />{' '}{t('Compare all shown (')}{shown.length})
                   </button>
                 )}
                 {unlockedTargets.length > 0 && (
@@ -347,13 +346,13 @@ export default function MyVisageCardsPage() {
                     onClick={() => setConfirmClearInk(true)}
                     title={
                       ink === 'all'
-                        ? 'Remove every card that isn’t locked (e.g. after Quick Add in the Visage Meld); locked cards are kept'
-                        : 'Clear this ink before reading it in again; locked cards are kept'
+                        ? t('Remove every card that isn’t locked (e.g. after Quick Add in the Visage Meld); locked cards are kept')
+                        : t('Clear this ink before reading it in again; locked cards are kept')
                     }
                     className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
                     data-my-cards-remove-unlocked=""
                   >
-                    <Trash2 size={12} /> {ink === 'all' ? 'Remove all unlocked' : 'Remove unlocked'} ({unlockedTargets.length})
+                    <Trash2 size={12} /> {ink === 'all' ? t('Remove all unlocked') : t('Remove unlocked')} ({unlockedTargets.length})
                   </button>
                 )}
               </div>
@@ -365,16 +364,16 @@ export default function MyVisageCardsPage() {
               <Check size={14} className="shrink-0" />
               <span className="flex-1">{notice}</span>
               <button type="button" onClick={() => navigate('/gallery/compare', { state: { focus: { mode: 'ink' } } })} className="font-bold underline">
-                Open Compare
+                {t('Open Compare')}
               </button>
-              <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="opacity-60 hover:opacity-100">
+              <button type="button" onClick={() => setNotice(null)} aria-label={t('Dismiss')} className="opacity-60 hover:opacity-100">
                 <X size={13} />
               </button>
             </p>
           )}
 
           {sections.length === 0 ? (
-            <p className="text-center text-xs text-mh-slate-400">No cards match.</p>
+            <p className="text-center text-xs text-mh-slate-400">{t('No cards match.')}</p>
           ) : (
             sections.map((s) => {
               const cfg = getInkConfig(s.ink);
@@ -385,15 +384,15 @@ export default function MyVisageCardsPage() {
                       <InkIconComponent iconName={cfg.iconName} size={12} />
                       {cfg.shortName}
                     </span>
-                    {s.points} pt{s.points === 1 ? '' : 's'}
-                    <span className="font-normal normal-case tracking-normal text-mh-slate-500">· {s.cards.length} card{s.cards.length === 1 ? '' : 's'}</span>
+                    {s.points}{' '}{t('pt')}{s.points === 1 ? '' : 's'}
+                    <span className="font-normal normal-case tracking-normal text-mh-slate-500">· {s.cards.length}{' '}{t('card')}{s.cards.length === 1 ? '' : 's'}</span>
                     {s.cards.length > 1 && (
                       <button
                         type="button"
                         onClick={() => sendToCompare(s.cards, { mode: 'ink', key: `ink:${s.ink}:${s.points}` })}
                         className="ml-auto font-semibold normal-case tracking-normal text-sky-400 hover:text-sky-300"
                       >
-                        Compare these
+                        {t('Compare these')}
                       </button>
                     )}
                   </h2>
@@ -466,6 +465,7 @@ function SavedCardTile({
   onToggleCompare: () => void;
   onOpen: () => void;
 }) {
+  const t = useT();
   const update = useUpdateVisageCard();
   const remove = useDeleteVisageCards();
   const [editingNotes, setEditingNotes] = useState(false);
@@ -489,17 +489,17 @@ function SavedCardTile({
       <div className="flex items-start gap-2.5">
         {visage && <VisageIcon visage={visage} rarity={rar} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="truncate text-xs font-bold">{visage?.name.replace(/^Visage:\s*/, '') ?? 'Unknown card'}</p>
+          <p className="truncate text-xs font-bold">{visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card')}</p>
           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
-            <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">Lv {st.level}</span>
+            <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{st.level}</span>
             {analysis?.verdict && <span className={cn('rounded border px-1', analysis.verdict.badgeStyle)}>{analysis.verdict.shortLabel}</span>}
           </div>
         </div>
         <button
           type="button"
           onClick={() => update.mutate({ id: card.id, patch: { is_locked: !card.is_locked } })}
-          title={card.is_locked ? 'Locked: kept. Tap to unlock.' : 'Lock this card to keep it'}
-          aria-label={card.is_locked ? 'Unlock card' : 'Lock card'}
+          title={card.is_locked ? t('Locked: kept. Tap to unlock.') : t('Lock this card to keep it')}
+          aria-label={card.is_locked ? t('Unlock card') : t('Lock card')}
           aria-pressed={card.is_locked}
           className={cn('shrink-0 rounded-lg border p-1 transition-colors', card.is_locked ? 'border-amber-400/60 bg-amber-500/20' : 'border-white/10 bg-white/5 opacity-50 hover:opacity-100')}
         >
@@ -514,7 +514,7 @@ function SavedCardTile({
             <span className="truncate text-mh-slate-300">{shortEffect(b.effect)}</span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
               {analysis?.base[i]?.atLevel && (
-                <span className="font-mono text-[11px] font-bold text-white" title={st.level < 10 && analysis.base[i].level10 ? `+${analysis.base[i].level10} at Lv 10` : undefined}>
+                <span className="font-mono text-[11px] font-bold text-white" title={st.level < 10 && analysis.base[i].level10 ? t('+{level10} at Lv 10', { level10: analysis.base[i].level10 }) : undefined}>
                   +{analysis.base[i].atLevel}
                   {st.level < 10 && analysis.base[i].level10 && (
                     <span className="ml-1 font-normal text-[10px] text-mh-slate-500">→ {analysis.base[i].level10}</span>
@@ -545,17 +545,17 @@ function SavedCardTile({
           {sets?.active ? (
             <Link
               to={`/gallery/set?build=${sets.active.buildId}`}
-              title="This copy is in this adventurer's active set: open it"
+              title={t('This copy is in this adventurer\'s active set: open it')}
               className="inline-flex min-w-0 items-center gap-1 truncate rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-px text-emerald-200 hover:bg-emerald-500/20"
             >
-              In {sets.active.label} <ExternalLink size={10} className="shrink-0" />
+              {t('In')}{' '}{t(sets.active.label)} <ExternalLink size={10} className="shrink-0" />
             </Link>
           ) : (
-            <span>Not in an active set</span>
+            <span>{t('Not in an active set')}</span>
           )}
           {sets && sets.plans > 0 && (
-            <span className="shrink-0 text-mh-slate-500" title="Plan sets (not active) that use this copy">
-              · in {sets.plans} plan{sets.plans === 1 ? '' : 's'}
+            <span className="shrink-0 text-mh-slate-500" title={t('Plan sets (not active) that use this copy')}>
+              {t('· in')}{' '}{sets.plans}{' '}{t('plan')}{sets.plans === 1 ? '' : 's'}
             </span>
           )}
         </p>
@@ -567,7 +567,7 @@ function SavedCardTile({
               maxLength={500}
               rows={2}
               autoFocus
-              placeholder="Notes"
+              placeholder={t('Notes')}
               className="w-full rounded-md border border-white/10 bg-mh-slate-900 px-2 py-1 text-[11px] text-white"
             />
             <div className="flex justify-end gap-2 text-[11px]">
@@ -579,10 +579,10 @@ function SavedCardTile({
                 }}
                 className="font-semibold text-mh-slate-400 hover:text-white"
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button type="button" onClick={saveNotes} className="font-bold text-amber-300 hover:text-amber-200">
-                Save
+                {t('Save')}
               </button>
             </div>
           </div>
@@ -593,7 +593,7 @@ function SavedCardTile({
             className="flex w-full items-start gap-1.5 text-left text-[11px] text-mh-slate-400 hover:text-white"
           >
             <StickyNote size={11} className="mt-0.5 shrink-0" />
-            <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words', !card.notes && 'italic text-mh-slate-500')}>{card.notes || 'Add a note'}</span>
+            <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words', !card.notes && 'italic text-mh-slate-500')}>{card.notes || t('Add a note')}</span>
           </button>
         )}
       </div>
@@ -609,9 +609,9 @@ function SavedCardTile({
             inCompare ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-white/10 bg-white/5 text-mh-slate-200 hover:text-white',
           )}
         >
-          {inCompare ? <Check size={12} /> : <Layers size={12} />} {inCompare ? 'In compare' : 'Compare'}
+          {inCompare ? <Check size={12} /> : <Layers size={12} />} {inCompare ? t('In compare') : 'Compare'}
         </button>
-        <button type="button" onClick={onOpen} title="Open in Check my Card" aria-label="Open in Check my Card" className="rounded-md p-1.5 text-mh-slate-400 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={onOpen} title={t('Open in Check my Card')} aria-label={t('Open in Check my Card')} className="rounded-md p-1.5 text-mh-slate-400 hover:bg-white/10 hover:text-white">
           <ExternalLink size={13} />
         </button>
         {confirmDelete ? (
@@ -625,7 +625,7 @@ function SavedCardTile({
               {remove.isPending ? <Loader2 size={11} className="animate-spin" /> : 'Remove'}
             </button>
             <button type="button" onClick={() => setConfirmDelete(false)} className="font-semibold text-mh-slate-400 hover:text-white">
-              Keep
+              {t('Keep')}
             </button>
           </span>
         ) : (
@@ -633,8 +633,8 @@ function SavedCardTile({
             type="button"
             onClick={() => setConfirmDelete(true)}
             disabled={card.is_locked}
-            title={card.is_locked ? 'Unlock the card to remove it' : 'Remove from My Cards'}
-            aria-label="Remove from My Cards"
+            title={card.is_locked ? t('Unlock the card to remove it') : t('Remove from My Cards')}
+            aria-label={t('Remove from My Cards')}
             className="rounded-md p-1.5 text-mh-slate-500 hover:bg-red-500/15 hover:text-red-300 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <Trash2 size={13} />
@@ -666,6 +666,7 @@ function RemoveUnlockedDialog({
   onCancel: () => void;
   onConfirm: () => Promise<void>;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const byInk = useMemo(() => {
     const m = new Map<string, number>();
@@ -679,12 +680,11 @@ function RemoveUnlockedDialog({
       <div className="fixed inset-0 bg-black/75 backdrop-blur-sm" onClick={busy ? undefined : onCancel} />
       <div className="mho-panel relative w-full max-w-md space-y-3 rounded-2xl border border-red-500/40 p-4 text-white">
         <h2 id="remove-unlocked-title" className="flex items-center gap-2 font-display text-sm font-bold text-red-200">
-          <AlertTriangle size={16} className="text-red-400" /> Remove {n} unlocked card{n === 1 ? '' : 's'}{inkName ? ` of ${inkName}` : ''}?
+          <AlertTriangle size={16} className="text-red-400" />{' '}{t('Remove')}{' '}{n}{' '}{t('unlocked card')}{n === 1 ? '' : 's'}{inkName ? ` of ${inkName}` : ''}?
         </h2>
         <p className="text-xs leading-relaxed text-mh-slate-300">
-          Every card in My Cards that isn’t locked{inkName ? ` in ${inkName}` : ''} is removed. <strong className="text-white">Locked cards are kept</strong>, and so
-          are cards in an adventurer’s active set{keptInActiveSets > 0 ? ` (${keptInActiveSets} here)` : ''}: they’re assigned in the game, so Quick Add skips them.{' '}
-          Use this after you’ve melded them in the game (Visage Meld → Quick Add), then read your inks in again.
+          {t('Every card in My Cards that isn’t locked')}{inkName ? ` in ${inkName}` : ''}{' '}{t('is removed.')}{' '}<strong className="text-white">{t('Locked cards are kept')}</strong>{t(', and so are cards in an adventurer’s active set')}{keptInActiveSets > 0 ? t(' ({keptInActiveSets} here)', { keptInActiveSets }) : ''}{t(': they’re assigned in the game, so Quick Add skips them.')}{' '}
+          {t('Use this after you’ve melded them in the game (Visage Meld → Quick Add), then read your inks in again.')}
         </p>
         {!inkName && byInk.length > 1 && (
           <ul className="flex flex-wrap gap-1.5">
@@ -702,14 +702,14 @@ function RemoveUnlockedDialog({
         {inSets > 0 && (
           <p className="flex items-start gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200" data-remove-unlocked-in-sets={inSets}>
             <AlertTriangle size={12} className="mt-0.5 shrink-0" />
-            {inSets} of them {inSets === 1 ? 'is' : 'are'} used in your plan sets: {inSets === 1 ? 'that slot' : 'those slots'} will show as missing.
+            {inSets}{' '}{t('of them')}{' '}{inSets === 1 ? 'is' : 'are'}{' '}{t('used in your plan sets:')}{' '}{inSets === 1 ? t('that slot') : t('those slots')}{' '}{t('will show as missing.')}
           </p>
         )}
-        <p className="text-[11px] font-semibold text-red-300">This can’t be undone.</p>
+        <p className="text-[11px] font-semibold text-red-300">{t('This can’t be undone.')}</p>
         {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={onCancel} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -721,7 +721,7 @@ function RemoveUnlockedDialog({
             className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-red-500/60 bg-red-500/25 py-2 text-xs font-bold text-red-100 hover:bg-red-500/40 disabled:opacity-50"
             data-remove-unlocked-confirm=""
           >
-            {busy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Remove {n} card{n === 1 ? '' : 's'}
+            {busy ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}{' '}{t('Remove')}{' '}{n}{' '}{t('card')}{n === 1 ? '' : 's'}
           </button>
         </div>
       </div>

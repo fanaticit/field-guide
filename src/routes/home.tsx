@@ -1,4 +1,4 @@
-import { useLoaderData } from 'react-router';
+import { useLoaderData } from '../i18n/router';
 import LandingPage from '../pages/LandingPage';
 import { publicData } from '../seo/publicData';
 import { isRatingPublic, type SiteRatingSummary } from '../lib/siteRating';

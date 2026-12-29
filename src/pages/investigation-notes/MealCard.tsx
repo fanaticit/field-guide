@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { Utensils, ScrollText, Leaf, Sparkles, Heart, Zap, Check, Lock } from 'lucide-react';
 import { type DBMeal, SKILL_LINE_CONFIG, mealSkillLabel, mealUnlockShort } from '../../data/schemas/meal';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 export const UNLOCK_ICONS = { start: Sparkles, scroll: ScrollText, consume: Leaf } as const;
 
@@ -23,12 +24,13 @@ export function MealIcon({ src, name, className }: { src: string | null; name: s
 }
 
 export function MealSkillChip({ meal, className }: { meal: DBMeal; className?: string }) {
+  const t = useT();
   const label = mealSkillLabel(meal);
   const cfg = SKILL_LINE_CONFIG[meal.skill_line];
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-bold', cfg.bg, cfg.text, cfg.border, className)}>
       {meal.skill_icon && <img src={meal.skill_icon} alt="" className="h-4 w-4 object-contain" />}
-      {label ?? 'No meal skill'}
+      {label ?? t('No meal skill')}
     </span>
   );
 }
@@ -64,14 +66,15 @@ export function MealUnlockToggle({
   onToggle: () => void;
   size?: 'sm' | 'md';
 }) {
+  const t = useT();
   const base = cn(
     'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border font-bold transition-colors',
     size === 'md' ? 'px-3 py-1.5 text-xs' : 'px-2 py-1 text-[11px]',
   );
   if (meal.unlock_type === 'start') {
     return (
-      <span className={cn(base, 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300')} title="Every hunter knows this recipe">
-        <Check size={12} /> Known from start
+      <span className={cn(base, 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300')} title={t('Every hunter knows this recipe')}>
+        <Check size={12} />{' '}{t('Known from start')}
       </span>
     );
   }
@@ -83,7 +86,7 @@ export function MealUnlockToggle({
         onToggle();
       }}
       aria-pressed={unlocked}
-      title={unlocked ? 'Click to mark as not unlocked' : 'Mark this recipe as unlocked'}
+      title={unlocked ? t('Click to mark as not unlocked') : t('Mark this recipe as unlocked')}
       className={cn(
         base,
         unlocked
@@ -92,7 +95,7 @@ export function MealUnlockToggle({
       )}
     >
       {unlocked ? <Check size={12} /> : <Lock size={12} />}
-      {unlocked ? 'Unlocked' : 'Mark unlocked'}
+      {unlocked ? 'Unlocked' : t('Mark unlocked')}
     </button>
   );
 }
@@ -111,6 +114,7 @@ interface MealCardProps {
 }
 
 export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggleUnlocked, challengeButton, onClick }: MealCardProps) {
+  const t = useT();
   const [artFailed, setArtFailed] = useState(false);
   const UnlockIcon = UNLOCK_ICONS[meal.unlock_type];
 
@@ -125,7 +129,7 @@ export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggl
           onClick();
         }
       }}
-      title={`${meal.name} — click for details`}
+      title={t('{name} — click for details', { name: meal.name })}
       className={cn(
         'group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[#131622] text-left shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mh-gold-400',
         isBest ? 'border-mh-gold-500/60 hover:border-mh-gold-400' : unlocked ? 'border-emerald-500/30 hover:border-emerald-400/60' : 'border-mh-slate-800 hover:border-mh-slate-600',
@@ -150,21 +154,21 @@ export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggl
         <div className="absolute right-2 top-2 flex flex-col items-end gap-1">
           {tier && (
             <span className="rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-mh-slate-200 backdrop-blur-sm">
-              Tier {tier.tier}/{tier.of}
+              {t('Tier')}{' '}{tier.tier}/{tier.of}
             </span>
           )}
           {isNext && (
-            <span className="rounded-md bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950 shadow-sm">Next to unlock</span>
+            <span className="rounded-md bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950 shadow-sm">{t('Next to unlock')}</span>
           )}
         </div>
         <div className="absolute left-2 top-2 flex items-center gap-1">
-          {isBest && <span className="rounded-md bg-mh-gold-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950 shadow-sm">Best</span>}
+          {isBest && <span className="rounded-md bg-mh-gold-500 px-1.5 py-0.5 text-[10px] font-black text-slate-950 shadow-sm">{t('Best')}</span>}
           {unlocked ? (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-sm" title="Unlocked">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-slate-950 shadow-sm" title={t('Unlocked')}>
               <Check size={12} strokeWidth={3} />
             </span>
           ) : (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-mh-slate-300 backdrop-blur-sm" title="Not unlocked yet">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-mh-slate-300 backdrop-blur-sm" title={t('Not unlocked yet')}>
               <Lock size={11} />
             </span>
           )}
@@ -182,13 +186,13 @@ export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggl
         <MealSkillChip meal={meal} className="self-start" />
 
         <div className="flex items-center gap-3 text-[11px] text-mh-slate-400">
-          <span className="inline-flex items-center gap-1" title="Health">
+          <span className="inline-flex items-center gap-1" title={t('Health')}>
             <Heart size={12} className="text-emerald-400" />+{meal.health ?? 0}
           </span>
-          <span className="inline-flex items-center gap-1" title="Stamina">
+          <span className="inline-flex items-center gap-1" title={t('Stamina')}>
             <Zap size={12} className="text-amber-400" />+{meal.stamina ?? 0}
           </span>
-          {meal.duration_min != null && <span>{meal.duration_min} min</span>}
+          {meal.duration_min != null && <span>{meal.duration_min}{' '}{t('min')}</span>}
         </div>
 
         <div className="space-y-1 border-t border-mh-slate-800 pt-2 text-[11px] text-mh-slate-300">

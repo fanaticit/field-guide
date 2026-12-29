@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ExternalLink } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import LoginModal from '../auth/LoginModal';
@@ -50,6 +50,7 @@ import { PieceInspector, PieceActions } from '../../features/armour-lab/inspecto
 import { useArmourLabData } from '../../features/armour-lab/useArmourLabData';
 import { useArmourLabStore } from '../../features/armour-lab/store';
 import { useTrackPiece } from '../../features/armour-lab/hooks';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   challenge: HunterChallenge;
@@ -59,6 +60,7 @@ interface Props {
 }
 
 export default function ChallengeDetails({ challenge: c, fullPageUrl, onClose }: Props) {
+  const t = useT();
   const [loginOpen, setLoginOpen] = useState(false);
   const requireLogin = useCallback(() => setLoginOpen(true), []);
   const common = { c, onClose, requireLogin };
@@ -81,7 +83,7 @@ export default function ChallengeDetails({ challenge: c, fullPageUrl, onClose }:
           to={fullPageUrl}
           className="fixed bottom-3 left-1/2 z-[160] flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/20 bg-black/85 px-3 py-1.5 text-xs font-bold text-sky-200 shadow-2xl backdrop-blur hover:text-white"
         >
-          Open full page <ExternalLink size={12} />
+          {t('Open full page')}{' '}<ExternalLink size={12} />
         </Link>,
         document.body,
       )}
@@ -317,6 +319,7 @@ function MonsterDetails({ c, onClose }: DetailProps) {
 // ── Meal ─────────────────────────────────────────────────────
 
 function MealDetails({ c, onClose, requireLogin }: DetailProps) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { data: meals = [] } = usePublicMeals();
   const { isMarkedUnlocked, setMealUnlocked } = useUserMealCollection();
@@ -368,7 +371,7 @@ function MealDetails({ c, onClose, requireLogin }: DetailProps) {
           }}
           onRemove={active ? () => deleteChallenge.mutateAsync(active.id) : undefined}
           onRequireLogin={requireLogin}
-          label="Challenge"
+          label={t('Challenge')}
           trackedLabel="In Challenges"
         />
       )}

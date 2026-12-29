@@ -2,7 +2,7 @@
 // BuddyGuide — Investigation Notes view for MHO Companions (Buddies) with Collection
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../../i18n/router';
 import {
   Search,
   Cat,
@@ -52,6 +52,7 @@ import LoginModal from '../../components/auth/LoginModal';
 import GuestSaveNotice from '../../components/auth/GuestSaveNotice';
 import { ROLE_ICONS } from '../../components/RoleIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 type ViewMode = 'grid' | 'table';
 type OwnershipFilter = 'all' | 'owned' | 'unowned';
@@ -64,6 +65,7 @@ const TIER_ORDER: Record<BuddyTier, number> = {
 };
 
 export default function BuddyGuide() {
+  const t = useT();
   const [search, setSearch] = useState('');
   const [selectedTier, setSelectedTier] = useState<string>('all');
   const [selectedRole, setSelectedRole] = useState<string>('all');
@@ -292,16 +294,13 @@ export default function BuddyGuide() {
     <div data-rarity-theme={theme} className="challenges-theme flex flex-col gap-6 px-3 sm:px-6 pb-6 pt-2 lg:px-8 lg:pb-8 lg:pt-3 text-white max-w-7xl mx-auto w-full">
       <PageTitlePanel
         icon="/img/ui/Buddy%20Icon.png"
-        title="Buddies"
+        title={t('Buddies')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Collect the Aesoland companions that fight alongside you. Each buddy has a rarity, a combat role
-            (Assault, Disruptor or Support), a core passive, and unique abilities. Search companions by name,
-            combat role, or keywords in their core passive and combat skills. Tap a card to inspect abilities
-            and track your buddy tier level (Tier 0 to Tier 2 Max), or add the ones you're missing to your Hunter's Challenges{' '}
-            <span className="text-mh-slate-200 font-semibold">recruitment list</span> so you know who to aim for.
+            {t('Collect the Aesoland companions that fight alongside you. Each buddy has a rarity, a combat role (Assault, Disruptor or Support), a core passive, and unique abilities. Search companions by name, combat role, or keywords in their core passive and combat skills. Tap a card to inspect abilities and track your buddy tier level (Tier 0 to Tier 2 Max), or add the ones you\'re missing to your Hunter\'s Challenges')}{' '}
+            <span className="text-mh-slate-200 font-semibold">{t('recruitment list')}</span>{' '}{t('so you know who to aim for.')}
           </>
         }
       >
@@ -310,7 +309,7 @@ export default function BuddyGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
               <Bookmark size={10} />
-              <span>Collected</span>
+              <span>{t('Collected')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{stats.totalCollected}</span>
@@ -319,10 +318,10 @@ export default function BuddyGuide() {
             </div>
           </div>
 
-          <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]" title="Buddies at max tier (Tier 2)">
+          <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]" title={t('Buddies at max tier (Tier 2)')}>
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
               <Layers size={10} />
-              <span>Max Tier</span>
+              <span>{t('Max Tier')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-xs font-bold text-white">{stats.maxTierCount}</span>
@@ -334,8 +333,8 @@ export default function BuddyGuide() {
             const cfg = ADVENTURER_RARITY_CONFIG[BUDDY_TIER_RARITY[tier]];
             const tierStats = stats.tiers[tier];
             return (
-              <div key={tier} className="px-2 py-0.5 text-center" title={`${tierStats.owned} of ${tierStats.total} ${tier} buddies collected`}>
-                <span className="block text-[9px] font-bold" style={{ color: cfg.color }}>{cfg.label}</span>
+              <div key={tier} className="px-2 py-0.5 text-center" title={t('{owned} of {total} {tier} buddies collected', { owned: tierStats.owned, total: tierStats.total, tier })}>
+                <span className="block text-[9px] font-bold" style={{ color: cfg.color }}>{t(cfg.label)}</span>
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="font-display text-xs font-bold" style={{ color: cfg.color }}>{tierStats.owned}</span>
                   <span className="text-[9px] text-mh-slate-500 font-bold">/ {tierStats.total}</span>
@@ -357,7 +356,7 @@ export default function BuddyGuide() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search buddies by name, core passive, or ability keywords..."
+            placeholder={t('Search buddies by name, core passive, or ability keywords...')}
             className="w-full rounded-xl border border-mh-slate-750 bg-mh-slate-900/90 pl-10 pr-4 py-2.5 text-xs text-mh-slate-100 placeholder-mh-slate-500 outline-none focus:border-mh-gold-500/50 shadow-inner"
           />
         </div>
@@ -375,7 +374,7 @@ export default function BuddyGuide() {
                   : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              All
+              {t('All')}
             </button>
             <button
               onClick={() => setOwnershipFilter('owned')}
@@ -387,7 +386,7 @@ export default function BuddyGuide() {
               )}
             >
               <CheckCircle2 size={12} />
-              <span>Owned</span>
+              <span>{t('Owned')}</span>
             </button>
             <button
               onClick={() => setOwnershipFilter('unowned')}
@@ -398,7 +397,7 @@ export default function BuddyGuide() {
                   : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              Missing
+              {t('Missing')}
             </button>
           </div>
 
@@ -413,7 +412,7 @@ export default function BuddyGuide() {
                   : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              All Tiers
+              {t('All Tiers')}
             </button>
             {BUDDY_TIERS.map((tier) => (
               <button
@@ -446,7 +445,7 @@ export default function BuddyGuide() {
                   : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              All Roles
+              {t('All Roles')}
             </button>
             {BUDDY_ROLES.map((role) => {
               const RoleIcon = ROLE_ICONS[role];
@@ -472,7 +471,7 @@ export default function BuddyGuide() {
           <div className="flex items-center rounded-xl bg-mh-slate-900/90 p-1 border border-mh-slate-750 text-xs">
             <button
               onClick={() => setViewMode('grid')}
-              title="Card Grid View"
+              title={t('Card Grid View')}
               className={cn(
                 'rounded-lg p-1.5 transition-all',
                 viewMode === 'grid'
@@ -484,7 +483,7 @@ export default function BuddyGuide() {
             </button>
             <button
               onClick={() => setViewMode('table')}
-              title="Table View"
+              title={t('Table View')}
               className={cn(
                 'rounded-lg p-1.5 transition-all',
                 viewMode === 'table'
@@ -509,12 +508,12 @@ export default function BuddyGuide() {
         <div className="flex flex-col items-center justify-center p-16 text-center text-mh-slate-500 min-h-[300px]">
           <Cat size={48} className="mb-3 opacity-30 text-mh-gold-400" />
           <h3 className="font-display text-base font-bold text-mh-slate-300">
-            No Companions Found
+            {t('No Companions Found')}
           </h3>
           <p className="text-xs text-mh-slate-400 mt-1 max-w-md">
             {search || selectedTier !== 'all' || selectedRole !== 'all' || ownershipFilter !== 'all'
-              ? 'No buddies matched your active search and filter criteria.'
-              : 'No active companions have been registered in the database yet.'}
+              ? t('No buddies matched your active search and filter criteria.')
+              : t('No active companions have been registered in the database yet.')}
           </p>
         </div>
       ) : viewMode === 'grid' ? (
@@ -541,11 +540,11 @@ export default function BuddyGuide() {
           <table className="w-full border-collapse text-left">
             <thead className="border-b border-mh-slate-750 bg-mh-slate-950 text-[11px] font-semibold uppercase tracking-wider text-mh-slate-400">
               <tr>
-                <th className="px-5 py-3.5 min-w-[200px]">Companion</th>
-                <th className="px-4 py-3.5 w-24">Tier</th>
-                <th className="px-4 py-3.5 w-32">Role</th>
-                <th className="px-4 py-3.5 w-36">Owned</th>
-                <th className="px-5 py-3.5 min-w-[250px]">Core Passive Skill</th>
+                <th className="px-5 py-3.5 min-w-[200px]">{t('Companion')}</th>
+                <th className="px-4 py-3.5 w-24">{t('Tier')}</th>
+                <th className="px-4 py-3.5 w-32">{t('Role')}</th>
+                <th className="px-4 py-3.5 w-36">{t('Owned')}</th>
+                <th className="px-5 py-3.5 min-w-[250px]">{t('Core Passive Skill')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-mh-slate-800 text-xs">
@@ -588,9 +587,9 @@ export default function BuddyGuide() {
                             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                               <span
                                 className="inline-flex items-center gap-1 rounded bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.2 text-[9px] font-bold text-amber-300 uppercase"
-                                title="***Spoiler***"
+                                title={t('***Spoiler***')}
                               >
-                                Coming
+                                {t('Coming')}
                               </span>
                             )}
                           </div>
@@ -641,7 +640,7 @@ export default function BuddyGuide() {
                               ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
                               : 'bg-mh-slate-800/80 text-mh-slate-400 border-mh-slate-700 hover:border-mh-gold-500 hover:text-mh-gold-300',
                           )}
-                          title={isOwned ? 'Collected (click to remove)' : 'Click to collect'}
+                          title={isOwned ? t('Collected (click to remove)') : t('Click to collect')}
                         >
                           {isOwned ? <Check size={11} /> : <Plus size={11} />}
                           <span>{isOwned ? 'Owned' : 'Collect'}</span>
@@ -673,7 +672,7 @@ export default function BuddyGuide() {
       <div className="flex items-start gap-2.5 rounded-xl border border-mh-slate-800/80 bg-mh-slate-950/60 p-4 text-xs text-mh-slate-400">
         <Info size={16} className="text-mh-gold-400 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <span className="font-semibold text-mh-slate-300">Companion Tiers:</span> Buddies unlock at <span className="font-bold text-white">Tier 0</span> and can be advanced through <span className="font-bold text-white">Tier 1</span> up to <span className="font-bold text-amber-300">Tier 2 (Max)</span>. Use the tier picker on each card or table row to track your current companion tier level.
+          <span className="font-semibold text-mh-slate-300">{t('Companion Tiers:')}</span>{' '}{t('Buddies unlock at')}{' '}<span className="font-bold text-white">{t('Tier 0')}</span>{' '}{t('and can be advanced through')}{' '}<span className="font-bold text-white">{t('Tier 1')}</span>{' '}{t('up to')}{' '}<span className="font-bold text-amber-300">{t('Tier 2 (Max)')}</span>{t('. Use the tier picker on each card or table row to track your current companion tier level.')}
         </p>
       </div>
 

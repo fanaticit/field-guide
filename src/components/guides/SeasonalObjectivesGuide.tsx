@@ -4,9 +4,10 @@
 // Static and server-renderable, so it is baked into the
 // pre-rendered HTML for search engines and AI assistants to read.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import type { ReactNode } from 'react';
 import { EPIC_CHEST_DROPS, SEASONAL_OBJECTIVES_FAQ } from './seasonalObjectivesFaq';
+import { useT } from '../../i18n/useT';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
@@ -20,48 +21,47 @@ function Panel({ title, id, children }: { title: string; id?: string; children: 
 const p = 'text-sm leading-relaxed text-mh-slate-300';
 
 export default function SeasonalObjectivesGuide() {
+  const t = useT();
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-2 pb-8 pt-4 sm:px-4" id="anonymous-requests-guide">
-      <Panel title="How the Anonymous Requests tracker works" id="how-it-works">
+      <Panel title={t('How the Anonymous Requests tracker works')} id="how-it-works">
         <p className={p}>
-          Add the Anonymous Requests you currently hold (up to 10) and the tracker groups them into the fewest hunts—matching the
-          same monster, same species, or any Radiant monster in the same region and with a compatible weapon type. It also spots
-          duplicate letters and tracks today’s guaranteed S1 Epic Chest rewards.
+          {t('Add the Anonymous Requests you currently hold (up to 10) and the tracker groups them into the fewest hunts—matching the same monster, same species, or any Radiant monster in the same region and with a compatible weapon type. It also spots duplicate letters and tracks today’s guaranteed S1 Epic Chest rewards.')}
         </p>
         <p className={p}>
-          Need weaknesses, hitzones, or Radiant monster unlock steps? Open the{' '}
+          {t('Need weaknesses, hitzones, or Radiant monster unlock steps? Open the')}{' '}
           <Link to="/monsters/" className="underline hover:text-mh-gold-400">
-            Monster list
+            {t('Monster list')}
           </Link>{' '}
-          or the{' '}
+          {t('or the')}{' '}
           <Link to="/investigation-journey/" className="underline hover:text-mh-gold-400">
-            Investigation Journey guide
+            {t('Investigation Journey guide')}
           </Link>
           .
         </p>
       </Panel>
 
-      <Panel title="Anonymous Requests rules & Epic Chest drop rates" id="rules">
-        <p className="text-xs text-mh-slate-500">From the game’s own text and tables. The drop rates are Season 0’s; Season 1’s chest table isn’t in the game files yet.</p>
+      <Panel title={t('Anonymous Requests rules & Epic Chest drop rates')} id="rules">
+        <p className="text-xs text-mh-slate-500">{t('From the game’s own text and tables. The drop rates are Season 0’s; Season 1’s chest table isn’t in the game files yet.')}</p>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mh-slate-300">
           <li>
-            You can hold <strong className="text-white">at most 10</strong> Anonymous quests at once. That’s the game’s limit, and it’s why you’ll see 10.
+            {t('You can hold')}{' '}<strong className="text-white">{t('at most 10')}</strong>{' '}{t('Anonymous quests at once. That’s the game’s limit, and it’s why you’ll see 10.')}
           </li>
           <li>
-            Each letter gives one quest straight away when you buy it. For a field quest, the game needs a suitable monster on your current map. Otherwise it says to wait for tomorrow’s refresh.
+            {t('Each letter gives one quest straight away when you buy it. For a field quest, the game needs a suitable monster on your current map. Otherwise it says to wait for tomorrow’s refresh.')}
           </li>
           <li>
-            Every quest pays one <strong className="text-white">S1 Epic Chest</strong>. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:
+            {t('Every quest pays one')}{' '}<strong className="text-white">{t('S1 Epic Chest')}</strong>{t('. It’s Chest I in the first half of the season and Chest II in the second half, and each chest gives one reward set:')}
           </li>
         </ul>
 
         <div className="overflow-x-auto">
           <table className="w-full max-w-xl border-separate border-spacing-y-1 text-xs">
-            <caption className="sr-only">Epic Chest reward sets and drop rates</caption>
+            <caption className="sr-only">{t('Epic Chest reward sets and drop rates')}</caption>
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-wider text-mh-slate-500">
-                <th scope="col" className="px-2 font-semibold">Reward set</th>
-                <th scope="col" className="px-2 text-right font-semibold">Chance</th>
+                <th scope="col" className="px-2 font-semibold">{t('Reward set')}</th>
+                <th scope="col" className="px-2 text-right font-semibold">{t('Chance')}</th>
               </tr>
             </thead>
             <tbody>
@@ -96,20 +96,20 @@ export default function SeasonalObjectivesGuide() {
 
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-mh-slate-300">
           <li>
-            <strong className="text-white">Guaranteed drops (“pity”):</strong> an appearance part is guaranteed by your 20th chest without one, and Radiant Crystals by your 10th.
+            <strong className="text-white">{t('Guaranteed drops (“pity”):')}</strong>{' '}{t('an appearance part is guaranteed by your 20th chest without one, and Radiant Crystals by your 10th.')}
           </li>
           <li>
-            The guarantee can trigger at most <strong className="text-white">2 times a day for appearance parts</strong> and{' '}
-            <strong className="text-white">4 times for crystals</strong>, resetting at <strong className="text-white">05:00</strong>.
+            {t('The guarantee can trigger at most')}{' '}<strong className="text-white">{t('2 times a day for appearance parts')}</strong>{' '}{t('and')}{' '}
+            <strong className="text-white">{t('4 times for crystals')}</strong>{t(', resetting at')}{' '}<strong className="text-white">05:00</strong>.
           </li>
-          <li>Appearance parts you don’t own yet drop first.</li>
+          <li>{t('Appearance parts you don’t own yet drop first.')}</li>
           <li>
-            <strong className="text-white">Tip:</strong> Radiant monsters cannot be captured, but a capture does count as a hunt.
+            <strong className="text-white">{t('Tip:')}</strong>{' '}{t('Radiant monsters cannot be captured, but a capture does count as a hunt.')}
           </li>
         </ul>
       </Panel>
 
-      <Panel title="Frequently asked questions" id="faq">
+      <Panel title={t('Frequently asked questions')} id="faq">
         <div className="space-y-4">
           {SEASONAL_OBJECTIVES_FAQ.map((f) => (
             <div key={f.q}>

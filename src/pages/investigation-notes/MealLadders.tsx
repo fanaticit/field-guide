@@ -7,6 +7,7 @@ import { Sword, Shield, HeartPulse, Hammer, Sparkles, Check, Lock } from 'lucide
 import { type DBMeal, MEAL_LADDERS, SKILL_LINE_CONFIG, mealUnlockShort, type MealSkillLine } from '../../data/schemas/meal';
 import { MealIcon, UNLOCK_ICONS } from './MealCard';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const LINE_ICONS: Partial<Record<MealSkillLine, typeof Sword>> = {
   damage: Sword,
@@ -17,6 +18,7 @@ const LINE_ICONS: Partial<Record<MealSkillLine, typeof Sword>> = {
 };
 
 function Rung({ meal, best, unlocked, isNext, onSelect }: { meal: DBMeal; best: boolean; unlocked: boolean; isNext: boolean; onSelect: (m: DBMeal) => void }) {
+  const t = useT();
   const cfg = SKILL_LINE_CONFIG[meal.skill_line];
   const UnlockIcon = UNLOCK_ICONS[meal.unlock_type];
   return (
@@ -41,13 +43,13 @@ function Rung({ meal, best, unlocked, isNext, onSelect }: { meal: DBMeal; best: 
             'absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full',
             unlocked ? 'bg-emerald-500 text-slate-950' : 'bg-mh-slate-800 text-mh-slate-400',
           )}
-          title={unlocked ? 'Unlocked' : 'Not unlocked yet'}
+          title={unlocked ? 'Unlocked' : t('Not unlocked yet')}
         >
           {unlocked ? <Check size={10} strokeWidth={3} /> : <Lock size={9} />}
         </span>
       </div>
       {isNext && (
-        <span className="absolute -top-2 right-2 rounded bg-emerald-500 px-1 text-[9px] font-black uppercase tracking-wide text-slate-950">Next</span>
+        <span className="absolute -top-2 right-2 rounded bg-emerald-500 px-1 text-[9px] font-black uppercase tracking-wide text-slate-950">{t('Next')}</span>
       )}
       <div className="min-w-0">
         <div className={cn('text-xs font-black leading-tight', cfg.text)}>
@@ -72,6 +74,7 @@ interface MealLaddersProps {
 }
 
 export default function MealLadders({ meals, isUnlocked, nextIds, onSelect }: MealLaddersProps) {
+  const t = useT();
   const rows = [...MEAL_LADDERS, 'special' as const]
     .map((line) => ({
       line,
@@ -86,8 +89,8 @@ export default function MealLadders({ meals, isUnlocked, nextIds, onSelect }: Me
   return (
     <section className="rounded-2xl border border-mh-slate-800 bg-mh-slate-950/60 p-3 sm:p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--theme-accent)]">Meal ladders</h2>
-        <p className="text-[11px] text-mh-slate-500">Ticked meals are unlocked. Recipes can be unlocked in any order; green marks the next upgrade on your best meal. Tap a meal for how to get it.</p>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[var(--theme-accent)]">{t('Meal ladders')}</h2>
+        <p className="text-[11px] text-mh-slate-500">{t('Ticked meals are unlocked. Recipes can be unlocked in any order; green marks the next upgrade on your best meal. Tap a meal for how to get it.')}</p>
       </div>
       <div className="space-y-2">
         {rows.map(({ line, meals: rungs }) => {
@@ -100,7 +103,7 @@ export default function MealLadders({ meals, isUnlocked, nextIds, onSelect }: Me
                 <span className={cn('flex h-7 w-7 items-center justify-center rounded-lg border', cfg.bg, cfg.border)}>
                   <Icon size={14} />
                 </span>
-                {cfg.label}
+                {t(cfg.label)}
               </div>
               <div className="grid min-w-0 grid-cols-2 gap-2 md:grid-cols-4">
                 {rungs.map((m) => (

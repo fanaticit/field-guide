@@ -7,7 +7,7 @@
 // Element tagging, and the Build Planner pick flow.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from '../i18n/router';
 import {
   Search,
   Plus,
@@ -79,6 +79,7 @@ import RankBadge from '../components/visage-builder/RankBadge';
 import AuthorLink from '../components/profile/AuthorLink';
 import { InkIconComponent } from './investigation-notes/VisageCard';
 import { cn } from '../lib/utils';
+import { useT } from '../i18n/useT';
 
 type SetScope = 'mine' | 'all' | 'community';
 
@@ -105,6 +106,7 @@ function isMobileDevice(): boolean {
 const INTRO_HIDDEN_KEY = 'gallery-intro-hidden';
 
 export default function VisageBuilds() {
+  const t = useT();
   const theme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
 
@@ -512,17 +514,15 @@ export default function VisageBuilds() {
       <div className="shrink-0 max-w-7xl w-full mx-auto px-4 pt-5 lg:px-6 lg:pt-7">
         <PageTitlePanel
           icon="/img/ui/Visage%20Icon.png"
-          title="Visage Sets"
+          title={t('Visage Sets')}
           hidden={introHidden}
           onToggleHidden={toggleIntro}
           description={
             <>
-              Save and organize your own <span className="text-mh-slate-200 font-semibold">personal Visage Sets</span>{' '}
-              as you experiment and refine them, or browse{' '}
-              <span className="text-mh-slate-200 font-semibold">Community Sets</span> and copy any build into your own
-              collection to customize. Tag sets with a target Adventurer &amp; Element, publish a separate copy to the
-              community whenever you want, and send any set straight to the{' '}
-              <span className="text-mh-slate-200 font-semibold">Build Planner</span>.
+              {t('Save and organize your own')}{' '}<span className="text-mh-slate-200 font-semibold">{t('personal Visage Sets')}</span>{' '}
+              {t('as you experiment and refine them, or browse')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{t('Community Sets')}</span>{' '}{t('and copy any build into your own collection to customize. Tag sets with a target Adventurer & Element, publish a separate copy to the community whenever you want, and send any set straight to the')}{' '}
+              <span className="text-mh-slate-200 font-semibold">{t('Build Planner')}</span>.
             </>
           }
         >
@@ -536,7 +536,7 @@ export default function VisageBuilds() {
             className="btn-mho-gold shrink-0 !px-3 !py-1.5 !text-xs cursor-pointer"
           >
             <Plus size={15} />
-            <span>New Personal Set</span>
+            <span>{t('New Personal Set')}</span>
           </button>
         </PageTitlePanel>
       </div>
@@ -552,11 +552,11 @@ export default function VisageBuilds() {
               </div>
               <div className="text-xs leading-snug">
                 <div className="font-display font-bold text-amber-200 uppercase tracking-wide">
-                  Pick a Visage Set for Build Planner
+                  {t('Pick a Visage Set for Build Planner')}
                 </div>
                 <p className="text-mh-slate-300 text-[11px]">
-                  Showing your personal sets first. Switch below to also search Community Sets, or click{' '}
-                  <span className="font-bold text-white">Use in Planner</span> on any set to load it.
+                  {t('Showing your personal sets first. Switch below to also search Community Sets, or click')}{' '}
+                  <span className="font-bold text-white">{t('Use in Planner')}</span>{' '}{t('on any set to load it.')}
                 </p>
               </div>
             </div>
@@ -566,7 +566,7 @@ export default function VisageBuilds() {
               className="btn-mho-panel !px-3 !py-1.5 !text-xs shrink-0 cursor-pointer"
             >
               <ArrowLeft size={13} />
-              <span>Back to Planner</span>
+              <span>{t('Back to Planner')}</span>
             </button>
           </div>
         )}
@@ -586,7 +586,7 @@ export default function VisageBuilds() {
                 size={15}
                 className={actionBanner.tone === 'emerald' ? 'text-emerald-300 shrink-0' : 'text-amber-300 shrink-0'}
               />
-              <span>{actionBanner.message}</span>
+              <span>{t(actionBanner.message)}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {actionBanner.actionLabel && actionBanner.onAction && (
@@ -611,7 +611,7 @@ export default function VisageBuilds() {
                 type="button"
                 onClick={() => setActionBanner(null)}
                 className="p-1 text-white/60 hover:text-white cursor-pointer"
-                aria-label="Dismiss"
+                aria-label={t('Dismiss')}
               >
                 <X size={14} />
               </button>
@@ -625,7 +625,7 @@ export default function VisageBuilds() {
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/10">
             <div
               role="tablist"
-              aria-label="Visage Set Collection Scope"
+              aria-label={t('Visage Set Collection Scope')}
               className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-black/40 p-1"
             >
               <button
@@ -641,7 +641,7 @@ export default function VisageBuilds() {
                 )}
               >
                 <img src="/img/ui/RoleAmulet_Ring_NotEnabled.png" alt="" className="w-4 h-4 object-contain shrink-0" />
-                <span>My Sets</span>
+                <span>{t('My Sets')}</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-mh-slate-300">
                   {myPersonalBuilds.length}
                 </span>
@@ -660,7 +660,7 @@ export default function VisageBuilds() {
                 )}
               >
                 <Users size={12} className={scope === 'all' ? 'text-amber-300' : undefined} />
-                <span>My Sets + Community</span>
+                <span>{t('My Sets + Community')}</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-mh-slate-300">
                   {myPersonalBuilds.length + communityBuilds.length}
                 </span>
@@ -679,7 +679,7 @@ export default function VisageBuilds() {
                 )}
               >
                 <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-4 h-4 object-contain shrink-0" />
-                <span>Community Only</span>
+                <span>{t('Community Only')}</span>
                 <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-mh-slate-300">
                   {communityBuilds.length}
                 </span>
@@ -688,10 +688,10 @@ export default function VisageBuilds() {
 
             <p className="text-[11px] text-mh-slate-400">
               {scope === 'mine'
-                ? 'Private sets you can edit anytime. Share a copy to Community whenever you want.'
+                ? t('Private sets you can edit anytime. Share a copy to Community whenever you want.')
                 : scope === 'community'
-                  ? 'Sets shared by hunters. Copy any set into My Sets to edit your own version.'
-                  : 'Viewing both your personal sets and shared Community sets together.'}
+                  ? t('Sets shared by hunters. Copy any set into My Sets to edit your own version.')
+                  : t('Viewing both your personal sets and shared Community sets together.')}
             </p>
           </div>
 
@@ -706,8 +706,8 @@ export default function VisageBuilds() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   scope === 'mine'
-                    ? 'Search your sets by title, card, adventurer, or element…'
-                    : 'Search by title, card, adventurer, element, or author…'
+                    ? t('Search your sets by title, card, adventurer, or element…')
+                    : t('Search by title, card, adventurer, element, or author…')
                 }
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/30 py-2 pl-9 pr-3 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70"
               />
@@ -720,11 +720,11 @@ export default function VisageBuilds() {
                 <select
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value as 'top' | 'new')}
-                  aria-label="Sort sets"
+                  aria-label={t('Sort sets')}
                   className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
                 >
-                  <option value="top">Top rated</option>
-                  <option value="new">Newest</option>
+                  <option value="top">{t('Top rated')}</option>
+                  <option value="new">{t('Newest')}</option>
                 </select>
               )}
 
@@ -732,10 +732,10 @@ export default function VisageBuilds() {
               <select
                 value={inkFilter}
                 onChange={(e) => setInkFilter(e.target.value)}
-                aria-label="Filter by Ink Set"
+                aria-label={t('Filter by Ink Set')}
                 className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
               >
-                <option value="all">All Ink Sets</option>
+                <option value="all">{t('All Ink Sets')}</option>
                 {inkFilterOptions.map((ink) => (
                   <option key={ink.id} value={ink.id}>
                     {ink.name}
@@ -747,10 +747,10 @@ export default function VisageBuilds() {
               <select
                 value={elementFilter}
                 onChange={(e) => setElementFilter(e.target.value)}
-                aria-label="Filter by Target Element"
+                aria-label={t('Filter by Target Element')}
                 className="rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs font-semibold text-white outline-none focus:border-[#FFD700]/70"
               >
-                <option value="all">All Elements</option>
+                <option value="all">{t('All Elements')}</option>
                 {VISAGE_TARGET_ELEMENTS.map((el) => (
                   <option key={el} value={el}>
                     {ELEMENT_LABELS[el]}
@@ -773,7 +773,7 @@ export default function VisageBuilds() {
                   size={13}
                   className={cn(favoritesOnly ? 'fill-[#FFD700] text-[#FFD700]' : 'text-[var(--text-secondary)]')}
                 />
-                <span>Favorites {favorites.length > 0 && `(${favorites.length})`}</span>
+                <span>{t('Favorites')}{' '}{favorites.length > 0 && `(${favorites.length})`}</span>
               </button>
 
               {/* Buildable with my cards toggle */}
@@ -792,7 +792,7 @@ export default function VisageBuilds() {
                     size={13}
                     className={buildableOnly ? 'text-[var(--rarity-fine)]' : 'text-[var(--text-secondary)]'}
                   />
-                  <span>Buildable Only</span>
+                  <span>{t('Buildable Only')}</span>
                 </button>
               )}
 
@@ -801,7 +801,7 @@ export default function VisageBuilds() {
                 <button
                   type="button"
                   onClick={() => setViewMode('panel')}
-                  title="Panel / Grid View"
+                  title={t('Panel / Grid View')}
                   className={cn(
                     'flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer',
                     viewMode === 'panel'
@@ -814,7 +814,7 @@ export default function VisageBuilds() {
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
-                  title="List View"
+                  title={t('List View')}
                   className={cn(
                     'flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer',
                     viewMode === 'list'
@@ -832,7 +832,7 @@ export default function VisageBuilds() {
         {/* Error Alert */}
         {buildsError && (
           <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300 flex items-center justify-between">
-            <span>Failed to load visage sets: {buildsError instanceof Error ? buildsError.message : 'Unknown error'}</span>
+            <span>{t('Failed to load visage sets:')}{' '}{buildsError instanceof Error ? t(buildsError.message) : t('Unknown error')}</span>
           </div>
         )}
 
@@ -840,7 +840,7 @@ export default function VisageBuilds() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <Loader2 size={32} className="animate-spin text-[#FFD700] mb-3" />
-            <p className="text-sm font-bold text-mh-slate-300">Loading Visage Sets…</p>
+            <p className="text-sm font-bold text-mh-slate-300">{t('Loading Visage Sets…')}</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="mho-panel flex flex-col items-center justify-center border-dashed py-14 px-6 text-center">
@@ -848,11 +848,10 @@ export default function VisageBuilds() {
               <>
                 <Lock size={38} className="text-sky-400/60 mb-3" />
                 <h3 className="font-display text-base font-bold uppercase tracking-wide text-white">
-                  Sign In to Save Your Personal Visage Sets
+                  {t('Sign In to Save Your Personal Visage Sets')}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1.5 max-w-md leading-relaxed">
-                  Create and edit your own personal Visage Sets anytime, or browse Community Sets shared by other
-                  hunters{fromPlanner ? ' and load one straight into the Build Planner' : ''}.
+                  {t('Create and edit your own personal Visage Sets anytime, or browse Community Sets shared by other hunters')}{fromPlanner ? t(' and load one straight into the Build Planner') : ''}.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
                   <button
@@ -861,7 +860,7 @@ export default function VisageBuilds() {
                     className="btn-mho-gold !px-4 !py-2 !text-xs cursor-pointer"
                   >
                     <Globe size={14} />
-                    <span>Look at Community Sets ({communityBuilds.length})</span>
+                    <span>{t('Look at Community Sets (')}{communityBuilds.length})</span>
                   </button>
                   <button
                     type="button"
@@ -869,7 +868,7 @@ export default function VisageBuilds() {
                     className="btn-mho-panel !px-4 !py-2 !text-xs cursor-pointer"
                   >
                     <LogIn size={14} />
-                    <span>Sign In</span>
+                    <span>{t('Sign In')}</span>
                   </button>
                 </div>
               </>
@@ -877,11 +876,10 @@ export default function VisageBuilds() {
               <>
                 <Layers size={40} className="text-[#FFD700]/45 mb-3" />
                 <h3 className="font-display text-base font-bold uppercase tracking-wide text-white">
-                  Your Personal Visage Set List Is Empty
+                  {t('Your Personal Visage Set List Is Empty')}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1.5 max-w-md leading-relaxed">
-                  Build your own personal Visage Set from scratch, or look at Community Sets to copy one into your own
-                  sets{fromPlanner ? ' or load it directly into the Build Planner' : ''}.
+                  {t('Build your own personal Visage Set from scratch, or look at Community Sets to copy one into your own sets')}{fromPlanner ? t(' or load it directly into the Build Planner') : ''}.
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5">
                   <button
@@ -893,7 +891,7 @@ export default function VisageBuilds() {
                     )}
                   >
                     <Globe size={14} />
-                    <span>Look at Community Sets ({communityBuilds.length})</span>
+                    <span>{t('Look at Community Sets (')}{communityBuilds.length})</span>
                   </button>
                   <button
                     type="button"
@@ -904,7 +902,7 @@ export default function VisageBuilds() {
                     className={cn('!px-4 !py-2 !text-xs cursor-pointer', fromPlanner ? 'btn-mho-panel' : 'btn-mho-gold')}
                   >
                     <Plus size={14} />
-                    <span>Create My First Visage Set</span>
+                    <span>{t('Create My First Visage Set')}</span>
                   </button>
                 </div>
               </>
@@ -912,14 +910,14 @@ export default function VisageBuilds() {
               <>
                 <Search size={36} className="text-[#FFD700]/40 mb-3" />
                 <h3 className="font-display text-base font-bold uppercase tracking-wide text-white">
-                  No Personal Sets Match Your Filters
+                  {t('No Personal Sets Match Your Filters')}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-md">
                   {favoritesOnly
-                    ? 'None of your personal sets are in your favorites.'
+                    ? t('None of your personal sets are in your favorites.')
                     : buildableOnly
-                      ? "None of your personal sets can be built with your owned cards right now."
-                      : 'Try searching Community Sets as well, or clear your current filters.'}
+                      ? t('None of your personal sets can be built with your owned cards right now.')
+                      : t('Try searching Community Sets as well, or clear your current filters.')}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4">
                   <button
@@ -928,7 +926,7 @@ export default function VisageBuilds() {
                     className="btn-mho-gold !px-4 !py-2 !text-xs cursor-pointer"
                   >
                     <Users size={14} />
-                    <span>Search Community Sets Too</span>
+                    <span>{t('Search Community Sets Too')}</span>
                   </button>
                   <button
                     type="button"
@@ -936,14 +934,14 @@ export default function VisageBuilds() {
                     className="btn-mho-panel !px-4 !py-2 !text-xs cursor-pointer"
                   >
                     <Globe size={14} />
-                    <span>Community Only</span>
+                    <span>{t('Community Only')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={clearFilters}
                     className="btn-mho-panel !px-3 !py-2 !text-xs cursor-pointer"
                   >
-                    Clear Filters
+                    {t('Clear Filters')}
                   </button>
                 </div>
               </>
@@ -952,17 +950,17 @@ export default function VisageBuilds() {
                 <Layers size={40} className="text-[#FFD700]/40 mb-3" />
                 <h3 className="font-display text-base font-bold uppercase tracking-wide text-white">
                   {scope === 'community' && communityBuilds.length === 0
-                    ? 'No Community Sets Shared Yet'
-                    : 'No Visage Sets Found'}
+                    ? t('No Community Sets Shared Yet')
+                    : t('No Visage Sets Found')}
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-md">
                   {scope === 'community' && communityBuilds.length === 0
-                    ? 'No sets have been shared to the community yet. Create a personal Visage Set and click Share to publish a copy for everyone!'
+                    ? t('No sets have been shared to the community yet. Create a personal Visage Set and click Share to publish a copy for everyone!')
                     : favoritesOnly
-                      ? "You haven't favorited any matching visage sets yet. Click the star icon on any set to add it."
+                      ? t('You haven\'t favorited any matching visage sets yet. Click the star icon on any set to add it.')
                       : buildableOnly
-                        ? "You don't currently have the cards to assemble any matching sets. Try unchecking 'Buildable Only'."
-                        : 'No visage sets match your current search or filters.'}
+                        ? t('You don\'t currently have the cards to assemble any matching sets. Try unchecking \'Buildable Only\'.')
+                        : t('No visage sets match your current search or filters.')}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4">
                   {hasActiveFilters && (
@@ -971,7 +969,7 @@ export default function VisageBuilds() {
                       onClick={clearFilters}
                       className="btn-mho-panel !px-4 !py-2 !text-xs cursor-pointer"
                     >
-                      Clear Filters
+                      {t('Clear Filters')}
                     </button>
                   )}
                   <button
@@ -983,7 +981,7 @@ export default function VisageBuilds() {
                     className="btn-mho-gold !px-4 !py-2 !text-xs cursor-pointer"
                   >
                     <Plus size={14} />
-                    <span>Create a Personal Set</span>
+                    <span>{t('Create a Personal Set')}</span>
                   </button>
                 </div>
               </>
@@ -1065,22 +1063,22 @@ export default function VisageBuilds() {
                                 ? '/img/ui/RoleAmulet_Ring_Enabled.png'
                                 : '/img/ui/RoleAmulet_Ring_NotEnabled.png'
                           }
-                          alt={isCommunity ? 'Community Set' : hasAssignedCards ? 'My Cards Assigned' : 'Personal Set'}
+                          alt={isCommunity ? t('Community Set') : hasAssignedCards ? t('My Cards Assigned') : t('Personal Set')}
                           title={
                             isCommunity
-                              ? 'Community Set'
+                              ? t('Community Set')
                               : hasAssignedCards
-                                ? `${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
-                                : 'Personal Set'
+                                ? t('{assignedCardsCount} card{value} assigned from My Cards', { assignedCardsCount, value: assignedCardsCount === 1 ? '' : 's' })
+                                : t('Personal Set')
                           }
                           className="w-6 h-6 object-contain shrink-0 drop-shadow"
                         />
                         <h3
                           onClick={() => handleOpenInBuilder(row)}
                           className="font-display text-base font-bold text-white hover:text-[#FFD700] cursor-pointer transition-colors leading-snug line-clamp-1 min-w-0 flex-1"
-                          title={row.title}
+                          title={t(row.title)}
                         >
-                          {row.title}
+                          {t(row.title)}
                         </h3>
                       </div>
 
@@ -1090,7 +1088,7 @@ export default function VisageBuilds() {
                           {isCommunity ? (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">
                               <img src="/img/ui/RoleAmulet_Ring_Select.png" alt="" className="w-3 h-3 object-contain" />
-                              Community
+                              {t('Community')}
                             </span>
                           ) : (
                             <span
@@ -1102,8 +1100,8 @@ export default function VisageBuilds() {
                               )}
                               title={
                                 hasAssignedCards
-                                  ? `${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
-                                  : 'Personal set'
+                                  ? t('{assignedCardsCount} card{value} assigned from My Cards', { assignedCardsCount, value: assignedCardsCount === 1 ? '' : 's' })
+                                  : t('Personal set')
                               }
                             >
                               <img
@@ -1115,17 +1113,17 @@ export default function VisageBuilds() {
                                 alt=""
                                 className="w-3.5 h-3.5 object-contain"
                               />
-                              {hasAssignedCards ? `Personal · ${assignedCardsCount}/5` : 'Personal'}
+                              {hasAssignedCards ? t('Personal · {assignedCardsCount}/5', { assignedCardsCount }) : 'Personal'}
                             </span>
                           )}
 
                           {!isCommunity && sharedCount > 0 && (
                             <span
                               className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-                              title="A separate copy of this set has been shared to the Community Collection"
+                              title={t('A separate copy of this set has been shared to the Community Collection')}
                             >
                               <Globe size={9} />
-                              Shared copy
+                              {t('Shared copy')}
                             </span>
                           )}
 
@@ -1137,7 +1135,7 @@ export default function VisageBuilds() {
                               className="truncate text-mh-slate-400"
                             />
                           </span>
-                          <span>&bull;</span>
+                          <span>{t('•')}</span>
                           <span className="flex items-center gap-1 shrink-0">
                             <Calendar size={11} />
                             <span>{dateStr}</span>
@@ -1160,7 +1158,7 @@ export default function VisageBuilds() {
                               e.stopPropagation();
                               toggleFavorite(row.id);
                             }}
-                            title={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                            title={isFav ? t('Remove from favorites') : t('Add to favorites')}
                             className={cn(
                               'p-1 rounded-md transition-colors shrink-0 cursor-pointer',
                               isFav
@@ -1231,7 +1229,7 @@ export default function VisageBuilds() {
                                 <span className="opacity-70 font-mono">({b.count})</span>
                                 {activeTier && (
                                   <span className="ml-0.5 bg-black/40 px-1 rounded text-[9px] text-white">
-                                    {activeTier.pieces}pc
+                                    {activeTier.pieces}{t('pc')}
                                   </span>
                                 )}
                               </span>
@@ -1239,13 +1237,13 @@ export default function VisageBuilds() {
                           })}
                         </div>
                       ) : (
-                        <span className="text-[10px] text-mh-slate-500 italic">No set bonus active</span>
+                        <span className="text-[10px] text-mh-slate-500 italic">{t('No set bonus active')}</span>
                       )}
 
                       {/* Core effect summary */}
                       {loadout.core.visage && (
                         <p className="text-[11px] text-mh-slate-400 italic leading-relaxed whitespace-pre-line break-words">
-                          <span className="text-rarity-5 font-semibold not-italic">Core: </span>
+                          <span className="text-rarity-5 font-semibold not-italic">{t('Core:')}{' '}</span>
                           {loadout.core.visage.core_effect || loadout.core.visage.name}
                         </p>
                       )}
@@ -1253,7 +1251,7 @@ export default function VisageBuilds() {
                       {/* Set Notes — placed underneath the Core effect */}
                       {stripVisageDescriptionMeta(row.description) && (
                         <p className="text-[11px] text-mh-slate-300 leading-relaxed whitespace-pre-line break-words pt-1 border-t border-white/5">
-                          <span className="text-mh-slate-400 font-semibold">Notes: </span>
+                          <span className="text-mh-slate-400 font-semibold">{t('Notes:')}{' '}</span>
                           {stripVisageDescriptionMeta(row.description)}
                         </p>
                       )}
@@ -1261,7 +1259,7 @@ export default function VisageBuilds() {
                       {/* Duplicate Warning */}
                       {duplicateIds.length > 0 && (
                         <p className="text-[10px] text-amber-400 flex items-center gap-1">
-                          <span>⚠ Duplicate cards equip — effects do not stack</span>
+                          <span>{t('⚠ Duplicate cards equip — effects do not stack')}</span>
                         </p>
                       )}
                     </div>
@@ -1275,7 +1273,7 @@ export default function VisageBuilds() {
                             buildability.buildable ? (
                               <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
                                 <CheckCircle2 size={13} />
-                                <span>Ready to Build</span>
+                                <span>{t('Ready to Build')}</span>
                               </div>
                             ) : (
                               <div
@@ -1284,12 +1282,12 @@ export default function VisageBuilds() {
                               >
                                 <AlertCircle size={12} className="shrink-0" />
                                 <span>
-                                  Missing {buildability.missing.length} card{buildability.missing.length > 1 ? 's' : ''}
+                                  {t('Missing')}{' '}{buildability.missing.length}{' '}{t('card')}{buildability.missing.length > 1 ? 's' : ''}
                                 </span>
                               </div>
                             )
                           ) : (
-                            <span className="text-[10px] text-mh-slate-500 whitespace-nowrap">Sign in to check cards</span>
+                            <span className="text-[10px] text-mh-slate-500 whitespace-nowrap">{t('Sign in to check cards')}</span>
                           )}
                         </div>
 
@@ -1301,7 +1299,7 @@ export default function VisageBuilds() {
                               setDeleteError(null);
                               setDeleteTarget(row);
                             }}
-                            title={isCommunity ? 'Delete community set' : 'Delete personal set'}
+                            title={isCommunity ? t('Delete community set') : t('Delete personal set')}
                             className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-black/30 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer"
                           >
                             <Trash2 size={13} />
@@ -1317,7 +1315,7 @@ export default function VisageBuilds() {
                             e.stopPropagation();
                             handleLoadToPlanner(row);
                           }}
-                          title="Send this set to the Build Planner"
+                          title={t('Send this set to the Build Planner')}
                           className={cn(
                             'flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition-all shadow-sm cursor-pointer',
                             fromPlanner
@@ -1326,7 +1324,7 @@ export default function VisageBuilds() {
                           )}
                         >
                           <Layers size={12} className={fromPlanner ? 'text-slate-950' : 'text-amber-400'} />
-                          <span>{fromPlanner ? 'Use in Planner' : 'Planner'}</span>
+                          <span>{fromPlanner ? t('Use in Planner') : 'Planner'}</span>
                         </button>
 
                         {/* Personal Set -> Share copy to Community */}
@@ -1338,11 +1336,11 @@ export default function VisageBuilds() {
                               setShareError(null);
                               setShareTarget(row);
                             }}
-                            title="Share a separate copy of this set to the Community Collection"
+                            title={t('Share a separate copy of this set to the Community Collection')}
                             className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-500/15 border border-sky-400/40 px-2.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-all cursor-pointer"
                           >
                             <Share2 size={12} />
-                            <span>Share</span>
+                            <span>{t('Share')}</span>
                           </button>
                         )}
 
@@ -1355,7 +1353,7 @@ export default function VisageBuilds() {
                               e.stopPropagation();
                               void handleCopyToPersonal(row);
                             }}
-                            title="Copy this community set into your personal Visage Sets"
+                            title={t('Copy this community set into your personal Visage Sets')}
                             className="flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500/15 border border-emerald-400/40 px-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
                           >
                             {copyingId === row.id ? (
@@ -1363,7 +1361,7 @@ export default function VisageBuilds() {
                             ) : (
                               <CopyPlus size={12} />
                             )}
-                            <span>Copy to My Sets</span>
+                            <span>{t('Copy to My Sets')}</span>
                           </button>
                         )}
 

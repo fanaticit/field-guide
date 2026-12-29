@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate } from '../../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Lock, User, Swords, PawPrint, Check, Search } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -9,6 +9,7 @@ import { useAdminWeaponTypes } from '../../hooks/useAdminWeapons';
 import RoleIcon from '../RoleIcon';
 import { ADVENTURER_ROLE_CONFIG, resolveAdventurerMedia } from '../../data/schemas/adventurer';
 import { useAuthStore } from '../../store/authStore';
+import { useT } from '../../i18n/useT';
 
 const BUDDY_TIER_THEMES: Record<string, {
   border: string;
@@ -59,6 +60,7 @@ const BUDDY_TIER_THEMES: Record<string, {
 const getBuddyTheme = (tier?: string) => BUDDY_TIER_THEMES[tier || 'R'] || BUDDY_TIER_THEMES.R;
 
 export function HeroBuddySelector() {
+  const t = useT();
   const navigate = useNavigate();
   const gender = useAuthStore((s) => s.profile?.equipment_gender ?? 'male');
   const { adventurer: rawAdventurer, setAdventurer, weaponType, setWeaponType, buddy, setBuddy, tacticalRole, setTacticalRole } = useBuildPlannerStore();
@@ -232,7 +234,7 @@ export function HeroBuddySelector() {
               ? 'border-rarity-3/80 ring-2 ring-rarity-3/30 bg-mh-slate-800'
               : 'border-mh-slate-750/80 hover:border-mh-slate-650'
           }`}
-          title="Click to change Hunter"
+          title={t('Click to change Hunter')}
         >
           {/* Background sketch/artwork */}
           {adventurer && (adventurer.bond_image || adventurer.background_image || adventurer.image) && (
@@ -258,16 +260,16 @@ export function HeroBuddySelector() {
           {/* Details */}
           <div className="flex-1 min-w-0 flex flex-col justify-center">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-rarity-3">Hunter</span>
+              <span className="text-[9px] font-bold uppercase tracking-wider text-rarity-3">{t('Hunter')}</span>
               <span className="text-[10px] text-mh-slate-400 group-hover:text-mh-slate-200 flex items-center transition-colors">
-                Change <ChevronDown size={11} className={`ml-0.5 transition-transform ${showAdvList ? 'rotate-180' : ''}`} />
+                {t('Change')}{' '}<ChevronDown size={11} className={`ml-0.5 transition-transform ${showAdvList ? 'rotate-180' : ''}`} />
               </span>
             </div>
             <div className="text-xs sm:text-sm font-bold text-white truncate leading-tight mt-0.5">
-              {adventurer ? adventurer.name : 'Select Hunter'}
+              {adventurer ? adventurer.name : t('Select Hunter')}
             </div>
             <div className="text-[10px] text-mh-slate-400 truncate leading-tight">
-              {adventurer ? (adventurer.is_default ? 'Default Archetype' : 'Character') : 'No hunter active'}
+              {adventurer ? (adventurer.is_default ? t('Default Archetype') : 'Character') : t('No hunter active')}
             </div>
           </div>
         </button>
@@ -276,8 +278,8 @@ export function HeroBuddySelector() {
         {showAdvList && (
           <div data-dropdown-open="true" className="absolute top-full left-0 mt-1.5 z-50 w-72 sm:w-80 bg-mh-slate-900 border border-mh-slate-700 rounded-xl shadow-2xl p-3 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-mh-slate-800 text-xs font-bold text-mh-slate-300">
-              <span>Select Hunter</span>
-              <span className="text-[10px] font-normal text-mh-slate-500">{adventurers?.length || 0} available</span>
+              <span>{t('Select Hunter')}</span>
+              <span className="text-[10px] font-normal text-mh-slate-500">{adventurers?.length || 0}{' '}{t('available')}</span>
             </div>
 
             <div className="grid grid-cols-4 gap-2 max-h-60 overflow-y-auto pr-1">
@@ -338,8 +340,8 @@ export function HeroBuddySelector() {
           }`}
           title={
             isRoleLocked
-              ? `Class: ${activeTacticalRole} (Fixed for ${adventurer?.name || 'Hunter'})`
-              : `Class: ${activeTacticalRole} (Click to change)`
+              ? t('Class: {activeTacticalRole} (Fixed for {value})', { activeTacticalRole, value: adventurer?.name || 'Hunter' })
+              : t('Class: {activeTacticalRole} (Click to change)', { activeTacticalRole })
           }
         >
           {/* Role Icon */}
@@ -353,7 +355,7 @@ export function HeroBuddySelector() {
           {isRoleLocked && (
             <span
               className="absolute -top-1 -right-1 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-full p-1 shadow-sm"
-              title={`Class locked to ${adventurer?.name || 'Hunter'}`}
+              title={t('Class locked to {value}', { value: adventurer?.name || 'Hunter' })}
             >
               <Lock size={9} />
             </span>
@@ -364,8 +366,8 @@ export function HeroBuddySelector() {
         {showRoleList && !isRoleLocked && (
           <div data-dropdown-open="true" className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-50 w-64 bg-mh-slate-900 border border-mh-slate-700 rounded-xl shadow-2xl p-2.5 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-mh-slate-800 text-xs font-bold text-mh-slate-300 px-1">
-              <span>Select Class / Role</span>
-              <span className="text-[10px] font-normal text-mh-slate-500">Fated Adventurer</span>
+              <span>{t('Select Class / Role')}</span>
+              <span className="text-[10px] font-normal text-mh-slate-500">{t('Fated Adventurer')}</span>
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -391,10 +393,10 @@ export function HeroBuddySelector() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold truncate flex items-center gap-1.5">
-                        <span className={cfg.text}>{cfg.label}</span>
+                        <span className={cfg.text}>{t(cfg.label)}</span>
                       </div>
                       <div className="text-[10px] text-mh-slate-400 line-clamp-1">
-                        {cfg.description}
+                        {t(cfg.description)}
                       </div>
                     </div>
                     {isSelected && <Check size={14} className="text-rarity-3 shrink-0" />}
@@ -431,8 +433,8 @@ export function HeroBuddySelector() {
           }`}
           title={
             isWeaponLocked
-              ? `Weapon: ${activeWeaponType?.name || 'Weapon'} (Locked to ${adventurer?.name} — Click to view in Weapons Guide)`
-              : `Weapon: ${activeWeaponType?.name || 'Select Weapon'} (Click to change)`
+              ? t('Weapon: {value} (Locked to {name} — Click to view in Weapons Guide)', { value: activeWeaponType?.name || 'Weapon', name: adventurer?.name })
+              : t('Weapon: {value} (Click to change)', { value: activeWeaponType?.name || 'Select Weapon' })
           }
         >
           {/* Icon */}
@@ -450,7 +452,7 @@ export function HeroBuddySelector() {
           {isWeaponLocked && (
             <span
               className="absolute -top-1 -right-1 bg-amber-500/20 text-amber-400 border border-amber-500/40 rounded-full p-1 shadow-sm"
-              title={`Locked to ${adventurer?.name}`}
+              title={t('Locked to {name}', { name: adventurer?.name })}
             >
               <Lock size={9} />
             </span>
@@ -461,17 +463,17 @@ export function HeroBuddySelector() {
         {showWtList && !isWeaponLocked && (
           <div data-dropdown-open="true" className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-50 w-72 sm:w-84 bg-mh-slate-900 border border-mh-slate-700 rounded-xl shadow-2xl p-2.5 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-mh-slate-800 text-xs font-bold text-mh-slate-300 px-1">
-              <span>Select Weapon Type</span>
+              <span>{t('Select Weapon Type')}</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => navigate(activeWeaponType?.id ? `/challenges/weapons?type=${activeWeaponType.id}` : '/challenges/weapons')}
                   className="text-[10px] text-[var(--theme-accent)] hover:underline font-medium cursor-pointer"
-                  title="View in Weapons Guide"
+                  title={t('View in Weapons Guide')}
                 >
-                  Weapons Guide &rarr;
+                  {t('Weapons Guide →')}
                 </button>
-                <span className="text-[10px] font-normal text-mh-slate-500">{availableWeaponTypes.length} available</span>
+                <span className="text-[10px] font-normal text-mh-slate-500">{availableWeaponTypes.length}{' '}{t('available')}</span>
               </div>
             </div>
 
@@ -521,7 +523,7 @@ export function HeroBuddySelector() {
               ? 'border-rarity-5/80 ring-2 ring-rarity-5/30 bg-mh-slate-800'
               : 'border-mh-slate-750/80 hover:border-mh-slate-650'
           }`}
-          title={buddy?.core_passive ? `Buddy: ${buddy.name} (${buddy.core_passive})` : 'Click to select Buddy'}
+          title={buddy?.core_passive ? t('Buddy: {name} ({core_passive})', { name: buddy.name, core_passive: buddy.core_passive }) : t('Click to select Buddy')}
         >
           {/* Background sketch/artwork */}
           {buddy?.image && (
@@ -552,22 +554,22 @@ export function HeroBuddySelector() {
               <span className={`text-[9px] font-bold uppercase tracking-wider ${
                 buddy?.tier ? getBuddyTheme(buddy.tier).nameText : 'text-rarity-5'
               }`}>
-                Buddy {buddy?.tier ? `(${buddy.tier})` : ''}
+                {t('Buddy')}{' '}{buddy?.tier ? `(${buddy.tier})` : ''}
               </span>
               <span className="text-[10px] text-mh-slate-400 group-hover:text-mh-slate-200 flex items-center transition-colors">
-                Change <ChevronDown size={11} className={`ml-0.5 transition-transform ${showBuddyList ? 'rotate-180' : ''}`} />
+                {t('Change')}{' '}<ChevronDown size={11} className={`ml-0.5 transition-transform ${showBuddyList ? 'rotate-180' : ''}`} />
               </span>
             </div>
             <div className={`text-xs sm:text-sm font-bold truncate leading-tight mt-0.5 ${
               buddy?.tier ? getBuddyTheme(buddy.tier).nameText : 'text-white'
             }`}>
-              {buddy ? buddy.name : 'Select Buddy'}
+              {buddy ? buddy.name : t('Select Buddy')}
             </div>
             <div
               className="text-[10px] text-mh-slate-400 truncate leading-tight"
               title={buddy?.core_passive || undefined}
             >
-              {buddy ? (buddy.core_passive || 'No passive effect') : 'No companion equipped'}
+              {buddy ? (buddy.core_passive || t('No passive effect')) : t('No companion equipped')}
             </div>
           </div>
         </button>
@@ -580,9 +582,9 @@ export function HeroBuddySelector() {
           >
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-mh-slate-800 text-xs font-bold text-mh-slate-300">
               <div className="flex items-center gap-2">
-                <span>Select Companion</span>
+                <span>{t('Select Companion')}</span>
                 <span className="text-[10px] font-normal text-mh-slate-500">
-                  {recruitedCount > 0 ? `${recruitedCount} recruited · ` : ''}{filteredBuddies.length} available
+                  {recruitedCount > 0 ? t('{recruitedCount} recruited · ', { recruitedCount }) : ''}{filteredBuddies.length}{' '}{t('available')}
                 </span>
               </div>
               {buddy && (
@@ -595,7 +597,7 @@ export function HeroBuddySelector() {
                   }}
                   className="text-[10px] text-red-400 hover:text-red-300 cursor-pointer font-normal transition-colors"
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </div>
@@ -606,7 +608,7 @@ export function HeroBuddySelector() {
               <input
                 type="text"
                 autoFocus
-                placeholder="Search companions or passives..."
+                placeholder={t('Search companions or passives...')}
                 value={buddySearch}
                 onChange={(e) => setBuddySearch(e.target.value)}
                 className="w-full bg-mh-slate-800/90 border border-mh-slate-700 rounded-lg text-xs px-2.5 pl-8 py-1.5 text-mh-slate-200 placeholder:text-mh-slate-500 focus:outline-none focus:border-rarity-5 focus:ring-1 focus:ring-rarity-5/40 transition-all"
@@ -657,7 +659,7 @@ export function HeroBuddySelector() {
                       ) : isRecruited ? (
                         <span
                           className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-black/60 shadow-sm"
-                          title="Recruited companion"
+                          title={t('Recruited companion')}
                         />
                       ) : null}
                     </div>
@@ -671,7 +673,7 @@ export function HeroBuddySelector() {
               })}
               {filteredBuddies.length === 0 && (
                 <div className="col-span-3 sm:col-span-4 py-8 text-center text-xs text-mh-slate-500">
-                  No companions matched "{buddySearch}"
+                  {t('No companions matched "')}{buddySearch}"
                 </div>
               )}
             </div>

@@ -3,14 +3,16 @@
 // spoiler: hunters who turned spoilers on can open it, and everyone else gets a
 // link to that setting. Nothing is named until it is opened.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { AlertTriangle, ChevronDown, EyeOff } from 'lucide-react';
 import type { RunAdventurer } from '../../hooks/useRuns';
 import { useAuthStore } from '../../store/authStore';
 import { MODES, weekLabel, type RunBoard } from '../../lib/runs';
 import { AdventurerIcon, MonsterName } from './parts';
+import { useT } from '../../i18n/useT';
 
 export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]; adventurers: Map<string, RunAdventurer> }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
   // Until a signed-in hunter's profile arrives, their choice isn't known
@@ -20,9 +22,9 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
       <p className="mho-panel flex items-center gap-3 p-3 text-sm text-mh-slate-300 sm:px-4">
         <EyeOff size={18} className="shrink-0 text-mh-slate-400" />
         <span>
-          What’s coming next is hidden because it’s a spoiler. To see it,{' '}
+          {t('What’s coming next is hidden because it’s a spoiler. To see it,')}{' '}
           <Link to="/settings" className="font-semibold text-[var(--theme-accent)] hover:underline">
-            {user ? 'turn on Show Spoilers in your profile' : 'sign in and turn on Show Spoilers in your profile'}
+            {user ? t('turn on Show Spoilers in your profile') : t('sign in and turn on Show Spoilers in your profile')}
           </Link>
           .
         </span>
@@ -37,12 +39,12 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
       <summary className="flex cursor-pointer list-none items-center gap-3 p-3 text-sm hover:bg-white/5 sm:px-4 [&::-webkit-details-marker]:hidden">
         <AlertTriangle size={18} className="shrink-0 text-amber-300" />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-amber-300">Spoiler warning</span>
-          <span className="text-mh-slate-200">{mode.period === 'week' ? 'Next week' : 'Coming next'}, {weekLabel(boards[0])}</span>
+          <span className="block font-semibold text-amber-300">{t('Spoiler warning')}</span>
+          <span className="text-mh-slate-200">{mode.period === 'week' ? t('Next week') : t('Coming next')}, {weekLabel(boards[0])}</span>
         </span>
         <span className="text-xs font-semibold text-mh-slate-300">
-          <span className="group-open:hidden">Show</span>
-          <span className="hidden group-open:inline">Hide</span>
+          <span className="group-open:hidden">{t('Show')}</span>
+          <span className="hidden group-open:inline">{t('Hide')}</span>
         </span>
         <ChevronDown size={18} className="shrink-0 text-mh-slate-300 transition-transform group-open:rotate-180" />
       </summary>
@@ -55,7 +57,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
               <MonsterName monster={b.monster_2} />
               {b.adventurer_ids.length > 0 && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-mh-slate-200">
-                  <span className="text-mh-slate-400">{b.mode === 'radiant' ? 'Bonus coins' : 'Play as'}</span>
+                  <span className="text-mh-slate-400">{b.mode === 'radiant' ? t('Bonus coins') : t('Play as')}</span>
                   {b.adventurer_ids.map((id) => (
                     <span key={id} className="inline-flex items-center gap-1.5">
                       <AdventurerIcon adventurer={adventurers.get(id)} size={24} /> {adventurers.get(id)?.name}
@@ -63,11 +65,11 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
                   ))}
                 </div>
               )}
-              {b.note && <p className="text-xs text-mh-slate-300">{b.note}</p>}
+              {b.note && <p className="text-xs text-mh-slate-300">{t(b.note)}</p>}
             </li>
           ))}
         </ul>
-        <p className="text-xs text-mh-slate-400">This comes from the game’s files, so it could still change.</p>
+        <p className="text-xs text-mh-slate-400">{t('This comes from the game’s files, so it could still change.')}</p>
       </div>
     </details>
   );

@@ -3,10 +3,11 @@
 // under the Armour page. Static and server-renderable, so it is in the
 // pre-rendered HTML for search engines and AI assistants to read.
 // ─────────────────────────────────────────────────────────────
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import type { ReactNode } from 'react';
 import type { ArmourGuideData } from '../../seo/publicData';
 import { fillArmourFaq } from './armourGuideFaq';
+import { useT } from '../../i18n/useT';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
@@ -21,6 +22,7 @@ const p = 'text-sm leading-relaxed text-mh-slate-300';
 const chip = 'inline-block rounded-full border border-white/15 px-3 py-1 text-xs text-mh-slate-200 hover:border-mh-gold-400 hover:text-mh-gold-400';
 
 export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null }) {
+  const t = useT();
   const setCount = data?.sets.length ?? 0;
   const faq = fillArmourFaq(setCount, data?.pieceCount ?? 0);
 
@@ -33,32 +35,30 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 pb-10 pt-6 sm:px-4 lg:px-6" id="armour-guide">
-      <Panel title="Monster Hunter Outlanders armour & skill builder">
+      <Panel title={t('Monster Hunter Outlanders armour & skill builder')}>
         <p className={p}>
-          This page lists every armour piece in Monster Hunter Outlanders
-          {data ? ` – ${setCount} sets and ${data.pieceCount} pieces –` : ''} with its skills, the rarity each skill level unlocks at, and its set bonus.
-          Pick the skills you want, see which pieces give them, and build an example set at your rarity to check how the skills add up before you spend
-          materials. When you’re ready to plan a full loadout, take it into the{' '}
-          <Link to="/armory/planner/" className="underline hover:text-mh-gold-400">Build Planner</Link>.
+          {t('This page lists every armour piece in Monster Hunter Outlanders')}
+          {data ? t(' – {setCount} sets and {pieceCount} pieces –', { setCount, pieceCount: data.pieceCount }) : ''}{' '}{t('with its skills, the rarity each skill level unlocks at, and its set bonus. Pick the skills you want, see which pieces give them, and build an example set at your rarity to check how the skills add up before you spend materials. When you’re ready to plan a full loadout, take it into the')}{' '}
+          <Link to="/armory/planner/" className="underline hover:text-mh-gold-400">{t('Build Planner')}</Link>.
         </p>
         <ol className="list-decimal space-y-1 pl-5 text-sm text-mh-slate-300">
-          <li>Set the rarity your armour is at.</li>
-          <li>Add the skills you want – matching pieces are highlighted.</li>
-          <li>Add pieces to the example build to see total skill levels, capped skills and set bonuses.</li>
-          <li>Tap a piece to see every skill level and what the next upgrade unlocks.</li>
+          <li>{t('Set the rarity your armour is at.')}</li>
+          <li>{t('Add the skills you want – matching pieces are highlighted.')}</li>
+          <li>{t('Add pieces to the example build to see total skill levels, capped skills and set bonuses.')}</li>
+          <li>{t('Tap a piece to see every skill level and what the next upgrade unlocks.')}</li>
         </ol>
       </Panel>
 
       {data && data.weaponTypes.length > 0 && (
-        <Panel title="Builds by weapon" id="builds-by-weapon">
+        <Panel title={t('Builds by weapon')} id="builds-by-weapon">
           <p className={p}>
-            Looking for a build for your weapon? Community Builds are shared by other hunters – open one in the Build Planner to copy and change it.
+            {t('Looking for a build for your weapon? Community Builds are shared by other hunters – open one in the Build Planner to copy and change it.')}
           </p>
           <ul className="flex flex-wrap gap-2">
             {data.weaponTypes.map((w) => (
               <li key={w.id}>
                 <Link to={`/armory/?weapon=${w.id}`} className={chip}>
-                  {w.name} builds
+                  {w.name}{' '}{t('builds')}
                 </Link>
               </li>
             ))}
@@ -66,7 +66,7 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
         </Panel>
       )}
 
-      <Panel title="Frequently asked questions" id="faq">
+      <Panel title={t('Frequently asked questions')} id="faq">
         <div className="space-y-4">
           {faq.map((f) => (
             <div key={f.q}>
@@ -78,9 +78,9 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
       </Panel>
 
       {data && data.sets.length > 0 && (
-        <Panel title={`All armour sets (${setCount})`} id="all-armour-sets">
+        <Panel title={t('All armour sets ({setCount})', { setCount })} id="all-armour-sets">
           <p className="text-xs text-mh-slate-400">
-            Every set by the rarity it starts at. Monster names link to that monster’s weaknesses, hitzones and other gear.
+            {t('Every set by the rarity it starts at. Monster names link to that monster’s weaknesses, hitzones and other gear.')}
           </p>
           {[...byRarity.entries()].map(([rarity, sets]) => (
             <div key={rarity}>
@@ -98,7 +98,7 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
                         </Link>
                       </>
                     )}
-                    <span className="text-mh-slate-500"> · {s.pieces} piece{s.pieces === 1 ? '' : 's'}{s.maxRarity ? `, up to rarity ${s.maxRarity}` : ''}</span>
+                    <span className="text-mh-slate-500"> · {s.pieces}{' '}{t('piece')}{s.pieces === 1 ? '' : 's'}{s.maxRarity ? t(', up to rarity {maxRarity}', { maxRarity: s.maxRarity }) : ''}</span>
                   </li>
                 ))}
               </ul>

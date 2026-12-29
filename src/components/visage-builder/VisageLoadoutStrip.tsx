@@ -7,6 +7,7 @@ import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import { VISAGE_BUILD_SLOTS, isSlotFilled, slotInk, slotMissingKey, slotPoints, type VisageLoadout } from '../../lib/visageBuild';
 import SupportSlotTile from './SupportSlotTile';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   loadout: VisageLoadout;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function VisageLoadoutStrip({ loadout, missingKeys }: Props) {
+  const t = useT();
   return (
     <div className="grid grid-cols-5 gap-1.5">
       {VISAGE_BUILD_SLOTS.map((slot) => {
@@ -34,7 +36,7 @@ export default function VisageLoadoutStrip({ loadout, missingKeys }: Props) {
                 visage
                   ? `${visage.name}${ink ? ` · ${cfg.shortName}` : ''}${missing ? ' (not owned)' : ''}`
                   : planned
-                    ? `Any ${pts}-point ${cfg.name} card${missing ? ' (none owned)' : ''}`
+                    ? t('Any {pts}-point {name} card{value}', { pts, name: cfg.name, value: missing ? ' (none owned)' : '' })
                     : 'Empty'
               }
               className={cn(
@@ -59,7 +61,7 @@ export default function VisageLoadoutStrip({ loadout, missingKeys }: Props) {
                 <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                   <img
                     src="/img/ui/lock.png"
-                    alt="Not owned"
+                    alt={t('Not owned')}
                     className="w-4 h-4 object-contain drop-shadow"
                   />
                 </div>

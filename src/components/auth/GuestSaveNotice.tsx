@@ -8,6 +8,7 @@ import { CloudOff, LogIn, X } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import LoginModal from './LoginModal';
 import SafeBoundary from './SafeBoundary';
+import { useT } from '../../i18n/useT';
 
 const SHOW_AGAIN_AFTER = 5; // extra items before a dismissed notice returns
 
@@ -22,6 +23,7 @@ interface GuestSaveNoticeProps {
 }
 
 function Notice({ collection, count, noun, className }: GuestSaveNoticeProps) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const authLoading = useAuthStore((s) => s.loading);
   const storageKey = `fg_guest_notice_dismissed_${collection}`;
@@ -63,10 +65,9 @@ function Notice({ collection, count, noun, className }: GuestSaveNoticeProps) {
           <CloudOff size={18} className="text-sky-300 shrink-0 mt-0.5 sm:mt-0" />
           <p className="text-xs leading-relaxed flex-1">
             <span className="font-bold">
-              Your {count} {noun} {count === 1 ? 'is' : 'are'} only saved in this browser.
+              {t('Your')}{' '}{count} {noun} {count === 1 ? 'is' : 'are'}{' '}{t('only saved in this browser.')}
             </span>{' '}
-            Clearing browser data, private browsing or switching devices will lose them, and iPhone browsers can
-            clear them after a week away. Log in to keep them safe and use them on any device.
+            {t('Clearing browser data, private browsing or switching devices will lose them, and iPhone browsers can clear them after a week away. Log in to keep them safe and use them on any device.')}
           </p>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -75,13 +76,13 @@ function Notice({ collection, count, noun, className }: GuestSaveNoticeProps) {
               className="flex items-center gap-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 px-2.5 py-1.5 text-xs font-bold text-sky-100 hover:bg-sky-500/30 transition-colors"
             >
               <LogIn size={13} />
-              Log in
+              {t('Log in')}
             </button>
             <button
               type="button"
               onClick={dismiss}
-              aria-label="Dismiss"
-              title="Hide for now"
+              aria-label={t('Dismiss')}
+              title={t('Hide for now')}
               className="p-1 text-sky-200/60 hover:text-sky-100 transition-colors"
             >
               <X size={15} />

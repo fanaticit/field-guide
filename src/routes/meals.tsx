@@ -4,8 +4,8 @@
 // buffs, stats, costs, and FAQs. Built from public.meals at build
 // time so a new import updates the page automatically.
 // ─────────────────────────────────────────────────────────────
-import { Link, useLoaderData } from 'react-router';
-import type { MetaArgs } from 'react-router';
+import { Link, useLoaderData } from '../i18n/router';
+import type { MetaArgs } from '../i18n/router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ExternalLink, MapPin, ScrollText, Leaf, Sparkles } from 'lucide-react';
 import { publicData, type MealPageEntry, type MealsPage } from '../seo/publicData';
@@ -22,6 +22,7 @@ import {
   type MealSkillLine,
 } from '../data/schemas/meal';
 import ReferenceShell, { DataTable, Section } from '../components/reference/ReferenceShell';
+import { useT } from '../i18n/useT';
 
 const page = PAGES.meals;
 
@@ -244,12 +245,14 @@ export function meta({ loaderData }: MetaArgs<typeof loader>) {
 }
 
 export function HydrateFallback() {
-  return <div className="p-8 text-center text-sm text-mh-slate-500">Loading…</div>;
+  const t = useT();
+  return <div className="p-8 text-center text-sm text-mh-slate-500">{t('Loading…')}</div>;
 }
 
 // ── Page ─────────────────────────────────────────────────────
 
 export default function MealsGuidePage() {
+  const t = useT();
   const initial = useLoaderData<typeof loader>();
   const { data } = useQuery({
     queryKey: ['public-meals-guide'],
@@ -281,76 +284,70 @@ export default function MealsGuidePage() {
         { label: 'Home', path: '/' },
         { label: page.heading, path: page.path },
       ]}
-      title="Canteen Meals Guide – Monster Hunter Outlanders"
+      title={t('Canteen Meals Guide – Monster Hunter Outlanders')}
       subtitle={
         meals.length
-          ? `${meals.length} canteen meals · ${scrollMeals.length} scroll unlocks · ${consumeMeals.length} ingredient unlocks · buffs, stats and costs`
-          : page.description
+          ? t('{count} canteen meals · {count2} scroll unlocks · {count3} ingredient unlocks · buffs, stats and costs', { count: meals.length, count2: scrollMeals.length, count3: consumeMeals.length })
+          : t(page.description)
       }
       image="/img/ui/meal.png"
       tool={{ label: 'Track unlocks in Meals', path: '/challenges/meals/' }}
       updatedAt={data.fetchedAt}
     >
       {meals.length === 0 ? (
-        <Section title="Canteen meals">
-          <p className="text-sm text-mh-slate-300">Canteen meal details are being added. Check back soon.</p>
+        <Section title={t('Canteen meals')}>
+          <p className="text-sm text-mh-slate-300">{t('Canteen meal details are being added. Check back soon.')}</p>
         </Section>
       ) : (
         <>
-          <Section title="Quick answer" id="quick-answer">
+          <Section title={t('Quick answer')} id="quick-answer">
             <p className="text-sm leading-relaxed text-mh-slate-200">
-              Monster Hunter Outlanders has <strong className="text-white">{meals.length} canteen meals</strong> across four upgrade
-              ladders (<strong className="text-white">Damage</strong>, <strong className="text-white">Damage taken</strong>,{' '}
-              <strong className="text-white">Healing</strong>, and <strong className="text-white">Part break</strong>), plus special
-              survivability meals and starter dishes. Every meal grants bonus Health, Stamina, and Satiety for 60 minutes.
+              {t('Monster Hunter Outlanders has')}{' '}<strong className="text-white">{meals.length}{' '}{t('canteen meals')}</strong>{' '}{t('across four upgrade ladders (')}<strong className="text-white">{t('Damage')}</strong>, <strong className="text-white">{t('Damage taken')}</strong>,{' '}
+              <strong className="text-white">{t('Healing')}</strong>{t(', and')}{' '}<strong className="text-white">{t('Part break')}</strong>{t('), plus special survivability meals and starter dishes. Every meal grants bonus Health, Stamina, and Satiety for 60 minutes.')}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-mh-slate-300">
-              You start with {startMeals.length} basic recipes and unlock the remaining {meals.length - startMeals.length} either by{' '}
-              <strong className="text-white">using recipe scrolls</strong> ({scrollMeals.length} meals) or by{' '}
-              <strong className="text-white">eating a set amount of a local specialty or rare fish</strong> ({consumeMeals.length} meals).
-              Recipes can be unlocked in <strong className="text-white">any order</strong> — you do not have to unlock lower tiers first.
+              {t('You start with')}{' '}{startMeals.length}{' '}{t('basic recipes and unlock the remaining')}{' '}{meals.length - startMeals.length}{' '}{t('either by')}{' '}
+              <strong className="text-white">{t('using recipe scrolls')}</strong> ({scrollMeals.length}{' '}{t('meals) or by')}{' '}
+              <strong className="text-white">{t('eating a set amount of a local specialty or rare fish')}</strong> ({consumeMeals.length}{' '}{t('meals). Recipes can be unlocked in')}{' '}<strong className="text-white">{t('any order')}</strong>{' '}{t('— you do not have to unlock lower tiers first.')}
             </p>
           </Section>
 
-          <Section title="How do I unlock certain meals in Monster Hunter Outlanders?" id="how-to-unlock">
+          <Section title={t('How do I unlock certain meals in Monster Hunter Outlanders?')} id="how-to-unlock">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-black/25 p-3">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-400">
                   <Sparkles size={13} aria-hidden="true" />
-                  Known from the start ({startMeals.length})
+                  {t('Known from the start (')}{startMeals.length})
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-mh-slate-300">
-                  Available at the canteen right away with no unlock requirement:{' '}
-                  {list(startMeals.map((m) => m.name))}. Good for cheap Health and Stamina early on.
+                  {t('Available at the canteen right away with no unlock requirement:')}{' '}
+                  {list(startMeals.map((m) => m.name))}{t('. Good for cheap Health and Stamina early on.')}
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/25 p-3">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
                   <Leaf size={13} aria-hidden="true" />
-                  Eat ingredients ({consumeMeals.length})
+                  {t('Eat ingredients (')}{consumeMeals.length})
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-mh-slate-300">
-                  Gather and eat the required number of a regional specialty or rare fish (e.g. 20 Moonlit Mushrooms, 50 Exquisite
-                  Island Rice, 10 Starrycanth, or 75 Heavenberries). The recipe unlocks automatically when you hit the total.
+                  {t('Gather and eat the required number of a regional specialty or rare fish (e.g. 20 Moonlit Mushrooms, 50 Exquisite Island Rice, 10 Starrycanth, or 75 Heavenberries). The recipe unlocks automatically when you hit the total.')}
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/25 p-3">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
                   <ScrollText size={13} aria-hidden="true" />
-                  Recipe scrolls ({scrollMeals.length})
+                  {t('Recipe scrolls (')}{scrollMeals.length})
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-mh-slate-300">
-                  Find the meal’s scroll from side quests, 40% regional exploration, Adventurer’s Chronicles, the Guild Shop, or Trial
-                  Expedition floors (60 and 120), then use the scroll to learn the recipe permanently.
+                  {t('Find the meal’s scroll from side quests, 40% regional exploration, Adventurer’s Chronicles, the Guild Shop, or Trial Expedition floors (60 and 120), then use the scroll to learn the recipe permanently.')}
                 </p>
               </div>
             </div>
           </Section>
 
-          <Section title="Meal ladders (best meals by buff)" id="meal-ladders">
+          <Section title={t('Meal ladders (best meals by buff)')} id="meal-ladders">
             <p className="mb-3 text-xs leading-relaxed text-mh-slate-400">
-              Each buff line progresses from Tier 1 to the strongest meal on the right. Click any meal to jump straight to its unlock
-              instructions below.
+              {t('Each buff line progresses from Tier 1 to the strongest meal on the right. Click any meal to jump straight to its unlock instructions below.')}
             </p>
             <div className="space-y-3">
               {ladderRows.map(({ line, rungs }) => {
@@ -358,7 +355,7 @@ export default function MealsGuidePage() {
                 const top = line === 'special' ? null : rungs[rungs.length - 1];
                 return (
                   <div key={line} className="grid grid-cols-1 gap-2 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:items-center">
-                    <div className={`text-xs font-bold uppercase tracking-wider ${cfg.text}`}>{cfg.label}</div>
+                    <div className={`text-xs font-bold uppercase tracking-wider ${cfg.text}`}>{t(cfg.label)}</div>
                     <ol className="flex flex-wrap items-center gap-2">
                       {rungs.map((m, idx) => (
                         <li key={m.id} className="inline-flex items-center gap-2">
@@ -379,7 +376,7 @@ export default function MealsGuidePage() {
                               <span className="font-semibold text-white">{m.name}</span>
                               {m === top && (
                                 <span className="ml-1.5 rounded bg-mh-gold-500 px-1 py-0.5 text-[9px] font-black uppercase text-slate-950">
-                                  Best
+                                  {t('Best')}
                                 </span>
                               )}
                             </span>
@@ -393,7 +390,7 @@ export default function MealsGuidePage() {
             </div>
           </Section>
 
-          <Section title={`All canteen meals (${meals.length})`} id="all-meals">
+          <Section title={t('All canteen meals ({count})', { count: meals.length })} id="all-meals">
             <DataTable
               caption="All Monster Hunter Outlanders canteen meals with buff, stats, unlock requirement, cost and Research Point value"
               headers={['Meal', 'Meal skill', 'Health', 'Stamina', 'Duration', 'How to unlock', 'Cost', 'RP per 1%']}
@@ -409,11 +406,11 @@ export default function MealsGuidePage() {
               ])}
             />
             <p className="mt-2 text-[11px] text-mh-slate-500">
-              RP per 1% shows Research Points spent for each 1% of meal buff (for Research Point meals). Lower is better value.
+              {t('RP per 1% shows Research Points spent for each 1% of meal buff (for Research Point meals). Lower is better value.')}
             </p>
           </Section>
 
-          <Section title="How to unlock each meal" id="unlock-each-meal">
+          <Section title={t('How to unlock each meal')} id="unlock-each-meal">
             <div className="space-y-4">
               {orderedMeals.map((m) => {
                 const tier = mealTier(m, meals);
@@ -436,26 +433,26 @@ export default function MealsGuidePage() {
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-sm font-bold text-white">
-                          How to unlock {m.name}
+                          {t('How to unlock')}{' '}{m.name}
                           <span className="ml-2 text-[11px] font-normal text-mh-slate-500">
-                            {UNLOCK_TYPE_CONFIG[m.unlock_type].label}
+                            {t(UNLOCK_TYPE_CONFIG[m.unlock_type].label)}
                           </span>
                         </h3>
                         <Link
                           to={`/challenges/meals/?meal=${encodeURIComponent(m.id)}`}
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-300 underline decoration-sky-400/30 underline-offset-2 hover:text-white"
                         >
-                          Open in tracker
+                          {t('Open in tracker')}
                           <ExternalLink size={11} aria-hidden="true" />
                         </Link>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className={`font-bold ${cfg.text}`}>{mealSkillLabel(m) ?? 'No meal skill'}</span>
+                        <span className={`font-bold ${cfg.text}`}>{mealSkillLabel(m) ?? t('No meal skill')}</span>
                         {tier && (
                           <span className="text-mh-slate-400">
-                            {cfg.label} tier {tier.tier} of {tier.of}
-                            {isBest ? ' (Best)' : ''}
+                            {t(cfg.label)}{' '}{t('tier')}{' '}{tier.tier}{' '}{t('of')}{' '}{tier.of}
+                            {isBest ? t(' (Best)') : ''}
                           </span>
                         )}
                         <span className="text-mh-slate-400">{statsText(m)}</span>
@@ -467,25 +464,25 @@ export default function MealsGuidePage() {
 
                       {m.unlock_type === 'start' ? (
                         <p className="text-sm leading-relaxed text-mh-slate-300">
-                          Known from the start. Order {m.name} at the canteen right away.
+                          {t('Known from the start. Order')}{' '}{m.name}{' '}{t('at the canteen right away.')}
                         </p>
                       ) : m.unlock_type === 'consume' ? (
                         <ol className="list-decimal space-y-0.5 pl-5 text-sm text-mh-slate-300">
                           <li>
-                            Collect <strong className="text-white">{m.unlock_count} {m.unlock_item}</strong>
-                            {sources.length > 0 ? ' from any of the locations below.' : '.'}
+                            {t('Collect')}{' '}<strong className="text-white">{m.unlock_count} {m.unlock_item}</strong>
+                            {sources.length > 0 ? t(' from any of the locations below.') : '.'}
                           </li>
-                          <li>Eat all {m.unlock_count} of them to permanently unlock the {m.name} recipe.</li>
-                          <li>Order {m.name} at the canteen.</li>
+                          <li>{t('Eat all')}{' '}{m.unlock_count}{' '}{t('of them to permanently unlock the')}{' '}{m.name}{' '}{t('recipe.')}</li>
+                          <li>{t('Order')}{' '}{m.name}{' '}{t('at the canteen.')}</li>
                         </ol>
                       ) : (
                         <ol className="list-decimal space-y-0.5 pl-5 text-sm text-mh-slate-300">
                           <li>
-                            Obtain the <strong className="text-white">{m.unlock_item ?? 'recipe scroll'}</strong>
-                            {sources.length > 0 ? ' from the source below.' : '.'}
+                            {t('Obtain the')}{' '}<strong className="text-white">{m.unlock_item ?? t('recipe scroll')}</strong>
+                            {sources.length > 0 ? t(' from the source below.') : '.'}
                           </li>
-                          <li>Use the scroll to permanently learn the {m.name} recipe.</li>
-                          <li>Order {m.name} at the canteen.</li>
+                          <li>{t('Use the scroll to permanently learn the')}{' '}{m.name}{' '}{t('recipe.')}</li>
+                          <li>{t('Order')}{' '}{m.name}{' '}{t('at the canteen.')}</li>
                         </ol>
                       )}
 
@@ -501,8 +498,8 @@ export default function MealsGuidePage() {
                       )}
 
                       <p className="text-xs text-mh-slate-400">
-                        <strong className="text-mh-slate-200">Cost per meal:</strong> {costText(m)}
-                        {rpVal != null && ` (${rpVal} RP per 1% buff)`}
+                        <strong className="text-mh-slate-200">{t('Cost per meal:')}</strong> {costText(m)}
+                        {rpVal != null && t(' ({rpVal} RP per 1% buff)', { rpVal })}
                       </p>
 
                       {m.notes && <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-400">{m.notes}</p>}
@@ -513,7 +510,7 @@ export default function MealsGuidePage() {
             </div>
           </Section>
 
-          <Section title="Frequently asked questions" id="faq">
+          <Section title={t('Frequently asked questions')} id="faq">
             <div className="space-y-4">
               {faqs.map((f) => (
                 <div key={f.q}>
@@ -524,16 +521,15 @@ export default function MealsGuidePage() {
             </div>
           </Section>
 
-          <Section title="Track your unlocked meals" id="track-meals">
+          <Section title={t('Track your unlocked meals')} id="track-meals">
             <p className="text-sm leading-relaxed text-mh-slate-300">
-              Use the interactive{' '}
+              {t('Use the interactive')}{' '}
               <Link to="/challenges/meals/" className="text-sky-300 underline hover:text-white">
-                Meals Tracker
+                {t('Meals Tracker')}
               </Link>{' '}
-              to tick off recipes as you unlock them, highlight the next upgrade on each buff ladder, sort every dish by Research Point
-              value in table view, and send missing meals to your{' '}
+              {t('to tick off recipes as you unlock them, highlight the next upgrade on each buff ladder, sort every dish by Research Point value in table view, and send missing meals to your')}{' '}
               <Link to="/challenges/" className="text-sky-300 underline hover:text-white">
-                Hunter’s Challenges
+                {t('Hunter’s Challenges')}
               </Link>
               .
             </p>

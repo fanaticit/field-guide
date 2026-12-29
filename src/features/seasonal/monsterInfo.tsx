@@ -2,12 +2,13 @@
 import type { CSSProperties } from 'react';
 import { Crosshair } from 'lucide-react';
 import ElementIcon from '../../components/ElementIcon';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import VisageIcon from '../../components/visage/VisageIcon';
 import { linkPath } from '../../seo/site';
 import { cn } from '../../lib/utils';
 import { useMonsterInfo } from './monsterInfoContext';
 import type { MonsterLite } from './objectivesLogic';
+import { useT } from '../../i18n/useT';
 
 const ELEMENT_COLOURS: Record<string, string> = {
   fire: 'bg-el-fire/15 text-el-fire border-el-fire/30',
@@ -26,11 +27,12 @@ const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "Weak to" chips for a Free Hunt row */
 export function WeaknessChips({ monsterId }: { monsterId: string }) {
+  const t = useT();
   const list = useMonsterInfo().weaknesses(monsterId).filter((w) => w && w !== 'none');
   if (list.length === 0) return null;
   return (
-    <span className="inline-flex flex-wrap items-center gap-1" title={`Weak to: ${list.map(label).join(', ')}`}>
-      <span className="text-[13.5px] font-bold uppercase tracking-wider text-mh-slate-500">Weak</span>
+    <span className="inline-flex flex-wrap items-center gap-1" title={t('Weak to: {value}', { value: list.map(label).join(', ') })}>
+      <span className="text-[13.5px] font-bold uppercase tracking-wider text-mh-slate-500">{t('Weak')}</span>
       {list.map((el) => (
         <span
           key={el}
@@ -50,13 +52,14 @@ export const JOURNEY_LINK = '/challenges/monsters?journey=1';
 
 /** Investigation Journey icon: links to the Monsters page with the journey path on */
 export function JourneyBadge({ monsterId, className, style }: { monsterId: string; className?: string; style?: CSSProperties }) {
+  const t = useT();
   const next = useMonsterInfo().journeyNext(monsterId);
   if (!next) return null;
   return (
     <Link
       to={linkPath(JOURNEY_LINK)}
-      title="Investigation Challenge Monster"
-      aria-label="Investigation Challenge Monster: open the Investigation Journey on the Monsters page"
+      title={t('Investigation Challenge Monster')}
+      aria-label={t('Investigation Challenge Monster: open the Investigation Journey on the Monsters page')}
       onClick={(e) => e.stopPropagation()}
       style={style}
       className={cn('absolute z-20 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform hover:scale-125', className)}
@@ -80,6 +83,7 @@ const CORNERS = [
  *                 No backing circle; Visage and Armour art fills its box so stays at `size`, the rest are 1.6× bigger.
  */
 export function MonsterBadges({ monsterId, size = 20 }: { monsterId: string; size?: number }) {
+  const t = useT();
   const { challengeIcons, open } = useMonsterInfo();
   const icons = challengeIcons(monsterId).slice(0, CORNERS.length);
   return (
@@ -95,8 +99,8 @@ export function MonsterBadges({ monsterId, size = 20 }: { monsterId: string; siz
               e.stopPropagation();
               open(monsterId, ic.tab);
             }}
-            title={`${ic.label} — click to view`}
-            aria-label={ic.label}
+            title={t('{label} — click to view', { label: ic.label })}
+            aria-label={t(ic.label)}
             style={{ width: px, height: px }}
             className={cn(
               'absolute z-20 flex items-center justify-center drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-transform hover:scale-125',

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import UsernameForm from '../profile/UsernameForm';
+import { useT } from '../../i18n/useT';
 
 const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
 const doneKey = (userId: string) => `fg-username-chosen-${userId}`;
@@ -19,6 +20,7 @@ function wasAsked(userId: string): boolean {
 }
 
 export default function ChooseUsername() {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const profile = useAuthStore((s) => s.profile);
   const [closedFor, setClosedFor] = useState<string | null>(null);
@@ -47,13 +49,13 @@ export default function ChooseUsername() {
       >
         <div>
           <h2 id="choose-username-title" className="font-display text-xl font-bold text-mh-slate-100">
-            Choose your username
+            {t('Choose your username')}
           </h2>
           <p className="mt-1 text-sm text-mh-slate-400">
-            Other hunters see it on the builds and sets you share. You can change it later.
+            {t('Other hunters see it on the builds and sets you share. You can change it later.')}
           </p>
         </div>
-        <UsernameForm cancelLabel={`Keep “${profile.username}”`} onSaved={close} onCancel={close} />
+        <UsernameForm cancelLabel={t('Keep “{username}”', { username: profile.username })} onSaved={close} onCancel={close} />
       </div>
     </div>
   );

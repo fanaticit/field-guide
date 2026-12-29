@@ -2,7 +2,7 @@
 // The tool itself needs the visitor's own data, so it only renders in the
 // browser. At build time the page's summary (ToolFallback) is pre-rendered
 // instead, so search engines and AI crawlers can read what the page is.
-import type { MetaArgs } from 'react-router';
+import type { MetaArgs } from '../i18n/router';
 import VisageSetBuilder from '../pages/investigation-notes/VisageSetBuilder';
 import ToolFallback from '../components/seo/ToolFallback';
 import { PAGES } from '../seo/pages';

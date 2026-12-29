@@ -47,11 +47,13 @@ import {
   wantedOnPiece,
   type TargetTone,
 } from './ui';
+import { useT } from '../../i18n/useT';
 
 const PATH = '/armory/armour';
 const PAGE_SIZE = 15;
 
 export default function ArmourV2() {
+  const tx = useT();
   const lab = useLabPage(PATH);
   const { data, result, store, myRarity, wanted } = lab;
   const [onlyMine, setOnlyMine] = useState(true);
@@ -88,7 +90,7 @@ export default function ArmourV2() {
   return (
     <div data-rarity-theme={lab.theme} className="section-theme w-full space-y-3 px-3 pb-24 pt-2 sm:px-4 lg:px-6 xl:pb-8">
       <LabHeader
-        title="Armour"
+        title={tx('Armour')}
         current={PATH}
         minRarity={data.minRarity}
         maxRarity={data.maxRarity}
@@ -97,7 +99,7 @@ export default function ArmourV2() {
         controls={<WeaponFocusMenu weapons={weapons} />}
         description={
           <>
-            Add the skills you want, browse sets piece by piece, and build an example set at your rarity. Tap a piece for every skill level and when it unlocks.
+            {tx('Add the skills you want, browse sets piece by piece, and build an example set at your rarity. Tap a piece for every skill level and when it unlocks.')}
           </>
         }
       />
@@ -108,12 +110,12 @@ export default function ArmourV2() {
           <section className="mho-panel space-y-2.5 p-3 sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-white">
-                <Target size={16} className="text-mh-gold-400" /> Skills you want
+                <Target size={16} className="text-mh-gold-400" />{' '}{tx('Skills you want')}
               </h2>
               <div className="flex items-center gap-3">
                 {store.targets.length > 0 && (
                   <button type="button" onClick={store.clearTargets} className="text-[11px] text-mh-slate-400 hover:text-white">
-                    Clear
+                    {tx('Clear')}
                   </button>
                 )}
                 <AutoBuildButton auto={auto} />
@@ -123,12 +125,12 @@ export default function ArmourV2() {
             <TargetList data={data} targets={store.targets} have={result.skillLevel} onLevel={store.setTargetLevel} onRemove={store.removeTarget} />
             {store.targets.length === 0 && (
               <p className="text-xs text-mh-slate-500">
-                Sets that give these skills move to the top and the skills are highlighted on every piece. Add skills in the order that matters most to you, then press <b className="text-mh-slate-300">Auto Build</b>.
-                {weaponFocus && auto.canRun && <> Or press it now to build for your {weaponFocus.name} focus.</>}
+                {tx('Sets that give these skills move to the top and the skills are highlighted on every piece. Add skills in the order that matters most to you, then press')}{' '}<b className="text-mh-slate-300">{tx('Auto Build')}</b>.
+                {weaponFocus && auto.canRun && <>{' '}{tx('Or press it now to build for your')}{' '}{weaponFocus.name}{' '}{tx('focus.')}</>}
               </p>
             )}
             {store.targets.length > 1 && !auto.run && (
-              <p className="text-[11px] text-mh-slate-500">Auto Build fills skills in this order — the first one is reached first.</p>
+              <p className="text-[11px] text-mh-slate-500">{tx('Auto Build fills skills in this order — the first one is reached first.')}</p>
             )}
             <AutoBuildResults auto={auto} data={data} myRarity={myRarity} currentBuild={store.build} onFreeSlot={focus} />
           </section>
@@ -138,7 +140,7 @@ export default function ArmourV2() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Find a set or monster…"
+              placeholder={tx('Find a set or monster…')}
               className="h-9 min-w-[180px] flex-1 rounded-xl border border-mh-slate-700 bg-mh-slate-950 px-3 text-sm text-mh-slate-100 placeholder:text-mh-slate-500 focus:border-mh-gold-400 focus:outline-none"
             />
             {store.targets.length > 0 && (
@@ -151,13 +153,13 @@ export default function ArmourV2() {
                   onlyMine ? 'border-mh-gold-400 bg-mh-gold-500/15 text-mh-gold-200' : 'border-mh-slate-700 text-mh-slate-400 hover:text-white',
                 )}
               >
-                {onlyMine ? <Check size={13} /> : <Layers size={13} />} Only sets with my skills
+                {onlyMine ? <Check size={13} /> : <Layers size={13} />}{' '}{tx('Only sets with my skills')}
               </button>
             )}
             {focusSlot && (
               <span className="flex h-9 items-center gap-1.5 rounded-xl border border-sky-400/60 bg-sky-500/10 pl-3 pr-1.5 text-xs font-bold text-sky-200">
-                Best {slotLabel(focusSlot)} first
-                <button type="button" onClick={() => setFocusSlot(null)} className="rounded p-0.5 hover:bg-sky-500/20" aria-label="Stop focusing">
+                {tx('Best')}{' '}{slotLabel(focusSlot)}{' '}{tx('first')}
+                <button type="button" onClick={() => setFocusSlot(null)} className="rounded p-0.5 hover:bg-sky-500/20" aria-label={tx('Stop focusing')}>
                   <X size={13} />
                 </button>
               </span>
@@ -190,11 +192,11 @@ export default function ArmourV2() {
       >
         <Shield size={18} className="text-mh-gold-400" />
         <span className="flex-1 text-sm">
-          <b className="text-white">Build {result.pieceCount}/5</b>
+          <b className="text-white">{tx('Build')}{' '}{result.pieceCount}/5</b>
           <span className="text-mh-slate-400">
             {' '}
-            · {result.skills.length} skills
-            {store.targets.length > 0 && ` · ${progress.filter((p) => p.met).length}/${store.targets.length} wanted`}
+            · {result.skills.length}{' '}{tx('skills')}
+            {store.targets.length > 0 && tx(' · {count}/{count2} wanted', { count: progress.filter((p) => p.met).length, count2: store.targets.length })}
           </span>
         </span>
         <RarityBadge rarity={myRarity} />
@@ -203,8 +205,8 @@ export default function ArmourV2() {
       {mobileBuildOpen && (
         <Modal onClose={() => setMobileBuildOpen(false)}>
           <div className="flex items-center justify-between border-b border-mh-slate-800 px-4 py-3">
-            <h2 className="font-display font-bold text-white">Your build</h2>
-            <button type="button" onClick={() => setMobileBuildOpen(false)} className="rounded-lg p-1 text-mh-slate-400 hover:text-white" aria-label="Close">
+            <h2 className="font-display font-bold text-white">{tx('Your build')}</h2>
+            <button type="button" onClick={() => setMobileBuildOpen(false)} className="rounded-lg p-1 text-mh-slate-400 hover:text-white" aria-label={tx('Close')}>
               <X size={20} />
             </button>
           </div>
@@ -226,6 +228,7 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
   onSlot: Parameters<typeof BuildRow>[0]['onSlot'];
   onFocusFree: (slot: LabSlot) => void;
 }) {
+  const tx = useT();
   const { data, result, store, myRarity, wanted } = lab;
   if (!data || !result) return null;
   const free = LAB_SLOTS.filter((s) => !store.build[s.id]);
@@ -234,14 +237,14 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
     <div className="mho-panel space-y-3 p-3 sm:p-4">
       <header className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">Example build</h2>
+          <h2 className="font-display text-sm font-bold uppercase tracking-wide text-white">{tx('Example build')}</h2>
           <p className="text-[11px] text-mh-slate-400">
-            {result.pieceCount}/5 pieces at <RarityBadge rarity={myRarity} /> · tap a piece for details
+            {result.pieceCount}{tx('/5 pieces at')}{' '}<RarityBadge rarity={myRarity} />{' '}{tx('· tap a piece for details')}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           <TopStats data={data} result={result} />
-          <p className="flex items-center gap-1 font-mono text-sm font-bold text-mh-slate-200" title="Total defence">
+          <p className="flex items-center gap-1 font-mono text-sm font-bold text-mh-slate-200" title={tx('Total defence')}>
             <img src="/img/ui/AttributeIcon_DefenseBonus.png" alt="" className="pointer-events-none h-6 w-6 shrink-0 object-contain" style={{ margin: -5.5 }} /> {result.defence}
           </p>
         </div>
@@ -252,9 +255,9 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
 
       {empty ? (
         <p className="rounded-xl border border-mh-slate-800 bg-mh-slate-950/40 p-3 text-xs text-mh-slate-400">
-          Tap an empty slot to see the best pieces for it, use <b>Equip</b> on any piece, or{' '}
+          {tx('Tap an empty slot to see the best pieces for it, use')}{' '}<b>{tx('Equip')}</b>{' '}{tx('on any piece, or')}{' '}
           <button type="button" onClick={lab.actions.importFromPlanner} className="font-semibold text-mh-gold-300 underline">
-            bring in your Build Planner armour
+            {tx('bring in your Build Planner armour')}
           </button>
           .
         </p>
@@ -263,17 +266,17 @@ function BuildCard({ lab, allMet, focusSlot, onSlot, onFocusFree }: {
           <WantedProgress data={data} result={result} targets={store.targets} />
           {allMet && free.length > 0 && (
             <p className="flex flex-wrap items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-2 text-xs text-emerald-100">
-              <CheckCircle2 size={13} className="text-emerald-400" /> All wanted skills reached. See what else fits in
+              <CheckCircle2 size={13} className="text-emerald-400" />{' '}{tx('All wanted skills reached. See what else fits in')}
               {free.map((s) => (
                 <button key={s.id} type="button" onClick={() => onFocusFree(s.id)} className="rounded-md border border-emerald-400/60 px-1.5 font-bold hover:bg-emerald-400 hover:text-black">
-                  {s.label}
+                  {tx(s.label)}
                 </button>
               ))}
             </p>
           )}
           <BuildStats data={data} result={result} pieceDefence={result.defence} />
           <section>
-            <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">Skills ({result.skills.length})</h3>
+            <h3 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{tx('Skills (')}{result.skills.length})</h3>
             <BuildSkillsList data={data} result={result} wanted={wanted} changedKeys={lab.change?.keys} />
           </section>
           <SetBonusList result={result} />
@@ -314,6 +317,7 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
   onMore: () => void;
   onFocus: (slot: LabSlot | null) => void;
 }) {
+  const tx = useT();
   const { store, myRarity, result } = lab;
   const targets = store.targets;
   const hideAbove = store.hideAbove;
@@ -358,7 +362,7 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
   if (sets.length === 0) {
     return (
       <p className="mho-panel p-6 text-center text-sm text-mh-slate-400">
-        No sets match{hideAbove ? ` at R${myRarity} or below` : ''}. {onlyMine ? 'Turn off “Only sets with my skills” to see everything.' : ''}
+        {tx('No sets match')}{hideAbove ? tx(' at R{myRarity} or below', { myRarity }) : ''}. {onlyMine ? tx('Turn off “Only sets with my skills” to see everything.') : ''}
       </p>
     );
   }
@@ -371,13 +375,13 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
           <div className="min-w-[760px] sm:min-w-[860px] lg:min-w-0">
             {/* Slot names once, at the top */}
             <div className={cn(ROW_GRID, 'z-20 rounded-t-[0.875rem] border-b border-mh-slate-700 bg-mh-slate-900/95 backdrop-blur lg:sticky lg:top-0')}>
-              <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{sets.length} sets</div>
+              <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{sets.length}{' '}{tx('sets')}</div>
               {LAB_SLOTS.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => onFocus(focusSlot === id ? null : id)}
-                  title={focusSlot === id ? 'Show all slots' : `Best ${label} pieces first`}
+                  title={focusSlot === id ? tx('Show all slots') : tx('Best {label} pieces first', { label })}
                   className={cn(
                     'px-2 py-2 text-left text-[11px] font-bold uppercase tracking-wider',
                     focusSlot === id ? 'bg-sky-500/15 text-sky-200' : 'text-mh-gold-400 hover:text-white',
@@ -394,10 +398,10 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
                 <div key={set.key}>
                   {newGroup && (
                     <div className="flex items-center gap-2 border-b border-mh-slate-800 bg-mh-slate-950/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
-                      <RarityBadge rarity={set.rarity} /> sets
+                      <RarityBadge rarity={set.rarity} />{' '}{tx('sets')}
                       {set.rarity > myRarity && (
                         <span className="flex items-center gap-1 normal-case tracking-normal text-rose-300">
-                          <img src={LOCK_ICON} alt="" className="h-3.5 w-3.5" /> above your R{myRarity}
+                          <img src={LOCK_ICON} alt="" className="h-3.5 w-3.5" />{' '}{tx('above your R')}{myRarity}
                         </span>
                       )}
                     </div>
@@ -411,7 +415,7 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
       </div>
       {sets.length > limit && (
         <button type="button" onClick={onMore} className="w-full rounded-xl border border-mh-slate-700 py-2 text-xs font-bold text-mh-slate-300 hover:text-white">
-          Show more sets ({sets.length - limit} left)
+          {tx('Show more sets (')}{sets.length - limit}{' '}{tx('left)')}
         </button>
       )}
     </div>
@@ -426,6 +430,7 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
   focusSlot: LabSlot | null;
   showExtras: boolean;
 }) {
+  const tx = useT();
   const { store, myRarity, wanted, result } = lab;
   const above = set.rarity > myRarity;
   const r = Math.min(Math.max(myRarity, set.rarity), set.maxRarity);
@@ -446,24 +451,24 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
         <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:gap-2.5">
           <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-mh-slate-700 bg-mh-slate-950 p-1 sm:h-14 sm:w-14">
             {portrait ? <img src={portrait} alt="" className="h-full w-full object-contain" /> : <Layers size={24} className="text-mh-gold-400" />}
-            {above && <img src={LOCK_ICON} alt="Above your rarity" className="absolute -bottom-1.5 -right-1.5 h-5 w-5 drop-shadow" />}
+            {above && <img src={LOCK_ICON} alt={tx('Above your rarity')} className="absolute -bottom-1.5 -right-1.5 h-5 w-5 drop-shadow" />}
           </span>
           <div className="min-w-0">
             <p className="text-sm font-bold leading-tight text-white">{set.name}</p>
             {set.hasMonster && <p className="truncate text-[11px] text-mh-slate-400">{set.monsterName}</p>}
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-mh-slate-500">
               <RarityBadge rarity={r} />
-              {above ? <span className="font-semibold text-rose-300">needs R{set.rarity}</span> : <span>max R{set.maxRarity}</span>}
+              {above ? <span className="font-semibold text-rose-300">{tx('needs R')}{set.rarity}</span> : <span>{tx('max R')}{set.maxRarity}</span>}
             </p>
           </div>
         </div>
         {set.setBonus && (
           <p className={cn('mt-1.5 flex items-center gap-1 rounded px-1 text-[11px]', bonusTone ? cn(bonusTone.pill, 'font-bold') : 'text-orange-300/90')}>
-            <Flame size={11} className="shrink-0" /> {set.setBonus.pieces}pc: +{set.setBonus.level} {bonusSkill?.name}
+            <Flame size={11} className="shrink-0" /> {set.setBonus.pieces}{tx('pc: +')}{set.setBonus.level} {bonusSkill?.name}
           </p>
         )}
         <button type="button" onClick={equipSet} className="mt-1.5 text-[11px] font-semibold text-mh-gold-300 underline-offset-2 hover:underline">
-          Equip all 5
+          {tx('Equip all 5')}
         </button>
       </div>
 
@@ -502,7 +507,7 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
             )}
 
             {equipped ? (
-              <span className="absolute right-1.5 top-2 text-emerald-400" title="In your build">
+              <span className="absolute right-1.5 top-2 text-emerald-400" title={tx('In your build')}>
                 <CheckCircle2 size={18} />
               </span>
             ) : (
@@ -510,14 +515,14 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
                 type="button"
                 onClick={() => store.equip(id, p.id)}
                 className="absolute right-1.5 top-2 flex h-7 w-7 items-center justify-center rounded-lg border border-mh-gold-400/70 bg-mh-slate-950/80 text-mh-gold-200 hover:bg-mh-gold-500 hover:text-black"
-                title={store.build[id] ? `Swap into your build (${label})` : `Add to your build (${label})`}
-                aria-label={`Add ${set.name} ${label} to your build`}
+                title={store.build[id] ? tx('Swap into your build ({label})', { label }) : tx('Add to your build ({label})', { label })}
+                aria-label={tx('Add {name} {label} to your build', { name: set.name, label })}
               >
                 <Plus size={16} />
               </button>
             )}
 
-            <button type="button" onClick={() => lab.setInspectId(p.id)} className="block w-full text-left" title="See every skill level">
+            <button type="button" onClick={() => lab.setInspectId(p.id)} className="block w-full text-left" title={tx('See every skill level')}>
               <span className="relative mb-1.5 inline-block">
                 <PieceIcon piece={p} size={56} className={cn(isAboveRarity(p, myRarity) && 'opacity-70')} />
                 {isAboveRarity(p, myRarity) && <img src={LOCK_ICON} alt="" className="absolute -bottom-1 -right-1 h-4 w-4" />}

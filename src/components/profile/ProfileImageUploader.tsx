@@ -4,7 +4,7 @@
 // crop (moving it if their screen has another shape) and saves the result.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { AlertCircle, CheckCircle2, ExternalLink, IdCard, LogIn, Loader2, RotateCcw, Trash2, Upload } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useProfileImage, useSaveProfileImage } from '../../hooks/useProfileImage';
@@ -22,6 +22,7 @@ import {
   type CardBox,
   type IconPos,
 } from '../../lib/profileImage';
+import { useT } from '../../i18n/useT';
 
 const secondaryButton =
   'inline-flex items-center gap-2 rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3.5 py-2 text-xs font-semibold text-mh-slate-300 transition-colors hover:bg-mh-slate-700 disabled:opacity-50';
@@ -78,6 +79,7 @@ interface CropProps {
 
 /** The screenshot with a frame around the part that is kept and a circle on the icon. Both can be dragged. */
 function CropStage({ shot, box, icon, onBox, onIcon }: CropProps & { onBox: (box: CardBox) => void }) {
+  const t = useT();
   const { width: W, height: H } = shot.bmp;
   const stage = useRef<HTMLDivElement>(null);
   const circle = iconBox(box, icon);
@@ -95,11 +97,11 @@ function CropStage({ shot, box, icon, onBox, onIcon }: CropProps & { onBox: (box
 
   return (
     <div ref={stage} className="relative w-full select-none overflow-hidden rounded-lg border border-mh-slate-700">
-      <img src={shot.url} alt="Your screenshot" draggable={false} className="block w-full" />
+      <img src={shot.url} alt={t('Your screenshot')} draggable={false} className="block w-full" />
       <div
         role="group"
         tabIndex={0}
-        aria-label="Part of the screenshot that is kept. Drag it or use the arrow keys to move it."
+        aria-label={t('Part of the screenshot that is kept. Drag it or use the arrow keys to move it.')}
         data-testid="profile-crop"
         {...frameDrag}
         onKeyDown={(e) => {
@@ -134,6 +136,7 @@ function CropStage({ shot, box, icon, onBox, onIcon }: CropProps & { onBox: (box
 
 /** A large, exact preview of the avatar. Dragging moves the picture inside the circle. */
 function IconStage({ shot, box, icon, onIcon }: CropProps) {
+  const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   useCanvas(canvas, (el) => drawIcon(el, shot.bmp, box, icon));
   // The picture moves with the pointer, so the crop moves the other way
@@ -148,7 +151,7 @@ function IconStage({ shot, box, icon, onIcon }: CropProps) {
       ref={canvas}
       role="group"
       tabIndex={0}
-      aria-label="Avatar. Drag the picture or use the arrow keys to line it up."
+      aria-label={t('Avatar. Drag the picture or use the arrow keys to line it up.')}
       data-testid="profile-icon"
       {...drag}
       onKeyDown={(e) => {
@@ -168,19 +171,21 @@ function useCanvas(ref: RefObject<HTMLCanvasElement | null>, draw: (el: HTMLCanv
 }
 
 function CardPreview({ shot, box }: Pick<CropProps, 'shot' | 'box'>) {
+  const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   useCanvas(canvas, (el) => drawCard(el, shot.bmp, box));
   return (
     <canvas
       ref={canvas}
       role="img"
-      aria-label="Profile image preview"
+      aria-label={t('Profile image preview')}
       className="w-full rounded-lg border border-mh-slate-700"
     />
   );
 }
 
 export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => void }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { cardUrl, isLoading, isError } = useProfileImage(user?.id);
   const { save, remove } = useSaveProfileImage();
@@ -271,22 +276,22 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
         </div>
         <div>
           <h2 id="profile-image-heading" className="text-base font-bold text-mh-slate-100">
-            Profile Image
+            {t('Profile Image')}
           </h2>
-          <p className="text-xs text-mh-slate-500">Made from a screenshot of your in-game Profile screen</p>
+          <p className="text-xs text-mh-slate-500">{t('Made from a screenshot of your in-game Profile screen')}</p>
         </div>
         {user && (
           <Link to={profilePath(user.id)} className={`${secondaryButton} ml-auto shrink-0`}>
-            <ExternalLink size={14} /> View profile
+            <ExternalLink size={14} />{' '}{t('View profile')}
           </Link>
         )}
       </div>
 
       {!user ? (
         <div className="flex flex-col items-start gap-3 text-sm text-mh-slate-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>Sign in to add your in-game profile and use its icon as your avatar.</p>
+          <p>{t('Sign in to add your in-game profile and use its icon as your avatar.')}</p>
           <button type="button" onClick={onSignIn} className={secondaryButton}>
-            <LogIn size={14} /> Sign in
+            <LogIn size={14} />{' '}{t('Sign in')}
           </button>
         </div>
       ) : (
@@ -308,13 +313,13 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
             <div className="flex flex-col gap-4">
               <p className="text-sm text-mh-slate-300">
                 {isKnownShape(shot.bmp.width, shot.bmp.height)
-                  ? 'Check that the frame holds all your profile panels.'
-                  : 'Your screen has a different shape, so the frame may be off. Drag it over your profile panels and change its size to fit.'}
+                  ? t('Check that the frame holds all your profile panels.')
+                  : t('Your screen has a different shape, so the frame may be off. Drag it over your profile panels and change its size to fit.')}
               </p>
               <CropStage shot={shot} box={box} icon={icon} onBox={setBox} onIcon={setIcon} />
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex min-w-56 flex-1 items-center gap-3 text-xs font-semibold text-mh-slate-300">
-                  Frame size
+                  {t('Frame size')}
                   <input
                     type="range"
                     min={Math.round(maxWidth * 0.3)}
@@ -325,18 +330,18 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
                   />
                 </label>
                 <button type="button" onClick={() => resetFrame(shot.bmp)} className={secondaryButton}>
-                  <RotateCcw size={14} /> Reset frame
+                  <RotateCcw size={14} />{' '}{t('Reset frame')}
                 </button>
               </div>
 
               <div className="flex flex-col gap-5 sm:flex-row">
                 <div className="flex shrink-0 flex-col items-center gap-2 sm:w-48">
-                  <h3 className="text-xs font-semibold text-mh-slate-300">Avatar</h3>
+                  <h3 className="text-xs font-semibold text-mh-slate-300">{t('Avatar')}</h3>
                   <IconStage shot={shot} box={box} icon={icon} onIcon={setIcon} />
-                  <p className="text-center text-[11px] text-mh-slate-500">Drag the picture to line it up</p>
+                  <p className="text-center text-[11px] text-mh-slate-500">{t('Drag the picture to line it up')}</p>
                 </div>
                 <div className="flex min-w-0 max-w-2xl flex-1 flex-col gap-2">
-                  <h3 className="text-xs font-semibold text-mh-slate-300">Profile image</h3>
+                  <h3 className="text-xs font-semibold text-mh-slate-300">{t('Profile image')}</h3>
                   <CardPreview shot={shot} box={box} />
                 </div>
               </div>
@@ -344,43 +349,43 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" onClick={handleSave} disabled={busy !== null} className={primaryButton}>
                   {busy === 'save' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                  {busy === 'save' ? 'Saving…' : 'Save profile image'}
+                  {busy === 'save' ? t('Saving…') : t('Save profile image')}
                 </button>
                 <button type="button" onClick={() => fileInput.current?.click()} disabled={busy !== null} className={secondaryButton}>
-                  Choose another
+                  {t('Choose another')}
                 </button>
                 <button type="button" onClick={() => replaceShot(null)} disabled={busy !== null} className={secondaryButton}>
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </div>
           ) : (
             <div className="flex flex-col gap-4">
               {cardUrl ? (
-                <img src={cardUrl} alt="Your in-game profile" width={1200} height={600} className="h-auto w-full max-w-3xl rounded-lg border border-mh-slate-700" />
+                <img src={cardUrl} alt={t('Your in-game profile')} width={1200} height={600} className="h-auto w-full max-w-3xl rounded-lg border border-mh-slate-700" />
               ) : (
                 <p className="text-sm text-mh-slate-300">
-                  In the game, open your Profile and take a screenshot. We’ll cut out the middle panels and use your in-game icon as your avatar.
+                  {t('In the game, open your Profile and take a screenshot. We’ll cut out the middle panels and use your in-game icon as your avatar.')}
                 </p>
               )}
-              {isError && <p className="text-xs text-red-400">Your saved profile image couldn’t be loaded. Refresh the page to try again.</p>}
+              {isError && <p className="text-xs text-red-400">{t('Your saved profile image couldn’t be loaded. Refresh the page to try again.')}</p>}
               <div className="flex flex-wrap items-center gap-2.5">
                 <button type="button" onClick={() => fileInput.current?.click()} disabled={busy !== null || isLoading || isError} className={primaryButton}>
                   {busy === 'open' ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                  {cardUrl ? 'Replace screenshot' : 'Choose screenshot'}
+                  {cardUrl ? t('Replace screenshot') : t('Choose screenshot')}
                 </button>
                 {cardUrl && !confirmRemove && (
                   <button type="button" onClick={() => setConfirmRemove(true)} disabled={busy !== null} className={secondaryButton}>
-                    <Trash2 size={14} /> Remove
+                    <Trash2 size={14} />{' '}{t('Remove')}
                   </button>
                 )}
                 {confirmRemove && (
                   <>
                     <button type="button" onClick={handleRemove} disabled={busy !== null} className={secondaryButton}>
-                      <Trash2 size={14} /> {busy === 'remove' ? 'Removing…' : 'Yes, remove it'}
+                      <Trash2 size={14} /> {busy === 'remove' ? t('Removing…') : t('Yes, remove it')}
                     </button>
                     <button type="button" onClick={() => setConfirmRemove(false)} disabled={busy !== null} className={secondaryButton}>
-                      Keep it
+                      {t('Keep it')}
                     </button>
                   </>
                 )}
@@ -389,7 +394,7 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
           )}
 
           <p className="text-[11px] text-mh-slate-500">
-            Other hunters will be able to see this image. Only the part inside the frame is uploaded, so keep your player ID outside it.
+            {t('Other hunters will be able to see this image. Only the part inside the frame is uploaded, so keep your player ID outside it.')}
           </p>
         </>
       )}

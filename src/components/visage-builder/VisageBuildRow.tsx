@@ -34,6 +34,7 @@ import ElementIcon, { ELEMENT_LABELS } from '../ElementIcon';
 import { InkIconComponent } from '../../pages/investigation-notes/VisageCard';
 import VisageInkSummaryIcon from './VisageInkSummaryIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const PERSONAL_RING_ICON = '/img/ui/RoleAmulet_Ring_NotEnabled.png';
 const PERSONAL_ASSIGNED_RING_ICON = '/img/ui/RoleAmulet_Ring_Enabled.png';
@@ -75,6 +76,7 @@ export default function VisageBuildRow({
   onCopyToPersonal,
   onDelete,
 }: Props) {
+  const t = useT();
   const isCommunity = row.is_published;
   const hasAssignedCards = !isCommunity && assignedCardsCount > 0;
   const canEdit = !isCommunity && isAuthor;
@@ -96,13 +98,13 @@ export default function VisageBuildRow({
                 ? PERSONAL_ASSIGNED_RING_ICON
                 : PERSONAL_RING_ICON
           }
-          alt={isCommunity ? 'Community Set' : hasAssignedCards ? 'My Set (My Cards Assigned)' : 'My Set'}
+          alt={isCommunity ? t('Community Set') : hasAssignedCards ? t('My Set (My Cards Assigned)') : t('My Set')}
           title={
             isCommunity
-              ? 'Community Set'
+              ? t('Community Set')
               : hasAssignedCards
-                ? `My Personal Set · ${assignedCardsCount} card${assignedCardsCount === 1 ? '' : 's'} assigned from My Cards`
-                : 'My Personal Set'
+                ? t('My Personal Set · {assignedCardsCount} card{value} assigned from My Cards', { assignedCardsCount, value: assignedCardsCount === 1 ? '' : 's' })
+                : t('My Personal Set')
           }
           className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0 drop-shadow"
         />
@@ -110,18 +112,18 @@ export default function VisageBuildRow({
         <h3
           onClick={onOpenInBuilder}
           className="font-display text-sm sm:text-base font-bold text-white group-hover:text-[#FFD700] transition-colors truncate min-w-[100px] flex-1"
-          title={row.title}
+          title={t(row.title)}
         >
-          {row.title}
+          {t(row.title)}
         </h3>
 
         {row.is_active && isAuthor && (
           <span
             className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-400/60 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-200"
-            title={`${targetAdventurer?.name ?? 'This adventurer'}’s active set: its My Cards copies can’t be used in another active set`}
+            title={t('{value}’s active set: its My Cards copies can’t be used in another active set', { value: targetAdventurer?.name ?? 'This adventurer' })}
             data-active-set-badge=""
           >
-            <Star size={10} className="fill-current" /> Active{targetAdventurer ? ` for ${targetAdventurer.name}` : ''}
+            <Star size={10} className="fill-current" />{' '}{t('Active')}{targetAdventurer ? t(' for {name}', { name: targetAdventurer.name }) : ''}
           </span>
         )}
 
@@ -130,7 +132,7 @@ export default function VisageBuildRow({
           <div className="flex items-center gap-1.5 shrink-0">
             {targetAdventurer && (
               <div
-                title={`Target Adventurer: ${targetAdventurer.name}`}
+                title={t('Target Adventurer: {name}', { name: targetAdventurer.name })}
                 className="w-7 h-7 rounded-md overflow-hidden bg-mh-slate-900 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-sm"
               >
                 {targetAdventurer.image ? (
@@ -146,7 +148,7 @@ export default function VisageBuildRow({
             )}
             {targetElement && (
               <div
-                title={`Target Element: ${elementLabel}`}
+                title={t('Target Element: {elementLabel}', { elementLabel })}
                 className="w-7 h-7 rounded-md bg-black/40 border border-white/15 flex items-center justify-center shrink-0 shadow-sm"
               >
                 <ElementIcon element={targetElement} size={18} />
@@ -179,7 +181,7 @@ export default function VisageBuildRow({
                     visage
                       ? `${visage.name}${ink ? ` · ${cfg.shortName}` : ''}${isMissing ? ' (not owned)' : ''}`
                       : planned
-                        ? `Any ${pts}-point ${cfg.name} card${isMissing ? ' (none owned)' : ''}`
+                        ? t('Any {pts}-point {name} card{value}', { pts, name: cfg.name, value: isMissing ? ' (none owned)' : '' })
                         : 'Empty'
                   }
                   className={cn(
@@ -207,7 +209,7 @@ export default function VisageBuildRow({
                     <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                       <img
                         src="/img/ui/lock.png"
-                        alt="Not owned"
+                        alt={t('Not owned')}
                         className="w-3.5 h-3.5 object-contain drop-shadow"
                       />
                     </div>
@@ -232,8 +234,8 @@ export default function VisageBuildRow({
               e.stopPropagation();
               onLoadToPlanner();
             }}
-            title={fromPlanner ? 'Use in Build Planner' : 'Send to Build Planner'}
-            aria-label={fromPlanner ? 'Use in Build Planner' : 'Send to Build Planner'}
+            title={fromPlanner ? t('Use in Build Planner') : t('Send to Build Planner')}
+            aria-label={fromPlanner ? t('Use in Build Planner') : t('Send to Build Planner')}
             className={cn(
               'flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 xl:px-2.5 text-xs font-bold transition-all shadow-sm cursor-pointer',
               fromPlanner
@@ -242,7 +244,7 @@ export default function VisageBuildRow({
             )}
           >
             <Layers size={13} className={fromPlanner ? 'text-slate-950 shrink-0' : 'text-amber-400 shrink-0'} />
-            <span className="hidden xl:inline">{fromPlanner ? 'Use in Planner' : 'Planner'}</span>
+            <span className="hidden xl:inline">{fromPlanner ? t('Use in Planner') : 'Planner'}</span>
           </button>
 
           {/* Edit (personal) / View (community) */}
@@ -252,7 +254,7 @@ export default function VisageBuildRow({
               e.stopPropagation();
               onOpenInBuilder();
             }}
-            title={canEdit ? 'Edit this set in the Builder' : 'View this set in the Builder'}
+            title={canEdit ? t('Edit this set in the Builder') : t('View this set in the Builder')}
             aria-label={canEdit ? 'Edit' : 'View'}
             className="btn-mho-panel !h-7 !px-2 xl:!px-2.5 !py-0 !text-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
@@ -272,12 +274,12 @@ export default function VisageBuildRow({
                 e.stopPropagation();
                 onShareToCommunity();
               }}
-              title="Share a separate copy to Community"
-              aria-label="Share to Community"
+              title={t('Share a separate copy to Community')}
+              aria-label={t('Share to Community')}
               className="flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-500/15 border border-sky-400/40 px-2 xl:px-2.5 text-xs font-bold text-sky-200 hover:bg-sky-500/25 hover:text-white transition-all cursor-pointer"
             >
               <Share2 size={12} className="shrink-0" />
-              <span className="hidden xl:inline">Share</span>
+              <span className="hidden xl:inline">{t('Share')}</span>
             </button>
           )}
 
@@ -289,8 +291,8 @@ export default function VisageBuildRow({
                 e.stopPropagation();
                 onCopyToPersonal();
               }}
-              title="Copy this set into My Sets"
-              aria-label="Copy to My Sets"
+              title={t('Copy this set into My Sets')}
+              aria-label={t('Copy to My Sets')}
               className="flex h-7 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500/15 border border-emerald-400/40 px-2 xl:px-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
             >
               {isCopying ? (
@@ -298,7 +300,7 @@ export default function VisageBuildRow({
               ) : (
                 <CopyPlus size={12} className="shrink-0" />
               )}
-              <span className="hidden xl:inline">Copy</span>
+              <span className="hidden xl:inline">{t('Copy')}</span>
             </button>
           )}
 
@@ -310,12 +312,12 @@ export default function VisageBuildRow({
                 e.stopPropagation();
                 onDelete();
               }}
-              title={isCommunity ? 'Delete community set' : 'Delete personal set'}
-              aria-label={isCommunity ? 'Delete community set' : 'Delete personal set'}
+              title={isCommunity ? t('Delete community set') : t('Delete personal set')}
+              aria-label={isCommunity ? t('Delete community set') : t('Delete personal set')}
               className="flex h-7 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-black/30 px-2 text-rose-400 hover:text-rose-300 hover:border-rose-500/40 transition-colors cursor-pointer"
             >
               <Trash2 size={13} className="shrink-0" />
-              <span className="hidden 2xl:inline text-xs font-bold">Delete</span>
+              <span className="hidden 2xl:inline text-xs font-bold">{t('Delete')}</span>
             </button>
           )}
         </div>

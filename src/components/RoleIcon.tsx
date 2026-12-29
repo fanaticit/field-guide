@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../lib/utils';
+import { useT } from '../i18n/useT';
 
 export const ROLE_ICON_SRC: Record<string, string> = {
   assault: '/images/roles/assault.png',
@@ -32,6 +33,7 @@ export default function RoleIcon({
   style,
   ...props
 }: RoleIconProps) {
+  const t = useT();
   const src = getRoleIconSrc(role);
   if (!src) return null;
 
@@ -40,7 +42,7 @@ export default function RoleIcon({
   return (
     <img
       src={src}
-      alt={alt || `${role || 'Class'} Icon`}
+      alt={alt || t('{value} Icon', { value: role || 'Class' })}
       width={typeof size === 'number' ? size : undefined}
       height={typeof size === 'number' ? size : undefined}
       className={cn('inline-block object-contain shrink-0 drop-shadow-xs', className)}

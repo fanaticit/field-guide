@@ -13,10 +13,12 @@ import { POWER_ELEMENTS, toPowerElement, type ElementName } from '../../lib/visa
 import { elementFromPresetId, elementPresetId } from '../../lib/visageWeights';
 import { ELEMENT_ICON_SRC } from '../ElementIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 /** The stat choices, as element icons */
 const STAT_OPTIONS: Array<{ presetId: string; label: string; icon: string }> = [
-  { presetId: 'physical', label: 'Physical Attack', icon: ELEMENT_ICON_SRC.raw },
+  { presetId: 'physical', label: msg('Physical Attack'), icon: ELEMENT_ICON_SRC.raw },
   ...POWER_ELEMENTS.map((el) => ({ presetId: elementPresetId(el), label: `${el} Attack`, icon: ELEMENT_ICON_SRC[el.toLowerCase()] })),
 ];
 
@@ -38,6 +40,7 @@ function Portrait({ adv, size = 32 }: { adv: DBAdventurer | null; size?: number 
 }
 
 export default function CompareLens({ api, className }: { api: CompareLensApi; className?: string }) {
+  const t = useT();
   const { lens, setLens, adventurers, wearer } = api;
   const { isRecruited } = useUserAdventurerCollection();
   const [open, setOpen] = useState(false);
@@ -93,8 +96,8 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
             key={adv.id}
             type="button"
             onClick={() => pickWearer(adv.id)}
-            title={adv.is_default ? 'Your Hunter (Fated Adventurer)' : `${adv.name}${el ? ` · ${el}` : ''}`}
-            aria-label={adv.is_default ? 'Your Hunter' : adv.name}
+            title={adv.is_default ? t('Your Hunter (Fated Adventurer)') : `${adv.name}${el ? ` · ${el}` : ''}`}
+            aria-label={adv.is_default ? t('Your Hunter') : adv.name}
             aria-pressed={selected}
             className={cn(
               'relative rounded-lg border p-0.5 transition-colors',
@@ -106,7 +109,7 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
               <img src={ELEMENT_ICON_SRC[el.toLowerCase()]} alt="" className="absolute -bottom-1 -right-1 h-4 w-4 drop-shadow" />
             )}
             {adv.is_default && (
-              <span className="absolute -top-1 -right-1 rounded-full bg-amber-500 px-1 text-[8px] font-extrabold text-black">YOU</span>
+              <span className="absolute -top-1 -right-1 rounded-full bg-amber-500 px-1 text-[8px] font-extrabold text-black">{t('YOU')}</span>
             )}
           </button>
         );
@@ -118,12 +121,12 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
     <div className={cn('flex flex-wrap items-center gap-x-5 gap-y-2', className)} data-compare-lens="">
       {/* Who wears it */}
       <div ref={boxRef} className="relative flex items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">Worn by</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">{t('Worn by')}</span>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           title={wearerTitle}
-          aria-label={`Adventurer who wears the card: ${wearerTitle}`}
+          aria-label={t('Adventurer who wears the card: {wearerTitle}', { wearerTitle })}
           aria-expanded={open}
           className={cn(
             'flex items-center gap-1 rounded-xl border p-1 pr-1.5 transition-colors',
@@ -145,12 +148,12 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
               )}
             >
               <Portrait adv={null} size={28} />
-              <span className="flex-1">No adventurer (base power)</span>
+              <span className="flex-1">{t('No adventurer (base power)')}</span>
               {!lens.wearerId && <Check size={14} className="text-amber-400" />}
             </button>
             {owned.length > 0 && (
               <div className="space-y-1">
-                <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">Your adventurers</p>
+                <p className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-mh-slate-400">{t('Your adventurers')}</p>
                 {grid(owned)}
               </div>
             )}
@@ -167,14 +170,14 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
       {/* The Hunter's weapon element (their power depends on it) */}
       {wearer?.is_default && (
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">Weapon</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">{t('Weapon')}</span>
           {(['None', ...POWER_ELEMENTS] as Array<ElementName | 'None'>).map((el) => (
             <button
               key={el}
               type="button"
               onClick={() => setLens((l) => ({ ...l, hunterElement: el }))}
-              title={el === 'None' ? 'Non-elemental weapon' : `${el} weapon`}
-              aria-label={el === 'None' ? 'Non-elemental weapon' : `${el} weapon`}
+              title={el === 'None' ? t('Non-elemental weapon') : t('{el} weapon', { el })}
+              aria-label={el === 'None' ? t('Non-elemental weapon') : t('{el} weapon', { el })}
               aria-pressed={lens.hunterElement === el}
               className={iconBtn(lens.hunterElement === el)}
             >
@@ -186,14 +189,14 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
 
       {/* Which stats count */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">Stats</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-mh-slate-400">{t('Stats')}</span>
         {STAT_OPTIONS.map((o) => (
           <button
             key={o.presetId}
             type="button"
             onClick={() => setLens((l) => ({ ...l, presetId: o.presetId }))}
-            title={o.label}
-            aria-label={o.label}
+            title={t(o.label)}
+            aria-label={t(o.label)}
             aria-pressed={activeStat === o.presetId}
             className={iconBtn(activeStat === o.presetId)}
           >

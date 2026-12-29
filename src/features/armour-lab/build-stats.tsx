@@ -12,6 +12,7 @@ import { useSkillEffects } from '../../hooks/useSkillEffects';
 import type { BuildResult, LabData } from './logic';
 import { buildStats, diffStats, formatStat, indexEffects, type StatId, type StatTotal } from './stats';
 import { Modal } from './ui';
+import { useT } from '../../i18n/useT';
 
 // In-game icons; element stats use that element's icon. A Lucide icon only if a new stat has none yet.
 const UI = '/img/ui/';
@@ -65,6 +66,7 @@ export function StatIcon({ id, size = 28, box = size, className }: { id: StatId;
 }
 
 export function BuildStats({ data, result, pieceDefence }: { data: LabData; result: BuildResult; pieceDefence: number }) {
+  const tx = useT();
   const { data: rows = [] } = useSkillEffects();
   const effects = useMemo(() => indexEffects(rows), [rows]);
   const stats = useMemo(() => buildStats(data, result, effects), [data, result, effects]);
@@ -74,9 +76,9 @@ export function BuildStats({ data, result, pieceDefence }: { data: LabData; resu
   return (
     <section data-testid="build-stats">
       <h3 className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
-        What you get
+        {tx('What you get')}
         <span className="font-normal normal-case tracking-normal text-mh-slate-500">
-          <span className="font-mono text-mh-gold-300">~</span> = more when conditions are met
+          <span className="font-mono text-mh-gold-300">~</span>{' '}{tx('= more when conditions are met')}
         </span>
       </h3>
       <div className="grid grid-cols-2 gap-1.5">
@@ -90,6 +92,7 @@ export function BuildStats({ data, result, pieceDefence }: { data: LabData; resu
 }
 
 function StatTile({ total, onClick }: { total: StatTotal; onClick: () => void }) {
+  const tx = useT();
   const { def, always, upTo } = total;
   const extra = upTo !== always;
   return (
@@ -99,11 +102,11 @@ function StatTile({ total, onClick }: { total: StatTotal; onClick: () => void })
       data-stat={def.id}
       data-always={always}
       data-upto={upTo}
-      title={extra ? `${formatStat(def, always)} always, up to ${formatStat(def, upTo)} — tap to see how` : 'Tap to see how'}
+      title={extra ? tx('{value} always, up to {value2} — tap to see how', { value: formatStat(def, always), value2: formatStat(def, upTo) }) : tx('Tap to see how')}
       className="flex items-center gap-1.5 rounded-lg border border-mh-slate-800 bg-mh-slate-950/50 px-2 py-1.5 text-left hover:border-mh-gold-400/60"
     >
       <StatIcon id={def.id} size={32} box={16} />
-      <span className="min-w-0 flex-1 truncate text-[11px] text-mh-slate-300">{def.label}</span>
+      <span className="min-w-0 flex-1 truncate text-[11px] text-mh-slate-300">{tx(def.label)}</span>
       <span className="whitespace-nowrap font-mono text-xs font-bold text-mh-slate-100">
         {always !== 0 ? formatStat(def, always) : <span className="text-mh-slate-500">0</span>}
         {extra && <span className="ml-1 text-mh-gold-300">~{formatStat(def, upTo)}</span>}
@@ -118,20 +121,20 @@ function StatBreakdown({ stats, first, pieceDefence, onClose }: {
   pieceDefence: number;
   onClose: () => void;
 }) {
+  const tx = useT();
   // The tapped stat first, then the rest
   const ordered = [...stats].sort((a, b) => Number(b.def.id === first) - Number(a.def.id === first));
   return (
     <Modal onClose={onClose}>
       <div className="flex items-center justify-between border-b border-mh-slate-800 px-4 py-3">
-        <h2 className="font-display font-bold text-white">What your build gives</h2>
-        <button type="button" onClick={onClose} className="rounded-lg p-1 text-mh-slate-400 hover:text-white" aria-label="Close">
+        <h2 className="font-display font-bold text-white">{tx('What your build gives')}</h2>
+        <button type="button" onClick={onClose} className="rounded-lg p-1 text-mh-slate-400 hover:text-white" aria-label={tx('Close')}>
           <X size={20} />
         </button>
       </div>
       <div className="max-h-[75vh] space-y-3 overflow-y-auto p-4">
         <p className="text-[11px] text-mh-slate-400">
-          <b className="text-mh-slate-200">Always</b> parts are on all the time. <b className="text-mh-gold-300">~ When active</b> parts need the
-          condition shown — the “up to” total is the best case, with every condition met at once.
+          <b className="text-mh-slate-200">{tx('Always')}</b>{' '}{tx('parts are on all the time.')}{' '}<b className="text-mh-gold-300">{tx('~ When active')}</b>{' '}{tx('parts need the condition shown — the “up to” total is the best case, with every condition met at once.')}
         </p>
         {ordered.map((t) => (
           <StatSection key={t.def.id} total={t} highlight={t.def.id === first} pieceDefence={t.def.id === 'defence' ? pieceDefence : null} />
@@ -142,6 +145,7 @@ function StatBreakdown({ stats, first, pieceDefence, onClose }: {
 }
 
 function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; highlight: boolean; pieceDefence: number | null }) {
+  const tx = useT();
   const { def, always, upTo, parts } = total;
   const steady = parts.filter((p) => p.alwaysOn);
   const conditional = parts.filter((p) => !p.alwaysOn);
@@ -149,16 +153,16 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
     <section className={cn('rounded-xl border p-3', highlight ? 'border-mh-gold-400/60 bg-mh-gold-500/5' : 'border-mh-slate-800')}>
       <header className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
         <StatIcon id={def.id} size={36} box={18} className="self-center" />
-        <h3 className="text-sm font-bold text-white">{def.label}</h3>
+        <h3 className="text-sm font-bold text-white">{tx(def.label)}</h3>
         <span className="font-mono text-sm font-bold text-mh-slate-100">{formatStat(def, always)}</span>
-        {upTo !== always && <span className="font-mono text-sm font-bold text-mh-gold-300">~ up to {formatStat(def, upTo)}</span>}
+        {upTo !== always && <span className="font-mono text-sm font-bold text-mh-gold-300">{tx('~ up to')}{' '}{formatStat(def, upTo)}</span>}
       </header>
-      {def.hint && <p className="mb-1.5 text-[11px] text-mh-slate-500">{def.hint}</p>}
+      {def.hint && <p className="mb-1.5 text-[11px] text-mh-slate-500">{tx(def.hint)}</p>}
       {pieceDefence !== null && (
         <p className="mb-1.5 text-[11px] text-mh-slate-400">
-          Armour pieces <b className="font-mono text-mh-slate-200">{pieceDefence}</b> + skills <b className="font-mono text-mh-slate-200">{always}</b> ={' '}
-          <b className="font-mono text-white">{pieceDefence + always}</b> defence
-          {upTo !== always && <span className="text-mh-gold-300"> (up to {pieceDefence + upTo})</span>}
+          {tx('Armour pieces')}{' '}<b className="font-mono text-mh-slate-200">{pieceDefence}</b>{' '}{tx('+ skills')}{' '}<b className="font-mono text-mh-slate-200">{always}</b> ={' '}
+          <b className="font-mono text-white">{pieceDefence + always}</b>{' '}{tx('defence')}
+          {upTo !== always && <span className="text-mh-gold-300">{' '}{tx('(up to')}{' '}{pieceDefence + upTo})</span>}
         </p>
       )}
       {steady.length > 0 && (
@@ -167,9 +171,9 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
             <li key={`a${i}`} className="flex items-baseline gap-2 text-[11px]">
               <span className="w-12 shrink-0 font-mono font-bold text-mh-slate-100">{formatStat(def, p.value)}</span>
               <span className="text-mh-slate-200">
-                {p.skillName} <span className="text-mh-slate-500">Lv{p.level}</span>
+                {p.skillName} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
               </span>
-              <span className="ml-auto text-[10px] uppercase tracking-wider text-mh-slate-500">Always</span>
+              <span className="ml-auto text-[10px] uppercase tracking-wider text-mh-slate-500">{tx('Always')}</span>
             </li>
           ))}
         </ul>
@@ -181,11 +185,11 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
               <span className="w-12 shrink-0 font-mono font-bold text-mh-gold-300">~{formatStat(def, p.value)}</span>
               <span className="min-w-0">
                 <span className="text-mh-slate-200">
-                  {p.skillName} <span className="text-mh-slate-500">Lv{p.level}</span>
+                  {p.skillName} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
                 </span>
                 <span className="block text-mh-slate-400">
-                  {p.condition ?? 'When active'}
-                  {p.durationS && !(p.condition ?? '').includes(`${p.durationS}s`) ? ` · lasts ${p.durationS}s` : ''}
+                  {p.condition ?? tx('When active')}
+                  {p.durationS && !(p.condition ?? '').includes(`${p.durationS}s`) ? tx(' · lasts {durationS}s', { durationS: p.durationS }) : ''}
                 </span>
               </span>
             </li>
@@ -205,8 +209,9 @@ export function useStatsCalculator(data: LabData | null) {
 
 /** Stat gains and losses from build A to build B, as small coloured chips */
 export function StatDiff({ from, to, className }: { from: StatTotal[]; to: StatTotal[]; className?: string }) {
+  const tx = useT();
   const deltas = diffStats(from, to);
-  if (deltas.length === 0) return <p className={cn('text-[11px] text-mh-slate-500', className)}>Same stats.</p>;
+  if (deltas.length === 0) return <p className={cn('text-[11px] text-mh-slate-500', className)}>{tx('Same stats.')}</p>;
   return (
     <div className={cn('flex flex-wrap gap-1', className)}>
       {deltas.map(({ def, always, upTo }) => {
@@ -214,14 +219,14 @@ export function StatDiff({ from, to, className }: { from: StatTotal[]; to: StatT
         return (
           <span
             key={def.id}
-            title={always !== 0 ? `Always ${formatStat(def, always)}${upTo !== always ? `, best case ${formatStat(def, upTo)}` : ''}` : `Only when conditions are met: ${formatStat(def, upTo)}`}
+            title={always !== 0 ? `Always ${formatStat(def, always)}${upTo !== always ? `, best case ${formatStat(def, upTo)}` : ''}` : tx('Only when conditions are met: {value}', { value: formatStat(def, upTo) })}
             className={cn(
               'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold',
               better ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-rose-500/40 bg-rose-500/10 text-rose-200',
             )}
           >
             <StatIcon id={def.id} size={24} box={12} />
-            {def.label}
+            {tx(def.label)}
             <span className="font-mono">
               {always !== 0 && formatStat(def, always)}
               {upTo !== always && <span className="text-mh-gold-300">{always !== 0 ? ' ' : ''}~{formatStat(def, upTo)}</span>}

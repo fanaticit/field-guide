@@ -26,6 +26,7 @@ import {
 import VisageIcon from '../visage/VisageIcon';
 import VisageStatIcon from './VisageStatIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const rarityBadge = (r: RollRarity | null) =>
   r ? VISAGE_RARITY_CONFIG[r.toLowerCase() as VisageRarity].badgeClass : 'border-white/15 bg-white/5 text-mh-slate-300';
@@ -51,6 +52,7 @@ interface Props {
 }
 
 export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedCardIds, searchQuery, matchesSearch, onCopyClick, onInspect, elsewhere, focus, onClearFocus }: Props) {
+  const t = useT();
   const { calc, resketchDataset } = useVisageCalculatorEngine();
   const inkCfg = getInkConfig(ink);
 
@@ -105,15 +107,15 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
     <div className="space-y-2.5" data-my-cards-grid={ink}>
       {focus && (
         <div className="flex items-center gap-2 rounded-xl border border-mh-gold-400/50 bg-mh-gold-500/10 px-3 py-1.5 text-xs text-mh-gold-100" data-match-focus={focus.slotLabel}>
-          <span className="font-bold">Filling {focus.slotLabel}:</span>
+          <span className="font-bold">{t('Filling')}{' '}{focus.slotLabel}:</span>
           <span>
             {hasFocusGroup
-              ? `a ${focus.points}-pt ${inkCfg.shortName} card. Tap a copy below.`
-              : `you have no ${focus.points}-pt ${inkCfg.shortName} cards in My Cards.`}
+              ? t('a {points}-pt {shortName} card. Tap a copy below.', { points: focus.points, shortName: inkCfg.shortName })
+              : t('you have no {points}-pt {shortName} cards in My Cards.', { points: focus.points, shortName: inkCfg.shortName })}
           </span>
           {onClearFocus && (
             <button type="button" onClick={onClearFocus} className="ml-auto text-[11px] font-bold text-mh-slate-300 hover:text-white">
-              Show all
+              {t('Show all')}
             </button>
           )}
         </div>
@@ -133,9 +135,9 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
           >
             <div className="mb-2 flex items-center gap-1.5 border-b border-white/10 pb-1.5">
               <span className="text-xs text-emerald-300">❖</span>
-              <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">Points: {g.points}</span>
+              <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-white">{t('Points:')}{' '}{g.points}</span>
               <span className="text-[10px] text-mh-slate-400">
-                {g.items.length} card{g.items.length === 1 ? '' : 's'} · {copyCount} cop{copyCount === 1 ? 'y' : 'ies'} in My Cards
+                {g.items.length}{' '}{t('card')}{g.items.length === 1 ? '' : 's'} · {copyCount}{' '}{t('cop')}{copyCount === 1 ? 'y' : 'ies'}{' '}{t('in My Cards')}
               </span>
             </div>
 
@@ -156,11 +158,11 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                         </p>
                         <div className="flex flex-wrap items-center gap-1 text-[10px]">
                           <span className="rounded border border-emerald-500/40 bg-emerald-500/15 px-1 font-bold text-emerald-300" data-copy-count={list.length}>
-                            {list.length} cop{list.length === 1 ? 'y' : 'ies'}
+                            {list.length}{' '}{t('cop')}{list.length === 1 ? 'y' : 'ies'}
                           </span>
                           {planned.length > 0 && (
-                            <span className="rounded border border-amber-400/40 bg-amber-500/10 px-1 font-semibold text-amber-200" title="This card is in your planned set">
-                              Planned: {planned.map(slotLabel).join(', ')}
+                            <span className="rounded border border-amber-400/40 bg-amber-500/10 px-1 font-semibold text-amber-200" title={t('This card is in your planned set')}>
+                              {t('Planned:')}{' '}{planned.map(slotLabel).join(', ')}
                             </span>
                           )}
                         </div>
@@ -168,8 +170,8 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                       <button
                         type="button"
                         onClick={() => onInspect(card)}
-                        title={`Inspect ${card.name}`}
-                        aria-label={`Inspect ${card.name}`}
+                        title={t('Inspect {name}', { name: card.name })}
+                        aria-label={t('Inspect {name}', { name: card.name })}
                         className="shrink-0 rounded-md p-1 text-mh-slate-400 hover:bg-white/10 hover:text-white"
                       >
                         <Info size={12} />
@@ -192,10 +194,10 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                             data-in-other-set={other ?? undefined}
                             title={
                               inSlot
-                                ? `In ${slotLabel(inSlot)}: tap to take it out of the set`
+                                ? t('In {value}: tap to take it out of the set', { value: slotLabel(inSlot) })
                                 : other
-                                  ? `In ${other} (active). Tap to use it here too`
-                                  : 'Tap to use this copy in the set'
+                                  ? t('In {other} (active). Tap to use it here too', { other })
+                                  : t('Tap to use this copy in the set')
                             }
                             className={cn(
                               'w-full rounded-lg border px-2 py-1.5 text-left transition-colors',
@@ -203,24 +205,24 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                             )}
                           >
                             <div className="flex items-center gap-1.5 text-[10px] font-bold">
-                              <span className="rounded border border-white/15 bg-black/40 px-1 font-mono text-amber-200">Lv {row.level}</span>
-                              {row.is_locked && <Lock size={10} className="text-amber-400" aria-label="Locked" />}
+                              <span className="rounded border border-white/15 bg-black/40 px-1 font-mono text-amber-200">{t('Lv')}{' '}{row.level}</span>
+                              {row.is_locked && <Lock size={10} className="text-amber-400" aria-label={t('Locked')} />}
                               {list.length > 1 && i === 0 && (
                                 <span className="inline-flex items-center gap-0.5 rounded bg-amber-400 px-1 text-[9px] font-black uppercase text-slate-950">
-                                  <Crown size={8} /> Best
+                                  <Crown size={8} />{' '}{t('Best')}
                                 </span>
                               )}
                               {a.verdict && <span className={cn('truncate rounded border px-1 font-semibold', a.verdict.badgeStyle)}>{a.verdict.shortLabel}</span>}
                               {other && (
-                                <span className="truncate rounded border border-sky-400/50 bg-sky-500/15 px-1 font-semibold text-sky-200" title={`This copy is in ${other}, an active set`}>
-                                  In {other}
+                                <span className="truncate rounded border border-sky-400/50 bg-sky-500/15 px-1 font-semibold text-sky-200" title={t('This copy is in {other}, an active set', { other })}>
+                                  {t('In')}{' '}{other}
                                 </span>
                               )}
                               <span className="ml-auto shrink-0">
                                 {inSlot ? (
-                                  <span className="rounded bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase text-slate-950">In {slotLabel(inSlot)}</span>
+                                  <span className="rounded bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase text-slate-950">{t('In')}{' '}{slotLabel(inSlot)}</span>
                                 ) : (
-                                  <span className="rounded border border-amber-400/50 px-1.5 py-px text-[9px] font-bold text-amber-200">Use</span>
+                                  <span className="rounded border border-amber-400/50 px-1.5 py-px text-[9px] font-bold text-amber-200">{t('Use')}</span>
                                 )}
                               </span>
                             </div>
@@ -238,7 +240,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                                 </span>
                               ))}
                             </div>
-                            {row.notes && <p className="mt-0.5 truncate text-[10px] italic text-mh-slate-400">Note: {row.notes}</p>}
+                            {row.notes && <p className="mt-0.5 truncate text-[10px] italic text-mh-slate-400">{t('Note:')}{' '}{row.notes}</p>}
                           </button>
                         );
                       })}
@@ -251,8 +253,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
         );
       })}
       <p className="px-1 text-[10px] text-mh-slate-500">
-        Only cards saved in My Cards are shown ({inkCfg.shortName}). Copies are sorted best first. Tap a copy to use it in the set; tap it again to
-        take it out. Your planned set doesn’t change.
+        {t('Only cards saved in My Cards are shown (')}{inkCfg.shortName}{t('). Copies are sorted best first. Tap a copy to use it in the set; tap it again to take it out. Your planned set doesn’t change.')}
       </p>
     </div>
   );

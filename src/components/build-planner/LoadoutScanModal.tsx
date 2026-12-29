@@ -30,6 +30,8 @@ import {
   type ScreenResult,
 } from '../../lib/loadoutScan';
 import { findLoadoutStills, frameAt, MAX_LOADOUT_VIDEO_SECONDS, readLoadoutScreen, STEPS_PER_SCREEN, toCanvas } from '../../lib/loadoutScanRead';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 export type LoadoutScanMode = 'images' | 'video';
 
@@ -119,6 +121,7 @@ export function LoadoutScanModal({
   onClose: () => void;
   onApplied: (message: string) => void;
 }) {
+  const t = useT();
   const lists = useLoadoutScanLists();
   const store = useBuildPlannerStore();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -196,10 +199,10 @@ export function LoadoutScanModal({
       let v: OpenedVideo | null = null;
       try {
         const L = await waitForLists();
-        setProgress({ label: 'Opening the video', value: 0 });
+        setProgress({ label: msg('Opening the video'), value: 0 });
         v = await openVideo(file, { signal: ac.signal });
-        setProgress({ label: 'Finding the screens', value: 0 });
-        const times = await findLoadoutStills(v, (p) => setProgress({ label: 'Finding the screens', value: p * 0.3 }), ac.signal);
+        setProgress({ label: msg('Finding the screens'), value: 0 });
+        const times = await findLoadoutStills(v, (p) => setProgress({ label: msg('Finding the screens'), value: p * 0.3 }), ac.signal);
         if (!times.length) throw new VideoFormatError('No still screens were found. Pause for a moment on each screen while recording.');
         const found: ReadScreen[] = [];
         let equipmentDone = false;
@@ -284,7 +287,7 @@ export function LoadoutScanModal({
       extra: scan.adventurer.isDefault && scan.adventurer.read ? `“${scan.adventurer.read}” isn’t an adventurer: your Hunter` : undefined,
     });
     if (scan.adventurer.isDefault)
-      rows.push({ key: 'wt', label: 'Weapon type', value: L?.weaponTypes.find((w) => w.id === (scan.weaponType?.id ?? weaponTypeOf(scan, L)))?.name ?? null, read: scan.weaponType?.read ?? '' });
+      rows.push({ key: 'wt', label: msg('Weapon type'), value: L?.weaponTypes.find((w) => w.id === (scan.weaponType?.id ?? weaponTypeOf(scan, L)))?.name ?? null, read: scan.weaponType?.read ?? '' });
   }
   if (scan.weapon) rows.push({ key: 'wep', label: 'Weapon', value: weaponName(scan.weapon.id, scan.weapon.read), read: scan.weapon.read, extra: scan.weapon.rarity ? `Rarity ${scan.weapon.rarity}` : undefined });
   for (const s of ARMOUR_SLOTS) {
@@ -295,12 +298,12 @@ export function LoadoutScanModal({
   if (scan.visage)
     rows.push({
       key: 'vis',
-      label: 'Core visage',
+      label: msg('Core visage'),
       value: L?.data.visages.find((v) => v.id === scan.visage!.id)?.name ?? null,
       read: scan.visage.read,
       extra: scan.visage.ink ? INK_CONFIG[scan.visage.ink as keyof typeof INK_CONFIG]?.name : undefined,
     });
-  if (scan.proofOfMastery) rows.push({ key: 'pom', label: 'Proof of Mastery', value: 'On (the Core card counts as 2)', read: '' });
+  if (scan.proofOfMastery) rows.push({ key: 'pom', label: msg('Proof of Mastery'), value: 'On (the Core card counts as 2)', read: '' });
   const foundCount = rows.filter((r) => r.value).length;
   const missingScreens = (['attribute', 'equipment', 'visage', 'buddy'] as LoadoutScreen[]).filter((s) => !scan.screens.includes(s));
 
@@ -403,7 +406,7 @@ export function LoadoutScanModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={mode === 'video' ? 'Scan a loadout video' : 'Scan loadout screenshots'}
+        aria-label={mode === 'video' ? t('Scan a loadout video') : t('Scan loadout screenshots')}
         onDragOver={(e) => {
           e.preventDefault();
           if (phase !== 'reading') setDragging(true);
@@ -420,12 +423,12 @@ export function LoadoutScanModal({
         <div className="flex items-start gap-3">
           {mode === 'video' ? <Film size={22} className="mt-0.5 shrink-0 text-mh-gold-400" /> : <ScanLine size={22} className="mt-0.5 shrink-0 text-mh-gold-400" />}
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-base font-bold">{phase === 'review' ? 'What the scan found' : mode === 'video' ? 'Scan a loadout video' : 'Scan loadout screenshots'}</h2>
+            <h2 className="font-display text-base font-bold">{phase === 'review' ? t('What the scan found') : mode === 'video' ? t('Scan a loadout video') : t('Scan loadout screenshots')}</h2>
             <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-300/90">
-              <ShieldCheck size={12} /> Read on your device: nothing is uploaded.
+              <ShieldCheck size={12} />{' '}{t('Read on your device: nothing is uploaded.')}
             </p>
           </div>
-          <button type="button" onClick={close} className="text-[var(--text-secondary)] hover:text-white" title="Close">
+          <button type="button" onClick={close} className="text-[var(--text-secondary)] hover:text-white" title={t('Close')}>
             <X size={18} />
           </button>
         </div>
@@ -460,35 +463,34 @@ export function LoadoutScanModal({
               )}
             >
               {mode === 'video' ? <Film size={28} className="text-mh-gold-400" /> : <ImageUp size={28} className="text-mh-gold-400" />}
-              <span className="text-sm font-bold">{mode === 'video' ? 'Choose a screen recording' : 'Choose screenshots'}</span>
+              <span className="text-sm font-bold">{mode === 'video' ? t('Choose a screen recording') : t('Choose screenshots')}</span>
               <span className="text-[11px] text-[var(--text-secondary)]">
                 {mode === 'video'
-                  ? `Up to ${MAX_LOADOUT_VIDEO_SECONDS / 60} minutes. You can also drop it here.`
-                  : 'One or more screens of the same adventurer. You can also drop or paste them here.'}
+                  ? t('Up to {value} minutes. You can also drop it here.', { value: MAX_LOADOUT_VIDEO_SECONDS / 60 })
+                  : t('One or more screens of the same adventurer. You can also drop or paste them here.')}
               </span>
             </button>
             {!readerReady && reader && (
               <p className="flex items-center gap-2 text-[11px] text-mh-slate-400">
-                <Loader2 size={12} className="animate-spin" /> {reader.label} ({Math.round(reader.progress * 100)}%)
+                <Loader2 size={12} className="animate-spin" /> {t(reader.label)} ({Math.round(reader.progress * 100)}%)
               </p>
             )}
             <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">How to</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{t('How to')}</p>
               <ol className="list-decimal space-y-1 pl-4 text-[11px] text-mh-slate-300">
                 <li>
-                  In the game open <strong className="text-white">Adventurer</strong> and pick the adventurer (or your Hunter).
+                  {t('In the game open')}{' '}<strong className="text-white">{t('Adventurer')}</strong>{' '}{t('and pick the adventurer (or your Hunter).')}
                 </li>
                 <li>
-                  {mode === 'video' ? 'Record the screen while you tap through' : 'Take a full-screen screenshot of'} the{' '}
-                  <strong className="text-white">Attribute</strong>, <strong className="text-white">Equipment</strong>,{' '}
-                  <strong className="text-white">Visage</strong> and <strong className="text-white">Buddy</strong> tabs
-                  {mode === 'video' ? ', stopping for a second on each.' : '.'}
+                  {mode === 'video' ? t('Record the screen while you tap through') : t('Take a full-screen screenshot of')}{' '}{t('the')}{' '}
+                  <strong className="text-white">{t('Attribute')}</strong>, <strong className="text-white">{t('Equipment')}</strong>,{' '}
+                  <strong className="text-white">{t('Visage')}</strong>{' '}{t('and')}{' '}<strong className="text-white">{t('Buddy')}</strong>{' '}{t('tabs')}
+                  {mode === 'video' ? t(', stopping for a second on each.') : '.'}
                 </li>
-                <li>Check what was found, then add it. Anything missed or wrong you can change in the planner.</li>
+                <li>{t('Check what was found, then add it. Anything missed or wrong you can change in the planner.')}</li>
               </ol>
               <p className="text-[10px] text-mh-slate-500">
-                A name that isn’t an adventurer (your Hunter’s own name) fills in the Fated Adventurer. Visage slots 2–5 and
-                upgrade levels aren’t filled: the planner only takes the Core card.
+                {t('A name that isn’t an adventurer (your Hunter’s own name) fills in the Fated Adventurer. Visage slots 2–5 and upgrade levels aren’t filled: the planner only takes the Core card.')}
               </p>
             </div>
           </>
@@ -498,7 +500,7 @@ export function LoadoutScanModal({
           <div className="flex flex-col items-center gap-3 py-6">
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {!readerReady && reader ? reader.label : progress.label || 'Reading…'}
+              {!readerReady && reader ? t(reader.label) : progress.label || t('Reading…')}
             </p>
             <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
               <div
@@ -507,7 +509,7 @@ export function LoadoutScanModal({
               />
             </div>
             <button type="button" onClick={() => abortRef.current?.abort()} className={cn('text-[11px] text-mh-slate-400 hover:text-white', mode !== 'video' && 'hidden')}>
-              Stop
+              {t('Stop')}
             </button>
           </div>
         )}
@@ -515,13 +517,13 @@ export function LoadoutScanModal({
         {phase === 'review' && (
           <div className="space-y-3">
             <p className="text-xs text-mh-slate-300">
-              Read {screens.length} screen{screens.length === 1 ? '' : 's'}
+              {t('Read')}{' '}{screens.length}{' '}{t('screen')}{screens.length === 1 ? '' : 's'}
               {scan.screens.length > 0 && <> ({scan.screens.map((s) => SCREEN_LABEL[s]).join(', ')})</>}.{' '}
-              <strong className="text-white">{foundCount}</strong> found.
+              <strong className="text-white">{foundCount}</strong>{' '}{t('found.')}
             </p>
             {screens.some((s) => s.result.screen === 'unknown') && (
               <p className="text-[11px] text-amber-200/90">
-                {screens.filter((s) => s.result.screen === 'unknown').length} screenshot(s) weren’t an Adventurer screen and were skipped.
+                {screens.filter((s) => s.result.screen === 'unknown').length}{' '}{t('screenshot(s) weren’t an Adventurer screen and were skipped.')}
               </p>
             )}
             {rows.length > 0 ? (
@@ -531,26 +533,26 @@ export function LoadoutScanModal({
                     {r.value ? <Check size={14} className="mt-0.5 shrink-0 text-emerald-400" /> : <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs">
-                        <span className="text-mh-slate-400">{r.label}: </span>
-                        {r.value ? <strong className="text-white">{r.value}</strong> : <span className="text-amber-200">not found, pick it in the planner</span>}
+                        <span className="text-mh-slate-400">{t(r.label)}: </span>
+                        {r.value ? <strong className="text-white">{r.value}</strong> : <span className="text-amber-200">{t('not found, pick it in the planner')}</span>}
                         {r.extra && <span className="text-mh-slate-400"> · {r.extra}</span>}
                       </p>
-                      {r.read && !r.value && <p className="truncate text-[10px] text-mh-slate-500">Read: “{r.read}”</p>}
+                      {r.read && !r.value && <p className="truncate text-[10px] text-mh-slate-500">{t('Read: “')}{r.read}”</p>}
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                Nothing was found. Use full-screen screenshots of the Adventurer screens (Attribute, Equipment, Visage, Buddy).
+                {t('Nothing was found. Use full-screen screenshots of the Adventurer screens (Attribute, Equipment, Visage, Buddy).')}
               </p>
             )}
             {missingScreens.length > 0 && rows.length > 0 && (
-              <p className="text-[11px] text-mh-slate-400">Not seen: {missingScreens.map((s) => SCREEN_LABEL[s]).join(', ')}. Add them to fill in more.</p>
+              <p className="text-[11px] text-mh-slate-400">{t('Not seen:')}{' '}{missingScreens.map((s) => SCREEN_LABEL[s]).join(', ')}{t('. Add them to fill in more.')}</p>
             )}
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={pick} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
-                <Plus size={13} /> {mode === 'video' ? 'Add another video' : 'Add screenshots'}
+                <Plus size={13} /> {mode === 'video' ? t('Add another video') : t('Add screenshots')}
               </button>
               <button
                 type="button"
@@ -558,7 +560,7 @@ export function LoadoutScanModal({
                 disabled={!foundCount || applying || !L}
                 className="ml-auto btn-mho-gold flex items-center gap-1.5 !px-3.5 !py-1.5 !text-xs font-bold disabled:opacity-50"
               >
-                {applying ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />} Add to the planner
+                {applying ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}{' '}{t('Add to the planner')}
               </button>
             </div>
           </div>

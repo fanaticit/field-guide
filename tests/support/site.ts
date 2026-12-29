@@ -19,6 +19,44 @@ export const IS_BUILD = TARGET === 'build';
 /** Set ALL_PAGES=1 to open every reference page in the browser, not a sample. */
 export const ALL_PAGES = process.env.ALL_PAGES === '1';
 
+// ── Languages ──────────────────────────────────────────────────
+// The normal run tests the English site only. TEST_LANGS adds the other
+// languages (tests/11-languages.spec.ts, and their URLs in the sitemap check):
+//   TEST_LANGS=all              Simplified Chinese, Traditional Chinese, Japanese
+//   TEST_LANGS=ja               just Japanese
+//   TEST_LANGS=zh-Hans,zh-Hant  both Chinese
+export const LANGUAGES = [
+  { code: 'zh-Hans', prefix: 'zh-hans', htmlLang: 'zh-Hans', label: 'Simplified Chinese' },
+  { code: 'zh-Hant', prefix: 'zh-hant', htmlLang: 'zh-Hant', label: 'Traditional Chinese' },
+  { code: 'ja', prefix: 'ja', htmlLang: 'ja', label: 'Japanese' },
+] as const;
+export type TestLanguage = (typeof LANGUAGES)[number];
+
+function readTestLangs(): TestLanguage[] {
+  const raw = (process.env.TEST_LANGS ?? '').trim().toLowerCase();
+  if (!raw) return [];
+  if (raw === 'all' || raw === '1' || raw === 'true') return [...LANGUAGES];
+  const wanted = new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
+  const unknown = [...wanted].filter((w) => !LANGUAGES.some((l) => l.code.toLowerCase() === w || l.prefix === w));
+  if (unknown.length) throw new Error(`TEST_LANGS: unknown language ${unknown.join(', ')} (use all, zh-Hans, zh-Hant or ja)`);
+  return LANGUAGES.filter((l) => wanted.has(l.code.toLowerCase()) || wanted.has(l.prefix));
+}
+
+/** Languages to test besides English (empty unless TEST_LANGS is set). */
+export const TEST_LANGUAGES = readTestLangs();
+
+/** The language prefix of a path ("/ja/monsters/" → "ja"), or null for English. */
+export function languageOfPath(p: string): string | null {
+  const first = p.split('/').filter(Boolean)[0];
+  return LANGUAGES.some((l) => l.prefix === first) ? first : null;
+}
+
+/** True for paths in a language being tested (English always is). */
+export function isTestedLanguagePath(p: string): boolean {
+  const lang = languageOfPath(p);
+  return lang === null || TEST_LANGUAGES.some((l) => l.prefix === lang);
+}
+
 /** Pages that are not pre-rendered and only render in the browser. */
 export const BROWSER_ONLY_PAGES = [
   { name: 'Settings', path: '/settings' },
@@ -57,8 +95,8 @@ export async function sitemapPaths(request: APIRequestContext): Promise<string[]
   return sitemapCache;
 }
 
-/** Sitemap paths for one reference section's detail pages, e.g. /monsters/rathalos/. */
-export async function referenceDetailPaths(request: APIRequestContext, kind: string): Promise<string[]> {
-  const prefix = `/${kind}/`;
-  return (await sitemapPaths(request)).filter((p) => p.startsWith(prefix) && normalisePath(p) !== `/${kind}`);
+/** Sitemap paths for one reference section's detail pages, e.g. /monsters/rathalos/ (or /ja/monsters/rathalos/). */
+export async function referenceDetailPaths(request: APIRequestContext, kind: string, langPrefix = ''): Promise<string[]> {
+  const base = langPrefix ? `/${langPrefix}/${kind}` : `/${kind}`;
+  return (await sitemapPaths(request)).filter((p) => p.startsWith(`${base}/`) && normalisePath(p) !== base);
 }

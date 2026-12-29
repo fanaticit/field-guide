@@ -3,6 +3,7 @@
 import { ADVENTURER_INSIGHT_LEVELS, adventurerInsightLabel, type DBAdventurer } from '../../data/schemas/adventurer';
 import { isChallengeOpen, type HunterChallenge } from '../../hooks/useHunterChallenges';
 import { SendToChallengesButton, type ChallengeGoalOption } from '../../components/challenges/SendToChallengesButton';
+import { useT } from '../../i18n/useT';
 
 export interface AdventurerChallengeActions {
   userId: string | null | undefined;
@@ -35,6 +36,7 @@ export function AdventurerChallengeButton({
   actions: AdventurerChallengeActions;
   className?: string;
 }) {
+  const t = useT();
   const active = isChallengeOpen(challenge) ? challenge : null;
   const goals = insightGoals(currentLevel);
   if (!active && goals.length === 0) return null;
@@ -48,7 +50,7 @@ export function AdventurerChallengeButton({
       onRemove={active ? () => actions.onRemove(active) : undefined}
       onChangeGoal={active && goals.length > 1 ? (goal) => actions.onChangeGoal(active, goal) : undefined}
       onRequireLogin={actions.onRequireLogin}
-      label="Challenge"
+      label={t('Challenge')}
       trackedLabel="In Challenges"
       className={className}
     />

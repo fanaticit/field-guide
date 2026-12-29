@@ -13,6 +13,7 @@ import { Users, X } from 'lucide-react';
 import { ADVENTURER_RARITY_CONFIG } from '../../data/schemas/adventurer';
 import type { AdventurerCommunityStats, CommunityPoint } from '../../hooks/useAdventurerCommunityStats';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 type Rarity = 'superior' | 'epic';
 
@@ -70,6 +71,7 @@ interface ChartProps {
 }
 
 function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, trackers }: ChartProps) {
+  const t = useT();
   const cfg = ADVENTURER_RARITY_CONFIG[rarity];
   const [hover, setHover] = useState<{ x: number; y: number; lines: string[] } | null>(null);
 
@@ -108,29 +110,28 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
       <figcaption className="space-y-0.5">
         <div className="flex items-baseline justify-between gap-2">
           <h4 className="font-display text-sm font-bold text-white">
-            <span style={{ color: cfg.color }}>{cfg.short}</span> adventurers
+            <span style={{ color: cfg.color }}>{t(cfg.short)}</span>{' '}{t('adventurers')}
           </h4>
-          <span className="text-[10px] text-mh-slate-400">{trackers} hunters</span>
+          <span className="text-[10px] text-mh-slate-400">{trackers}{' '}{t('hunters')}</span>
         </div>
         <p className="text-[11px] leading-snug text-mh-slate-300">
           {you ? (
             <>
-              You: <span className="font-semibold text-white">{you.owned}</span> of {total} owned,{' '}
-              <span className="font-semibold text-white">{you.insight}</span> insight levels.{' '}
-              Average hunter: {avgOwned.toFixed(1)} owned, {avgInsight.toFixed(1)} levels.{' '}
+              {t('You:')}{' '}<span className="font-semibold text-white">{you.owned}</span>{' '}{t('of')}{' '}{total}{' '}{t('owned,')}{' '}
+              <span className="font-semibold text-white">{you.insight}</span>{' '}{t('insight levels.')}{' '}
+              {t('Average hunter:')}{' '}{avgOwned.toFixed(1)}{' '}{t('owned,')}{' '}{avgInsight.toFixed(1)}{' '}{t('levels.')}{' '}
               {youQuadrant && <span className="font-semibold text-white">{QUADRANTS[youQuadrant]}.</span>}
             </>
           ) : (
             <>
-              Average hunter: {avgOwned.toFixed(1)} of {total} owned, {avgInsight.toFixed(1)} insight levels. Mark
-              your recruits to see where you sit.
+              {t('Average hunter:')}{' '}{avgOwned.toFixed(1)}{' '}{t('of')}{' '}{total}{' '}{t('owned,')}{' '}{avgInsight.toFixed(1)}{' '}{t('insight levels. Mark your recruits to see where you sit.')}
             </>
           )}
         </p>
       </figcaption>
 
       <div className="relative" onMouseLeave={() => setHover(null)}>
-        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`${cfg.short} owned against total insight levels for ${trackers} hunters`}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={t('{short} owned against total insight levels for {trackers} hunters', { short: cfg.short, trackers })}>
           {/* Quadrant tint behind your quadrant */}
           {youQuadrant && (
             <rect
@@ -160,21 +161,21 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
           <line x1={M.l} x2={M.l} y1={M.t} y2={M.t + PH} stroke="white" strokeOpacity={0.25} />
           <line x1={M.l} x2={M.l + PW} y1={M.t + PH} y2={M.t + PH} stroke="white" strokeOpacity={0.25} />
           <text x={M.l + PW / 2} y={H - 6} textAnchor="middle" className="fill-mh-slate-300 text-[10px] font-semibold">
-            {cfg.short} owned (of {total})
+            {t(cfg.short)}{' '}{t('owned (of')}{' '}{total})
           </text>
           <text
             transform={`translate(11 ${M.t + PH / 2}) rotate(-90)`}
             textAnchor="middle"
             className="fill-mh-slate-300 text-[10px] font-semibold"
           >
-            Total insight levels
+            {t('Total insight levels')}
           </text>
 
           {/* Community averages: the quadrant split */}
           <line x1={ax} x2={ax} y1={M.t} y2={M.t + PH} stroke="white" strokeOpacity={0.35} strokeDasharray="4 4" />
           <line x1={M.l} x2={M.l + PW} y1={ay} y2={ay} stroke="white" strokeOpacity={0.35} strokeDasharray="4 4" />
-          <text x={ax + 4} y={M.t + PH - 5} className="fill-mh-slate-400 text-[9px]">avg {avgOwned.toFixed(1)}</text>
-          <text x={M.l + 4} y={ay - 4} className="fill-mh-slate-400 text-[9px]">avg {avgInsight.toFixed(1)}</text>
+          <text x={ax + 4} y={M.t + PH - 5} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{avgOwned.toFixed(1)}</text>
+          <text x={M.l + 4} y={ay - 4} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{avgInsight.toFixed(1)}</text>
 
           {/* Quadrant names, faint, in the outer corners; one is left out when a bubble covers it */}
           {(
@@ -255,7 +256,7 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
                   className="pointer-events-none fill-white text-[11px] font-bold"
                   style={{ paintOrder: 'stroke', stroke: '#0E0F14', strokeWidth: 3 }}
                 >
-                  You
+                  {t('You')}
                 </text>
               </g>
             );
@@ -279,26 +280,26 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-mh-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: cfg.color, opacity: 0.8 }} />
-          Other hunters (bigger = more hunters)
+          {t('Other hunters (bigger = more hunters)')}
         </span>
         <span className="flex items-center gap-1.5">
           <svg viewBox="0 0 20 20" className="h-3 w-3"><path d={starPath(10, 10, 9)} fill="#F8FAFC" /></svg>
-          You
+          {t('You')}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="inline-block w-4 border-t border-dashed border-white/50" />
-          Average
+          {t('Average')}
         </span>
       </div>
 
       <details className="text-[11px] text-mh-slate-300">
-        <summary className="cursor-pointer text-[10px] font-semibold text-mh-slate-400 hover:text-white">Show as table</summary>
+        <summary className="cursor-pointer text-[10px] font-semibold text-mh-slate-400 hover:text-white">{t('Show as table')}</summary>
         <table className="mt-1.5 w-full text-left">
           <thead className="text-[10px] uppercase tracking-wider text-mh-slate-500">
             <tr>
-              <th className="py-1 font-semibold">{cfg.short} owned</th>
-              <th className="py-1 font-semibold">Insight levels</th>
-              <th className="py-1 text-right font-semibold">Hunters</th>
+              <th className="py-1 font-semibold">{t(cfg.short)}{' '}{t('owned')}</th>
+              <th className="py-1 font-semibold">{t('Insight levels')}</th>
+              <th className="py-1 text-right font-semibold">{t('Hunters')}</th>
             </tr>
           </thead>
           <tbody>
@@ -306,7 +307,7 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
               <tr key={`${p.owned}-${p.insight}`} className={cn('border-t border-white/5', isYou(p) && 'font-semibold text-white')}>
                 <td className="py-0.5">{p.owned}</td>
                 <td className="py-0.5">{p.insight}</td>
-                <td className="py-0.5 text-right">{p.users}{isYou(p) ? ' (incl. you)' : ''}</td>
+                <td className="py-0.5 text-right">{p.users}{isYou(p) ? t(' (incl. you)') : ''}</td>
               </tr>
             ))}
           </tbody>
@@ -324,6 +325,7 @@ interface Props {
 }
 
 export default function AdventurerCommunityQuadrants({ stats, you, onClose }: Props) {
+  const t = useT();
   const hasPoints = stats.points.superior.length > 0 || stats.points.epic.length > 0;
   const charts: { rarity: Rarity; total: number; avgOwned: number | null; avgInsight: number | null }[] = [
     { rarity: 'superior', total: stats.ssrTotal, avgOwned: stats.avgSsr, avgInsight: stats.avgSsrInsight },
@@ -335,17 +337,16 @@ export default function AdventurerCommunityQuadrants({ stats, you, onClose }: Pr
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-white">
-            <Users size={14} className="text-[var(--theme-accent)]" /> Where you sit among {stats.trackers} hunters
+            <Users size={14} className="text-[var(--theme-accent)]" />{' '}{t('Where you sit among')}{' '}{stats.trackers}{' '}{t('hunters')}
           </h3>
           <p className="mt-0.5 text-[11px] leading-snug text-mh-slate-400">
-            Every hunter who tracks adventurers, shown anonymously. Across: how many you own. Up: your insight levels
-            added together (1 to 7 per adventurer). The dashed lines are the averages; the free Fated Adventurer isn't counted.
+            {t('Every hunter who tracks adventurers, shown anonymously. Across: how many you own. Up: your insight levels added together (1 to 7 per adventurer). The dashed lines are the averages; the free Fated Adventurer isn\'t counted.')}
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          title="Hide insights"
+          title={t('Hide insights')}
           className="shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-mh-slate-400 hover:text-white"
         >
           <X size={14} />
@@ -354,7 +355,7 @@ export default function AdventurerCommunityQuadrants({ stats, you, onClose }: Pr
 
       {!hasPoints ? (
         <p className="rounded-lg border border-white/10 bg-black/30 p-3 text-xs text-mh-slate-400">
-          These charts aren't available yet. Check back soon.
+          {t('These charts aren\'t available yet. Check back soon.')}
         </p>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">

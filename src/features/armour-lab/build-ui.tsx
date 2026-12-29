@@ -19,6 +19,7 @@ import {
   type LabTarget,
 } from './logic';
 import { LOCK_ICON, SkillPips, isLockedInBuild, toneFor } from './ui';
+import { useT } from '../../i18n/useT';
 
 export function WantedProgress({ data, result, targets }: { data: LabData; result: BuildResult; targets: LabTarget[] }) {
   if (targets.length === 0) return null;
@@ -42,6 +43,7 @@ export function WantedProgress({ data, result, targets }: { data: LabData; resul
 
 /** Skill totals as rows with pips; tap one for its description and sources */
 export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: LabData; result: BuildResult; wanted: Set<string>; changedKeys?: Set<string> }) {
+  const tx = useT();
   const [open, setOpen] = useState<string | null>(null);
   const skills = [...result.skills].sort((a, b) => Number(wanted.has(b.key)) - Number(wanted.has(a.key)));
   return (
@@ -56,12 +58,12 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
               <span className={cn('h-2 w-2 shrink-0 rounded-full', tone.dot)} />
               <span className={cn('min-w-0 flex-1 truncate font-semibold', wanted.has(l.key) ? 'text-mh-gold-300' : 'text-mh-slate-100')}>{l.name}</span>
               {wasted > 0 && (
-                <span className="rounded bg-rose-500/15 px-1 text-[10px] font-bold text-rose-300" title={`${l.raw} levels from your gear, but the skill caps at ${l.max}`}>
-                  +{wasted} wasted
+                <span className="rounded bg-rose-500/15 px-1 text-[10px] font-bold text-rose-300" title={tx('{raw} levels from your gear, but the skill caps at {max}', { raw: l.raw, max: l.max })}>
+                  +{wasted}{' '}{tx('wasted')}
                 </span>
               )}
               <SkillPips level={l.level} max={l.max} tone={tone} size="sm" />
-              <span className="w-8 text-right font-mono text-mh-slate-300">Lv{l.level}</span>
+              <span className="w-8 text-right font-mono text-mh-slate-300">{tx('Lv')}{l.level}</span>
             </button>
             {isOpen && (
               <div className="space-y-1.5 px-5 pb-2 text-[11px] text-mh-slate-400">
@@ -115,7 +117,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                         )}
                       >
                         <span className={cn('font-mono', current ? 'text-sky-200' : reached ? 'text-mh-slate-300' : 'text-mh-slate-600')}>
-                          Lv{lv}
+                          {tx('Lv')}{lv}
                           {current && ' ◀'}
                         </span>
                         <span>{text ?? '—'}</span>
@@ -125,14 +127,14 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                 </ol>
                 {wasted > 0 && (
                   <p className="text-rose-300">
-                    Your gear gives Lv{l.raw}, but {l.name} stops at Lv{l.max} — {wasted} level{wasted === 1 ? ' is' : 's are'} wasted.
+                    {tx('Your gear gives Lv')}{l.raw}{tx(', but')}{' '}{l.name}{' '}{tx('stops at Lv')}{l.max} — {wasted}{' '}{tx('level')}{wasted === 1 ? tx(' is') : tx('s are')}{' '}{tx('wasted.')}
                   </p>
                 )}
                 <p>
-                  From:{' '}
+                  {tx('From:')}{' '}
                   {l.sources.map((s, i) => (
                     <span key={i} className={cn('mr-1 inline-block rounded border px-1', s.kind === 'set' ? 'border-orange-500/40 text-orange-300' : 'border-mh-slate-700')}>
-                      {s.label} +{s.level}
+                      {tx(s.label)} +{s.level}
                     </span>
                   ))}
                 </p>
@@ -147,6 +149,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
 
 /** Skill totals as compact chips (for a horizontal build strip) */
 export function BuildSkillChips({ result, wanted, changedKeys }: { result: BuildResult; wanted: Set<string>; changedKeys?: Set<string> }) {
+  const tx = useT();
   const skills = [...result.skills].sort((a, b) => Number(wanted.has(b.key)) - Number(wanted.has(a.key)));
   return (
     <div className="flex flex-wrap gap-1">
@@ -156,7 +159,7 @@ export function BuildSkillChips({ result, wanted, changedKeys }: { result: Build
         return (
           <span
             key={l.key}
-            title={wasted > 0 ? `${l.raw} levels, capped at ${l.max}` : undefined}
+            title={wasted > 0 ? tx('{raw} levels, capped at {max}', { raw: l.raw, max: l.max }) : undefined}
             className={cn(
               'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold',
               wanted.has(l.key) ? tone.chip : 'border-mh-slate-700 bg-mh-slate-900 text-mh-slate-200',
@@ -178,6 +181,7 @@ export function BuildSkillChips({ result, wanted, changedKeys }: { result: Build
 }
 
 export function SetBonusList({ result }: { result: BuildResult }) {
+  const tx = useT();
   if (result.sets.length === 0) return null;
   return (
     <div className="space-y-0.5">
@@ -190,7 +194,7 @@ export function SetBonusList({ result }: { result: BuildResult }) {
               ({Math.min(s.count, s.needed)}/{s.needed})
             </span>
           </span>
-          <span className="shrink-0 font-semibold">{s.active ? `+${s.level} ${s.skillName}` : `${s.needed - s.count} more for +${s.level} ${s.skillName}`}</span>
+          <span className="shrink-0 font-semibold">{s.active ? `+${s.level} ${s.skillName}` : tx('{value} more for +{level} {skillName}', { value: s.needed - s.count, level: s.level, skillName: s.skillName })}</span>
         </p>
       ))}
     </div>
@@ -206,6 +210,7 @@ export function RarityOutlook({ data, build, result, myRarity, wanted, onRarity 
   wanted: Set<string>;
   onRarity: (r: number) => void;
 }) {
+  const tx = useT();
   const [showTable, setShowTable] = useState(false);
   const next = useMemo(() => {
     if (result.pieceCount === 0 || myRarity >= data.maxRarity) return null;
@@ -222,23 +227,23 @@ export function RarityOutlook({ data, build, result, myRarity, wanted, onRarity 
     <div className="space-y-2">
       <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-2.5 text-xs">
         <p className="mb-0.5 flex items-center gap-1.5 font-bold text-sky-200">
-          <TrendingUp size={13} /> Upgrading from R{myRarity}
+          <TrendingUp size={13} />{' '}{tx('Upgrading from R')}{myRarity}
         </p>
         {!next ? (
-          <p className="text-mh-slate-400">You're at the highest rarity.</p>
+          <p className="text-mh-slate-400">{tx('You\'re at the highest rarity.')}</p>
         ) : next.rarity ? (
           <p className="text-mh-slate-300">
-            {next.rarity === myRarity + 1 ? 'At' : 'Next skill change at'}{' '}
+            {next.rarity === myRarity + 1 ? 'At' : tx('Next skill change at')}{' '}
             <button type="button" onClick={() => onRarity(next.rarity!)} className="font-bold text-sky-200 underline">
               R{next.rarity}
             </button>
             : {next.diff!.skills.map((s) => `${s.name} ${s.from}→${s.to}`).join(', ')}
           </p>
         ) : (
-          <p className="text-mh-slate-400">No more skill changes above R{myRarity}.</p>
+          <p className="text-mh-slate-400">{tx('No more skill changes above R')}{myRarity}.</p>
         )}
         <button type="button" onClick={() => setShowTable((s) => !s)} className="mt-1 flex items-center gap-1 font-semibold text-sky-300 hover:text-white">
-          <ChevronDown size={13} className={cn('transition-transform', showTable && 'rotate-180')} /> {showTable ? 'Hide' : 'Show'} your skills at every rarity
+          <ChevronDown size={13} className={cn('transition-transform', showTable && 'rotate-180')} /> {showTable ? 'Hide' : 'Show'}{' '}{tx('your skills at every rarity')}
         </button>
       </div>
       {showTable && <RarityTable data={data} build={build} myRarity={myRarity} wanted={wanted} onRarity={onRarity} />}
@@ -247,6 +252,7 @@ export function RarityOutlook({ data, build, result, myRarity, wanted, onRarity 
 }
 
 function RarityTable({ data, build, myRarity, wanted, onRarity }: { data: LabData; build: LabBuild; myRarity: number; wanted: Set<string>; onRarity: (r: number) => void }) {
+  const tx = useT();
   const { cols, rows } = useMemo(() => {
     const pieces = LAB_SLOTS.map((s) => (build[s.id] ? data.piecesById.get(build[s.id]!.pieceId) : undefined)).filter(Boolean) as LabPiece[];
     const start = Math.min(...pieces.map((p) => p.rarity));
@@ -264,7 +270,7 @@ function RarityTable({ data, build, myRarity, wanted, onRarity }: { data: LabDat
       <table className="w-full border-collapse text-[11px]">
         <thead>
           <tr>
-            <th className="sticky left-0 bg-mh-slate-900 px-2 py-1 text-left font-semibold text-mh-slate-400">Skill</th>
+            <th className="sticky left-0 bg-mh-slate-900 px-2 py-1 text-left font-semibold text-mh-slate-400">{tx('Skill')}</th>
             {cols.map((c) => (
               <th key={c.r} className="p-0">
                 <button type="button" onClick={() => onRarity(c.r)} className={cn('w-full px-1 py-1 font-mono font-bold', c.r === myRarity ? 'bg-mh-gold-500 text-black' : 'text-mh-slate-400 hover:text-white')}>
@@ -299,7 +305,7 @@ function RarityTable({ data, build, myRarity, wanted, onRarity }: { data: LabDat
           ))}
         </tbody>
       </table>
-      <p className="px-2 py-1 text-[10px] text-mh-slate-500">Underlined = level gained at that rarity · green = maxed. Click a rarity to switch to it.</p>
+      <p className="px-2 py-1 text-[10px] text-mh-slate-500">{tx('Underlined = level gained at that rarity · green = maxed. Click a rarity to switch to it.')}</p>
     </div>
   );
 }
@@ -315,6 +321,7 @@ export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClea
   /** Optional "Add set to Challenges" button, shown full width under the top row */
   challengesButton?: (className: string) => ReactNode;
 }) {
+  const tx = useT();
   const base = 'flex items-center justify-center gap-1.5 rounded-xl border py-2 px-2 text-xs font-bold disabled:opacity-40';
   // Top row: the sharing buttons; bottom row: the lesser ones
   const top = exportButton ? 'col-span-2' : 'col-span-3';
@@ -322,17 +329,17 @@ export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClea
     <div className="grid grid-cols-6 gap-1.5">
       {exportButton?.(cn(base, top))}
       <button type="button" disabled={empty} onClick={onShare} className={cn(base, top, 'border-mh-slate-700 text-mh-slate-200 hover:border-mh-gold-400')}>
-        <Copy size={13} /> Share link
+        <Copy size={13} />{' '}{tx('Share link')}
       </button>
       <button type="button" disabled={empty} onClick={onSendToPlanner} className={cn(base, top, 'border-mh-gold-400/70 bg-mh-gold-500/15 text-mh-gold-200 hover:bg-mh-gold-500 hover:text-black')}>
-        <ArrowUpRight size={13} /> Build Planner
+        <ArrowUpRight size={13} />{' '}{tx('Build Planner')}
       </button>
       {challengesButton?.(cn(base, 'col-span-6'))}
       <button type="button" onClick={onImport} className={cn(base, 'col-span-3 border-mh-slate-700 font-semibold text-mh-slate-400 hover:text-white')}>
-        <Import size={13} /> From planner
+        <Import size={13} />{' '}{tx('From planner')}
       </button>
       <button type="button" disabled={empty} onClick={onClear} className={cn(base, 'col-span-3 border-mh-slate-700 font-semibold text-mh-slate-400 hover:text-rose-300')}>
-        <Eraser size={13} /> Clear
+        <Eraser size={13} />{' '}{tx('Clear')}
       </button>
     </div>
   );
@@ -340,6 +347,7 @@ export function BuildActions({ empty, onShare, onSendToPlanner, onImport, onClea
 
 /** Pieces in the build that can't be crafted at my rarity yet. They stay in the build. */
 export function LockedWarning({ data, build, myRarity }: { data: LabData; build: LabBuild; myRarity: number }) {
+  const tx = useT();
   const locked = LAB_SLOTS.map(({ id }) => {
     const e = build[id];
     const p = e ? data.piecesById.get(e.pieceId) : undefined;
@@ -351,14 +359,14 @@ export function LockedWarning({ data, build, myRarity }: { data: LabData; build:
       <img src={LOCK_ICON} alt="" className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="space-y-0.5">
         <p className="font-bold">
-          {locked.length === 1 ? '1 piece' : `${locked.length} pieces`} can't be crafted at your R{myRarity} yet
+          {locked.length === 1 ? tx('1 piece') : tx('{count} pieces', { count: locked.length })}{' '}{tx('can\'t be crafted at your R')}{myRarity}{' '}{tx('yet')}
         </p>
         {locked.map((p) => (
           <p key={p.id} className="text-rose-200/90">
-            {slotLabel(p.slot)} · {p.setName} — needs R{p.rarity}
+            {slotLabel(p.slot)} · {p.setName}{' '}{tx('— needs R')}{p.rarity}
           </p>
         ))}
-        <p className="text-[10px] text-rose-200/70">They stay in your build, with their skills shown at the rarity they start at.</p>
+        <p className="text-[10px] text-rose-200/70">{tx('They stay in your build, with their skills shown at the rarity they start at.')}</p>
       </div>
     </div>
   );

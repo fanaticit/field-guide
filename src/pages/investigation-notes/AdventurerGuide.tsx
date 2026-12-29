@@ -2,7 +2,7 @@
 // AdventurerGuide — Investigation Notes view for MHO Playable Adventurers with Roster Recruitment Tracking
 // ─────────────────────────────────────────────────────────────
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../../i18n/router';
 import {
   User,
   Search,
@@ -64,12 +64,14 @@ import SpoilerIndicator from '../../components/spoilers/SpoilerIndicator';
 import { useAdventurerSpoilerCounts } from '../../hooks/useAdventurerInsights';
 import RoleIcon, { ROLE_ICONS } from '../../components/RoleIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 type ViewMode = 'grid' | 'table';
 const INTRO_HIDDEN_KEY = 'adventurers-intro-hidden';
 type OwnershipFilter = 'all' | 'recruited' | 'missing';
 
 export default function AdventurerGuide() {
+  const t = useT();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
@@ -344,16 +346,13 @@ export default function AdventurerGuide() {
     <div data-rarity-theme={theme} className="challenges-theme px-1 sm:px-3 pb-6 pt-2 lg:px-4 lg:pb-8 lg:pt-3 space-y-6 sm:space-y-8 max-w-7xl mx-auto text-white">
       <PageTitlePanel
         icon="/img/ui/Adventurer%20Icon.png"
-        title="Adventurers"
+        title={t('Adventurers')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Build your roster of playable Outlanders adventurers and keep track of who you've recruited.
-            Each adventurer has a combat role, a weapon discipline and an elemental specialty, so a full roster
-            gives you more options for your builds. Tap a card to inspect abilities, weapons and lore, mark
-            the ones you've recruited, or add the ones you're missing to your Hunter's Challenges
-            <span className="text-mh-slate-200 font-semibold"> recruitment list</span> so you know who to aim for.
+            {t('Build your roster of playable Outlanders adventurers and keep track of who you\'ve recruited. Each adventurer has a combat role, a weapon discipline and an elemental specialty, so a full roster gives you more options for your builds. Tap a card to inspect abilities, weapons and lore, mark the ones you\'ve recruited, or add the ones you\'re missing to your Hunter\'s Challenges')}
+            <span className="text-mh-slate-200 font-semibold">{' '}{t('recruitment list')}</span>{' '}{t('so you know who to aim for.')}
           </>
         }
       >
@@ -362,7 +361,7 @@ export default function AdventurerGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
               <Bookmark size={10} />
-              <span>Recruited</span>
+              <span>{t('Recruited')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{metrics.recruitedCount}</span>
@@ -371,10 +370,10 @@ export default function AdventurerGuide() {
             </div>
           </div>
 
-          <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]" title="Adventurers at max insight (level 7)">
+          <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]" title={t('Adventurers at max insight (level 7)')}>
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
               <Star size={10} />
-              <span>Max Insight</span>
+              <span>{t('Max Insight')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-xs font-bold text-white">{metrics.maxInsightCount}</span>
@@ -395,13 +394,13 @@ export default function AdventurerGuide() {
                 className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]"
                 title={
                   avg != null
-                    ? `You have ${owned} of ${total} ${cfg.short} adventurers (${pctOf(owned, total)}%). Hunters who track adventurers have ${avg.toFixed(1)} on average (${pctOf(avg, total)}%).`
-                    : `You have ${owned} of ${total} ${cfg.short} adventurers.`
+                    ? t('You have {owned} of {total} {short} adventurers ({value}%). Hunters who track adventurers have {value2} on average ({value3}%).', { owned, total, short: cfg.short, value: pctOf(owned, total), value2: avg.toFixed(1), value3: pctOf(avg, total) })
+                    : t('You have {owned} of {total} {short} adventurers.', { owned, total, short: cfg.short })
                 }
               >
                 <div className="flex items-baseline justify-center gap-1.5 text-[9px] font-bold uppercase">
-                  <span style={{ color: cfg.color }}>{cfg.short}</span>
-                  {avg != null && <span className="normal-case font-semibold text-mh-slate-400">avg {pctOf(avg, total)}%</span>}
+                  <span style={{ color: cfg.color }}>{t(cfg.short)}</span>
+                  {avg != null && <span className="normal-case font-semibold text-mh-slate-400">{t('avg')}{' '}{pctOf(avg, total)}%</span>}
                 </div>
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="font-display text-xs font-bold" style={{ color: cfg.color }}>{pctOf(owned, total)}%</span>
@@ -418,32 +417,32 @@ export default function AdventurerGuide() {
               className="px-2.5 py-0.5 text-center"
               title={
                 standing
-                  ? `${COLLECTOR_TIER_CONFIG[standing.tier].hint} You have more SSRs than ${standing.beatsPct}% of the ${community.trackers} hunters who track adventurers.`
-                  : `Mark the adventurers you've recruited to compare your roster with ${community.trackers} other hunters.`
+                  ? t('{hint} You have more SSRs than {beatsPct}% of the {trackers} hunters who track adventurers.', { hint: COLLECTOR_TIER_CONFIG[standing.tier].hint, beatsPct: standing.beatsPct, trackers: community.trackers })
+                  : t('Mark the adventurers you\'ve recruited to compare your roster with {trackers} other hunters.', { trackers: community.trackers })
               }
             >
               <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
                 <Users size={10} />
-                <span>vs {community.trackers} hunters</span>
+                <span>{t('vs')}{' '}{community.trackers}{' '}{t('hunters')}</span>
               </div>
               <div className="flex items-center justify-center gap-1.5">
                 {standing ? (
                   <>
                     <span className={cn('font-display text-xs font-bold', COLLECTOR_TIER_CONFIG[standing.tier].className)}>
-                      {COLLECTOR_TIER_CONFIG[standing.tier].label}
+                      {t(COLLECTOR_TIER_CONFIG[standing.tier].label)}
                     </span>
-                    <span className="text-[9px] text-mh-slate-400">beats {standing.beatsPct}%</span>
+                    <span className="text-[9px] text-mh-slate-400">{t('beats')}{' '}{standing.beatsPct}%</span>
                   </>
                 ) : (
-                  <span className="text-[10px] text-mh-slate-400">Mark recruits to compare</span>
+                  <span className="text-[10px] text-mh-slate-400">{t('Mark recruits to compare')}</span>
                 )}
                 <button
                   type="button"
                   data-testid="adventurer-more-insights"
                   onClick={() => setShowCommunityInsights((v) => !v)}
                   aria-expanded={showCommunityInsights}
-                  aria-label={showCommunityInsights ? 'Hide more insights' : 'More insights: where you sit among other hunters'}
-                  title={showCommunityInsights ? 'Hide more insights' : 'More insights: where you sit among other hunters'}
+                  aria-label={showCommunityInsights ? t('Hide more insights') : t('More insights: where you sit among other hunters')}
+                  title={showCommunityInsights ? t('Hide more insights') : t('More insights: where you sit among other hunters')}
                   className={cn(
                     'flex h-5 w-5 items-center justify-center rounded-md border transition-colors',
                     showCommunityInsights
@@ -484,10 +483,10 @@ export default function AdventurerGuide() {
           <div className="flex flex-wrap items-center gap-2">
             <User size={16} className="text-mh-gold-400" />
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-mh-slate-200">
-              Adventurer Roster
+              {t('Adventurer Roster')}
             </h3>
             <span className="rounded-full bg-mh-slate-800 border border-mh-slate-700 px-2 py-0.5 text-xs text-mh-slate-400 font-semibold">
-              {filteredAdventurers.length} Adventurers
+              {filteredAdventurers.length}{' '}{t('Adventurers')}
             </span>
             <SpoilerIndicator
               shown={spoilersShown}
@@ -505,7 +504,7 @@ export default function AdventurerGuide() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search adventurers..."
+                placeholder={t('Search adventurers...')}
                 className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-800 py-1.5 pl-8 pr-3 text-xs text-mh-slate-200 placeholder:text-mh-slate-500 focus:border-mh-gold-500/50 focus:outline-none"
               />
             </div>
@@ -530,7 +529,7 @@ export default function AdventurerGuide() {
                       : 'text-mh-slate-400 hover:text-white',
                   )}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               ))}
             </div>
@@ -545,7 +544,7 @@ export default function AdventurerGuide() {
                   roleFilter === 'all' ? 'bg-mh-slate-800 text-mh-gold-400' : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                All Roles
+                {t('All Roles')}
               </button>
               {ADVENTURER_ROLES.map((r) => {
                 const cfg = ADVENTURER_ROLE_CONFIG[r];
@@ -573,10 +572,10 @@ export default function AdventurerGuide() {
               onChange={(e) => setElementFilter(e.target.value)}
               className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
             >
-              <option value="all">All Elements</option>
+              <option value="all">{t('All Elements')}</option>
               {Object.values(ELEMENT_OPTIONS).map((opt) => (
                 <option key={opt.id} value={opt.id}>
-                  {opt.label}
+                  {t(opt.label)}
                 </option>
               ))}
             </select>
@@ -587,10 +586,10 @@ export default function AdventurerGuide() {
               onChange={(e) => setRarityFilter(e.target.value as 'all' | AdventurerRarity)}
               className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
             >
-              <option value="all">All Rarities</option>
+              <option value="all">{t('All Rarities')}</option>
               {ADVENTURER_RARITIES.map((r) => (
                 <option key={r} value={r}>
-                  {ADVENTURER_RARITY_CONFIG[r].label}
+                  {t(ADVENTURER_RARITY_CONFIG[r].label)}
                 </option>
               ))}
             </select>
@@ -601,7 +600,7 @@ export default function AdventurerGuide() {
               onChange={(e) => setWeaponFilter(e.target.value)}
               className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
             >
-              <option value="all">All Weapons</option>
+              <option value="all">{t('All Weapons')}</option>
               {WEAPON_TYPES.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}
@@ -614,7 +613,7 @@ export default function AdventurerGuide() {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                title="Grid View"
+                title={t('Grid View')}
                 className={cn(
                   'rounded-lg p-1.5 transition-colors',
                   viewMode === 'grid'
@@ -627,7 +626,7 @@ export default function AdventurerGuide() {
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                title="Table View"
+                title={t('Table View')}
                 className={cn(
                   'rounded-lg p-1.5 transition-colors',
                   viewMode === 'table'
@@ -641,7 +640,7 @@ export default function AdventurerGuide() {
                 type="button"
                 data-testid="adventurer-big-picture-button"
                 onClick={() => setBigPicture(true)}
-                title="Big Picture: every adventurer by how many hunters own them"
+                title={t('Big Picture: every adventurer by how many hunters own them')}
                 aria-pressed={bigPicture}
                 className={cn(
                   'flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors',
@@ -649,7 +648,7 @@ export default function AdventurerGuide() {
                 )}
               >
                 <Telescope size={15} />
-                <span>Big Picture</span>
+                <span>{t('Big Picture')}</span>
               </button>
             </div>
           </div>
@@ -658,12 +657,12 @@ export default function AdventurerGuide() {
         {/* Content Render: Grid vs Table */}
         {isLoading ? (
           <div className="flex h-48 items-center justify-center">
-            <span className="text-xs text-mh-gold-400">Loading adventurers...</span>
+            <span className="text-xs text-mh-gold-400">{t('Loading adventurers...')}</span>
           </div>
         ) : filteredAdventurers.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-mh-slate-750 bg-mh-slate-900/40 p-12 text-center">
             <User size={36} className="text-mh-slate-600 mb-2" />
-            <p className="text-xs font-semibold text-mh-slate-400">No adventurers match your filter criteria.</p>
+            <p className="text-xs font-semibold text-mh-slate-400">{t('No adventurers match your filter criteria.')}</p>
           </div>
         ) : viewMode === 'grid' ? (
           /* Grid View */
@@ -690,11 +689,11 @@ export default function AdventurerGuide() {
             <table className="w-full text-left text-xs text-mh-slate-300">
               <thead className="border-b border-mh-slate-750 bg-mh-slate-950/80 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">
                 <tr>
-                  <th className="py-3 pl-3 pr-2 sm:pl-4">Adventurer</th>
-                  <th className="px-2 py-3 sm:px-3 whitespace-nowrap">Role</th>
-                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">Recruitment</th>
-                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">Insight</th>
-                  <th className="py-3 pl-2 pr-3 sm:pl-3 sm:pr-4 text-right whitespace-nowrap">Details</th>
+                  <th className="py-3 pl-3 pr-2 sm:pl-4">{t('Adventurer')}</th>
+                  <th className="px-2 py-3 sm:px-3 whitespace-nowrap">{t('Role')}</th>
+                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">{t('Recruitment')}</th>
+                  <th className="px-2 py-3 sm:px-3 text-center whitespace-nowrap">{t('Insight')}</th>
+                  <th className="py-3 pl-2 pr-3 sm:pl-3 sm:pr-4 text-right whitespace-nowrap">{t('Details')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-mh-slate-800">
@@ -733,12 +732,12 @@ export default function AdventurerGuide() {
                               <AdventurerRarityBadge rarity={adv.rarity} className="!rounded !px-1.5 !py-0 !text-[9px]" />
                               {adv.is_default && (
                                 <span className="rounded bg-mh-gold-500/20 border border-mh-gold-500/40 px-1.5 py-0.2 text-[9px] font-bold text-mh-gold-300 uppercase">
-                                  You
+                                  {t('You')}
                                 </span>
                               )}
                               {Boolean(adv.youtube_url) && (
                                 <span
-                                  title="Character Guide Video Available"
+                                  title={t('Character Guide Video Available')}
                                   className="shrink-0 inline-flex items-center justify-center text-red-500 hover:text-red-400"
                                 >
                                   <YouTubeIcon size={16} className="text-red-500 fill-red-500" />
@@ -747,9 +746,9 @@ export default function AdventurerGuide() {
                               {(adv.status === 'not_in_game' || adv.is_spoiler) && (
                                 <span
                                   className="rounded bg-amber-500/25 border border-amber-500/50 px-1.5 py-0.2 text-[9px] font-bold text-amber-300 uppercase tracking-wider"
-                                  title="***Spoiler***"
+                                  title={t('***Spoiler***')}
                                 >
-                                  Coming
+                                  {t('Coming')}
                                 </span>
                               )}
                             </div>
@@ -767,7 +766,7 @@ export default function AdventurerGuide() {
                       <td className="px-2 py-2.5 sm:px-3 sm:py-3 whitespace-nowrap">
                         <span className={cn('inline-flex items-center gap-1 sm:gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-bold border', roleCfg.bg, roleCfg.text, roleCfg.border)}>
                           <RoleIcon size={18} />
-                          <span>{roleCfg.label}</span>
+                          <span>{t(roleCfg.label)}</span>
                         </span>
                       </td>
 
@@ -776,7 +775,7 @@ export default function AdventurerGuide() {
                         {adv.is_default ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-mh-gold-500/15 border border-mh-gold-500/35 px-2.5 py-0.5 text-[10px] font-bold text-mh-gold-300">
                             <Sparkles size={11} />
-                            <span>Default</span>
+                            <span>{t('Default')}</span>
                           </span>
                         ) : (
                           <button
@@ -792,12 +791,12 @@ export default function AdventurerGuide() {
                             {recruited ? (
                               <>
                                 <CheckCircle2 size={11} />
-                                <span>Recruited</span>
+                                <span>{t('Recruited')}</span>
                               </>
                             ) : (
                               <>
                                 <Plus size={11} />
-                                <span>Recruit</span>
+                                <span>{t('Recruit')}</span>
                               </>
                             )}
                           </button>
@@ -824,7 +823,7 @@ export default function AdventurerGuide() {
                           type="button"
                           onClick={() => setInspectedAdventurer(adv)}
                           className="rounded-lg p-1 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
-                          title="Inspect character details"
+                          title={t('Inspect character details')}
                         >
                           <Eye size={15} />
                         </button>
@@ -848,14 +847,14 @@ export default function AdventurerGuide() {
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
-                  <span>{pageGuide?.title || 'Adventurer System Guide'}</span>
+                  <span>{pageGuide?.title || t('Adventurer System Guide')}</span>
                   <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300 border border-red-500/30">
-                    YouTube Guide
+                    {t('YouTube Guide')}
                   </span>
                 </h3>
                 <p className="text-xs text-mh-slate-400 mt-0.5">
                   {pageGuide?.description ||
-                    'Watch this video overview to learn more about Outlanders adventurers, roles, recruitment, and insight progression.'}
+                    t('Watch this video overview to learn more about Outlanders adventurers, roles, recruitment, and insight progression.')}
                 </p>
               </div>
             </div>
@@ -867,7 +866,7 @@ export default function AdventurerGuide() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3.5 py-1.5 text-xs font-semibold text-mh-slate-300 hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300 transition-all shadow-sm"
               >
-                <span>Watch on YouTube</span>
+                <span>{t('Watch on YouTube')}</span>
                 <ExternalLink size={13} />
               </a>
             )}
@@ -876,7 +875,7 @@ export default function AdventurerGuide() {
           <div className="relative w-full max-w-4xl mx-auto aspect-video overflow-hidden rounded-xl border border-mh-slate-700 bg-black shadow-2xl">
             <iframe
               src={guideEmbedUrl}
-              title={pageGuide?.title || 'Adventurer System Guide'}
+              title={pageGuide?.title || t('Adventurer System Guide')}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="absolute inset-0 h-full w-full border-0"

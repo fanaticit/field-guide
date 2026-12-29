@@ -5,6 +5,7 @@ import { useAdminSkills } from '../../hooks/useAdminSkills';
 import { buildSkillIndex } from '../../lib/skillIndex';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import { Sword, Shield, Heart, Star, Skull, Wrench, Crosshair } from 'lucide-react';
+import { useT } from '../../i18n/useT';
 
 const CATEGORY_CONFIG: Record<string, { color: string, bg: string, border: string, ring: string, icon: any }> = {
   attack: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', ring: 'ring-red-500/50', icon: Sword },
@@ -29,6 +30,7 @@ const CATEGORY_ALIASES: Record<string, string> = {
 };
 
 export function SkillSummaryPanel() {
+  const t = useT();
   const {
     getActiveSkills, hoveredSkillId, setHoveredSkillId, buddy, coreVisage,
     helm, chest, gloves, waist, greaves,
@@ -186,27 +188,27 @@ export function SkillSummaryPanel() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#131622]/90 via-[#131622]/70 to-[#131622]/90 pointer-events-none" />
       </div>
 
-      <h2 className="font-display text-base font-bold uppercase tracking-wide text-white flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>Skills</h2>
+      <h2 className="font-display text-base font-bold uppercase tracking-wide text-white flex items-center gap-2"><span className="text-[#FFD700] text-xs">❖</span>{t('Skills')}</h2>
       
       {(buddy || coreVisage) && (
         <div className="flex flex-col gap-2">
           {buddy && (
             <div className="flex flex-col gap-1 p-2.5 rounded-lg border border-orange-500/30 bg-orange-500/10">
-              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">Buddy Core Passive — {buddy.name}</span>
-              <p className="text-xs text-mh-slate-200 leading-snug">{buddy.core_passive || 'No core passive listed.'}</p>
+              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">{t('Buddy Core Passive —')}{' '}{buddy.name}</span>
+              <p className="text-xs text-mh-slate-200 leading-snug">{buddy.core_passive || t('No core passive listed.')}</p>
             </div>
           )}
           {coreVisage && (
             <div className="flex flex-col gap-1 p-2.5 rounded-lg border border-rarity-5/40 bg-rarity-5/5">
-              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">Visage Core Effect — {coreVisage.name}</span>
-              <p className="text-xs text-mh-slate-200 leading-snug">{coreVisage.core_effect || 'No core effect listed.'}</p>
+              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">{t('Visage Core Effect —')}{' '}{coreVisage.name}</span>
+              <p className="text-xs text-mh-slate-200 leading-snug">{coreVisage.core_effect || t('No core effect listed.')}</p>
             </div>
           )}
         </div>
       )}
 
       {isLoading ? (
-        <p className="text-sm text-mh-slate-500">Loading skills...</p>
+        <p className="text-sm text-mh-slate-500">{t('Loading skills...')}</p>
       ) : activeSkills.length > 0 ? (
         <div className="flex flex-col gap-2">
           {activeSkills.sort((a, b) => b.level - a.level).map(skill => {
@@ -240,10 +242,10 @@ export function SkillSummaryPanel() {
 
                     <div className="bg-black/30 rounded p-2 border border-mh-slate-800">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-400 mb-0.5">
-                        Level {level} Effect
+                        {t('Level')}{' '}{level}{' '}{t('Effect')}
                       </div>
                       <span className="text-xs text-mh-slate-200 leading-snug">
-                        {levelDescription || 'No description available for this skill.'}
+                        {levelDescription || t('No description available for this skill.')}
                       </span>
                     </div>
 
@@ -294,14 +296,14 @@ export function SkillSummaryPanel() {
                   </div>
                 </div>
                 <div className={`font-display font-black text-sm px-2 ${cfg.color}`}>
-                  Lv. {level}{maxLevel > 1 ? '/' + maxLevel : ''}
+                  {t('Lv.')}{' '}{level}{maxLevel > 1 ? '/' + maxLevel : ''}
                 </div>
               </div>
             );
           })}
         </div>
       ) : (
-        <p className="text-sm text-mh-slate-500">No skills active.</p>
+        <p className="text-sm text-mh-slate-500">{t('No skills active.')}</p>
       )}
     </div>
   );

@@ -4,7 +4,7 @@
 // active admin section.
 // ─────────────────────────────────────────────────────────────
 import { Shield, Bug, Sparkles, Layers, Users, FileText, SquareLibrary, Cat, UserCheck, Sword, Crosshair, SlidersHorizontal, MessageSquare, Vote, CalendarRange, Trophy } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from '../../i18n/router';
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { type AdminSubPage } from '../../store/uiStore';
 import { useAdminFeedbackCount } from '../../hooks/useAdminFeedback';

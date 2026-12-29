@@ -15,7 +15,7 @@
 // is there, a placeholder with the page's icon is shown instead.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../i18n/router';
 import { ArrowRight, BookOpenCheck, CheckCircle2, ChevronRight, Pause, Pin, Play, RefreshCw } from 'lucide-react';
 import { ALBUM_PAGE_ID, GALLERY_PAGES, type GalleryPage } from '../lib/galleryPages';
 import { useAlbumRewardClaim } from '../hooks/useAlbumRewardClaim';
@@ -28,18 +28,21 @@ import { GALLERY_GUIDE_VIDEO_URL } from '../seo/pages';
 import { getYouTubeEmbedUrl } from '../lib/youtube';
 import { linkPath } from '../seo/site';
 import { cn } from '../lib/utils';
+import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 const page = (id: string) => GALLERY_PAGES.find((p) => p.id === id)!;
 
 /** Scan / Video → Analyse → Play → Repeat */
 const LOOP = [
-  { label: 'Scan / Video', icon: '/img/ui/AggPageIcon_Side_TakePhotos.png', note: 'Read your cards in' },
-  { label: 'Analyse', icon: '/img/ui/study.png', note: 'Lock, keep or meld' },
-  { label: 'Play', icon: '/img/ui/monster.png', note: 'Hunt, level, resketch' },
-  { label: 'Repeat', icon: '/img/ui/TabIcon_Role_Amulet.png', note: 'Record what changed' },
+  { label: msg('Scan / Video'), icon: '/img/ui/AggPageIcon_Side_TakePhotos.png', note: msg('Read your cards in') },
+  { label: 'Analyse', icon: '/img/ui/study.png', note: msg('Lock, keep or meld') },
+  { label: 'Play', icon: '/img/ui/monster.png', note: msg('Hunt, level, resketch') },
+  { label: 'Repeat', icon: '/img/ui/TabIcon_Role_Amulet.png', note: msg('Record what changed') },
 ];
 
 function Loop({ compact }: { compact?: boolean }) {
+  const t = useT();
   return (
     <ol className={cn('flex flex-wrap items-center justify-center gap-1.5 sm:gap-2', compact && 'justify-start')} data-gallery-loop="">
       {LOOP.map((s, i) => (
@@ -47,14 +50,14 @@ function Loop({ compact }: { compact?: boolean }) {
           <span className="flex items-center gap-2 rounded-xl border border-[var(--theme-accent)]/40 bg-black/40 px-2.5 py-1.5">
             <img src={s.icon} alt="" draggable={false} className="h-7 w-7 object-contain" />
             <span className="leading-tight">
-              <span className="block font-display text-xs font-bold uppercase tracking-wide text-white">{s.label}</span>
-              {!compact && <span className="block text-[10px] text-mh-slate-400">{s.note}</span>}
+              <span className="block font-display text-xs font-bold uppercase tracking-wide text-white">{t(s.label)}</span>
+              {!compact && <span className="block text-[10px] text-mh-slate-400">{t(s.note)}</span>}
             </span>
           </span>
           {i < LOOP.length - 1 ? (
             <ChevronRight size={16} className="text-[var(--theme-accent)]" aria-hidden="true" />
           ) : (
-            <RefreshCw size={14} className="text-[var(--theme-accent)]" aria-label="and back to the start" />
+            <RefreshCw size={14} className="text-[var(--theme-accent)]" aria-label={t('and back to the start')} />
           )}
         </li>
       ))}
@@ -64,6 +67,7 @@ function Loop({ compact }: { compact?: boolean }) {
 
 /** A screenshot of a page (public/img/gallery-guide/<name>.jpg), or a placeholder until it's there */
 function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: string; to: string; icon: string; fallback?: string }) {
+  const t = useT();
   const sources = [`/img/gallery-guide/${name}.jpg`, ...(fallback ? [fallback] : [])];
   const [at, setAt] = useState(0);
   const src = sources[at];
@@ -89,7 +93,7 @@ function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: strin
           <img src={icon} alt="" draggable={false} className="h-16 w-16 object-contain opacity-90 transition-transform group-hover:scale-105" />
           <p className="max-w-xs text-xs text-mh-slate-300">{alt}</p>
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-accent)]">
-            Open the page <ArrowRight size={12} />
+            {t('Open the page')}{' '}<ArrowRight size={12} />
           </span>
         </div>
       )}
@@ -102,6 +106,7 @@ function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: strin
  * attaches `src` only after `window` load + idle AND once scrolled near the viewport.
  */
 function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string }) {
+  const t = useT();
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [pageSettled, setPageSettled] = useState(false);
@@ -199,7 +204,7 @@ function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string
           <img src={icon} alt="" draggable={false} className="h-12 w-12 object-contain opacity-90" />
           <p className="max-w-xs text-xs text-mh-slate-300">{alt}</p>
           <span className="text-[10px] font-semibold text-mh-slate-400">
-            {shouldAttachSrc ? 'Loading example video…' : 'Example video loads when in view'}
+            {shouldAttachSrc ? t('Loading example video…') : t('Example video loads when in view')}
           </span>
         </div>
       )}
@@ -227,7 +232,7 @@ function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string
         <button
           type="button"
           onClick={togglePlay}
-          aria-label={pausedByUser ? 'Play example video' : 'Pause example video'}
+          aria-label={pausedByUser ? t('Play example video') : t('Pause example video')}
           title={pausedByUser ? 'Play' : 'Pause'}
           className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg border border-white/20 bg-black/75 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:border-[var(--theme-accent)]/70 hover:text-[var(--theme-accent)] cursor-pointer"
         >
@@ -240,13 +245,14 @@ function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string
 }
 
 function PageButton({ p, children }: { p: GalleryPage; children?: ReactNode }) {
+  const t = useT();
   return (
     <Link
       to={linkPath(p.to)}
       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)]/60 bg-[var(--theme-accent)]/15 px-2.5 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-colors hover:bg-[var(--theme-accent)]/25"
     >
       <img src={p.icon} alt="" draggable={false} className="h-4 w-4 object-contain" />
-      {children ?? p.label}
+      {children ?? t(p.label)}
       <ArrowRight size={12} />
     </Link>
   );
@@ -290,6 +296,7 @@ const B = ({ children }: { children: ReactNode }) => <strong className="font-sem
 
 /** Step 1: Visage Album Lv 25 — confirm it, or take the Road there first */
 function AlbumStep() {
+  const t = useT();
   const profile = useAuthStore((s) => s.profile);
   const { dbVisages, collectionMap, addSuperiorCopies } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
   const road = page(ALBUM_PAGE_ID);
@@ -298,11 +305,10 @@ function AlbumStep() {
     <Step
       n={1}
       id="album"
-      title="Are you Visage Album Lv 25?"
+      title={t('Are you Visage Album Lv 25?')}
       lead={
         <>
-          At Visage Album Lv 25 you can unlock any Superior card from a Visage Box, so that comes first. Get there by owning every monster’s card
-          at Superior, then everything else on this page is about making those cards better.
+          {t('At Visage Album Lv 25 you can unlock any Superior card from a Visage Box, so that comes first. Get there by owning every monster’s card at Superior, then everything else on this page is about making those cards better.')}
         </>
       }
     >
@@ -316,13 +322,13 @@ function AlbumStep() {
               claimed ? (
                 <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-100" data-album-lv25="done">
                   <p className="flex items-center gap-2 font-display text-sm font-bold">
-                    <CheckCircle2 size={16} className="text-emerald-400" /> Album Lv 25 since {claimedDate}
+                    <CheckCircle2 size={16} className="text-emerald-400" />{' '}{t('Album Lv 25 since')}{' '}{claimedDate}
                   </p>
                   <p className="text-emerald-100/80">
-                    The Road to Album Lv25 page is now hidden from the Gallery bar. Start at step 2.
+                    {t('The Road to Album Lv25 page is now hidden from the Gallery bar. Start at step 2.')}
                   </p>
                   <Link to={linkPath(road.to)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 hover:underline">
-                    Open the Road page anyway <ArrowRight size={11} />
+                    {t('Open the Road page anyway')}{' '}<ArrowRight size={11} />
                   </Link>
                 </div>
               ) : (
@@ -335,15 +341,15 @@ function AlbumStep() {
                       className="btn-mho-gold flex items-center gap-1.5 !px-3 !py-2 !text-xs font-bold disabled:opacity-50"
                       data-album-lv25-yes=""
                     >
-                      <BookOpenCheck size={14} /> Yes, I’m Lv 25
+                      <BookOpenCheck size={14} />{' '}{t('Yes, I’m Lv 25')}
                     </button>
                     <Link to={linkPath(road.to)} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-2 !text-xs font-bold">
-                      Not yet: show me the Road <ArrowRight size={13} />
+                      {t('Not yet: show me the Road')}{' '}<ArrowRight size={13} />
                     </Link>
                   </div>
                   <p className="text-[11px] leading-relaxed text-mh-slate-400">
-                    <B>Yes</B> adds a Superior copy of every card to your collection and hides the Road page from the Gallery bar.{' '}
-                    <B>Not yet</B>: the Road page lists every monster still missing a Superior card (or any rarity you pick), so you know what to hunt.
+                    <B>{t('Yes')}</B>{' '}{t('adds a Superior copy of every card to your collection and hides the Road page from the Gallery bar.')}{' '}
+                    <B>{t('Not yet')}</B>{t(': the Road page lists every monster still missing a Superior card (or any rarity you pick), so you know what to hunt.')}
                   </p>
                 </div>
               )
@@ -352,7 +358,7 @@ function AlbumStep() {
         </div>
         <GuideShot
           name="road-to-album"
-          alt="Road to Visage Album Lv25: progress bars and the monsters still missing Superior"
+          alt={t('Road to Visage Album Lv25: progress bars and the monsters still missing Superior')}
           to={road.to}
           icon={road.icon}
           fallback="/img/home/visage-collection.jpg"
@@ -363,6 +369,7 @@ function AlbumStep() {
 }
 
 export default function GalleryGuidePage() {
+  const t = useT();
   const theme = useUIStore((s) => s.sectionThemes['/gallery'] ?? DEFAULT_SECTION_THEMES['/gallery']);
   const pinnedNav = useUIStore((s) => s.pinnedNav);
   const togglePinnedNav = useUIStore((s) => s.togglePinnedNav);
@@ -391,13 +398,10 @@ export default function GalleryGuidePage() {
           <img src="/img/ui/TabIcon_Role_Amulet.png" alt="" draggable={false} className="h-12 w-12 shrink-0 object-contain sm:h-16 sm:w-16" />
           <div className="min-w-0 space-y-2">
             <h1 className="font-display text-xl font-bold uppercase tracking-wide sm:text-2xl">
-              <span className="text-[var(--theme-accent)]">❖</span> Gallery: get better Visage cards
+              <span className="text-[var(--theme-accent)]">❖</span>{' '}{t('Gallery: get better Visage cards')}
             </h1>
             <p className="max-w-3xl text-xs leading-relaxed text-mh-slate-300 sm:text-sm">
-              Visage cards take a lot of brushes, Zenny and EXP, and the game doesn’t tell you which copies are worth it. These tools read
-              your cards in from a screenshot or a screen recording, tell you which to <B>lock</B>, which to <B>assign</B> to an adventurer
-              and which to leave for <B>Visage Meld’s Quick Add</B>, and help you build the best set for each adventurer with the cards you
-              really own.
+              {t('Visage cards take a lot of brushes, Zenny and EXP, and the game doesn’t tell you which copies are worth it. These tools read your cards in from a screenshot or a screen recording, tell you which to')}{' '}<B>{t('lock')}</B>{t(', which to')}{' '}<B>{t('assign')}</B>{' '}{t('to an adventurer and which to leave for')}{' '}<B>{t('Visage Meld’s Quick Add')}</B>{t(', and help you build the best set for each adventurer with the cards you really own.')}
             </p>
           </div>
         </div>
@@ -406,7 +410,7 @@ export default function GalleryGuidePage() {
           <div className="mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-xl border border-[var(--theme-accent)]/40">
             <iframe
               src={video}
-              title="How to use the Gallery"
+              title={t('How to use the Gallery')}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="h-full w-full border-0"
@@ -419,11 +423,10 @@ export default function GalleryGuidePage() {
       <section aria-labelledby="gallery-pages-title" className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
           <h2 id="gallery-pages-title" className="font-display text-sm font-bold uppercase tracking-wide text-[var(--theme-accent)]">
-            The Gallery’s pages
+            {t('The Gallery’s pages')}
           </h2>
           <p className="text-[11px] text-mh-slate-400">
-            They’re also on the floating bar at the bottom of every Gallery page. <Pin size={10} className="inline rotate-45" /> Pin the ones
-            you use most to the main bar.
+            {t('They’re also on the floating bar at the bottom of every Gallery page.')}{' '}<Pin size={10} className="inline rotate-45" />{' '}{t('Pin the ones you use most to the main bar.')}
           </p>
         </div>
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -455,20 +458,20 @@ export default function GalleryGuidePage() {
                       {isAlbumDone && (
                         <span
                           className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-400/80 bg-emerald-500/20 text-[11px] font-black text-emerald-300"
-                          title="Step 1 complete"
+                          title={t('Step 1 complete')}
                         >
                           1
                         </span>
                       )}
-                      <span className={cn('truncate', isAlbumDone && 'text-emerald-100')}>{p.label}</span>
+                      <span className={cn('truncate', isAlbumDone && 'text-emerald-100')}>{t(p.label)}</span>
                       {isAlbumDone && <CheckCircle2 size={14} className="shrink-0 text-emerald-400" aria-hidden="true" />}
                     </span>
                     {isAlbumDone ? (
                       <span className="block text-[11px] font-medium leading-snug text-emerald-200/85">
-                        Album Lv 25{claimedDate ? ` since ${claimedDate}` : ' complete'} · Open Road anyway
+                        {t('Album Lv 25')}{claimedDate ? t(' since {claimedDate}', { claimedDate }) : t(' complete')}{' '}{t('· Open Road anyway')}
                       </span>
                     ) : (
-                      <span className="block text-[11px] leading-snug text-mh-slate-400">{p.blurb}</span>
+                      <span className="block text-[11px] leading-snug text-mh-slate-400">{t(p.blurb)}</span>
                     )}
                   </span>
                 </Link>
@@ -480,8 +483,8 @@ export default function GalleryGuidePage() {
                     togglePinnedNav(p.id);
                   }}
                   aria-pressed={pinned}
-                  aria-label={pinned ? `Unpin ${p.label} from the main bar` : `Pin ${p.label} to the main bar`}
-                  title={pinned ? 'Unpin from the main bar' : 'Pin to the main bar'}
+                  aria-label={pinned ? t('Unpin {label} from the main bar', { label: p.label }) : t('Pin {label} to the main bar', { label: p.label })}
+                  title={pinned ? t('Unpin from the main bar') : t('Pin to the main bar')}
                   className={cn(
                     'shrink-0 rounded-r-xl px-2.5 transition-colors cursor-pointer',
                     pinned
@@ -506,45 +509,45 @@ export default function GalleryGuidePage() {
       <Step
         n={2}
         id="read-in"
-        title="Read your cards in"
-        lead={<>No typing stats card by card. Check one card from a screenshot, or record your screen and read a whole ink at once into My Cards.</>}
+        title={t('Read your cards in')}
+        lead={<>{t('No typing stats card by card. Check one card from a screenshot, or record your screen and read a whole ink at once into My Cards.')}</>}
       >
         <div className="space-y-5">
           <div className="space-y-2">
-            <h3 className="font-display text-sm font-bold text-white">One card: Check my Card</h3>
+            <h3 className="font-display text-sm font-bold text-white">{t('One card: Check my Card')}</h3>
             <HowTo
               items={[
-                <>In the game, open the card’s details and take a <B>screenshot</B>.</>,
-                <>On Check my Card press <B>Scan</B> and pick the screenshot (you can pick several). The card, ink, level, base effects and resketch slots are filled in for you.</>,
-                <><B>Before you invest</B> at the top tells you if the card is worth levelling, what it costs to Lv 10 and how likely a resketch is to beat your slots.</>,
-                <>Press <B>Save</B> to keep it in My Cards, or <B>Compare</B> to put it next to your other copies.</>,
+                <>{t('In the game, open the card’s details and take a')}{' '}<B>{t('screenshot')}</B>.</>,
+                <>{t('On Check my Card press')}{' '}<B>{t('Scan')}</B>{' '}{t('and pick the screenshot (you can pick several). The card, ink, level, base effects and resketch slots are filled in for you.')}</>,
+                <><B>{t('Before you invest')}</B>{' '}{t('at the top tells you if the card is worth levelling, what it costs to Lv 10 and how likely a resketch is to beat your slots.')}</>,
+                <>{t('Press')}{' '}<B>{t('Save')}</B>{' '}{t('to keep it in My Cards, or')}{' '}<B>{t('Compare')}</B>{' '}{t('to put it next to your other copies.')}</>,
               ]}
-              shot={<GuideShot name="check-my-card" alt="Check my Card with a scanned card and the Before you invest advice" to={check.to} icon={check.icon} />}
+              shot={<GuideShot name="check-my-card" alt={t('Check my Card with a scanned card and the Before you invest advice')} to={check.to} icon={check.icon} />}
             />
             <div className="flex flex-wrap gap-2">
-              <PageButton p={check}>Open Check my Card</PageButton>
+              <PageButton p={check}>{t('Open Check my Card')}</PageButton>
             </div>
           </div>
 
           <div className="space-y-2 border-t border-white/10 pt-4">
-            <h3 className="font-display text-sm font-bold text-white">A whole ink: a screen recording</h3>
+            <h3 className="font-display text-sm font-bold text-white">{t('A whole ink: a screen recording')}</h3>
             <HowTo
               items={[
-                <>In the game open <B>Visage</B>, use <B>Set Filter</B> to show <B>one ink</B>, and start a <B>screen recording</B>.</>,
-                <>Tap each card in turn and stay on it for about a second, scrolling down for the rest. Then stop the recording.</>,
-                <>On My Cards (or Check my Card) press <B>Video</B> and choose the recording. It’s read on your device, never uploaded. Every card is read, with its in-game <B>lock</B>.</>,
-                <>Check the list and press save. <B>Replace all</B> makes My Cards match the video exactly, so cards you melded since last time are removed.</>,
+                <>{t('In the game open')}{' '}<B>{t('Visage')}</B>{t(', use')}{' '}<B>{t('Set Filter')}</B>{' '}{t('to show')}{' '}<B>{t('one ink')}</B>{t(', and start a')}{' '}<B>{t('screen recording')}</B>.</>,
+                <>{t('Tap each card in turn and stay on it for about a second, scrolling down for the rest. Then stop the recording.')}</>,
+                <>{t('On My Cards (or Check my Card) press')}{' '}<B>{t('Video')}</B>{' '}{t('and choose the recording. It’s read on your device, never uploaded. Every card is read, with its in-game')}{' '}<B>{t('lock')}</B>.</>,
+                <>{t('Check the list and press save.')}{' '}<B>{t('Replace all')}</B>{' '}{t('makes My Cards match the video exactly, so cards you melded since last time are removed.')}</>,
               ]}
               shot={
                 <GuideVideo
                   src="/img/gallery-guide/video-import.mp4"
-                  alt="Example screen recording of one ink to import into My Cards"
+                  alt={t('Example screen recording of one ink to import into My Cards')}
                   icon="/img/ui/BtnIcon_Player02.png"
                 />
               }
             />
             <div className="flex flex-wrap gap-2">
-              <PageButton p={myCards}>Open My Cards</PageButton>
+              <PageButton p={myCards}>{t('Open My Cards')}</PageButton>
             </div>
           </div>
         </div>
@@ -554,26 +557,25 @@ export default function GalleryGuidePage() {
       <Step
         n={3}
         id="lock-keep-meld"
-        title="Lock, keep or meld"
+        title={t('Lock, keep or meld')}
         lead={
           <>
-            Visage Meld’s <B>Quick Add</B> takes every card that isn’t locked or assigned to an adventurer. So lock the cards worth levelling,
-            assign the ones your sets use (leave them at Lv 1), and let Quick Add roll the rest into new visages.
+            {t('Visage Meld’s')}{' '}<B>{t('Quick Add')}</B>{' '}{t('takes every card that isn’t locked or assigned to an adventurer. So lock the cards worth levelling, assign the ones your sets use (leave them at Lv 1), and let Quick Add roll the rest into new visages.')}
           </>
         }
       >
         <HowTo
           items={[
-            <>On My Cards pick an ink and press <B>Lock, keep or meld</B>. Your copies open side by side on Compare, best first.</>,
-            <>Under each card’s stats the <B>Suggested action</B> row says what to do: <span className="text-amber-200">Lock it</span> (worth levelling, or already levelled), <span className="text-sky-200">Assign it</span> (in one of your sets) or <span className="text-mh-slate-200">Meld it</span>. <B>Locked in game</B> by the card’s name shows it’s already locked.</>,
-            <>In the game, lock the “Lock it” cards and assign the “Assign it” cards to their adventurer. Tap <B>I’ve locked it in game</B> so the site knows too.</>,
-            <>Go to <B>Visage Meld → Quick Add</B> and roll everything else.</>,
+            <>{t('On My Cards pick an ink and press')}{' '}<B>{t('Lock, keep or meld')}</B>{t('. Your copies open side by side on Compare, best first.')}</>,
+            <>{t('Under each card’s stats the')}{' '}<B>{t('Suggested action')}</B>{' '}{t('row says what to do:')}{' '}<span className="text-amber-200">{t('Lock it')}</span>{' '}{t('(worth levelling, or already levelled),')}{' '}<span className="text-sky-200">{t('Assign it')}</span>{' '}{t('(in one of your sets) or')}{' '}<span className="text-mh-slate-200">{t('Meld it')}</span>. <B>{t('Locked in game')}</B>{' '}{t('by the card’s name shows it’s already locked.')}</>,
+            <>{t('In the game, lock the “Lock it” cards and assign the “Assign it” cards to their adventurer. Tap')}{' '}<B>{t('I’ve locked it in game')}</B>{' '}{t('so the site knows too.')}</>,
+            <>{t('Go to')}{' '}<B>{t('Visage Meld → Quick Add')}</B>{' '}{t('and roll everything else.')}</>,
           ]}
-          shot={<GuideShot name="compare" alt="Compare: copies of a card side by side with the suggested action under each one" to={compare.to} icon={compare.icon} />}
+          shot={<GuideShot name="compare" alt={t('Compare: copies of a card side by side with the suggested action under each one')} to={compare.to} icon={compare.icon} />}
         />
         <div className="flex flex-wrap gap-2">
-          <PageButton p={myCards}>Pick an ink in My Cards</PageButton>
-          <PageButton p={compare}>Open Compare</PageButton>
+          <PageButton p={myCards}>{t('Pick an ink in My Cards')}</PageButton>
+          <PageButton p={compare}>{t('Open Compare')}</PageButton>
         </div>
       </Step>
 
@@ -581,22 +583,22 @@ export default function GalleryGuidePage() {
       <Step
         n={4}
         id="sets"
-        title="Build a set for each adventurer"
-        lead={<>Know what you’re building towards. Make one Visage set for each adventurer you play, then see how close your own cards get you.</>}
+        title={t('Build a set for each adventurer')}
+        lead={<>{t('Know what you’re building towards. Make one Visage set for each adventurer you play, then see how close your own cards get you.')}</>}
       >
         <HowTo
           items={[
-            <>On <B>Visage Sets</B> load a set the community has shared, or start your own in <B>Build Set</B>. Pick the adventurer it’s for.</>,
-            <><B>Plan the set</B> with any cards to see the ink set bonuses and core effect you’re aiming for.</>,
-            <>Switch to <B>Use My Cards</B>: auto-assign picks your best copy for each slot, or tap a copy to assign it yourself. You see where you are now and which bonuses are already active.</>,
-            <>Press <B>Make active</B> to make it that adventurer’s <B>active set</B>. A copy can only be in one active set, so each adventurer keeps their own cards; other sets stay as plans. The top of Visage Sets shows every adventurer’s active set and what it still needs.</>,
-            <>For a missing card or a weak copy, set a <B>challenge</B>: the roll you want to hunt for next.</>,
-            <>Share your finished set with the community and link it to your Build Planner build.</>,
+            <>{t('On')}{' '}<B>{t('Visage Sets')}</B>{' '}{t('load a set the community has shared, or start your own in')}{' '}<B>{t('Build Set')}</B>{t('. Pick the adventurer it’s for.')}</>,
+            <><B>{t('Plan the set')}</B>{' '}{t('with any cards to see the ink set bonuses and core effect you’re aiming for.')}</>,
+            <>{t('Switch to')}{' '}<B>{t('Use My Cards')}</B>{t(': auto-assign picks your best copy for each slot, or tap a copy to assign it yourself. You see where you are now and which bonuses are already active.')}</>,
+            <>{t('Press')}{' '}<B>{t('Make active')}</B>{' '}{t('to make it that adventurer’s')}{' '}<B>{t('active set')}</B>{t('. A copy can only be in one active set, so each adventurer keeps their own cards; other sets stay as plans. The top of Visage Sets shows every adventurer’s active set and what it still needs.')}</>,
+            <>{t('For a missing card or a weak copy, set a')}{' '}<B>{t('challenge')}</B>{t(': the roll you want to hunt for next.')}</>,
+            <>{t('Share your finished set with the community and link it to your Build Planner build.')}</>,
           ]}
           shot={
             <GuideShot
               name="visage-sets"
-              alt="Visage Sets showing each adventurer’s active set, ink bonuses, and point slots"
+              alt={t('Visage Sets showing each adventurer’s active set, ink bonuses, and point slots')}
               to={sets.to}
               icon={sets.icon}
               fallback="/img/home/visage-sets.jpg"
@@ -604,8 +606,8 @@ export default function GalleryGuidePage() {
           }
         />
         <div className="flex flex-wrap gap-2">
-          <PageButton p={sets}>Browse Visage Sets</PageButton>
-          <PageButton p={builder}>Build a set</PageButton>
+          <PageButton p={sets}>{t('Browse Visage Sets')}</PageButton>
+          <PageButton p={builder}>{t('Build a set')}</PageButton>
         </div>
       </Step>
 
@@ -613,34 +615,34 @@ export default function GalleryGuidePage() {
       <Step
         n={5}
         id="hunt-and-update"
-        title="Hunt, then update"
-        lead={<>Go and play. New drops, levels and resketches change your cards, so come back and record the inks that changed.</>}
+        title={t('Hunt, then update')}
+        lead={<>{t('Go and play. New drops, levels and resketches change your cards, so come back and record the inks that changed.')}</>}
       >
         <div className="space-y-4">
           <ol className="grid gap-2 text-xs leading-relaxed text-mh-slate-300 sm:grid-cols-2 lg:grid-cols-4 sm:text-[13px]">
             <li className="rounded-xl border border-white/10 bg-black/30 p-3">
               <p className="mb-1 flex items-center gap-1.5 font-display text-sm font-bold text-white">
-                <img src="/img/ui/AggPageIcon_Side_TakePhotos.png" alt="" className="h-5 w-5" /> Scan / Video
+                <img src="/img/ui/AggPageIcon_Side_TakePhotos.png" alt="" className="h-5 w-5" />{' '}{t('Scan / Video')}
               </p>
-              Record each ink you played with: new, upgraded or melded cards. <B>Replace all</B> keeps My Cards in step with the game.
+              {t('Record each ink you played with: new, upgraded or melded cards.')}{' '}<B>{t('Replace all')}</B>{' '}{t('keeps My Cards in step with the game.')}
             </li>
             <li className="rounded-xl border border-white/10 bg-black/30 p-3">
               <p className="mb-1 flex items-center gap-1.5 font-display text-sm font-bold text-white">
-                <img src="/img/ui/study.png" alt="" className="h-5 w-5" /> Analyse
+                <img src="/img/ui/study.png" alt="" className="h-5 w-5" />{' '}{t('Analyse')}
               </p>
-              <B>Lock, keep or meld</B> on Compare. Better copy? Swap it into your set in Build Set and send the old one to Quick Add.
+              <B>{t('Lock, keep or meld')}</B>{' '}{t('on Compare. Better copy? Swap it into your set in Build Set and send the old one to Quick Add.')}
             </li>
             <li className="rounded-xl border border-white/10 bg-black/30 p-3">
               <p className="mb-1 flex items-center gap-1.5 font-display text-sm font-bold text-white">
-                <img src="/img/ui/monster.png" alt="" className="h-5 w-5" /> Play
+                <img src="/img/ui/monster.png" alt="" className="h-5 w-5" />{' '}{t('Play')}
               </p>
-              Level and resketch only the locked cards. <B>Before you invest</B> on Check my Card tells you if it’s worth the brushes.
+              {t('Level and resketch only the locked cards.')}{' '}<B>{t('Before you invest')}</B>{' '}{t('on Check my Card tells you if it’s worth the brushes.')}
             </li>
             <li className="rounded-xl border border-white/10 bg-black/30 p-3">
               <p className="mb-1 flex items-center gap-1.5 font-display text-sm font-bold text-white">
-                <RefreshCw size={16} className="text-[var(--theme-accent)]" /> Repeat
+                <RefreshCw size={16} className="text-[var(--theme-accent)]" />{' '}{t('Repeat')}
               </p>
-              Each time round your sets get closer to the one you’re building towards, and your challenges get ticked off.
+              {t('Each time round your sets get closer to the one you’re building towards, and your challenges get ticked off.')}
             </li>
           </ol>
           <Loop compact />

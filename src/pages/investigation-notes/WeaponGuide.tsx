@@ -49,7 +49,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
 import PageTitlePanel from '../../components/layout/PageTitlePanel';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from '../../i18n/router';
 import WeaponCard from './WeaponCard';
 import WeaponModal from './WeaponModal';
 import WeaponCompareModal from './WeaponCompareModal';
@@ -57,6 +57,7 @@ import LoginModal from '../../components/auth/LoginModal';
 import { SendToChallengesButton, type ItemChallengeActions } from '../../components/challenges/SendToChallengesButton';
 import { cn } from '../../lib/utils';
 import ElementIcon from '../../components/ElementIcon';
+import { useT } from '../../i18n/useT';
 
 type ChallengeFilter = 'all' | 'tracked' | 'crafting' | 'upgrading' | 'mastered';
 type OwnershipFilter = 'all' | 'crafted' | 'missing';
@@ -170,6 +171,7 @@ function getAffinityClass(affinity: number | null | undefined): string {
 }
 
 export default function WeaponGuide() {
+  const t = useT();
   const { user, profile } = useAuthStore();
   const theme = useUIStore((s) => s.sectionThemes['/challenges'] ?? DEFAULT_SECTION_THEMES['/challenges']);
   const [introHidden, setIntroHidden] = useState(() => localStorage.getItem(INTRO_HIDDEN_KEY) === '1');
@@ -642,18 +644,14 @@ export default function WeaponGuide() {
     <div data-rarity-theme={theme} className="challenges-theme w-full px-0.5 sm:px-2 lg:px-4 pb-6 pt-2 space-y-4 sm:space-y-6 text-white">
       <PageTitlePanel
         icon="/img/ui/Weapons%20Icon.png"
-        title="Weapons Collection"
+        title={t('Weapons Collection')}
         hidden={introHidden}
         onToggleHidden={toggleIntro}
         description={
           <>
-            Browse every weapon in the game with its attack, affinity, element, sharpness and the materials needed
-            for each upgrade. Toggle between <span className="text-mh-slate-200 font-semibold">Max Grade</span> and{' '}
-            <span className="text-mh-slate-200 font-semibold">Base</span> stats, sort by Attack, Affinity, Element or
-            Grade, or compare any two weapons side by side. Add a weapon to your Hunter's Challenges to track it from
-            crafting up to max rarity — the monsters you need appear in your{' '}
-            <span className="text-mh-slate-200 font-semibold">Hunting Targets</span>, and the Mastered count fills in
-            as you finish each weapon.
+            {t('Browse every weapon in the game with its attack, affinity, element, sharpness and the materials needed for each upgrade. Toggle between')}{' '}<span className="text-mh-slate-200 font-semibold">{t('Max Grade')}</span>{' '}{t('and')}{' '}
+            <span className="text-mh-slate-200 font-semibold">{t('Base')}</span>{' '}{t('stats, sort by Attack, Affinity, Element or Grade, or compare any two weapons side by side. Add a weapon to your Hunter\'s Challenges to track it from crafting up to max rarity — the monsters you need appear in your')}{' '}
+            <span className="text-mh-slate-200 font-semibold">{t('Hunting Targets')}</span>{t(', and the Mastered count fills in as you finish each weapon.')}
           </>
         }
       >
@@ -663,7 +661,7 @@ export default function WeaponGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-amber-400">
               <Hammer size={10} />
-              <span>Crafted</span>
+              <span>{t('Crafted')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{craftedCount}</span>
@@ -677,7 +675,7 @@ export default function WeaponGuide() {
           <div className="px-2.5 py-0.5 text-center border-r border-[var(--border-subtle)]">
             <div className="flex items-center justify-center gap-1 text-[9px] uppercase font-bold text-[var(--theme-accent)]">
               <Bookmark size={10} />
-              <span>Mastered</span>
+              <span>{t('Mastered')}</span>
             </div>
             <div className="flex items-baseline justify-center gap-1">
               <span className="font-display text-sm font-black text-white">{stats.mastered}</span>
@@ -692,7 +690,7 @@ export default function WeaponGuide() {
             { label: 'Upgrading', value: stats.upgrading, color: 'var(--rarity-rare)' },
           ].map((cell) => (
             <div key={cell.label} className="px-2 py-0.5 text-center">
-              <span className="block text-[9px] font-bold" style={{ color: cell.color }}>{cell.label}</span>
+              <span className="block text-[9px] font-bold" style={{ color: cell.color }}>{t(cell.label)}</span>
               <span className="font-display text-xs font-bold" style={{ color: cell.color }}>{cell.value}</span>
             </div>
           ))}
@@ -704,20 +702,20 @@ export default function WeaponGuide() {
         <div className="flex items-center gap-2">
           <Sword size={16} className="text-mh-gold-400" />
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-mh-slate-200">
-            Armory Catalog
+            {t('Armory Catalog')}
           </h3>
           <span className="rounded-full bg-mh-slate-800 border border-mh-slate-750 px-2 py-0.5 text-xs text-mh-slate-400 font-semibold">
-            {filteredWeapons.length} of {weapons.length}
+            {filteredWeapons.length}{' '}{t('of')}{' '}{weapons.length}
           </span>
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
               className="inline-flex items-center gap-1 rounded-full border border-mh-slate-700 bg-mh-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-mh-slate-300 hover:border-mh-gold-500/50 hover:text-mh-gold-300 transition-colors"
-              title="Clear all active filters"
+              title={t('Clear all active filters')}
             >
               <X size={11} />
-              <span>Reset</span>
+              <span>{t('Reset')}</span>
             </button>
           )}
         </div>
@@ -726,7 +724,7 @@ export default function WeaponGuide() {
           {/* Stats Mode Toggle: Base vs Max Grade */}
           <div
             className="flex items-center rounded-xl border border-mh-gold-500/35 bg-mh-slate-900 p-0.5 shadow-sm"
-            title="Switch between starting (Base) stats and highest upgrade tier (Max Grade) stats"
+            title={t('Switch between starting (Base) stats and highest upgrade tier (Max Grade) stats')}
           >
             {(
               [
@@ -745,7 +743,7 @@ export default function WeaponGuide() {
                     : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                {opt.label}
+                {t(opt.label)}
               </button>
             ))}
           </div>
@@ -757,7 +755,7 @@ export default function WeaponGuide() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search weapons, monsters, skills…"
+              placeholder={t('Search weapons, monsters, skills…')}
               className="w-full rounded-xl border border-mh-slate-700 bg-mh-slate-800 py-1.5 pl-8 pr-7 text-xs text-mh-slate-200 placeholder:text-mh-slate-500 focus:border-mh-gold-500/50 focus:outline-none"
             />
             {search && (
@@ -765,7 +763,7 @@ export default function WeaponGuide() {
                 type="button"
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-mh-slate-500 hover:text-white"
-                aria-label="Clear search"
+                aria-label={t('Clear search')}
               >
                 <X size={12} />
               </button>
@@ -819,7 +817,7 @@ export default function WeaponGuide() {
                     : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                {opt.label}
+                {t(opt.label)}
               </button>
             ))}
           </div>
@@ -851,7 +849,7 @@ export default function WeaponGuide() {
               ) : (
                 <Sword size={13} className="text-mh-gold-400 shrink-0" />
               )}
-              <span>{selectedWeaponTypeObj ? selectedWeaponTypeObj.name : 'All Weapon Types'}</span>
+              <span>{selectedWeaponTypeObj ? selectedWeaponTypeObj.name : t('All Weapon Types')}</span>
               <ChevronDown size={13} className={cn('text-mh-slate-400 transition-transform duration-200 shrink-0', weaponTypeOpen && 'rotate-180')} />
             </button>
 
@@ -873,7 +871,7 @@ export default function WeaponGuide() {
                   >
                     <div className="flex items-center gap-2">
                       <Sword size={14} className="text-mh-gold-400" />
-                      <span>All Weapon Types</span>
+                      <span>{t('All Weapon Types')}</span>
                     </div>
                     {filterWeaponType === 'all' && <Check size={13} className="text-mh-gold-400" />}
                   </button>
@@ -936,7 +934,7 @@ export default function WeaponGuide() {
                 <div className="flex h-4 w-4 shrink-0 items-center justify-center">
                   <img
                     src={selectedElementConfig.icon}
-                    alt={selectedElementConfig.label}
+                    alt={t(selectedElementConfig.label)}
                     className="h-4 w-4 object-contain filter drop-shadow"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
@@ -946,7 +944,7 @@ export default function WeaponGuide() {
               ) : (
                 <Shield size={13} className="text-mh-slate-400 shrink-0" />
               )}
-              <span>{selectedElementConfig ? selectedElementConfig.label : 'All Elements & Statuses'}</span>
+              <span>{selectedElementConfig ? t(selectedElementConfig.label) : t('All Elements & Statuses')}</span>
               <ChevronDown size={13} className={cn('text-mh-slate-400 transition-transform duration-200 shrink-0', elementOpen && 'rotate-180')} />
             </button>
 
@@ -968,7 +966,7 @@ export default function WeaponGuide() {
                   >
                     <div className="flex items-center gap-2">
                       <Shield size={14} className="text-mh-slate-400" />
-                      <span>All Elements &amp; Statuses</span>
+                      <span>{t('All Elements & Statuses')}</span>
                     </div>
                     {filterElement === 'all' && <Check size={13} className="text-mh-gold-400" />}
                   </button>
@@ -996,14 +994,14 @@ export default function WeaponGuide() {
                           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-mh-slate-800 border border-mh-slate-750 p-0.5">
                             <img
                               src={cfg.icon}
-                              alt={cfg.label}
+                              alt={t(cfg.label)}
                               className="h-full w-full object-contain"
                               onError={(e) => {
                                 (e.target as HTMLElement).style.display = 'none';
                               }}
                             />
                           </div>
-                          <span className={cn('truncate', isSelected ? 'text-mh-gold-300 font-bold' : cfg.text)}>{cfg.label}</span>
+                          <span className={cn('truncate', isSelected ? 'text-mh-gold-300 font-bold' : cfg.text)}>{t(cfg.label)}</span>
                         </div>
                         {isSelected && <Check size={13} className="text-mh-gold-400 shrink-0" />}
                       </button>
@@ -1021,14 +1019,14 @@ export default function WeaponGuide() {
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
             title={
               statsMode === 'max'
-                ? 'Filter weapons by their highest upgrade grade'
-                : 'Filter weapons up to a maximum starting rarity'
+                ? t('Filter weapons by their highest upgrade grade')
+                : t('Filter weapons up to a maximum starting rarity')
             }
           >
-            <option value="all">{statsMode === 'max' ? 'All Max Grades' : 'All Rarities'}</option>
+            <option value="all">{statsMode === 'max' ? t('All Max Grades') : t('All Rarities')}</option>
             {availableRarities.map((r) => (
               <option key={r} value={r}>
-                {statsMode === 'max' ? `Max R${r}` : `Rarity ≤ R${r}`}
+                {statsMode === 'max' ? t('Max R{r}', { r }) : t('Rarity ≤ R{r}', { r })}
               </option>
             ))}
           </select>
@@ -1039,17 +1037,17 @@ export default function WeaponGuide() {
             onChange={(e) => setSortOrder(e.target.value as SortOrder)}
             className="rounded-xl border border-mh-slate-700 bg-mh-slate-800 px-3 py-1.5 text-xs text-mh-slate-300 focus:border-mh-gold-500/50 focus:outline-none"
           >
-            <option value="rarity-desc">{statsMode === 'max' ? 'Grade: High to Low' : 'Rarity: High to Low'}</option>
-            <option value="rarity-asc">{statsMode === 'max' ? 'Grade: Low to High' : 'Rarity: Low to High'}</option>
-            <option value="attack-desc">Attack: High to Low</option>
-            <option value="attack-asc">Attack: Low to High</option>
-            <option value="element-desc">Element: High to Low</option>
-            <option value="element-asc">Element: Low to High</option>
-            <option value="affinity-desc">Affinity: High to Low</option>
-            <option value="affinity-asc">Affinity: Low to High</option>
-            <option value="name-asc">Name: A to Z</option>
-            <option value="name-desc">Name: Z to A</option>
-            <option value="default">Game Order</option>
+            <option value="rarity-desc">{statsMode === 'max' ? t('Grade: High to Low') : t('Rarity: High to Low')}</option>
+            <option value="rarity-asc">{statsMode === 'max' ? t('Grade: Low to High') : t('Rarity: Low to High')}</option>
+            <option value="attack-desc">{t('Attack: High to Low')}</option>
+            <option value="attack-asc">{t('Attack: Low to High')}</option>
+            <option value="element-desc">{t('Element: High to Low')}</option>
+            <option value="element-asc">{t('Element: Low to High')}</option>
+            <option value="affinity-desc">{t('Affinity: High to Low')}</option>
+            <option value="affinity-asc">{t('Affinity: Low to High')}</option>
+            <option value="name-asc">{t('Name: A to Z')}</option>
+            <option value="name-desc">{t('Name: Z to A')}</option>
+            <option value="default">{t('Game Order')}</option>
           </select>
 
           {/* View Mode Toggle */}
@@ -1057,7 +1055,7 @@ export default function WeaponGuide() {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              title="Grid View"
+              title={t('Grid View')}
               className={cn(
                 'rounded-lg p-1.5 transition-colors',
                 viewMode === 'grid'
@@ -1070,7 +1068,7 @@ export default function WeaponGuide() {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              title="Table View"
+              title={t('Table View')}
               className={cn(
                 'rounded-lg p-1.5 transition-colors',
                 viewMode === 'table'
@@ -1093,7 +1091,7 @@ export default function WeaponGuide() {
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-mh-slate-750 bg-mh-slate-900/40 p-12 text-center">
           <Sword size={36} className="text-mh-slate-600 mb-2" />
           <p className="text-xs font-semibold text-mh-slate-400">
-            No weapons match your active search and filter criteria.
+            {t('No weapons match your active search and filter criteria.')}
           </p>
         </div>
       ) : viewMode === 'grid' ? (
@@ -1133,7 +1131,7 @@ export default function WeaponGuide() {
                     onClick={() => toggleColumnSort('name-asc', 'name-desc')}
                     className="inline-flex items-center gap-1 uppercase hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>Weapon</span>
+                    <span>{t('Weapon')}</span>
                     {sortOrder === 'name-asc' ? (
                       <ArrowUp size={12} className="text-mh-gold-400" />
                     ) : sortOrder === 'name-desc' ? (
@@ -1144,7 +1142,7 @@ export default function WeaponGuide() {
                   </button>
                 </th>
                 {/* 2. Type */}
-                <th className="px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center sm:text-left">Type</th>
+                <th className="px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center sm:text-left">{t('Type')}</th>
                 {/* 3. Attack */}
                 <th className="px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">
                   <button
@@ -1152,7 +1150,7 @@ export default function WeaponGuide() {
                     onClick={() => toggleColumnSort('attack-desc', 'attack-asc')}
                     className="inline-flex items-center justify-center gap-1 uppercase hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>Attack</span>
+                    <span>{t('Attack')}</span>
                     {sortOrder === 'attack-desc' ? (
                       <ArrowDown size={12} className="text-mh-gold-400" />
                     ) : sortOrder === 'attack-asc' ? (
@@ -1169,7 +1167,7 @@ export default function WeaponGuide() {
                     onClick={() => toggleColumnSort('affinity-desc', 'affinity-asc')}
                     className="inline-flex items-center justify-center gap-1 uppercase hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>Affinity</span>
+                    <span>{t('Affinity')}</span>
                     {sortOrder === 'affinity-desc' ? (
                       <ArrowDown size={12} className="text-mh-gold-400" />
                     ) : sortOrder === 'affinity-asc' ? (
@@ -1186,7 +1184,7 @@ export default function WeaponGuide() {
                     onClick={() => toggleColumnSort('element-desc', 'element-asc')}
                     className="inline-flex items-center gap-1 uppercase hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>Element</span>
+                    <span>{t('Element')}</span>
                     {sortOrder === 'element-desc' ? (
                       <ArrowDown size={12} className="text-mh-gold-400" />
                     ) : sortOrder === 'element-asc' ? (
@@ -1197,7 +1195,7 @@ export default function WeaponGuide() {
                   </button>
                 </th>
                 {/* 6. Sharpness */}
-                <th className="hidden md:table-cell px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">Sharp</th>
+                <th className="hidden md:table-cell px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">{t('Sharp')}</th>
                 {/* 7. Grade / Rarity */}
                 <th className="hidden sm:table-cell px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">
                   <button
@@ -1216,15 +1214,15 @@ export default function WeaponGuide() {
                   </button>
                 </th>
                 {/* 8. Hunter Challenge */}
-                <th className="hidden lg:table-cell px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">Challenge</th>
+                <th className="hidden lg:table-cell px-1.5 sm:px-2.5 py-2.5 sm:py-3.5 text-center">{t('Challenge')}</th>
                 {/* Extra: Crafted */}
-                <th className="hidden xl:table-cell px-2 py-3.5 text-center">Crafted</th>
+                <th className="hidden xl:table-cell px-2 py-3.5 text-center">{t('Crafted')}</th>
                 {/* Extra: Origin */}
-                <th className="hidden xl:table-cell px-2 py-3.5">Origin</th>
+                <th className="hidden xl:table-cell px-2 py-3.5">{t('Origin')}</th>
                 {/* Extra: Apex Effect */}
-                <th className="hidden 2xl:table-cell px-2 py-3.5">Apex Effect</th>
+                <th className="hidden 2xl:table-cell px-2 py-3.5">{t('Apex Effect')}</th>
                 {/* Compare & Action */}
-                <th className="py-2.5 sm:py-3.5 pl-1.5 sm:pl-2.5 pr-2 sm:pr-3.5 text-right">Compare</th>
+                <th className="py-2.5 sm:py-3.5 pl-1.5 sm:pl-2.5 pr-2 sm:pr-3.5 text-right">{t('Compare')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-mh-slate-800/80">
@@ -1273,7 +1271,7 @@ export default function WeaponGuide() {
                         <div className="min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px]">
                           <p className="font-bold text-mh-slate-100 break-words leading-tight text-xs">{displayName}</p>
                           {displayName !== weapon.name && (
-                            <p className="text-[10px] text-mh-slate-400 break-words">Base: {weapon.name}</p>
+                            <p className="text-[10px] text-mh-slate-400 break-words">{t('Base:')}{' '}{weapon.name}</p>
                           )}
                           {weapon.series && (
                             <p className="hidden sm:block text-[10px] text-mh-slate-500 break-words">{weapon.series}</p>
@@ -1317,7 +1315,7 @@ export default function WeaponGuide() {
                         'px-1.5 sm:px-2.5 py-2.5 sm:py-3 text-center font-mono font-bold whitespace-nowrap tabular-nums',
                         getAffinityClass(resolved.affinity),
                       )}
-                      title={affinityLabel ? `Affinity: ${affinityLabel}` : 'Affinity: 0%'}
+                      title={affinityLabel ? t('Affinity: {affinityLabel}', { affinityLabel }) : t('Affinity: 0%')}
                     >
                       {affinityLabel ?? '—'}
                     </td>
@@ -1337,14 +1335,14 @@ export default function WeaponGuide() {
                           <ElementIcon element={resolved.element_type} size={13} />
                           <span>
                             {resolved.element_damage ?? (
-                              <span className="hidden md:inline font-sans">{elemCfg.label}</span>
+                              <span className="hidden md:inline font-sans">{t(elemCfg.label)}</span>
                             )}
                           </span>
                         </span>
                       ) : (
                         <span
                           className="inline-flex items-center gap-1 text-[11px] text-mh-slate-500"
-                          title="Non-Element"
+                          title={t('Non-Element')}
                         >
                           <ElementIcon element="raw" size={13} />
                           <span className="hidden md:inline">—</span>
@@ -1358,7 +1356,7 @@ export default function WeaponGuide() {
                         <img
                           src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]}
                           alt={resolved.sharpness}
-                          title={`${resolved.sharpness} sharpness`}
+                          title={t('{sharpness} sharpness', { sharpness: resolved.sharpness })}
                           className="h-3 w-auto mx-auto"
                         />
                       ) : (
@@ -1373,15 +1371,15 @@ export default function WeaponGuide() {
                           className={cn('inline-block rounded px-2 py-0.5 text-[10px] font-bold border font-mono', rarityCfg.badge)}
                           title={
                             statsMode === 'max'
-                              ? `Max Grade R${resolved.rarity} (Crafts at R${weapon.rarity || 1})`
-                              : `Starts at R${weapon.rarity || 1} (Upgrades to R${weapon.max_rarity || weapon.rarity || 1})`
+                              ? t('Max Grade R{rarity} (Crafts at R{value})', { rarity: resolved.rarity, value: weapon.rarity || 1 })
+                              : t('Starts at R{value} (Upgrades to R{value2})', { value: weapon.rarity || 1, value2: weapon.max_rarity || weapon.rarity || 1 })
                           }
                         >
-                          {rarityCfg.label}
+                          {t(rarityCfg.label)}
                         </span>
                         {statsMode === 'max' && (weapon.rarity || 1) < resolved.rarity && (
                           <span className="text-[9px] text-mh-slate-500 font-mono mt-0.5">
-                            from R{weapon.rarity || 1}
+                            {t('from R')}{weapon.rarity || 1}
                           </span>
                         )}
                         {statsMode === 'base' && (weapon.max_rarity || 1) > (weapon.rarity || 1) && (
@@ -1402,7 +1400,7 @@ export default function WeaponGuide() {
                           onAdd={() => handleAddChallenge(weapon)}
                           onRemove={challenge ? () => deleteChallenge.mutateAsync(challenge.id) : undefined}
                           onRequireLogin={() => setLoginModalOpen(true)}
-                          label="Challenge"
+                          label={t('Challenge')}
                           trackedLabel="In Challenges"
                           className="rounded-full"
                         />
@@ -1426,18 +1424,18 @@ export default function WeaponGuide() {
                             'rounded px-2 py-0.5 text-[10px] font-bold border font-mono cursor-pointer transition-all focus:outline-none',
                             getRarityBadgeStyle(weaponCraftedRarity).badge,
                           )}
-                          title="Click to change crafted rarity or uncraft"
+                          title={t('Click to change crafted rarity or uncraft')}
                         >
                           {Array.from(
                             { length: Math.max(1, (weapon.max_rarity || 14) - (weapon.rarity || 1) + 1) },
                             (_, i) => (weapon.rarity || 1) + i,
                           ).map((r) => (
                             <option key={r} value={r} className="bg-mh-slate-900 text-white font-sans">
-                              ✓ R{r} Crafted
+                              ✓ R{r}{' '}{t('Crafted')}
                             </option>
                           ))}
                           <option value={0} className="bg-mh-slate-900 text-rose-400 font-sans">
-                            ✕ Uncraft
+                            {t('✕ Uncraft')}
                           </option>
                         </select>
                       ) : (
@@ -1445,10 +1443,10 @@ export default function WeaponGuide() {
                           type="button"
                           onClick={() => setWeaponCrafted(weapon.id, weapon.rarity || 1)}
                           className="inline-flex items-center gap-1 rounded border border-dashed border-mh-slate-600 bg-mh-slate-800/80 px-2 py-0.5 text-[10px] font-bold text-mh-slate-400 hover:border-mh-gold-400 hover:text-white transition-all shadow-xs"
-                          title="Click to mark as crafted"
+                          title={t('Click to mark as crafted')}
                         >
                           <Plus size={10} />
-                          <span>Craft</span>
+                          <span>{t('Craft')}</span>
                         </button>
                       )}
                     </td>
@@ -1466,7 +1464,7 @@ export default function WeaponGuide() {
                             srcCfg.border,
                           )}
                         >
-                          {srcCfg.label}
+                          {t(srcCfg.label)}
                         </span>
                       )}
                     </td>
@@ -1488,8 +1486,8 @@ export default function WeaponGuide() {
                               ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-amber-500/20 shadow-md ring-1 ring-amber-400 font-black'
                               : 'bg-mh-slate-800/90 border-mh-slate-700 text-mh-slate-300 hover:bg-mh-slate-750 hover:text-white hover:border-mh-slate-500',
                           )}
-                          title={isSelected ? 'Selected for comparison (Click to de-select)' : 'Select to compare'}
-                          aria-label={isSelected ? 'De-select weapon from comparison' : 'Select weapon to compare'}
+                          title={isSelected ? t('Selected for comparison (Click to de-select)') : t('Select to compare')}
+                          aria-label={isSelected ? t('De-select weapon from comparison') : t('Select weapon to compare')}
                         >
                           <ArrowLeftRight size={13} className={isSelected ? 'text-slate-950 stroke-[2.5]' : 'text-amber-400'} />
                           <span className="hidden xl:inline">{isSelected ? 'Comparing' : 'Compare'}</span>
@@ -1498,7 +1496,7 @@ export default function WeaponGuide() {
                           type="button"
                           onClick={() => setSelectedWeapon(weapon)}
                           className="hidden md:flex rounded-lg p-1.5 text-mh-slate-400 hover:bg-mh-slate-800 hover:text-white transition-colors"
-                          title="Inspect weapon"
+                          title={t('Inspect weapon')}
                         >
                           <Eye size={14} />
                         </button>
@@ -1531,11 +1529,11 @@ export default function WeaponGuide() {
               <p className="text-xs font-bold text-white flex items-center gap-1.5 truncate">
                 <span className="truncate">{selectedForCompare.name}</span>
                 <span className="font-mono text-[10px] text-amber-400">
-                  ({getRarityBadgeStyle(selectedForCompare.rarity || 1).label})
+                  ({t(getRarityBadgeStyle(selectedForCompare.rarity || 1).label)})
                 </span>
               </p>
               <p className="text-[10px] text-mh-slate-400">
-                Select a 2nd weapon to compare side-by-side
+                {t('Select a 2nd weapon to compare side-by-side')}
               </p>
             </div>
           </div>
@@ -1544,7 +1542,7 @@ export default function WeaponGuide() {
             onClick={() => setSelectedForCompare(null)}
             className="ml-2 rounded-xl border border-mh-slate-700 bg-mh-slate-800 hover:bg-mh-slate-750 px-3 py-1 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
           >
-            Cancel
+            {t('Cancel')}
           </button>
         </div>
       )}

@@ -2,6 +2,7 @@
 // Nergigante details and unreleased content are on the Spoilers page
 // (General tab), not here.
 import type { PatchNotes } from './types';
+import { msg } from '../../i18n/translate';
 
 const fmt = (n: number) => n.toLocaleString('en-GB');
 const pct = (o: number, n: number) => `${Math.round(((n - o) / o) * 100)}%`;
@@ -50,7 +51,7 @@ export const PATCH_1_0_9_4: PatchNotes = {
   sections: [
     {
       id: 'trials',
-      title: 'Trial Expedition',
+      title: msg('Trial Expedition'),
       icon: 'content',
       bullets: [
         'The Path of Expedition reset prompt was reworded and now warns if you still have uncleared Path of Trials stages, with a new “Go to Path of Trials” button.',
@@ -60,9 +61,9 @@ export const PATCH_1_0_9_4: PatchNotes = {
     },
     {
       id: 'kushala-event',
-      title: 'Kushala Daora Event Fight Rebalanced',
+      title: msg('Kushala Daora Event Fight Rebalanced'),
       icon: 'balance',
-      summary: 'When Steelwing Descends – Steel Tremor (Hunting Demos and Limited-Time Challenge).',
+      summary: msg('When Steelwing Descends – Steel Tremor (Hunting Demos and Limited-Time Challenge).'),
       bullets: [
         'Time limit: 10 → 15 minutes',
         `Health: ${fmt(265832)} → ${fmt(139210)} (−48%); attack 1,210 → 1,144`,
@@ -71,32 +72,32 @@ export const PATCH_1_0_9_4: PatchNotes = {
     },
     {
       id: 'radiant-health',
-      title: 'Level 15–16 High-Tier Monsters: Health Cut',
+      title: msg('Level 15–16 High-Tier Monsters: Health Cut'),
       icon: 'health',
       wide: true,
       summary:
-        '18 high-level stat rows (mostly Radiant monsters) lose 27–73% health and up to 60 attack. Some monsters appear more than once because they have several high-level tiers; the data doesn’t say which modes use each tier.',
+        msg('18 high-level stat rows (mostly Radiant monsters) lose 27–73% health and up to 60 attack. Some monsters appear more than once because they have several high-level tiers; the data doesn’t say which modes use each tier.'),
       table: {
-        caption: 'Monster health changes in update 1.0.9.4',
+        caption: msg('Monster health changes in update 1.0.9.4'),
         headers: ['Monster', 'Level', 'Health before', 'Health after', 'Change', 'Attack'],
         rows: HEALTH_CUTS.map(([m, lv, ho, hn, ao, an]) => [m, lv, fmt(ho), fmt(hn), pct(ho, hn), ao === an ? fmt(an) : `${fmt(ao)} → ${fmt(an)}`]),
       },
     },
     {
       id: 'adventurer-rank',
-      title: 'Adventurer Rank: Steep EXP From AR 56, Cap at AR 60',
+      title: msg('Adventurer Rank: Steep EXP From AR 56, Cap at AR 60'),
       icon: 'progression',
       summary:
-        'EXP per Adventurer Rank is unchanged up to AR 55. From AR 56 it rises sharply, and AR 60 now needs 9,999,999 EXP – a practical cap. The UI now shortens “Adventurer Rank” to “AR”.',
+        msg('EXP per Adventurer Rank is unchanged up to AR 55. From AR 56 it rises sharply, and AR 60 now needs 9,999,999 EXP – a practical cap. The UI now shortens “Adventurer Rank” to “AR”.'),
       table: {
-        caption: 'EXP needed per Adventurer Rank',
+        caption: msg('EXP needed per Adventurer Rank'),
         headers: ['AR', 'Before', 'After'],
         rows: AR_EXP.map(([r, o, n]) => [r, fmt(o), fmt(n)]),
       },
     },
     {
       id: 'recruitment',
-      title: 'Recruitment Changes',
+      title: msg('Recruitment Changes'),
       icon: 'recruitment',
       bullets: [
         'Festival Recruitments now have their own SR (10) and SSR (90) pity counters instead of sharing the Featured ones; the featured guarantee stays at 120.',
@@ -106,23 +107,23 @@ export const PATCH_1_0_9_4: PatchNotes = {
     },
     {
       id: 'apex-orders',
-      title: 'Apex Challenge Orders Refill Day',
+      title: msg('Apex Challenge Orders Refill Day'),
       icon: 'info',
-      summary: 'The 3 Apex Challenge Orders now refill every Monday at 05:00 (was Friday), up to a maximum of 6.',
+      summary: msg('The 3 Apex Challenge Orders now refill every Monday at 05:00 (was Friday), up to a maximum of 6.'),
     },
     {
       id: 'new-hunts',
-      title: 'New Hunts',
+      title: msg('New Hunts'),
       icon: 'content',
       summary:
-        'New player-facing hunts: Kushala Daora (level 8), Ruger Aidal (level 14, two versions), Radiant Rathalos (levels 3 and 5, plus a level 10 Boss Hunt), Radiant Diablos (level 5), Radiant Pukei-Pukei (level 3) and Rathian (level 7).',
+        msg('New player-facing hunts: Kushala Daora (level 8), Ruger Aidal (level 14, two versions), Radiant Rathalos (levels 3 and 5, plus a level 10 Boss Hunt), Radiant Diablos (level 5), Radiant Pukei-Pukei (level 3) and Rathian (level 7).'),
       bullets: [
         'Hunt list rewards: on 85 of the 236 hunt-list entries, the reward item changed from Hunter’s Jade to Adventurer’s Hunting Insights.',
       ],
     },
     {
       id: 'fixes',
-      title: 'Fixes and Smaller Changes',
+      title: msg('Fixes and Smaller Changes'),
       icon: 'fixes',
       wide: true,
       bullets: [

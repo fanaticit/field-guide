@@ -3,7 +3,7 @@
 // browser after hydration. At build time (pre-hydration) the page summary,
 // highest-damage weapons table and dynamic FAQ (from public game data) are
 // pre-rendered so search engines and AI assistants can read them.
-import { useLoaderData } from 'react-router';
+import { useLoaderData } from '../i18n/router';
 import { useHydrated } from '../hooks/useHydrated';
 import WeaponGuide from '../pages/investigation-notes/WeaponGuide';
 import ToolFallback from '../components/seo/ToolFallback';

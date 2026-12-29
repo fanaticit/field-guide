@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation, useSearchParams } from 'react-router';
+import { useNavigate, useLocation, useSearchParams } from '../i18n/router';
 import { Flame, Sparkles } from 'lucide-react';
 import { useAuthStore, getLandingPagePath } from '../store/authStore';
 import LoginModal from '../components/auth/LoginModal';
 import FeatureShowcase from '../components/home/FeatureShowcase';
 import SiteUpdatesSection from '../components/home/SiteUpdatesSection';
 import type { SiteRatingSummary } from '../lib/siteRating';
+import { useT } from '../i18n/useT';
 
 /** rating: the site's real star rating, passed only once it is public (see src/lib/siteRating.ts). */
 export default function LandingPage({ rating = null }: { rating?: (SiteRatingSummary & { value: number }) | null }) {
+  const t = useT();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -65,7 +67,7 @@ export default function LandingPage({ rating = null }: { rating?: (SiteRatingSum
           <div className="relative w-full max-w-4xl overflow-hidden rounded-xl border border-white/15 shadow-xl bg-black/40 mb-4 sm:mb-5 group">
             <img
               src="/images/ui/banner_small.jpeg"
-              alt="Monster Hunter Outlanders Field Guide banner"
+              alt={t('Monster Hunter Outlanders Field Guide banner')}
               className="w-full h-32 sm:h-44 md:h-52 object-cover object-center select-none transition-transform duration-700 group-hover:scale-[1.01]"
             />
             <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
@@ -73,24 +75,23 @@ export default function LandingPage({ rating = null }: { rating?: (SiteRatingSum
 
           {/* Title - sized to fit comfortably on one line */}
           <h1 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-tight text-white drop-shadow-md">
-            Monster Hunter Outlanders{' '}
+            {t('Monster Hunter Outlanders')}{' '}
             <span className="text-[#FFD700] drop-shadow-[0_0_14px_rgba(255,215,0,0.35)]">
-              Field Guide
+              {t('Field Guide')}
             </span>
           </h1>
 
           {/* Subtext */}
           <p className="mt-2.5 max-w-2xl text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
-            The community companion for <strong className="text-white">Monster Hunter Outlanders</strong>.
-            Share gear builds, manage your Visage Cards, and keep a field guide of what to hunt next.
+            {t('The community companion for')}{' '}<strong className="text-white">{t('Monster Hunter Outlanders')}</strong>{t('. Share gear builds, manage your Visage Cards, and keep a field guide of what to hunt next.')}
           </p>
 
           {/* Site rating — the same numbers as the page's aggregateRating structured data */}
           {rating && (
             <p className="mt-2 text-xs sm:text-sm text-[#A3A3A3]">
               <span className="text-[#FFD700]" aria-hidden="true">★</span>{' '}
-              Rated <strong className="text-white">{rating.value.toFixed(1)}</strong> out of 5 by{' '}
-              {rating.count.toLocaleString('en-GB')} hunters
+              {t('Rated')}{' '}<strong className="text-white">{rating.value.toFixed(1)}</strong>{' '}{t('out of 5 by')}{' '}
+              {rating.count.toLocaleString('en-GB')}{' '}{t('hunters')}
             </p>
           )}
         </div>
@@ -108,19 +109,19 @@ export default function LandingPage({ rating = null }: { rating?: (SiteRatingSum
         <div className="relative z-10 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#A3A3A3] mb-4">
             <Flame size={14} className="text-[#FFD700]" />
-            <span>Hunter Synchronization Protocol</span>
+            <span>{t('Hunter Synchronization Protocol')}</span>
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-4">
-            Ready to record your hunts?
+            {t('Ready to record your hunts?')}
           </h2>
           <p className="text-[#A3A3A3] mb-8 leading-relaxed">
-            Register your hunter guild pass to save your builds, manage your Visage Cards, upvote the community's best gear and keep your hunting targets close.
+            {t('Register your hunter guild pass to save your builds, manage your Visage Cards, upvote the community\'s best gear and keep your hunting targets close.')}
           </p>
           <button
             onClick={handleCTA}
             className="btn-mho-gold"
           >
-            {user ? 'Open Hunter Dashboard' : 'Create Free Guild Pass'}
+            {user ? t('Open Hunter Dashboard') : t('Create Free Guild Pass')}
           </button>
         </div>
       </div>

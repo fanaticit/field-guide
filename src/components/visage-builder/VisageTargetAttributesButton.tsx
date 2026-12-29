@@ -14,6 +14,7 @@ import {
 } from '../../lib/visageBuild';
 import VisageTargetWeightsEditor from './VisageTargetWeightsEditor';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   targetWeights: VisageTargetWeights | null;
@@ -30,6 +31,7 @@ export default function VisageTargetAttributesButton({
   disabled = false,
   compact = false,
 }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   const resolved = useMemo(
@@ -68,7 +70,7 @@ export default function VisageTargetAttributesButton({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        title={`Target Attributes (Base 100% + Resketch 100%): ${shortSummary}`}
+        title={t('Target Attributes (Base 100% + Resketch 100%): {shortSummary}', { shortSummary })}
         className={cn(
           'flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed',
           compact ? 'px-2 py-1 text-[11px]' : 'px-2.5 py-1.5 text-xs',
@@ -78,7 +80,7 @@ export default function VisageTargetAttributesButton({
         )}
       >
         <Sliders size={12} className={isCustomOrExplicit ? 'text-amber-300 shrink-0' : 'text-mh-slate-400 shrink-0'} />
-        <span className="font-semibold whitespace-nowrap">Target Attributes</span>
+        <span className="font-semibold whitespace-nowrap">{t('Target Attributes')}</span>
         <span className="hidden sm:inline rounded bg-black/40 border border-white/10 px-1.5 py-0.2 text-[10px] font-bold text-amber-300">
           {shortSummary}
         </span>
@@ -94,7 +96,7 @@ export default function VisageTargetAttributesButton({
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Target Attributes"
+              aria-label={t('Target Attributes')}
               onMouseDown={(e) => e.stopPropagation()}
               className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-mh-gold-500/40 bg-[#141824] p-4 sm:p-5 shadow-2xl space-y-4 text-white"
             >
@@ -106,17 +108,17 @@ export default function VisageTargetAttributesButton({
                   </div>
                   <div>
                     <h3 className="font-display text-base font-bold text-white">
-                      Target Attributes
+                      {t('Target Attributes')}
                     </h3>
                     <p className="text-xs text-mh-slate-400">
-                      Set separate 100% preferences for permanent Base Card rolls and Resketch slots.
+                      {t('Set separate 100% preferences for permanent Base Card rolls and Resketch slots.')}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close"
+                  aria-label={t('Close')}
                   className="p-1 rounded-lg text-mh-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
                 >
                   <X size={18} />
@@ -136,7 +138,7 @@ export default function VisageTargetAttributesButton({
                   onClick={() => setOpen(false)}
                   className="btn-mho-gold !px-4 !py-1.5 !text-xs cursor-pointer"
                 >
-                  Done
+                  {t('Done')}
                 </button>
               </div>
             </div>

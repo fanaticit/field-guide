@@ -4,8 +4,8 @@
 // Cloudflare in public/_redirects, so search engines follow them too;
 // this module handles them for in-app navigation and local dev.
 // ─────────────────────────────────────────────────────────────
-import { redirect } from 'react-router';
-import type { LoaderFunctionArgs } from 'react-router';
+import { redirect } from '../i18n/router';
+import type { LoaderFunctionArgs } from '../i18n/router';
 import { loaderPath } from '../seo/reference';
 
 const LEGACY_REDIRECTS: [RegExp, string][] = [

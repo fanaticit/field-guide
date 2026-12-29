@@ -4,7 +4,7 @@
 // Only shown behind login + "Show Spoilers"; never pre-rendered.
 // ─────────────────────────────────────────────────────────────
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import {
   Flame,
   Footprints,
@@ -15,6 +15,8 @@ import {
   Maximize2,
   Zap,
 } from 'lucide-react';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const S1 = '/images/spoilers/season1/';
 
@@ -26,20 +28,20 @@ interface MonsterChip {
 }
 
 const NEW_MONSTERS: MonsterChip[] = [
-  { id: '111601', name: 'Dodogama', icon: '/images/monsters/MonsterIcon_Dodogama.png', note: '24 Dec' },
-  { id: '103601', name: 'Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth.png', note: '24 Dec' },
-  { id: '104501', name: 'Uragaan', icon: '/images/monsters/MonsterIcon_Uragaan.png', note: '24 Dec' },
-  { id: '100202', name: 'Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos.png', note: '24 Dec' },
-  { id: '105701', name: 'Zinogre', icon: '/images/monsters/MonsterIcon_Zinogre.png', note: '24 Dec' },
-  { id: '104301', name: 'Deviljho', icon: '/images/monsters/MonsterIcon_Deviljho.png', note: '24 Dec' },
-  { id: '140005', name: 'Ice/Dragon Elder (140005)', icon: '/images/monsters/MonsterIcon_PrismireMadking.png', note: '24 Dec · Mad King' },
-  { id: '102701', name: 'Teostra', icon: '/images/monsters/MonsterIcon_Teostra.png', note: '21 Jan' },
+  { id: '111601', name: 'Dodogama', icon: '/images/monsters/MonsterIcon_Dodogama.png', note: msg('24 Dec') },
+  { id: '103601', name: 'Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth.png', note: msg('24 Dec') },
+  { id: '104501', name: 'Uragaan', icon: '/images/monsters/MonsterIcon_Uragaan.png', note: msg('24 Dec') },
+  { id: '100202', name: 'Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos.png', note: msg('24 Dec') },
+  { id: '105701', name: 'Zinogre', icon: '/images/monsters/MonsterIcon_Zinogre.png', note: msg('24 Dec') },
+  { id: '104301', name: 'Deviljho', icon: '/images/monsters/MonsterIcon_Deviljho.png', note: msg('24 Dec') },
+  { id: '140005', name: 'Ice/Dragon Elder (140005)', icon: '/images/monsters/MonsterIcon_PrismireMadking.png', note: msg('24 Dec · Mad King') },
+  { id: '102701', name: 'Teostra', icon: '/images/monsters/MonsterIcon_Teostra.png', note: msg('21 Jan') },
 ];
 
 const RADIANT_MONSTERS: MonsterChip[] = [
-  { id: '111610', name: 'Radiant Dodogama', icon: '/images/monsters/MonsterIcon_Dodogama_LightingStone.png', note: '3 Jan' },
-  { id: '103610', name: 'Radiant Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth_LightingStone.png', note: '10 Jan' },
-  { id: '100211', name: 'Radiant Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos_LightingStone.png', note: '14 Jan' },
+  { id: '111610', name: 'Radiant Dodogama', icon: '/images/monsters/MonsterIcon_Dodogama_LightingStone.png', note: msg('3 Jan') },
+  { id: '103610', name: 'Radiant Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth_LightingStone.png', note: msg('10 Jan') },
+  { id: '100211', name: 'Radiant Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos_LightingStone.png', note: msg('14 Jan') },
   { id: '205510', name: 'Radiant Barnos', icon: '/images/monsters/MonsterIcon_Barnos.png', note: 'Small' },
   { id: '205810', name: 'Radiant Gastodon', icon: '/images/monsters/MonsterIcon_Gastodon.png', note: 'Small' },
 ];
@@ -63,24 +65,25 @@ function Block({ icon, title, children }: { icon: ReactNode; title: string; chil
 }
 
 export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: { src: string; alt: string }) => void }) {
+  const t = useT();
   return (
     <div className="space-y-6">
       {/* ── Season 1 Hero Header ── */}
       <div className="mho-panel relative overflow-hidden p-5 sm:p-6 border-orange-500/30 shadow-xl space-y-5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-orange-500/30 bg-black/50 p-2">
-            <img src={`${S1}s1-icon.webp`} alt="Season 1" className="h-full w-full object-contain" />
+            <img src={`${S1}s1-icon.webp`} alt={t('Season 1')} className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/35 bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
               <Flame size={11} />
-              Season 1 · Update 1.1.7.1 · Starts 24 Dec 2026
+              {t('Season 1 · Update 1.1.7.1 · Starts 24 Dec 2026')}
             </span>
             <h2 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-white">
-              Molten Sun &amp; Spark of Blue
+              {t('Molten Sun & Spark of Blue')}
             </h2>
             <p className="text-xs sm:text-sm text-mh-slate-400 mt-0.5">
-              13 new monsters, a Volcanic Island region, Rarity 17 upgrade cap, Prismire Madking Apex weapons, 72 visages, Investigation Journey 3, and new game mode art.
+              {t('13 new monsters, a Volcanic Island region, Rarity 17 upgrade cap, Prismire Madking Apex weapons, 72 visages, Investigation Journey 3, and new game mode art.')}
             </p>
           </div>
         </div>
@@ -93,11 +96,11 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
           >
             <img
               src={`${S1}s1-key-art.webp`}
-              alt="Season 1 Key Art — Molten Sun & Spark of Blue"
+              alt={t('Season 1 Key Art — Molten Sun & Spark of Blue')}
               className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
             />
             <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3">
-              <span className="text-xs font-semibold text-white drop-shadow">Season 1 Key Art — click to inspect</span>
+              <span className="text-xs font-semibold text-white drop-shadow">{t('Season 1 Key Art — click to inspect')}</span>
               <Maximize2 size={16} className="text-white drop-shadow" />
             </span>
           </button>
@@ -128,15 +131,15 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* ── New Monsters (13) ── */}
         <div className="md:col-span-2">
-          <Block icon={<Footprints size={18} />} title="New Monsters (13)">
+          <Block icon={<Footprints size={18} />} title={t('New Monsters (13)')}>
             <p className="text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
-              They unlock through the season: the main monsters arrive on <strong className="text-white">24 Dec</strong>, then the Radiant variants and <strong className="text-white">Teostra</strong> roll out between <strong className="text-white">3 and 21 Jan</strong>. Click any monster to view its full hitzones and stats in the Monster Guide.
+              {t('They unlock through the season: the main monsters arrive on')}{' '}<strong className="text-white">{t('24 Dec')}</strong>{t(', then the Radiant variants and')}{' '}<strong className="text-white">{t('Teostra')}</strong>{' '}{t('roll out between')}{' '}<strong className="text-white">{t('3 and 21 Jan')}</strong>{t('. Click any monster to view its full hitzones and stats in the Monster Guide.')}
             </p>
 
             <div className="space-y-3 pt-1">
               <div>
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-orange-300">
-                  Fully New to the Game (8)
+                  {t('Fully New to the Game (8)')}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {NEW_MONSTERS.map((m) => (
@@ -155,7 +158,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                         <span className="block text-xs font-bold text-white group-hover:text-orange-300 truncate">
                           {m.name}
                         </span>
-                        {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{m.note}</span>}
+                        {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{t(m.note)}</span>}
                       </div>
                     </Link>
                   ))}
@@ -164,7 +167,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
 
               <div>
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                  Radiant Versions (5)
+                  {t('Radiant Versions (5)')}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                   {RADIANT_MONSTERS.map((m) => (
@@ -183,7 +186,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                         <span className="block text-xs font-bold text-white group-hover:text-amber-300 truncate">
                           {m.name}
                         </span>
-                        {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{m.note}</span>}
+                        {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{t(m.note)}</span>}
                       </div>
                     </Link>
                   ))}
@@ -195,9 +198,9 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
 
         {/* ── New Region: Volcanic Island ── */}
         <div className="md:col-span-2">
-          <Block icon={<MapPin size={18} />} title="New Region: Volcanic Island">
+          <Block icon={<MapPin size={18} />} title={t('New Region: Volcanic Island')}>
             <p className="text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
-              The previously unused <strong className="text-white">Volcano</strong> region is now filled in, fitting the <strong className="text-white">“Molten Sun”</strong> season theme, complete with new map icons and loading art. Three sub-areas are named in the art files:
+              {t('The previously unused')}{' '}<strong className="text-white">{t('Volcano')}</strong>{' '}{t('region is now filled in, fitting the')}{' '}<strong className="text-white">{t('“Molten Sun”')}</strong>{' '}{t('season theme, complete with new map icons and loading art. Three sub-areas are named in the art files:')}
             </p>
             <div className="flex flex-wrap gap-2">
               {['Sighing Springs', 'Crystal Cavern', 'Blazing Canyon'].map((area) => (
@@ -237,74 +240,74 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
         </div>
 
         {/* ── Weapons & Armour ── */}
-        <Block icon={<Swords size={18} />} title="Weapons & Armour">
+        <Block icon={<Swords size={18} />} title={t('Weapons & Armour')}>
           <ul className="space-y-2 text-xs sm:text-sm text-mh-slate-300 leading-relaxed list-disc list-inside">
             <li>
-              <strong className="text-white">Higher upgrade cap (Rarity 17):</strong> every weapon and armour piece can now upgrade past Rarity 14 up to <strong className="text-white">Rarity 17</strong> (~1,900 new upgrade steps, all needing level 56).
+              <strong className="text-white">{t('Higher upgrade cap (Rarity 17):')}</strong>{' '}{t('every weapon and armour piece can now upgrade past Rarity 14 up to')}{' '}<strong className="text-white">{t('Rarity 17')}</strong>{' '}{t('(~1,900 new upgrade steps, all needing level 56).')}
             </li>
             <li>
-              <strong className="text-white">New monster gear:</strong> <strong className="text-white">35 new weapons</strong> across all 8 weapon types and <strong className="text-white">10 new 5-piece Rarity-14 armour sets</strong> (including Radiant versions).
+              <strong className="text-white">{t('New monster gear:')}</strong> <strong className="text-white">{t('35 new weapons')}</strong>{' '}{t('across all 8 weapon types and')}{' '}<strong className="text-white">{t('10 new 5-piece Rarity-14 armour sets')}</strong>{' '}{t('(including Radiant versions).')}
             </li>
             <li>
-              <strong className="text-white">New Apex Challenge (24 Dec):</strong> <strong className="text-white">8 new Apex weapons</strong> (one per weapon type), labelled <strong className="text-orange-300">“Prismire Madking”</strong> with its own map icon. Awakening slots unlock at <strong className="text-white">Rarity 15–17</strong> (vs. 10–14 for Ruger Aidal Apex weapons).
+              <strong className="text-white">{t('New Apex Challenge (24 Dec):')}</strong> <strong className="text-white">{t('8 new Apex weapons')}</strong>{' '}{t('(one per weapon type), labelled')}{' '}<strong className="text-orange-300">{t('“Prismire Madking”')}</strong>{' '}{t('with its own map icon. Awakening slots unlock at')}{' '}<strong className="text-white">{t('Rarity 15–17')}</strong>{' '}{t('(vs. 10–14 for Ruger Aidal Apex weapons).')}
             </li>
             <li>
-              <strong className="text-white">Other gear:</strong>
+              <strong className="text-white">{t('Other gear:')}</strong>
               <ul className="mt-1 ml-5 space-y-1 list-disc text-xs text-mh-slate-400">
-                <li>A new 5-piece Season armour set</li>
-                <li>Ruger Aidal armour gets a <strong className="text-mh-slate-200">Tier IV</strong></li>
-                <li>A new basic <strong className="text-mh-slate-200">“Adventurers’ Guild”</strong> armour set</li>
-                <li>Fire / Water / Ice / Thunder / Dragon versions of the <strong className="text-mh-slate-200">Guild Crimson Crest</strong> weapons (no source in data yet)</li>
-                <li>Legiana-themed season outfit icons</li>
+                <li>{t('A new 5-piece Season armour set')}</li>
+                <li>{t('Ruger Aidal armour gets a')}{' '}<strong className="text-mh-slate-200">{t('Tier IV')}</strong></li>
+                <li>{t('A new basic')}{' '}<strong className="text-mh-slate-200">{t('“Adventurers’ Guild”')}</strong>{' '}{t('armour set')}</li>
+                <li>{t('Fire / Water / Ice / Thunder / Dragon versions of the')}{' '}<strong className="text-mh-slate-200">{t('Guild Crimson Crest')}</strong>{' '}{t('weapons (no source in data yet)')}</li>
+                <li>{t('Legiana-themed season outfit icons')}</li>
               </ul>
             </li>
           </ul>
         </Block>
 
         {/* ── Skills & Visages ── */}
-        <Block icon={<Sparkles size={18} />} title="Skills & Visages">
+        <Block icon={<Sparkles size={18} />} title={t('Skills & Visages')}>
           <ul className="space-y-2 text-xs sm:text-sm text-mh-slate-300 leading-relaxed list-disc list-inside">
             <li>
-              <strong className="text-white">80 new skill types:</strong> ~40 weapon-awakening effects for the new Apex weapons, with the rest from new armour pieces and set bonuses.
+              <strong className="text-white">{t('80 new skill types:')}</strong>{' '}{t('~40 weapon-awakening effects for the new Apex weapons, with the rest from new armour pieces and set bonuses.')}
             </li>
             <li>
-              <strong className="text-white">72 new visages:</strong> Fine, Rare, Epic, and Superior versions for every new monster.
+              <strong className="text-white">{t('72 new visages:')}</strong>{' '}{t('Fine, Rare, Epic, and Superior versions for every new monster.')}
             </li>
             <li>
-              <strong className="text-white">2 new visage sets:</strong> linked to{' '}
+              <strong className="text-white">{t('2 new visage sets:')}</strong>{' '}{t('linked to')}{' '}
               <Link to="/challenges/adventurers?adventurer=110001" className="font-semibold text-mh-gold-300 hover:underline">
-                Yumia
+                {t('Yumia')}
               </Link>{' '}
-              and{' '}
+              {t('and')}{' '}
               <Link to="/challenges/adventurers?adventurer=107004" className="font-semibold text-mh-gold-300 hover:underline">
-                Vitrana
+                {t('Vitrana')}
               </Link>
               .
             </li>
             <li>
-              <strong className="text-white">56 visages removed:</strong> all of the old <code className="text-amber-300">“+”</code> Superior visages (such as <em>Visage: Great Jagras+</em>).
+              <strong className="text-white">{t('56 visages removed:')}</strong>{' '}{t('all of the old')}{' '}<code className="text-amber-300">“+”</code>{' '}{t('Superior visages (such as')}{' '}<em>{t('Visage: Great Jagras+')}</em>).
             </li>
           </ul>
         </Block>
 
         {/* ── Activities & New Game Modes ── */}
         <div className="md:col-span-2">
-          <Block icon={<Compass size={18} />} title="Activities & Upcoming Features">
+          <Block icon={<Compass size={18} />} title={t('Activities & Upcoming Features')}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
               <div className="space-y-2.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-300">
-                  Confirmed in Game Data
+                  {t('Confirmed in Game Data')}
                 </p>
                 <ul className="space-y-2 list-disc list-inside">
                   <li>
-                    <strong className="text-white">Investigation Journey 3:</strong> 6 new steps with Zinogre, Deviljho, Radiant Dodogama, Radiant Lavasioth, and Radiant Azure Rathalos, ending in a grand prize.
+                    <strong className="text-white">{t('Investigation Journey 3:')}</strong>{' '}{t('6 new steps with Zinogre, Deviljho, Radiant Dodogama, Radiant Lavasioth, and Radiant Azure Rathalos, ending in a grand prize.')}
                   </li>
                   <li>
-                    <strong className="text-white">Anonymous Requests (~doubled: 277 → 573):</strong>
+                    <strong className="text-white">{t('Anonymous Requests (~doubled: 277 → 573):')}</strong>
                     <ul className="mt-1 ml-5 space-y-1 list-disc text-xs text-mh-slate-400">
-                      <li>11 new clients</li>
-                      <li>Many more Radiant-monster requests</li>
-                      <li>New <strong className="text-mh-slate-200">“Field”</strong> requests (e.g. hunting a monster type with a melee weapon)</li>
+                      <li>{t('11 new clients')}</li>
+                      <li>{t('Many more Radiant-monster requests')}</li>
+                      <li>{t('New')}{' '}<strong className="text-mh-slate-200">{t('“Field”')}</strong>{' '}{t('requests (e.g. hunting a monster type with a melee weapon)')}</li>
                     </ul>
                   </li>
                 </ul>
@@ -312,7 +315,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                 {/* Season Talent icons preview */}
                 <div className="pt-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-mh-slate-400 mb-2">
-                    Season Talents Art Preview
+                    {t('Season Talents Art Preview')}
                   </p>
                   <div className="flex items-center gap-2.5">
                     {[
@@ -340,17 +343,17 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
 
               <div className="space-y-2.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-                  From New Art Only (No Mechanics Data Yet)
+                  {t('From New Art Only (No Mechanics Data Yet)')}
                 </p>
                 <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm">
-                  <li><strong className="text-white">Dungeon:</strong> a mode graded S / A / B / C, with season backgrounds.</li>
-                  <li><strong className="text-white">Bounty Trial:</strong> a card-collection challenge with “Anomaly” stages and reward boxes.</li>
-                  <li><strong className="text-white">Season Talents:</strong> 15 talent icons, likely the season mechanic.</li>
-                  <li><strong className="text-white">Season Journey:</strong> a new progression screen with a “Growth” button.</li>
-                  <li><strong className="text-white">Weekly Elder Dragon Challenge:</strong> 18 icons.</li>
-                  <li><strong className="text-white">Returning-Player Event:</strong> 3-day login rewards, double rewards, and returnee hunts.</li>
+                  <li><strong className="text-white">{t('Dungeon:')}</strong>{' '}{t('a mode graded S / A / B / C, with season backgrounds.')}</li>
+                  <li><strong className="text-white">{t('Bounty Trial:')}</strong>{' '}{t('a card-collection challenge with “Anomaly” stages and reward boxes.')}</li>
+                  <li><strong className="text-white">{t('Season Talents:')}</strong>{' '}{t('15 talent icons, likely the season mechanic.')}</li>
+                  <li><strong className="text-white">{t('Season Journey:')}</strong>{' '}{t('a new progression screen with a “Growth” button.')}</li>
+                  <li><strong className="text-white">{t('Weekly Elder Dragon Challenge:')}</strong>{' '}{t('18 icons.')}</li>
+                  <li><strong className="text-white">{t('Returning-Player Event:')}</strong>{' '}{t('3-day login rewards, double rewards, and returnee hunts.')}</li>
                   <li>
-                    <strong className="text-white">Misc. art:</strong> crop icons (farming or gathering), “Legend” buttons, 30 new title frames, new emoji &amp; avatar frames, plus new event, shop, and top-up art.
+                    <strong className="text-white">{t('Misc. art:')}</strong>{' '}{t('crop icons (farming or gathering), “Legend” buttons, 30 new title frames, new emoji & avatar frames, plus new event, shop, and top-up art.')}
                   </li>
                 </ul>
               </div>
@@ -360,7 +363,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
 
         {/* ── Season 2 Early Art Teaser (Kirin) ── */}
         <div className="md:col-span-2">
-          <Block icon={<Zap size={18} />} title="Early Season 2 Teaser: Kirin (Petal Dance & Dream of Lightning)">
+          <Block icon={<Zap size={18} />} title={t('Early Season 2 Teaser: Kirin (Petal Dance & Dream of Lightning)')}>
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
               <button
                 type="button"
@@ -369,21 +372,21 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
               >
                 <img
                   src={`${S1}s2-kirin-teaser.webp`}
-                  alt="Season 2 Teaser — Kirin"
+                  alt={t('Season 2 Teaser — Kirin')}
                   loading="lazy"
                   className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-2.5">
-                  <span className="text-[11px] font-semibold text-white">Click to inspect</span>
+                  <span className="text-[11px] font-semibold text-white">{t('Click to inspect')}</span>
                   <Maximize2 size={14} className="text-white" />
                 </span>
               </button>
               <div className="sm:col-span-7 space-y-1.5 text-xs sm:text-sm text-mh-slate-300 leading-relaxed">
                 <p>
-                  Season 2 (<strong className="text-white">Petal Dance &amp; Dream of Lightning</strong>, scheduled for <strong className="text-white">18 Feb 2027</strong> in the season files) also has early key art in the files featuring <strong className="text-sky-300">Kirin</strong>, alongside an unscheduled Kirin Gunlance adventurer banner.
+                  {t('Season 2 (')}<strong className="text-white">{t('Petal Dance & Dream of Lightning')}</strong>{t(', scheduled for')}{' '}<strong className="text-white">{t('18 Feb 2027')}</strong>{' '}{t('in the season files) also has early key art in the files featuring')}{' '}<strong className="text-sky-300">{t('Kirin')}</strong>{t(', alongside an unscheduled Kirin Gunlance adventurer banner.')}
                 </p>
                 <p className="text-[11px] text-mh-slate-500">
-                  Datamined from the update 1.1.7.1 game files; dates and features can change before release.
+                  {t('Datamined from the update 1.1.7.1 game files; dates and features can change before release.')}
                 </p>
               </div>
             </div>

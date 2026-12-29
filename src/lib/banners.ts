@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // banners.ts — Recruitment banner types and helpers shared by the
 // Spoilers page (banners are never shown publicly).
@@ -126,12 +127,12 @@ export const STATE_LABEL: Record<BannerState, string> = {
 };
 
 export const CATEGORY_INFO: Record<BannerCategory, { label: string; currency: string; accent: 'gold' | 'blue' | 'green' | 'slate' }> = {
-  featured: { label: 'Featured Recruitment', currency: 'Featured Contracts', accent: 'gold' },
-  festival: { label: 'Festival Recruitment', currency: 'Featured Contracts', accent: 'gold' },
-  rotating: { label: 'Rotating Recruitment', currency: 'Standard Contracts', accent: 'blue' },
-  buddy: { label: 'Buddy Recruitment', currency: 'Buddy recruitment', accent: 'green' },
-  standard: { label: 'Standard Recruitment', currency: 'Standard Contracts', accent: 'slate' },
-  beginner: { label: "Beginner's Recruitment", currency: 'Standard Contracts', accent: 'slate' },
+  featured: { label: msg('Featured Recruitment'), currency: 'Featured Contracts', accent: 'gold' },
+  festival: { label: msg('Festival Recruitment'), currency: 'Featured Contracts', accent: 'gold' },
+  rotating: { label: msg('Rotating Recruitment'), currency: 'Standard Contracts', accent: 'blue' },
+  buddy: { label: msg('Buddy Recruitment'), currency: 'Buddy recruitment', accent: 'green' },
+  standard: { label: msg('Standard Recruitment'), currency: 'Standard Contracts', accent: 'slate' },
+  beginner: { label: msg('Beginner\'s Recruitment'), currency: 'Standard Contracts', accent: 'slate' },
   other: { label: 'Recruitment', currency: '', accent: 'slate' },
 };
 

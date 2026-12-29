@@ -2,7 +2,7 @@ import { Save, Copy, ArrowLeft, ThumbsUp, RotateCcw, CheckCircle2, Package, Glob
 import { getYouTubeEmbedUrl } from '../lib/youtube';
 import { useEffect, useState, useRef } from 'react';
 import { useFitBar } from '../hooks/useFitBar';
-import { useParams, useNavigate, useLocation, Link } from 'react-router';
+import { useParams, useNavigate, useLocation, Link } from '../i18n/router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/authStore';
 import { useBuildPlannerStore } from '../store/buildPlannerStore';
@@ -20,8 +20,10 @@ import { supabase } from '../lib/supabase';
 import { useSkillCatalogLoader } from '../hooks/useSkillCatalog';
 import { normalizeVisageRow } from '../data/schemas/visage';
 import { getWeaponMaxName, type DBWeapon } from '../data/schemas/weapon';
+import { useT } from '../i18n/useT';
 
 export default function BuildPlanner() {
+  const t = useT();
   const { user } = useAuthStore();
   const theme = useUIStore((s) => s.sectionThemes['/armory'] ?? DEFAULT_SECTION_THEMES['/armory']);
   const store = useBuildPlannerStore();
@@ -468,7 +470,7 @@ export default function BuildPlanner() {
 
 
   if (isLoading) {
-    return <div className="p-8 text-center text-[var(--text-secondary)]">Loading build...</div>;
+    return <div className="p-8 text-center text-[var(--text-secondary)]">{t('Loading build...')}</div>;
   }
 
   return (
@@ -485,22 +487,22 @@ export default function BuildPlanner() {
           className="btn-mho-panel group whitespace-nowrap !px-2.5 sm:!px-3 !py-1.5 !text-xs"
           data-tip="Back to Community Collections"
           data-tip-label="Community Collections"
-          aria-label="Back to Community Collections"
+          aria-label={t('Back to Community Collections')}
         >
           <ArrowLeft size={14} className="text-[var(--text-secondary)] group-hover:text-white transition-colors" />
-          <span className="fit-label-minor">Community Collections</span>
+          <span className="fit-label-minor">{t('Community Collections')}</span>
         </Link>
 
         {/* Centre: Build Planner title */}
         <div className="flex flex-1 items-center justify-center">
-          <h1 className="inline-flex items-center gap-2 font-display text-sm sm:text-lg font-bold tracking-wide text-white uppercase whitespace-nowrap" title="Build Planner">
+          <h1 className="inline-flex items-center gap-2 font-display text-sm sm:text-lg font-bold tracking-wide text-white uppercase whitespace-nowrap" title={t('Build Planner')}>
             <img
               src="/img/ui/Equipment%20Icon.png"
               alt=""
               draggable={false}
               className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 object-contain"
             />
-            <span className="fit-title-text">Build Planner</span>
+            <span className="fit-title-text">{t('Build Planner')}</span>
           </h1>
         </div>
 
@@ -560,7 +562,7 @@ export default function BuildPlanner() {
               }`}
               data-tip={isSavedBuild ? 'Save your changes to this build' : 'Save this build to your collection'}
               data-tip-label={isSavedBuild ? 'Save Changes' : 'Save Build'}
-              aria-label={isSavedBuild ? 'Save Changes' : 'Save Build'}
+              aria-label={isSavedBuild ? t('Save Changes') : t('Save Build')}
             >
               {isJustSaved ? (
                 <CheckCircle2 size={14} className="text-emerald-400 animate-pulse" />
@@ -568,7 +570,7 @@ export default function BuildPlanner() {
                 <Save size={14} />
               )}
               <span className="fit-label">
-                {isJustSaved ? 'Saved!' : isSavedBuild ? 'Save Changes' : 'Save Build'}
+                {isJustSaved ? t('Saved!') : isSavedBuild ? t('Save Changes') : t('Save Build')}
               </span>
             </button>
           )}
@@ -581,10 +583,10 @@ export default function BuildPlanner() {
               className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
               data-tip="Clone build to create a new copy"
               data-tip-label="Clone"
-              aria-label="Clone"
+              aria-label={t('Clone')}
             >
               <Copy size={14} />
-              <span className="fit-label-minor">Clone</span>
+              <span className="fit-label-minor">{t('Clone')}</span>
             </button>
           )}
 
@@ -596,11 +598,11 @@ export default function BuildPlanner() {
             className="btn-mho-panel btn-mho-new whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
             data-tip="Fill the planner from screenshots of the game's Adventurer screens"
             data-tip-label="Scan Screenshots"
-            aria-label="Scan Screenshots"
+            aria-label={t('Scan Screenshots')}
             data-testid="scan-loadout-images"
           >
             <ScanLine size={14} />
-            <span className="fit-label">Scan Screenshots</span>
+            <span className="fit-label">{t('Scan Screenshots')}</span>
           </button>
           <button
             type="button"
@@ -608,11 +610,11 @@ export default function BuildPlanner() {
             className="btn-mho-panel btn-mho-new whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
             data-tip="Fill the planner from a screen recording of the game's Adventurer screens"
             data-tip-label="Scan Video"
-            aria-label="Scan Video"
+            aria-label={t('Scan Video')}
             data-testid="scan-loadout-video"
           >
             <Film size={14} />
-            <span className="fit-label">Scan Video</span>
+            <span className="fit-label">{t('Scan Video')}</span>
           </button>
 
           {/* Put the whole build into the hunter's challenges as a project */}
@@ -628,10 +630,10 @@ export default function BuildPlanner() {
             className="btn-mho-panel whitespace-nowrap !text-xs sm:!text-sm !py-1.5 !px-2.5 sm:!px-3"
             data-tip="Clear all selections and start a new build"
             data-tip-label="Clear / Start New"
-            aria-label="Clear / Start New"
+            aria-label={t('Clear / Start New')}
           >
             <RotateCcw size={14} />
-            <span className="fit-label-minor">Clear / Start New</span>
+            <span className="fit-label-minor">{t('Clear / Start New')}</span>
           </button>
         </div>
         </div>
@@ -647,14 +649,12 @@ export default function BuildPlanner() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <span className="rounded-full border border-[var(--theme-accent)] bg-[var(--bg-superior)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--theme-accent)]">
-                New
+                {t('New')}
               </span>
-              <h2 className="font-display text-base sm:text-lg font-bold text-white">Start from your game</h2>
+              <h2 className="font-display text-base sm:text-lg font-bold text-white">{t('Start from your game')}</h2>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-              Take screenshots of your Adventurer screens (attributes, equipment, visage, buddy), or
-              record a short video scrolling through them. We fill in what we can read, and you can
-              fix anything we miss.
+              {t('Take screenshots of your Adventurer screens (attributes, equipment, visage, buddy), or record a short video scrolling through them. We fill in what we can read, and you can fix anything we miss.')}
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:w-[26rem] shrink-0">
@@ -665,8 +665,8 @@ export default function BuildPlanner() {
               data-testid="scan-start-images"
             >
               <ScanLine size={28} />
-              <span className="font-display text-sm sm:text-base font-bold">Scan Screenshots</span>
-              <span className="text-[11px] text-[var(--text-secondary)]">One or more images</span>
+              <span className="font-display text-sm sm:text-base font-bold">{t('Scan Screenshots')}</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">{t('One or more images')}</span>
             </button>
             <button
               type="button"
@@ -675,8 +675,8 @@ export default function BuildPlanner() {
               data-testid="scan-start-video"
             >
               <Film size={28} />
-              <span className="font-display text-sm sm:text-base font-bold">Scan Video</span>
-              <span className="text-[11px] text-[var(--text-secondary)]">Up to 3 minutes</span>
+              <span className="font-display text-sm sm:text-base font-bold">{t('Scan Video')}</span>
+              <span className="text-[11px] text-[var(--text-secondary)]">{t('Up to 3 minutes')}</span>
             </button>
           </div>
         </div>
@@ -691,7 +691,7 @@ export default function BuildPlanner() {
             <input 
               ref={titleInputRef}
               type="text" 
-              placeholder="Build Title (e.g. Thunder Dual Blades Burst)"
+              placeholder={t('Build Title (e.g. Thunder Dual Blades Burst)')}
               className="flex-[1_1_14rem] min-w-[10rem] bg-transparent border-b border-[var(--border-subtle)] hover:border-white/30 focus:border-[#FFD700] font-display text-lg sm:text-xl font-bold text-white focus:ring-0 px-1 py-1 placeholder-[var(--text-secondary)] transition-colors"
               value={store.title}
               onChange={(e) => store.setTitle(e.target.value)}
@@ -705,7 +705,7 @@ export default function BuildPlanner() {
                   store.buildRole === 'main' ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'text-mh-slate-500 hover:text-mh-slate-300 border border-transparent'
                 }`}
               >
-                Main
+                {t('Main')}
               </button>
               <button
                 type="button"
@@ -714,7 +714,7 @@ export default function BuildPlanner() {
                   store.buildRole === 'support' ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'text-mh-slate-500 hover:text-mh-slate-300 border border-transparent'
                 }`}
               >
-                Non-Main
+                {t('Non-Main')}
               </button>
             </div>
 
@@ -731,10 +731,10 @@ export default function BuildPlanner() {
                     ? 'bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 shadow-sm'
                     : 'text-mh-slate-400 hover:text-white border border-transparent'
                 }`}
-                title="Only use your collection & crafted weapons"
+                title={t('Only use your collection & crafted weapons')}
               >
                 <Package size={12} className={store.useMine ? 'text-rarity-5' : 'text-mh-slate-400'} />
-                <span>My Collection</span>
+                <span>{t('My Collection')}</span>
               </button>
               <button
                 type="button"
@@ -747,10 +747,10 @@ export default function BuildPlanner() {
                     ? 'bg-rarity-5/20 text-rarity-5 border border-rarity-5/40 shadow-sm'
                     : 'text-mh-slate-400 hover:text-white border border-transparent'
                 }`}
-                title="Use all cards and weapons in the database"
+                title={t('Use all cards and weapons in the database')}
               >
                 <Globe size={12} className={!store.useMine ? 'text-rarity-5' : 'text-mh-slate-400'} />
-                <span>All Cards</span>
+                <span>{t('All Cards')}</span>
               </button>
             </div>
           </div>
@@ -761,7 +761,7 @@ export default function BuildPlanner() {
             <div className="flex-[1_1_10rem] min-w-0">
               <input 
                 type="text"
-                placeholder="Notes or strategy description (optional)..."
+                placeholder={t('Notes or strategy description (optional)...')}
                 className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-[#FFD700]/70 focus:ring-0 px-3 py-1.5 placeholder-[var(--text-secondary)] transition-colors"
                 value={store.description}
                 onChange={(e) => store.setDescription(e.target.value)}
@@ -774,7 +774,7 @@ export default function BuildPlanner() {
               </div>
               <input 
                 type="url"
-                placeholder="YouTube video link (optional)..."
+                placeholder={t('YouTube video link (optional)...')}
                 className="w-full bg-black/30 border border-[var(--border-subtle)] hover:border-white/30 rounded-lg text-xs text-white focus:border-red-500/70 focus:ring-0 pl-8 pr-3 py-1.5 placeholder-[var(--text-secondary)] transition-colors"
                 value={store.youtubeUrl}
                 onChange={(e) => store.setYoutubeUrl(e.target.value)}
@@ -808,7 +808,7 @@ export default function BuildPlanner() {
               <span className="p-1 rounded bg-red-600/30 text-red-400 border border-red-500/40">
                 <Video size={16} />
               </span>
-              <span>Video Guide / Showcase</span>
+              <span>{t('Video Guide / Showcase')}</span>
             </div>
             <div className="flex items-center gap-3">
               <a
@@ -817,7 +817,7 @@ export default function BuildPlanner() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 text-xs text-mh-slate-400 hover:text-white transition-colors"
               >
-                <span>Watch on YouTube</span>
+                <span>{t('Watch on YouTube')}</span>
                 <ExternalLink size={12} />
               </a>
               {store.youtubeUrl && (
@@ -825,9 +825,9 @@ export default function BuildPlanner() {
                   type="button"
                   onClick={() => store.setYoutubeUrl('')}
                   className="text-[11px] text-mh-slate-500 hover:text-red-400 transition-colors ml-2 cursor-pointer"
-                  title="Clear video link"
+                  title={t('Clear video link')}
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </div>
@@ -836,7 +836,7 @@ export default function BuildPlanner() {
           <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black/60 border border-white/10 shadow-inner max-w-4xl mx-auto">
             <iframe
               src={getYouTubeEmbedUrl(store.youtubeUrl)!}
-              title="YouTube video player for build"
+              title={t('YouTube video player for build')}
               className="absolute inset-0 w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen

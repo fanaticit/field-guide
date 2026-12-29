@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Meal (canteen) schema — public.meals, imported from import/MHO_meals.csv
 // by scripts/import_mho_meals.py
@@ -54,17 +55,17 @@ export const SKILL_LINE_CONFIG: Record<
   { label: string; short: string; sign: '+' | '-' | ''; text: string; bg: string; border: string }
 > = {
   damage: { label: 'Damage', short: 'Damage', sign: '+', text: 'text-red-300', bg: 'bg-red-500/15', border: 'border-red-500/40' },
-  damage_taken: { label: 'Damage taken', short: 'Defence', sign: '-', text: 'text-cyan-300', bg: 'bg-cyan-500/15', border: 'border-cyan-500/40' },
+  damage_taken: { label: msg('Damage taken'), short: 'Defence', sign: '-', text: 'text-cyan-300', bg: 'bg-cyan-500/15', border: 'border-cyan-500/40' },
   healing: { label: 'Healing', short: 'Healing', sign: '+', text: 'text-emerald-300', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40' },
-  part_break: { label: 'Part break', short: 'Part break', sign: '+', text: 'text-amber-300', bg: 'bg-amber-500/15', border: 'border-amber-500/40' },
+  part_break: { label: msg('Part break'), short: msg('Part break'), sign: '+', text: 'text-amber-300', bg: 'bg-amber-500/15', border: 'border-amber-500/40' },
   special: { label: 'Special', short: 'Special', sign: '', text: 'text-purple-300', bg: 'bg-purple-500/15', border: 'border-purple-500/40' },
-  none: { label: 'No meal skill', short: 'Basic', sign: '', text: 'text-mh-slate-300', bg: 'bg-mh-slate-700/30', border: 'border-mh-slate-600/50' },
+  none: { label: msg('No meal skill'), short: 'Basic', sign: '', text: 'text-mh-slate-300', bg: 'bg-mh-slate-700/30', border: 'border-mh-slate-600/50' },
 };
 
 export const UNLOCK_TYPE_CONFIG: Record<MealUnlockType, { label: string; verb: string }> = {
-  start: { label: 'Known from the start', verb: 'Known' },
-  scroll: { label: 'Recipe scroll', verb: 'Scroll' },
-  consume: { label: 'Eat ingredient', verb: 'Eat' },
+  start: { label: msg('Known from the start'), verb: 'Known' },
+  scroll: { label: msg('Recipe scroll'), verb: 'Scroll' },
+  consume: { label: msg('Eat ingredient'), verb: 'Eat' },
 };
 
 /** "Damage +20%", "Damage Taken -12%", or the special skill's name */

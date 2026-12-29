@@ -26,6 +26,7 @@ import {
 import { ELEMENT_ICON_SRC } from '../ElementIcon';
 import VisageStatIcon from './VisageStatIcon';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 const totalShare = (w: Record<string, number>) =>
   Object.values(w).reduce((sum, v) => sum + (Number.isFinite(v) ? v : 0), 0);
@@ -46,6 +47,7 @@ export default function VisageTargetWeightsEditor({
   onChange,
   collapsibleSliders = false,
 }: Props) {
+  const t = useT();
   const { baseEffects, resketchDataset, isLoading: loadingCalc } = useVisageCalculatorEngine();
   const [slidersOpen, setSlidersOpen] = useState(!collapsibleSliders);
 
@@ -123,9 +125,9 @@ export default function VisageTargetWeightsEditor({
       {/* Header controls row */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-mh-slate-200">What stats are you aiming for?</span>
+          <span className="font-semibold text-mh-slate-200">{t('What stats are you aiming for?')}</span>
           <span className="text-[10px] text-mh-slate-400">
-            (Saved with set &amp; shared with community)
+            {t('(Saved with set & shared with community)')}
           </span>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -134,10 +136,10 @@ export default function VisageTargetWeightsEditor({
               type="button"
               onClick={() => onChange(null)}
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-400 hover:text-sky-300 cursor-pointer"
-              title="Reset both Base and Resketch weights to automatic defaults for this set's target element"
+              title={t('Reset both Base and Resketch weights to automatic defaults for this set\'s target element')}
             >
               <RotateCcw size={11} />
-              <span>Reset Default ({targetPowerEl ? targetPowerEl : 'Physical'})</span>
+              <span>{t('Reset Default (')}{targetPowerEl ? targetPowerEl : 'Physical'})</span>
             </button>
           )}
           {collapsibleSliders && (
@@ -147,7 +149,7 @@ export default function VisageTargetWeightsEditor({
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 cursor-pointer"
             >
               <Sliders size={12} />
-              <span>{slidersOpen ? 'Hide Sliders' : 'Customize Sliders'}</span>
+              <span>{slidersOpen ? t('Hide Sliders') : t('Customize Sliders')}</span>
             </button>
           )}
         </div>
@@ -160,10 +162,10 @@ export default function VisageTargetWeightsEditor({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300 block">
-              1. Base Card Attributes (100% Preference)
+              {t('1. Base Card Attributes (100% Preference)')}
             </span>
             <span className="text-[10px] text-mh-slate-400">
-              Permanent base rolls — used first when Auto Matching your cards from My Cards.
+              {t('Permanent base rolls — used first when Auto Matching your cards from My Cards.')}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -174,7 +176,7 @@ export default function VisageTargetWeightsEditor({
                 disabled={baseSum === 0}
                 className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
               >
-                Zero all
+                {t('Zero all')}
               </button>
             )}
             <span
@@ -202,7 +204,7 @@ export default function VisageTargetWeightsEditor({
                   : 'bg-white/5 border-white/10 text-mh-slate-300 hover:text-white hover:border-white/25',
               )}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
         </div>
@@ -268,7 +270,7 @@ export default function VisageTargetWeightsEditor({
                         disabled={current >= maxForThis}
                         className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
                       >
-                        Max
+                        {t('Max')}
                       </button>
                     </div>
                   </div>
@@ -286,10 +288,10 @@ export default function VisageTargetWeightsEditor({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 block">
-              2. Resketch Slot Attributes (100% Preference)
+              {t('2. Resketch Slot Attributes (100% Preference)')}
             </span>
             <span className="text-[10px] text-mh-slate-400">
-              Unlocked resketch rolls — default is Element 85%, Damage 5%, Defense 5%, Physical 5%.
+              {t('Unlocked resketch rolls — default is Element 85%, Damage 5%, Defense 5%, Physical 5%.')}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -300,7 +302,7 @@ export default function VisageTargetWeightsEditor({
                 disabled={resketchSum === 0}
                 className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
               >
-                Zero all
+                {t('Zero all')}
               </button>
             )}
             <span
@@ -328,7 +330,7 @@ export default function VisageTargetWeightsEditor({
                   : 'bg-white/5 border-white/10 text-mh-slate-300 hover:text-white hover:border-white/25',
               )}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
         </div>
@@ -343,7 +345,7 @@ export default function VisageTargetWeightsEditor({
                 key={el}
                 type="button"
                 onClick={() => applyResketchPreset(id)}
-                title={`${el} Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%`}
+                title={t('{el} Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%', { el })}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-semibold transition-all cursor-pointer',
                   active
@@ -360,7 +362,7 @@ export default function VisageTargetWeightsEditor({
 
         {activePresetElement && (
           <p className="text-[10px] text-amber-200/85 leading-snug">
-            {activePresetElement} preset: {activePresetElement} Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%.
+            {activePresetElement}{' '}{t('preset:')}{' '}{activePresetElement}{' '}{t('Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%.')}
           </p>
         )}
 
@@ -375,7 +377,7 @@ export default function VisageTargetWeightsEditor({
             </div>
 
             {loadingCalc ? (
-              <p className="text-xs text-mh-slate-400 py-1">Loading attribute list…</p>
+              <p className="text-xs text-mh-slate-400 py-1">{t('Loading attribute list…')}</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                 {resketchEffectList.map((eff) => {
@@ -430,7 +432,7 @@ export default function VisageTargetWeightsEditor({
                           disabled={current >= maxForThis}
                           className="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30 cursor-pointer"
                         >
-                          Max
+                          {t('Max')}
                         </button>
                       </div>
                     </div>

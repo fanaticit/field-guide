@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // themes.ts — Central Rarity & Section Theme Configuration
 // Allows changing themes easily between sections in code or UI.
@@ -24,47 +25,47 @@ export const THEME_REGISTRY: Record<RarityTheme, ThemeMeta> = {
     colorHex: '#FFD700',
     bgHex: 'rgba(255, 215, 0, 0.15)',
     badgeClass: 'border-[#FFD700] text-[#FFD700] bg-[rgba(255,215,0,0.15)]',
-    description: 'Iconic Monster Hunter Outlanders golden bronze & obsidian interface.',
+    description: msg('Iconic Monster Hunter Outlanders golden bronze & obsidian interface.'),
   },
   fine: {
     id: 'fine',
-    label: 'Fine Quality',
+    label: msg('Fine Quality'),
     colorName: 'Muted Green',
     colorHex: '#75B670',
     bgHex: 'rgba(117, 182, 112, 0.15)',
     badgeClass: 'border-[#75B670] text-[#75B670] bg-[rgba(117,182,112,0.15)]',
     expText: '+10 EXP',
-    description: 'Tactical field-grade compendium and biological investigation theme.',
+    description: msg('Tactical field-grade compendium and biological investigation theme.'),
   },
   rare: {
     id: 'rare',
-    label: 'Rare Quality',
+    label: msg('Rare Quality'),
     colorName: 'Cyan / Light Blue',
     colorHex: '#62A9D1',
     bgHex: 'rgba(98, 169, 209, 0.15)',
     badgeClass: 'border-[#62A9D1] text-[#62A9D1] bg-[rgba(98,169,209,0.15)]',
     expText: '+20 EXP',
-    description: 'Refined research and discovery grade theme.',
+    description: msg('Refined research and discovery grade theme.'),
   },
   epic: {
     id: 'epic',
-    label: 'Epic Quality',
+    label: msg('Epic Quality'),
     colorName: 'Purple',
     colorHex: '#9C62D6',
     bgHex: 'rgba(156, 98, 214, 0.15)',
     badgeClass: 'border-[#9C62D6] text-[#9C62D6] bg-[rgba(156,98,214,0.15)]',
     expText: '+30 EXP',
-    description: 'Apex combat loadout and potent synergy theme.',
+    description: msg('Apex combat loadout and potent synergy theme.'),
   },
   superior: {
     id: 'superior',
-    label: 'Superior Quality',
+    label: msg('Superior Quality'),
     colorName: 'Masterwork Gold',
     colorHex: '#DEC267',
     bgHex: 'rgba(222, 194, 103, 0.15)',
     badgeClass: 'border-[#DEC267] text-[#DEC267] bg-[rgba(222,194,103,0.15)]',
     expText: '+60 EXP',
-    description: 'Pinnacle masterwork grade and community mastery theme.',
+    description: msg('Pinnacle masterwork grade and community mastery theme.'),
   },
 };
 
@@ -77,12 +78,12 @@ export interface SectionDefinition {
 }
 
 export const SITE_SECTIONS: SectionDefinition[] = [
-  { path: '/', label: 'Home', description: 'Landing portal, overview, and quick links', live: true },
-  { path: '/armory', label: 'Armory', description: 'Community builds, build planner, and armour archives', live: true },
-  { path: '/gallery', label: 'Gallery', description: 'Your Visage card toolkit: check, compare, sets', live: true },
-  { path: '/challenges', label: 'Challenges', description: 'Hunter goals, adventurers, buddies, and weapons', live: true },
-  { path: '/seasonal', label: 'Seasonal', description: 'This season\'s tools: Anonymous Request objectives', live: true },
-  { path: '/speed-runs', label: 'Speed Runs', description: 'Extreme Free Hunt, Arena, Radiant Hunt, Monster Challenge and Apex Challenge leaderboards', live: true },
+  { path: '/', label: 'Home', description: msg('Landing portal, overview, and quick links'), live: true },
+  { path: '/armory', label: 'Armory', description: msg('Community builds, build planner, and armour archives'), live: true },
+  { path: '/gallery', label: 'Gallery', description: msg('Your Visage card toolkit: check, compare, sets'), live: true },
+  { path: '/challenges', label: 'Challenges', description: msg('Hunter goals, adventurers, buddies, and weapons'), live: true },
+  { path: '/seasonal', label: 'Seasonal', description: msg('This season\'s tools: Anonymous Request objectives'), live: true },
+  { path: '/speed-runs', label: msg('Speed Runs'), description: msg('Extreme Free Hunt, Arena, Radiant Hunt, Monster Challenge and Apex Challenge leaderboards'), live: true },
 ];
 
 /** Default theme per section */

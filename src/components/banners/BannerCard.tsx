@@ -4,7 +4,7 @@
 // the caller decides which clock to use.
 // ─────────────────────────────────────────────────────────────
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ArrowRight, Calendar, Cat, Clock, Maximize2, UserCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { TIER_CONFIG, type BuddyTier } from '../../data/schemas/buddy';
@@ -20,6 +20,7 @@ import {
   type BuddyLinkKind,
   type DBBanner,
 } from '../../lib/banners';
+import { useT } from '../../i18n/useT';
 
 const ACCENT = {
   gold: { name: 'text-mh-gold-300', chip: 'bg-mh-gold-500/15 border-mh-gold-500/35 text-mh-gold-300 hover:bg-mh-gold-500 hover:text-mh-slate-950' },
@@ -64,6 +65,7 @@ export interface RelatedBuddy {
 
 /** Picture, name and tier of a featured adventurer's buddy, linking to the Buddies guide. */
 function RelatedBuddyTile({ buddy }: { buddy: RelatedBuddy }) {
+  const t = useT();
   const [imageFailed, setImageFailed] = useState(false);
   const tier = TIER_CONFIG[buddy.tier];
   return (
@@ -90,7 +92,7 @@ function RelatedBuddyTile({ buddy }: { buddy: RelatedBuddy }) {
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">{buddy.name}</span>
           <span className={cn('px-1.5 py-0.5 rounded text-[10px] uppercase border', tier.badgeBg, tier.badgeText, tier.badgeBorder)}>
-            {tier.label}
+            {t(tier.label)}
           </span>
         </span>
         <span className="mt-0.5 block text-[11px] text-mh-slate-400">{BUDDY_LINK_LABEL[buddy.kind]}</span>
@@ -115,6 +117,7 @@ interface BannerCardProps {
 }
 
 export default function BannerCard({ banner, state, now, featuredLink, relatedBuddies = [], featuredRole, compact, onImageClick }: BannerCardProps) {
+  const t = useT();
   const info = CATEGORY_INFO[banner.category] ?? CATEGORY_INFO.other;
   const accent = ACCENT[info.accent];
   const countdown = countdownText(banner, state, now);
@@ -147,7 +150,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
           <StatusBadge state={state} />
           <h3 className={cn('font-display font-bold text-white', compact ? 'text-lg' : 'text-xl sm:text-2xl')}>{banner.name}</h3>
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-mh-slate-300 border border-white/10">
-            {banner.banner_type || info.label}
+            {banner.banner_type || t(info.label)}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -186,7 +189,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
               />
               {onImageClick && (
                 <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3">
-                  <span className="text-xs font-semibold text-white drop-shadow">Click to inspect</span>
+                  <span className="text-xs font-semibold text-white drop-shadow">{t('Click to inspect')}</span>
                   <Maximize2 size={16} className="text-white drop-shadow" />
                 </span>
               )}
@@ -199,10 +202,10 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
                     <button
                       type="button"
                       onClick={() => onImageClick?.(img)}
-                      title={img.caption}
+                      title={t(img.caption)}
                       className="group relative block h-16 w-16 rounded-lg overflow-hidden border border-white/10 bg-black/60 hover:border-mh-gold-500/60 transition-colors"
                     >
-                      <img src={img.src} alt={img.caption} loading="lazy" className="h-full w-full object-cover object-top group-hover:scale-110 transition-transform" />
+                      <img src={img.src} alt={t(img.caption)} loading="lazy" className="h-full w-full object-cover object-top group-hover:scale-110 transition-transform" />
                     </button>
                   </li>
                 ))}
@@ -216,13 +219,13 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             {banner.featured_name && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-                <span className="text-mh-slate-400 block text-[10px] uppercase">Featured {banner.featured_type === 'Buddy' ? 'buddy' : 'adventurer'}</span>
+                <span className="text-mh-slate-400 block text-[10px] uppercase">{t('Featured')}{' '}{banner.featured_type === 'Buddy' ? 'buddy' : 'adventurer'}</span>
                 <span className={cn('text-base font-bold', accent.name)}>{banner.featured_name}</span>
               </div>
             )}
             {(weapon || featuredRole || monster) && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5">
-                <span className="text-mh-slate-400 block text-[10px] uppercase">{weapon ? 'Weapon' : 'Monster'}{featuredRole ? ' / Role' : ''}</span>
+                <span className="text-mh-slate-400 block text-[10px] uppercase">{weapon ? 'Weapon' : 'Monster'}{featuredRole ? t(' / Role') : ''}</span>
                 <span className="text-sm font-semibold text-white">
                   {weapon ?? monster}
                   {featuredRole ? ` (${featuredRole})` : ''}
@@ -234,7 +237,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
             )}
             {info.currency && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5 col-span-2 sm:col-span-1">
-                <span className="text-mh-slate-400 block text-[10px] uppercase">Recruitment currency</span>
+                <span className="text-mh-slate-400 block text-[10px] uppercase">{t('Recruitment currency')}</span>
                 <span className={cn('text-xs font-semibold', accent.name)}>{info.currency}</span>
               </div>
             )}
@@ -246,18 +249,18 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
               {banner.notes && <p className="text-mh-slate-200">{banner.notes}</p>}
               {isFeaturedRules && !compact && (
                 <ul className="list-disc list-inside space-y-1 text-mh-slate-400">
-                  <li>Featured SSR guarantee: within 90 recruits (50% chance the first SSR is the featured adventurer, 100% on the next).</li>
-                  <li>{`Featured banner guarantee: ${banner.featured_pity || '120 recruits'}, once per banner period.`}</li>
+                  <li>{t('Featured SSR guarantee: within 90 recruits (50% chance the first SSR is the featured adventurer, 100% on the next).')}</li>
+                  <li>{t('Featured banner guarantee: {value}, once per banner period.', { value: banner.featured_pity || '120 recruits' })}</li>
                   <li>
                     {banner.category === 'festival'
-                      ? 'Festival Recruitments have their own SR (10) and SSR (90) pity counters; SSR pity carries over only to other Festival recruitments.'
-                      : 'SSR pity carries over only to other Featured recruitments (not to Festival ones).'}
+                      ? t('Festival Recruitments have their own SR (10) and SSR (90) pity counters; SSR pity carries over only to other Festival recruitments.')
+                      : t('SSR pity carries over only to other Featured recruitments (not to Festival ones).')}
                   </li>
                 </ul>
               )}
               {banner.ssr_pool.length > 0 && (
                 <p className="text-mh-slate-400">
-                  <span className="font-semibold text-mh-slate-300">SSR pool:</span> {banner.ssr_pool.join(', ')}
+                  <span className="font-semibold text-mh-slate-300">{t('SSR pool:')}</span> {banner.ssr_pool.join(', ')}
                 </p>
               )}
             </div>
@@ -281,7 +284,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
                 className={cn('inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all shadow-sm group', accent.chip)}
               >
                 <UserCheck size={14} className="group-hover:scale-110 transition-transform" />
-                <span>{featuredLink.label}</span>
+                <span>{t(featuredLink.label)}</span>
                 <ArrowRight size={13} className="opacity-70 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>

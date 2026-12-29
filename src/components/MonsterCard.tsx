@@ -5,6 +5,7 @@
 import { cn } from '../lib/utils';
 import type { CoreMonster } from '../data/schemas/index.js';
 import ElementIcon from './ElementIcon';
+import { useT } from '../i18n/useT';
 
 // ── Element / weakness colour map ────────────────────────────
 const ELEMENT_COLOURS: Record<string, string> = {
@@ -64,6 +65,7 @@ function ElementChip({ el }: { el: string }) {
 }
 
 export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardProps) {
+  const t = useT();
   const tierCfg = TIER_CONFIG[monster.tier] ?? { label: monster.tier, cls: 'rarity-1' };
 
   return (
@@ -101,7 +103,7 @@ export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardPro
             {sortOrder !== undefined && (
               <span className="text-[9px] font-mono text-mh-slate-600">#{sortOrder}</span>
             )}
-            <span className={`rarity-badge ${tierCfg.cls}`}>{tierCfg.label}</span>
+            <span className={`rarity-badge ${tierCfg.cls}`}>{t(tierCfg.label)}</span>
           </div>
           <p className="mt-1 text-sm font-bold leading-tight text-mh-slate-100 truncate">
             {monster.name}
@@ -117,7 +119,7 @@ export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardPro
       {/* Elements */}
       {monster.elements.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-[9px] font-semibold uppercase tracking-widest text-mh-slate-600">Element</p>
+          <p className="text-[9px] font-semibold uppercase tracking-widest text-mh-slate-600">{t('Element')}</p>
           <div className="flex flex-wrap gap-1">
             {monster.elements.map((el) => (
               <ElementChip key={el} el={el} />
@@ -129,7 +131,7 @@ export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardPro
       {/* Weaknesses */}
       {monster.weaknesses.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="text-[9px] font-semibold uppercase tracking-widest text-mh-slate-600">Weak to</p>
+          <p className="text-[9px] font-semibold uppercase tracking-widest text-mh-slate-600">{t('Weak to')}</p>
           <div className="flex flex-wrap gap-1">
             {monster.weaknesses.map((el) => (
               <ElementChip key={el} el={el} />

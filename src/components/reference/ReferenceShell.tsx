@@ -4,9 +4,10 @@
 // Plain, server-renderable markup only: no user data, no browser APIs.
 // ─────────────────────────────────────────────────────────────
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { canonicalPath } from '../../seo/site';
+import { useT } from '../../i18n/useT';
 
 export interface Crumb {
   label: string;
@@ -25,19 +26,20 @@ interface ReferenceShellProps {
 }
 
 export default function ReferenceShell({ crumbs, title, subtitle, image, tool, updatedAt, children }: ReferenceShellProps) {
+  const t = useT();
   return (
     <article className="mx-auto max-w-5xl px-3 py-5 sm:px-6 lg:px-8 space-y-4">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[11px] text-mh-slate-500">
+      <nav aria-label={t('Breadcrumb')} className="flex flex-wrap items-center gap-1 text-[11px] text-mh-slate-500">
         {crumbs.map((c, i) => (
           <span key={c.path} className="inline-flex items-center gap-1">
             {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
             {i < crumbs.length - 1 ? (
               <Link to={canonicalPath(c.path)} className="hover:text-mh-gold-400">
-                {c.label}
+                {t(c.label)}
               </Link>
             ) : (
               <span aria-current="page" className="text-mh-slate-300">
-                {c.label}
+                {t(c.label)}
               </span>
             )}
           </span>
@@ -64,7 +66,7 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
             to={tool.path}
             className="btn-mho-gold inline-flex items-center gap-2 rounded-lg !px-3 !py-2 text-xs font-semibold"
           >
-            {tool.label}
+            {t(tool.label)}
             <ExternalLink size={13} aria-hidden="true" />
           </Link>
         )}
@@ -74,9 +76,8 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
 
       {updatedAt && (
         <p className="text-[11px] text-mh-slate-600">
-          Data last updated{' '}
-          <time dateTime={updatedAt}>{new Date(updatedAt).toISOString().slice(0, 10)}</time>. Unofficial fan
-          reference for Monster Hunter Outlanders.
+          {t('Data last updated')}{' '}
+          <time dateTime={updatedAt}>{new Date(updatedAt).toISOString().slice(0, 10)}</time>{t('. Unofficial fan reference for Monster Hunter Outlanders.')}
         </p>
       )}
     </article>

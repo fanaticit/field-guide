@@ -13,6 +13,7 @@ import { useSetActiveVisageBuild, type MyVisageBuild, type SavedVisageCardRow } 
 import { activeClashes, activeSetLabel, type ActiveAssignment, type ActiveClash } from '../../lib/visageActiveSets';
 import { slotLabel, type VisageBuildSlot } from '../../lib/visageBuild';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface Props {
   buildId: string | null;
@@ -48,6 +49,7 @@ export default function ActiveSetControl({
   openSet,
   onDone,
 }: Props) {
+  const t = useT();
   const setActive = useSetActiveVisageBuild();
   const [dialog, setDialog] = useState<{ clashes: ActiveClash[]; replacing: MyVisageBuild | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -115,8 +117,8 @@ export default function ActiveSetControl({
         title={
           disabledReason ??
           (isActive
-            ? `${advName}’s active set: its My Cards copies can’t be used in another active set. Tap to make it a plan again.`
-            : `Make this ${advName}’s active set: the cards you assign here are kept for ${advName}`)
+            ? t('{advName}’s active set: its My Cards copies can’t be used in another active set. Tap to make it a plan again.', { advName })
+            : t('Make this {advName}’s active set: the cards you assign here are kept for {advName2}', { advName, advName2: advName }))
         }
         className={cn(
           'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-bold transition-all',
@@ -128,8 +130,8 @@ export default function ActiveSetControl({
         data-active-set={isActive ? 'true' : 'false'}
       >
         {busy ? <Loader2 size={12} className="animate-spin" /> : <Star size={12} className={cn(isActive && 'fill-current')} />}
-        <span className="sm:hidden">{isActive ? 'Active' : 'Make active'}</span>
-        <span className="hidden sm:inline">{isActive ? `Active for ${advName}` : advName ? `Make active for ${advName}` : 'Make active'}</span>
+        <span className="sm:hidden">{isActive ? 'Active' : t('Make active')}</span>
+        <span className="hidden sm:inline">{isActive ? t('Active for {advName}', { advName }) : advName ? t('Make active for {advName}', { advName }) : t('Make active')}</span>
       </button>
 
       {dialog &&
@@ -139,16 +141,16 @@ export default function ActiveSetControl({
             <div className="mho-panel relative w-full max-w-md space-y-3 rounded-2xl border border-emerald-400/40 p-4 text-white">
               <div className="flex items-start gap-2">
                 <h2 id="active-set-title" className="flex-1 font-display text-sm font-bold text-emerald-200">
-                  Make this {advName}’s active set?
+                  {t('Make this')}{' '}{advName}{t('’s active set?')}
                 </h2>
-                <button type="button" onClick={() => setDialog(null)} disabled={busy} className="text-mh-slate-400 hover:text-white" aria-label="Close">
+                <button type="button" onClick={() => setDialog(null)} disabled={busy} className="text-mh-slate-400 hover:text-white" aria-label={t('Close')}>
                   <X size={16} />
                 </button>
               </div>
 
               {dialog.replacing && (
                 <p className="text-xs leading-relaxed text-mh-slate-300">
-                  “{dialog.replacing.title}” is {advName}’s active set now. It becomes a plan, and its cards are free again.
+                  “{t(dialog.replacing.title)}{t('” is')}{' '}{advName}{t('’s active set now. It becomes a plan, and its cards are free again.')}
                 </p>
               )}
 
@@ -156,22 +158,21 @@ export default function ActiveSetControl({
                 <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-100" data-active-set-clashes={dialog.clashes.length}>
                   <p className="flex items-start gap-1.5 font-semibold">
                     <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />
-                    {dialog.clashes.length === 1 ? 'This card is' : `${dialog.clashes.length} of these cards are`} in another active set. A card can
-                    only be in one active set.
+                    {dialog.clashes.length === 1 ? t('This card is') : t('{count} of these cards are', { count: dialog.clashes.length })}{' '}{t('in another active set. A card can only be in one active set.')}
                   </p>
                   <ul className="space-y-0.5 pl-5 text-[11px]">
                     {dialog.clashes.map((c) => {
                       const row = myCardsById.get(c.cardId);
                       return (
                         <li key={c.slot} className="list-disc">
-                          <strong>{row ? cardName(row.visage_id) : 'A card'}</strong>
-                          {row ? ` (Lv ${row.level})` : ''} in {slotLabel(slotKey(c.slot))}: in {activeSetLabel(c.other, adventurerName)}
+                          <strong>{row ? cardName(row.visage_id) : t('A card')}</strong>
+                          {row ? ` (Lv ${row.level})` : ''}{' '}{t('in')}{' '}{slotLabel(slotKey(c.slot))}{t(': in')}{' '}{activeSetLabel(c.other, adventurerName)}
                         </li>
                       );
                     })}
                   </ul>
                   <p className="text-[11px] text-amber-100/80">
-                    Make it active without them (those slots stay open), or save this set and go to the other set to take them out there first.
+                    {t('Make it active without them (those slots stay open), or save this set and go to the other set to take them out there first.')}
                   </p>
                 </div>
               )}
@@ -187,7 +188,7 @@ export default function ActiveSetControl({
                   data-active-set-confirm=""
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Star size={13} />}
-                  {dialog.clashes.length ? 'Make it active without them' : 'Make it active'}
+                  {dialog.clashes.length ? t('Make it active without them') : t('Make it active')}
                 </button>
                 {otherSets.map((o) => (
                   <button
@@ -210,11 +211,11 @@ export default function ActiveSetControl({
                     }}
                     className="btn-mho-panel flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                   >
-                    Save and go to {activeSetLabel(o, adventurerName)} <ArrowRight size={13} />
+                    {t('Save and go to')}{' '}{activeSetLabel(o, adventurerName)} <ArrowRight size={13} />
                   </button>
                 ))}
                 <button type="button" onClick={() => setDialog(null)} disabled={busy} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">
-                  Cancel
+                  {t('Cancel')}
                 </button>
               </div>
             </div>

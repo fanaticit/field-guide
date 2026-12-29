@@ -14,6 +14,7 @@ import path from 'node:path';
 import { loadEnv } from 'vite';
 import { PublicDataSource } from './src/seo/publicData';
 import { PAGES } from './src/seo/pages';
+import { parseEnabledLocales, withLocale } from './src/i18n/locales';
 
 export default {
   appDirectory: 'src',
@@ -30,8 +31,14 @@ export default {
     const data = new PublicDataSource(url, key, { bulk: true });
     const referencePaths = await data.allPaths();
     const toolPaths = Object.values(PAGES).map((p) => p.path);
-    console.log(`[prerender] ${toolPaths.length} site pages + ${referencePaths.length} reference pages`);
-    return ['/robots.txt', '/sitemap.xml', '/llms.txt', ...toolPaths, ...referencePaths];
+    // The same pages in every other language (/zh-hans/…, /zh-hant/…, /ja/…)
+    const languages = parseEnabledLocales(env.VITE_LOCALES ?? process.env.VITE_LOCALES).filter((l) => l.prefix);
+    const translated = languages.flatMap((l) => [...toolPaths, ...referencePaths].map((p) => withLocale(p, l.code)));
+    console.log(
+      `[prerender] ${toolPaths.length} site pages + ${referencePaths.length} reference pages` +
+        (languages.length ? ` in ${languages.length + 1} languages (${translated.length} translated pages)` : ''),
+    );
+    return ['/robots.txt', '/sitemap.xml', '/llms.txt', ...toolPaths, ...referencePaths, ...translated];
   },
 
   // Cloudflare Pages serves 404.html for unknown URLs. Making it a copy of the

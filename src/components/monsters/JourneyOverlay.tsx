@@ -6,10 +6,11 @@
 //                   (solid glow between unlocked ones, dashed arrow to the next)
 // ─────────────────────────────────────────────────────────────
 import { useCallback, useLayoutEffect, useState, type RefObject } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../i18n/router';
 import { Route, Eye, EyeOff, X, Info } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { JourneyNode } from '../../hooks/useInvestigationJourney';
+import { useT } from '../../i18n/useT';
 
 // ── Bar ──────────────────────────────────────────────────────
 
@@ -42,6 +43,7 @@ export function JourneyBar({
   hiddenByFilters: number;
   onClearFilters: () => void;
 }) {
+  const tx = useT();
   if (!path.length) return null;
   const unlocked = path.filter((n) => n.state === 'unlocked' || n.state === 'current').length;
   const next = path.find((n) => n.state === 'next');
@@ -49,7 +51,7 @@ export function JourneyBar({
   const needFragment = nextNeed ? (
     <>
       {' · '}
-      {Math.min(nextNeed.have, nextNeed.need)}/{nextNeed.need} studies of{' '}
+      {Math.min(nextNeed.have, nextNeed.need)}/{nextNeed.need}{' '}{tx('studies of')}{' '}
       {onOpenMonster ? (
         <button
           type="button"
@@ -75,18 +77,18 @@ export function JourneyBar({
             ? 'border-amber-400 bg-amber-500/20 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.35)]'
             : 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-300 hover:border-amber-400/60 hover:text-white',
         )}
-        title="Highlight your Investigation Journey on the monster grid"
+        title={tx('Highlight your Investigation Journey on the monster grid')}
       >
         <Route size={14} />
-        Investigation Journey
+        {tx('Investigation Journey')}
         <span className="rounded-full bg-black/30 px-1.5 font-mono text-[10px]">{unlocked}/{path.length}</span>
       </button>
 
       <Link
         to="/investigation-journey/"
         className="flex h-7 w-7 items-center justify-center rounded-lg border border-mh-slate-700 bg-mh-slate-800 text-sky-300 hover:border-sky-400 hover:text-white"
-        title="What is the Investigation Journey? How to unlock each monster"
-        aria-label="Investigation Journey guide"
+        title={tx('What is the Investigation Journey? How to unlock each monster')}
+        aria-label={tx('Investigation Journey guide')}
       >
         <Info size={14} />
       </Link>
@@ -98,14 +100,14 @@ export function JourneyBar({
         )}
         title={
           spoilers
-            ? 'Unreleased spoiler monsters and locked journey unlocks are shown'
-            : 'Unreleased spoiler monsters and locked journey unlocks are hidden — change in Profile & Settings'
+            ? tx('Unreleased spoiler monsters and locked journey unlocks are shown')
+            : tx('Unreleased spoiler monsters and locked journey unlocks are hidden — change in Profile & Settings')
         }
       >
         {spoilers ? <Eye size={11} /> : <EyeOff size={11} />}
-        Spoilers {spoilers ? 'on' : 'off'}
+        {tx('Spoilers')}{' '}{spoilers ? 'on' : 'off'}
         <Link to="/settings" className="ml-1 text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white">
-          {signedIn ? 'Change in profile' : 'Sign in to change'}
+          {signedIn ? tx('Change in profile') : tx('Sign in to change')}
         </Link>
       </span>
 
@@ -113,10 +115,10 @@ export function JourneyBar({
         <span className="text-[11px] text-mh-slate-300">
           {next
             ? spoilers
-              ? <>Next: <span className="font-semibold text-sky-300">{next.name}</span>{needFragment}</>
-              : <>Next unlock hidden{needFragment} — turn spoilers on to see it</>
+              ? <>{tx('Next:')}{' '}<span className="font-semibold text-sky-300">{next.name}</span>{needFragment}</>
+              : <>{tx('Next unlock hidden')}{needFragment}{' '}{tx('— turn spoilers on to see it')}</>
             : unlocked === path.length
-              ? 'Every journey monster is unlocked'
+              ? tx('Every journey monster is unlocked')
               : null}
         </span>
       )}
@@ -127,7 +129,7 @@ export function JourneyBar({
           onClick={onClearFilters}
           className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:text-white"
         >
-          <X size={10} /> {hiddenByFilters} journey monster{hiddenByFilters === 1 ? '' : 's'} hidden by filters — clear filters
+          <X size={10} /> {hiddenByFilters}{' '}{tx('journey monster')}{hiddenByFilters === 1 ? '' : 's'}{' '}{tx('hidden by filters — clear filters')}
         </button>
       )}
     </div>

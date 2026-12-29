@@ -3,7 +3,7 @@
 // coming up, what is missing, and changes after an announcement.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link } from '../../../i18n/router';
 import { AlertTriangle, CheckCircle2, Loader2, Pencil, Plus, Trash2, Trophy, X } from 'lucide-react';
 import {
   boardProblems,

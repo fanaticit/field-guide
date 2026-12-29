@@ -11,6 +11,7 @@ import { LAB_SLOTS, encodeBuild, targetProgress, type LabSlot } from './logic';
 import type { LabPage } from './page-kit';
 import { isLockedInBuild, targetTones } from './ui';
 import { renderArmourImage, type ArmourImageData } from './exportImage';
+import { useT } from '../../i18n/useT';
 
 // Same colours as the Build Planner image, by game skill category
 const CATEGORY_HEX: Record<string, string> = {
@@ -95,6 +96,7 @@ function collect(lab: LabPage, title: string): ArmourImageData {
 }
 
 export function ExportArmourImage({ lab, className }: { lab: LabPage; className?: string }) {
+  const tx = useT();
   const empty = !lab.result || lab.result.pieceCount === 0;
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -198,9 +200,9 @@ export function ExportArmourImage({ lab, className }: { lab: LabPage; className?
           className,
           'border-mh-gold-400 bg-mh-gold-500 text-black hover:brightness-110',
         )}
-        title={empty ? 'Add some armour to export an image' : 'Make an image of this build to share'}
+        title={empty ? tx('Add some armour to export an image') : tx('Make an image of this build to share')}
       >
-        <ImageDown size={13} /> Export image
+        <ImageDown size={13} />{' '}{tx('Export image')}
       </button>
 
       {open &&
@@ -211,24 +213,24 @@ export function ExportArmourImage({ lab, className }: { lab: LabPage; className?
               if (e.target === e.currentTarget) setOpen(false);
             }}
           >
-            <div className="mho-panel flex max-h-[94vh] w-full max-w-xl flex-col gap-3 p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Export armour image">
+            <div className="mho-panel flex max-h-[94vh] w-full max-w-xl flex-col gap-3 p-4 shadow-2xl" role="dialog" aria-modal="true" aria-label={tx('Export armour image')}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-white">
-                  <span className="text-xs text-[#FFD700]">❖</span>Export Armour Image
+                  <span className="text-xs text-[#FFD700]">❖</span>{tx('Export Armour Image')}
                 </h2>
-                <span className="ml-auto mr-2 hidden text-[11px] text-mh-slate-500 sm:inline">1080 × 1920 · Shorts &amp; TikTok size</span>
-                <button type="button" onClick={() => setOpen(false)} className="cursor-pointer text-mh-slate-400 hover:text-white" title="Close">
+                <span className="ml-auto mr-2 hidden text-[11px] text-mh-slate-500 sm:inline">{tx('1080 × 1920 · Shorts & TikTok size')}</span>
+                <button type="button" onClick={() => setOpen(false)} className="cursor-pointer text-mh-slate-400 hover:text-white" title={tx('Close')}>
                   <X size={18} />
                 </button>
               </div>
 
               <label className="flex flex-wrap items-center gap-2 text-xs text-mh-slate-400">
-                Title
+                {tx('Title')}
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   maxLength={60}
-                  placeholder="My Armour Set"
+                  placeholder={tx('My Armour Set')}
                   className="h-9 min-w-[220px] flex-1 rounded-lg border border-mh-slate-700 bg-mh-slate-950 px-3 text-sm text-mh-slate-100 focus:border-mh-gold-400 focus:outline-none"
                 />
               </label>
@@ -237,13 +239,13 @@ export function ExportArmourImage({ lab, className }: { lab: LabPage; className?
                 {previewUrl ? (
                   <img
                     src={previewUrl}
-                    alt="Armour build preview"
+                    alt={tx('Armour build preview')}
                     className={cn('aspect-[9/16] max-h-[64vh] w-auto max-w-full rounded-md object-contain transition-opacity', busy && 'opacity-60')}
                   />
                 ) : null}
                 {busy && (
                   <div className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-mh-slate-300">
-                    <Loader2 size={16} className="animate-spin" /> Rendering build…
+                    <Loader2 size={16} className="animate-spin" />{' '}{tx('Rendering build…')}
                   </div>
                 )}
               </div>
@@ -253,17 +255,17 @@ export function ExportArmourImage({ lab, className }: { lab: LabPage; className?
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <button type="button" onClick={copyLink} className="btn-mho-panel !px-3 !py-1.5 !text-sm" title={link}>
                   {copied === 'link' ? <Check size={14} className="text-emerald-400" /> : <Link2 size={14} />}
-                  <span>{copied === 'link' ? 'Link Copied!' : 'Copy Link'}</span>
+                  <span>{copied === 'link' ? tx('Link Copied!') : tx('Copy Link')}</span>
                 </button>
                 {canCopyImage && (
                   <button type="button" onClick={copyImage} disabled={!blob || busy} className="btn-mho-panel !px-3 !py-1.5 !text-sm disabled:opacity-50">
                     {copied === 'image' ? <Check size={14} className="text-emerald-400" /> : <ClipboardCopy size={14} />}
-                    <span>{copied === 'image' ? 'Copied!' : 'Copy Image'}</span>
+                    <span>{copied === 'image' ? tx('Copied!') : tx('Copy Image')}</span>
                   </button>
                 )}
                 <button type="button" onClick={download} disabled={!previewUrl || busy} className="btn-mho-gold flex items-center gap-1.5 !px-3.5 !py-1.5 !text-sm disabled:opacity-50">
                   <Download size={14} />
-                  <span>Download PNG</span>
+                  <span>{tx('Download PNG')}</span>
                 </button>
               </div>
             </div>

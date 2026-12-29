@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from '../../i18n/router';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -73,6 +73,8 @@ import { useCompareStore } from '../../store/visageCompareStore';
 import { sameStats, type CardStats } from '../../lib/visageCompare';
 import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import LoginModal from '../../components/auth/LoginModal';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -271,6 +273,7 @@ export function getSectionThemeStyles(theme: RarityTheme | string | undefined) {
 }
 
 export default function VisageCardChecker() {
+  const tx = useT();
   const { data: dbVisages = [], isLoading: isLoadingVisages } = useAdminVisages({
     isActive: true,
     showSpoilers: true,
@@ -1121,7 +1124,7 @@ export default function VisageCardChecker() {
         tone: 'gold' as VerdictTone,
         style:
           'bg-gradient-to-r from-amber-950/60 to-amber-900/40 border-amber-400/60 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.2)]',
-        title: '🏆 God Roll — Do Not Resketch!',
+        title: msg('🏆 God Roll — Do Not Resketch!'),
         plainTitle: 'God Roll — Do Not Resketch!',
         body: `Top ${top}% of all possible sets. Fewer than 1 in 100 resketches would beat it.`,
       };
@@ -1131,7 +1134,7 @@ export default function VisageCardChecker() {
         tone: 'emerald' as VerdictTone,
         style:
           'bg-gradient-to-r from-emerald-950/60 to-emerald-900/40 border-emerald-500/50 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-        title: '💎 Excellent Set — Keep It',
+        title: msg('💎 Excellent Set — Keep It'),
         plainTitle: 'Excellent Set — Keep It',
         body: `Top ${top}% of possible sets. Only ${pct(p)} of resketches beat it — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Not worth the materials.`,
       };
@@ -1140,7 +1143,7 @@ export default function VisageCardChecker() {
       return {
         tone: 'blue' as VerdictTone,
         style: 'bg-blue-950/50 border-blue-500/40 text-blue-100',
-        title: '🛡️ Strong Set — Recommended to Keep',
+        title: msg('🛡️ Strong Set — Recommended to Keep'),
         plainTitle: 'Strong Set — Recommended to Keep',
         body: `Only ${pct(p)} of resketches beat this score — about ${attempts} attempts (~${brushes} ${brushName}es) on average. Keep it unless you're min-maxing with spare materials.`,
       };
@@ -1149,7 +1152,7 @@ export default function VisageCardChecker() {
       return {
         tone: 'purple' as VerdictTone,
         style: 'bg-purple-950/50 border-purple-500/40 text-purple-100',
-        title: '⚖️ Decent Set — Reroll Only with Surplus Materials',
+        title: msg('⚖️ Decent Set — Reroll Only with Surplus Materials'),
         plainTitle: 'Decent Set — Reroll Only with Surplus Materials',
         body: `${pct(p)} chance a resketch beats this, around ${attempts} attempts on average. Only reroll if you have materials to spare.`,
       };
@@ -1158,7 +1161,7 @@ export default function VisageCardChecker() {
       tone: 'amber' as VerdictTone,
       style:
         'bg-amber-950/50 border-amber-500/40 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.15)]',
-      title: '⚡ Improvement Likely — But Mind the Cost',
+      title: msg('⚡ Improvement Likely — But Mind the Cost'),
       plainTitle: 'Improvement Likely — But Mind the Cost',
       body: `${pct(p)} of resketches score higher than this set. Brushes and Zenny are very hard to come by, so spend them on your main cards first.`,
     };
@@ -1272,7 +1275,7 @@ export default function VisageCardChecker() {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-mh-slate-400 gap-3">
         <Sparkles className="animate-spin text-amber-400" size={32} />
-        <p className="font-display text-sm tracking-wide">Loading Visage Calculator Data…</p>
+        <p className="font-display text-sm tracking-wide">{tx('Loading Visage Calculator Data…')}</p>
       </div>
     );
   }
@@ -1285,7 +1288,7 @@ export default function VisageCardChecker() {
         icon: '/img/ui/AggPageIcon_Side_TakePhotos.png',
         label: 'Scan',
         aria: 'Scan a card from a screenshot',
-        title: 'Scan a card from a game screenshot',
+        title: msg('Scan a card from a game screenshot'),
         onClick: () => setShowScanModal(true),
         disabled: false,
       },
@@ -1294,7 +1297,7 @@ export default function VisageCardChecker() {
         icon: '/img/ui/BtnIcon_Player02.png',
         label: 'Video',
         aria: 'Update from a video',
-        title: 'Read every card of an ink from a screen recording',
+        title: msg('Read every card of an ink from a screen recording'),
         onClick: () => setShowVideoImport(true),
         disabled: false,
       },
@@ -1338,7 +1341,7 @@ export default function VisageCardChecker() {
             type="button"
             onClick={b.onClick}
             disabled={b.disabled}
-            title={b.title}
+            title={tx(b.title)}
             aria-label={b.aria}
             className={cn(
               'flex flex-col items-center justify-center rounded-lg border border-white/15 bg-white/5 text-mh-slate-200 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40',
@@ -1346,37 +1349,37 @@ export default function VisageCardChecker() {
             )}
           >
             <img src={b.icon} alt="" draggable={false} className={cn('object-contain', compact ? 'h-5 w-5' : 'h-6 w-6')} />
-            {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{b.label}</span>}
+            {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{tx(b.label)}</span>}
           </button>
         ))}
         {/* Shown at the bottom middle of the screen (a portal), so it's never cut off at the edges */}
         {savePrompt && editingRow && createPortal(
           <div
             role="dialog"
-            aria-label="Update the saved card?"
+            aria-label={tx('Update the saved card?')}
             data-checker-save-prompt=""
             className="fixed bottom-44 left-1/2 z-[140] w-80 max-w-[calc(100vw-2rem)] -translate-x-1/2 space-y-2 rounded-xl border border-amber-400/50 bg-mh-slate-900/98 p-3 text-[11px] text-mh-slate-200 shadow-2xl sm:bottom-24"
           >
             <p>
-              This card came from <strong className="text-white">My Cards</strong>. Update it with your changes, or save a new copy?
+              {tx('This card came from')}{' '}<strong className="text-white">{tx('My Cards')}</strong>{tx('. Update it with your changes, or save a new copy?')}
             </p>
             <div className="flex flex-wrap justify-end gap-1.5">
               <button type="button" onClick={() => setSavePrompt(false)} className="px-1.5 font-semibold text-mh-slate-400 hover:text-white">
-                Cancel
+                {tx('Cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => void handleSaveToMyCards(true)}
                 className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 font-bold text-mh-slate-200 hover:bg-white/10"
               >
-                Save as new
+                {tx('Save as new')}
               </button>
               <button
                 type="button"
                 onClick={() => void handleUpdateSaved()}
                 className="rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2 py-1 font-bold text-black hover:brightness-110"
               >
-                Update card
+                {tx('Update card')}
               </button>
             </div>
           </div>,
@@ -1421,8 +1424,8 @@ export default function VisageCardChecker() {
         {isScrolled ? (
           <Link
             to="/gallery"
-            title="Back to Gallery"
-            aria-label="Back to Gallery"
+            title={tx('Back to Gallery')}
+            aria-label={tx('Back to Gallery')}
             className="flex items-center justify-center p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-mh-slate-300 hover:text-white transition-colors"
           >
             <ArrowLeft size={16} />
@@ -1431,18 +1434,18 @@ export default function VisageCardChecker() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3 col-start-1 row-start-1">
             <Link
               to="/gallery"
-              title="Back to Gallery"
-              aria-label="Back to Gallery"
+              title={tx('Back to Gallery')}
+              aria-label={tx('Back to Gallery')}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-mh-slate-300 hover:text-white transition-colors"
             >
               <ArrowLeft size={14} />
-              <span className="hidden 2xl:inline">Back to Gallery</span>
+              <span className="hidden 2xl:inline">{tx('Back to Gallery')}</span>
             </Link>
             <div className="h-4 w-px bg-white/10 hidden sm:block" />
             <div className="flex items-center gap-2">
               <span className="text-[#FFD700] text-lg">❖</span>
               <h1 className="font-display text-lg sm:text-xl font-bold tracking-wide uppercase text-white whitespace-nowrap">
-                Check My Card
+                {tx('Check My Card')}
               </h1>
             </div>
           </div>
@@ -1457,30 +1460,26 @@ export default function VisageCardChecker() {
                 onClick={toggleIntro}
                 className="whitespace-nowrap text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
               >
-                Show description
+                {tx('Show description')}
               </button>
             </div>
           ) : (
             <div className="min-w-0 flex items-start gap-3 col-span-full row-start-3 xl:row-start-2">
               <p className="flex-1 text-[11px] text-mh-slate-400 leading-snug">
-                Find out how good a Visage card really is. Pick the card, ink, quality and level, or{' '}
-                <span className="text-mh-slate-200 font-semibold">scan a screenshot</span> from the game, then enter its base
-                effects and resketch slots. You get each base effect’s tier with a{' '}
-                <span className="text-mh-slate-200 font-semibold">keep-or-wait verdict</span> (two matching base effects rank
-                highest), the chance a resketch beats your slots and roughly how many brushes that takes, and the{' '}
-                <span className="text-mh-slate-200 font-semibold">card power</span> for the adventurer who wears it. Export an
-                image to share, and if the card fills one of your roll challenges you’ll be asked to close it.{' '}
-                <span className="text-mh-slate-300">Tidying your cards?</span> Use{' '}
-                <span className="text-mh-slate-200 font-semibold">Video</span> to read a whole ink at once into My Cards, then{' '}
-                <span className="text-mh-slate-200 font-semibold">Lock, keep or meld</span> shows what to lock, what to assign at Lv 1
-                and what to leave for Visage Meld’s Quick Add.
+                {tx('Find out how good a Visage card really is. Pick the card, ink, quality and level, or')}{' '}
+                <span className="text-mh-slate-200 font-semibold">{tx('scan a screenshot')}</span>{' '}{tx('from the game, then enter its base effects and resketch slots. You get each base effect’s tier with a')}{' '}
+                <span className="text-mh-slate-200 font-semibold">{tx('keep-or-wait verdict')}</span>{' '}{tx('(two matching base effects rank highest), the chance a resketch beats your slots and roughly how many brushes that takes, and the')}{' '}
+                <span className="text-mh-slate-200 font-semibold">{tx('card power')}</span>{' '}{tx('for the adventurer who wears it. Export an image to share, and if the card fills one of your roll challenges you’ll be asked to close it.')}{' '}
+                <span className="text-mh-slate-300">{tx('Tidying your cards?')}</span>{' '}{tx('Use')}{' '}
+                <span className="text-mh-slate-200 font-semibold">{tx('Video')}</span>{' '}{tx('to read a whole ink at once into My Cards, then')}{' '}
+                <span className="text-mh-slate-200 font-semibold">{tx('Lock, keep or meld')}</span>{' '}{tx('shows what to lock, what to assign at Lv 1 and what to leave for Visage Meld’s Quick Add.')}
               </p>
               <button
                 type="button"
                 onClick={toggleIntro}
                 className="shrink-0 text-[11px] font-semibold text-mh-slate-400 hover:text-amber-300 transition-colors"
               >
-                Hide
+                {tx('Hide')}
               </button>
             </div>
           )
@@ -1536,7 +1535,7 @@ export default function VisageCardChecker() {
                 className="w-4 h-4 object-contain shrink-0 drop-shadow"
               />
               <span className={cn('text-[10px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
-                Power
+                {tx('Power')}
               </span>
               <span className="font-black text-white text-sm">{powerResult.power}</span>
             </div>
@@ -1550,24 +1549,24 @@ export default function VisageCardChecker() {
               disabled={!hasExportableStats}
               title={
                 hasExportableStats
-                  ? 'Export this card and its stats as a shareable image'
-                  : 'Add base or resketch stats to export an image'
+                  ? tx('Export this card and its stats as a shareable image')
+                  : tx('Add base or resketch stats to export an image')
               }
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-mh-gold-400 bg-mh-gold-500 text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <ImageDown size={12} />
-              <span className="text-[11px] hidden sm:inline">Export</span>
+              <span className="text-[11px] hidden sm:inline">{tx('Export')}</span>
             </button>
 
             {/* Clear Button */}
             <button
               type="button"
               onClick={handleClearAll}
-              title="Clear all inputs and reset to default"
+              title={tx('Clear all inputs and reset to default')}
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-xs font-semibold text-red-300 hover:text-red-200 transition-colors"
             >
               <RotateCcw size={12} />
-              <span className="text-[11px]">Clear</span>
+              <span className="text-[11px]">{tx('Clear')}</span>
             </button>
           </div>
         ) : (
@@ -1585,8 +1584,8 @@ export default function VisageCardChecker() {
             >
               <div className="flex flex-col">
                 <span className="text-[9px] uppercase font-bold text-mh-slate-400 tracking-wider whitespace-nowrap">
-                  <span className="sm:hidden">Roll Rating</span>
-                  <span className="hidden sm:inline">Card Roll Rating</span>
+                  <span className="sm:hidden">{tx('Roll Rating')}</span>
+                  <span className="hidden sm:inline">{tx('Card Roll Rating')}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   <span className={cn('text-xs sm:text-sm font-display font-black tracking-wide uppercase', cardRating.theme.text)}>
@@ -1613,7 +1612,7 @@ export default function VisageCardChecker() {
                 galleryThemeStyle.badgeBorder,
                 galleryThemeStyle.badgeBg,
               )}
-              title={`Card Power: ${powerResult.power} (${wearerLabel})`}
+              title={tx('Card Power: {power} ({wearerLabel})', { power: powerResult.power, wearerLabel })}
             >
               <img
                 src="/img/ui/Visage_Power.png"
@@ -1623,7 +1622,7 @@ export default function VisageCardChecker() {
               />
               <div className="flex flex-col">
                 <span className={cn('text-[9px] uppercase font-bold tracking-wider', galleryThemeStyle.labelColor)}>
-                  Card Power
+                  {tx('Card Power')}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="text-sm sm:text-base font-mono font-black text-white">{powerResult.power}</span>
@@ -1635,12 +1634,12 @@ export default function VisageCardChecker() {
               <button
                 type="button"
                 onClick={scrollToPowerHelp}
-                title="How is this calculated?"
-                aria-label="How is this calculated?"
+                title={tx('How is this calculated?')}
+                aria-label={tx('How is this calculated?')}
                 className="flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
               >
                 <HelpCircle size={introHidden ? 16 : 13} />
-                {!introHidden && <span className="hidden sm:inline">How is this calculated?</span>}
+                {!introHidden && <span className="hidden sm:inline">{tx('How is this calculated?')}</span>}
               </button>
             </div>
 
@@ -1653,26 +1652,26 @@ export default function VisageCardChecker() {
               disabled={!hasExportableStats}
               title={
                 hasExportableStats
-                  ? 'Make an image of this card to show off'
-                  : 'Add base or resketch stats to export an image'
+                  ? tx('Make an image of this card to show off')
+                  : tx('Add base or resketch stats to export an image')
               }
-              aria-label="Export image"
+              aria-label={tx('Export image')}
               className="flex items-center justify-center gap-1.5 rounded-lg border border-mh-gold-400 bg-mh-gold-500 px-2.5 py-1 text-[11px] font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <ImageDown size={14} className="sm:h-3 sm:w-3" />
-              <span className="hidden sm:inline">Export image</span>
+              <span className="hidden sm:inline">{tx('Export image')}</span>
             </button>
 
             {/* Clear Button */}
             <button
               type="button"
               onClick={handleClearAll}
-              title="Clear all inputs and reset to default"
-              aria-label="Clear"
+              title={tx('Clear all inputs and reset to default')}
+              aria-label={tx('Clear')}
               className="flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-[11px] font-semibold text-red-300 hover:text-red-200 transition-colors"
             >
               <RotateCcw size={14} className="sm:h-3 sm:w-3" />
-              <span className="hidden sm:inline">Clear</span>
+              <span className="hidden sm:inline">{tx('Clear')}</span>
             </button>
             </div>
           </div>
@@ -1699,13 +1698,13 @@ export default function VisageCardChecker() {
         <div className="lg:col-span-4 space-y-4">
           <div className="mho-panel rounded-2xl p-4 sm:p-5 border border-white/10 space-y-4 shadow-xl">
             <h2 className="font-display text-xs font-bold uppercase tracking-wider text-mh-gold-400 border-b border-white/10 pb-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <span>Card Selection</span>
+              <span>{tx('Card Selection')}</span>
               <button
                 type="button"
                 onClick={toggleDetails}
                 className="justify-self-center font-sans text-[10px] font-semibold normal-case tracking-normal text-sky-400 underline-offset-2 hover:text-sky-300 hover:underline"
               >
-                {showDetails ? 'Hide details' : 'Show details'}
+                {showDetails ? tx('Hide details') : tx('Show details')}
               </button>
               {/* Card quality: Superior unless changed (rarely needed) */}
               <span className="justify-self-end">
@@ -1719,7 +1718,7 @@ export default function VisageCardChecker() {
               <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-100" data-checker-editing="">
                 <img src="/img/ui/Visage%20Icon.png" alt="" className="h-4 w-4 object-contain" />
                 <span className="flex-1">
-                  Editing your saved copy from <strong>My Cards</strong>. Save updates it.
+                  {tx('Editing your saved copy from')}{' '}<strong>{tx('My Cards')}</strong>{tx('. Save updates it.')}
                 </span>
                 <button
                   type="button"
@@ -1728,9 +1727,9 @@ export default function VisageCardChecker() {
                     setSavePrompt(false);
                   }}
                   className="shrink-0 font-semibold text-amber-300 hover:text-white"
-                  title="Saving will add a new copy instead"
+                  title={tx('Saving will add a new copy instead')}
                 >
-                  Stop editing
+                  {tx('Stop editing')}
                 </button>
               </div>
             )}
@@ -1786,9 +1785,9 @@ export default function VisageCardChecker() {
                 <div className="space-y-1.5">
                   {showDetails && (
                     <label className="text-xs font-semibold text-mh-slate-300 flex items-center justify-between">
-                      <span>Select Monster</span>
+                      <span>{tx('Select Monster')}</span>
                       <span className="text-[10px] text-mh-slate-500">
-                        {monsterOptions.length} {selectionMode === 'ink' ? `with ${inkConfig.shortName}` : 'Available'}
+                        {monsterOptions.length} {selectionMode === 'ink' ? tx('with {shortName}', { shortName: inkConfig.shortName }) : 'Available'}
                       </span>
                     </label>
                   )}
@@ -1800,8 +1799,8 @@ export default function VisageCardChecker() {
                         onChange={(e) => handleMonsterChange(e.target.value)}
                         className="w-full bg-mh-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white appearance-none pr-8 focus:outline-none focus:border-mh-gold-400 cursor-pointer"
                       >
-                        {largeMonsters.length > 0 && <optgroup label="Large monsters">{largeMonsters.map(monsterOption)}</optgroup>}
-                        {smallMonsters.length > 0 && <optgroup label="Small monsters">{smallMonsters.map(monsterOption)}</optgroup>}
+                        {largeMonsters.length > 0 && <optgroup label={tx('Large monsters')}>{largeMonsters.map(monsterOption)}</optgroup>}
+                        {smallMonsters.length > 0 && <optgroup label={tx('Small monsters')}>{smallMonsters.map(monsterOption)}</optgroup>}
                       </select>
                       <ChevronDown size={14} className="absolute right-3 top-3 text-mh-slate-400 pointer-events-none" />
                     </div>
@@ -1837,8 +1836,8 @@ export default function VisageCardChecker() {
             {/* Card Level Slider */}
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-mh-slate-300">Card Level</span>
-                <span className="font-mono font-bold text-amber-400">Lv. {cardLevel} / 10</span>
+                <span className="font-semibold text-mh-slate-300">{tx('Card Level')}</span>
+                <span className="font-mono font-bold text-amber-400">{tx('Lv.')}{' '}{cardLevel} / 10</span>
               </div>
               <input
                 type="range"
@@ -1849,9 +1848,9 @@ export default function VisageCardChecker() {
                 className="w-full accent-mh-gold-400 h-1.5 bg-mh-slate-800 rounded-lg cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-mh-slate-500 font-mono">
-                <span>Lv. 1</span>
-                <span>Lv. 5</span>
-                <span>Lv. 10 (Max)</span>
+                <span>{tx('Lv. 1')}</span>
+                <span>{tx('Lv. 5')}</span>
+                <span>{tx('Lv. 10 (Max)')}</span>
               </div>
             </div>
 
@@ -1872,7 +1871,7 @@ export default function VisageCardChecker() {
                   <div className="relative w-full aspect-[4/5] bg-gradient-to-b from-[#1c2230] to-[#0e121a] flex items-center justify-center p-3">
                     <VisageIcon visage={currentCard} rarity={(cardQuality.toLowerCase() as VisageRarity) || DEFAULT_VISAGE_RARITY} />
                     <div className="absolute top-2 right-2 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-white border border-white/20">
-                      {currentCard.points} Pts
+                      {currentCard.points}{' '}{tx('Pts')}
                     </div>
                     <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/80 px-1.5 py-0.5 rounded text-[10px] font-bold text-white border border-white/20">
                       <InkIconComponent iconName={inkConfig.iconName} size={11} />
@@ -1884,9 +1883,9 @@ export default function VisageCardChecker() {
                   <div className="bg-black/90 p-2.5 border-t border-white/10 text-center space-y-1">
                     <h3 className="font-display text-xs font-bold text-white truncate">{currentCard.name}</h3>
                     <div className="flex items-center justify-center gap-2 text-[10px] text-mh-slate-400 font-mono">
-                      <span>Pool #{effectiveBasePoolId || '—'}</span>
+                      <span>{tx('Pool #')}{effectiveBasePoolId || '—'}</span>
                       <span>•</span>
-                      <span>{unlockedResketchCount}/5 Slots</span>
+                      <span>{unlockedResketchCount}{tx('/5 Slots')}</span>
                     </div>
                   </div>
                 </div>
@@ -1902,10 +1901,10 @@ export default function VisageCardChecker() {
                 >
                   <div className="space-y-0.5">
                     <span className="text-[10px] uppercase font-bold text-mh-slate-400 block tracking-wider">
-                      Live Roll Rating
+                      {tx('Live Roll Rating')}
                     </span>
                     <span className={cn('text-xs sm:text-sm font-display font-black tracking-wide uppercase', cardRating.theme.text)}>
-                      {cardRating.rank === 'Unranked' ? 'Unranked' : `${cardRating.rank} Roll`}
+                      {cardRating.rank === 'Unranked' ? 'Unranked' : tx('{rank} Roll', { rank: cardRating.rank })}
                     </span>
                   </div>
                   <div className="text-right">
@@ -1921,19 +1920,19 @@ export default function VisageCardChecker() {
                   disabled={!hasExportableStats}
                   title={
                     hasExportableStats
-                      ? 'Make an image of this card to show off'
-                      : 'Add base or resketch stats to export an image'
+                      ? tx('Make an image of this card to show off')
+                      : tx('Add base or resketch stats to export an image')
                   }
                   className="mt-2.5 w-full flex items-center justify-center gap-1.5 rounded-xl border border-mh-gold-400 bg-mh-gold-500 px-3 py-2 text-xs font-bold text-black hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   <ImageDown size={14} />
-                  <span>Export Card Image</span>
+                  <span>{tx('Export Card Image')}</span>
                 </button>
 
                 {currentCard.core_effect && (
                   <div className="mt-3 p-2.5 rounded-xl bg-white/5 border border-white/10 w-full text-[11px] text-mh-slate-300">
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wide block mb-0.5">
-                      Core Inherent Effect:
+                      {tx('Core Inherent Effect:')}
                     </span>
                     {currentCard.core_effect}
                   </div>
@@ -1973,10 +1972,10 @@ export default function VisageCardChecker() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-amber-400 text-sm">✦</span>
                 <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
-                  Base Effects Assessment
+                  {tx('Base Effects Assessment')}
                 </h2>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-mh-slate-300">
-                  {maxBaseSlots} Slot{maxBaseSlots > 1 ? 's' : ''} (Pool #{effectiveBasePoolId})
+                  {maxBaseSlots}{' '}{tx('Slot')}{maxBaseSlots > 1 ? 's' : ''}{' '}{tx('(Pool #')}{effectiveBasePoolId})
                 </span>
                 {areBaseSlotsLoaded && baseVerdict && (
                   <span
@@ -1996,12 +1995,12 @@ export default function VisageCardChecker() {
                     onClick={() => setShowBasePoolOverride((prev) => (prev === null ? true : !prev))}
                     className="text-[10px] font-semibold text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer"
                   >
-                    <span>{isBasePoolVisible ? 'Hide Possible Effects' : 'Show Possible Effects'}</span>
+                    <span>{isBasePoolVisible ? tx('Hide Possible Effects') : tx('Show Possible Effects')}</span>
                     <ChevronDown size={11} className={cn('transition-transform duration-200', isBasePoolVisible && 'rotate-180')} />
                   </button>
                 )}
                 <span className="text-[11px] text-mh-slate-400 hidden sm:inline">
-                  Evaluates if your initial drop tier is worth upgrading
+                  {tx('Evaluates if your initial drop tier is worth upgrading')}
                 </span>
               </div>
             </div>
@@ -2019,32 +2018,32 @@ export default function VisageCardChecker() {
                   <div className="p-3 rounded-xl bg-mh-slate-900/60 border border-white/10 space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold text-mh-slate-300 flex-wrap">
                       <span>
-                        Possible Base Effects — Pool #{currentBasePool.pool_id} ({cardQuality})
+                        {tx('Possible Base Effects — Pool #')}{currentBasePool.pool_id} ({cardQuality})
                       </span>
                       <span className="text-[10px] text-mh-slate-500 font-normal">
-                        Values at Lv. {cardLevel}
-                        {cardLevel < 10 ? ' · Lv. 10 below' : ''}
+                        {tx('Values at Lv.')}{' '}{cardLevel}
+                        {cardLevel < 10 ? tx(' · Lv. 10 below') : ''}
                       </span>
                     </div>
                     <p className="text-[10px] text-mh-slate-400 leading-relaxed">
                       {isFixed
-                        ? 'Elder visage: each base slot picks one of these effects, and the value is fixed — there is no tier roll.'
-                        : 'Each base slot rolls an effect, then a tier. The % in each cell is the chance of one base slot landing on exactly that effect and tier.'}{' '}
+                        ? tx('Elder visage: each base slot picks one of these effects, and the value is fixed — there is no tier roll.')
+                        : tx('Each base slot rolls an effect, then a tier. The % in each cell is the chance of one base slot landing on exactly that effect and tier.')}{' '}
                       <span className="text-amber-300 font-medium">
-                        Click any effect or tier box to quickly add it to an empty base slot below.
+                        {tx('Click any effect or tier box to quickly add it to an empty base slot below.')}
                       </span>
                     </p>
                     <div className="overflow-x-auto">
                       <table className="w-full text-[11px] border-separate border-spacing-1">
                         <thead>
                           <tr className="text-[10px] text-mh-slate-400">
-                            <th className="text-left font-semibold px-1">Effect</th>
+                            <th className="text-left font-semibold px-1">{tx('Effect')}</th>
                             {tiers.map((t) => {
                               const theme = getRarityTheme(baseTierRarity(t, maxTier));
                               const tierChance = currentBasePool.effects.find((e) => e.tier === t)?.tier_chance;
                               return (
                                 <th key={t} className="font-semibold px-1">
-                                  <span className={theme.text}>{isFixed ? 'Fixed' : `Tier ${t}`}</span>
+                                  <span className={theme.text}>{isFixed ? 'Fixed' : tx('Tier {t}', { t })}</span>
                                   {!isFixed && <span className="block font-mono font-normal text-mh-slate-500">{tierChance}</span>}
                                 </th>
                               );
@@ -2062,8 +2061,8 @@ export default function VisageCardChecker() {
                                 )}
                                 title={
                                   hasEmptyBaseSlot
-                                    ? `Click to add ${effName} to empty base slot`
-                                    : 'Base slots full (clear a slot below first)'
+                                    ? tx('Click to add {effName} to empty base slot', { effName })
+                                    : tx('Base slots full (clear a slot below first)')
                                 }
                               >
                                 <div className="font-bold text-white group-hover/eff:text-amber-300 transition-colors flex items-center justify-between gap-1">
@@ -2076,7 +2075,7 @@ export default function VisageCardChecker() {
                                   )}
                                 </div>
                                 <div className="text-[9px] text-mh-slate-500 font-mono">
-                                  {currentBasePool.effects.find((e) => e.effect === effName)?.effect_chance} effect chance
+                                  {currentBasePool.effects.find((e) => e.effect === effName)?.effect_chance}{' '}{tx('effect chance')}
                                 </div>
                               </td>
                               {tiers.map((t) => {
@@ -2098,7 +2097,7 @@ export default function VisageCardChecker() {
                                     title={
                                       hasEmptyBaseSlot
                                         ? `Click to add ${effName} (${isFixed ? 'Fixed' : `Tier ${t}`}) to empty base slot`
-                                        : 'Base slots full (clear a slot below first)'
+                                        : tx('Base slots full (clear a slot below first)')
                                     }
                                   >
                                     <div className={cn('font-mono font-bold', theme.text)}>
@@ -2106,7 +2105,7 @@ export default function VisageCardChecker() {
                                     </div>
                                     {cardLevel < 10 && (
                                       <div className="text-[9px] text-mh-slate-400 font-mono">
-                                        Lv10 {entry.values_by_level[9]}
+                                        {tx('Lv10')}{' '}{entry.values_by_level[9]}
                                       </div>
                                     )}
                                     <div className="text-[9px] text-mh-slate-300 font-mono">{entry.overall_chance}</div>
@@ -2125,7 +2124,7 @@ export default function VisageCardChecker() {
             {/* Base Slots Input */}
             <div className="space-y-3">
               <p className="text-xs text-mh-slate-300">
-                Enter the base effects rolled on your card (leave the second blank if your card only has one):
+                {tx('Enter the base effects rolled on your card (leave the second blank if your card only has one):')}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2157,7 +2156,7 @@ export default function VisageCardChecker() {
                     >
                       <div className="flex items-center justify-between text-xs font-bold text-mh-slate-300">
                         <div className="flex items-center gap-2">
-                          <span className={baseTheme.text}>Base Slot #{slotIdx + 1}</span>
+                          <span className={baseTheme.text}>{tx('Base Slot #')}{slotIdx + 1}</span>
                           {currentRoll.effect && (
                             <button
                               type="button"
@@ -2167,10 +2166,10 @@ export default function VisageCardChecker() {
                                 setBaseRolls(next);
                               }}
                               className="text-[10px] text-mh-slate-400 hover:text-red-300 transition-colors flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10"
-                              title="Clear this slot"
+                              title={tx('Clear this slot')}
                             >
                               <X size={10} />
-                              <span>Clear</span>
+                              <span>{tx('Clear')}</span>
                             </button>
                           )}
                         </div>
@@ -2179,8 +2178,8 @@ export default function VisageCardChecker() {
                             className={cn('text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase', baseTheme.badge)}
                           >
                             {isFixed
-                              ? 'Fixed roll'
-                              : `Tier ${evalResult.tier}/${evalResult.maxTier} (${evalResult.tierChance} chance)`}
+                              ? tx('Fixed roll')
+                              : tx('Tier {tier}/{maxTier} ({tierChance} chance)', { tier: evalResult.tier, maxTier: evalResult.maxTier, tierChance: evalResult.tierChance })}
                           </span>
                         )}
                       </div>
@@ -2197,7 +2196,7 @@ export default function VisageCardChecker() {
                           }}
                           className="bg-mh-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none cursor-pointer"
                         >
-                          <option value="">Select Effect…</option>
+                          <option value="">{tx('Select Effect…')}</option>
                           {distinctEffects.map((eff) => (
                             <option key={eff} value={eff}>
                               {eff}
@@ -2219,12 +2218,12 @@ export default function VisageCardChecker() {
                           }}
                           className="bg-mh-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none cursor-pointer disabled:opacity-40"
                         >
-                          <option value="">Select Value…</option>
+                          <option value="">{tx('Select Value…')}</option>
                           {availableTiers.map((t) => {
                             const val = t.values_by_level[cardLevel - 1] || t.values_by_level[0];
                             return (
                               <option key={t.tier} value={t.tier}>
-                                {availableTiers.length === 1 ? `${val} (fixed)` : `${val} — Tier ${t.tier} (${t.tier_chance})`}
+                                {availableTiers.length === 1 ? tx('{val} (fixed)', { val }) : tx('{val} — Tier {tier} ({tier_chance})', { val, tier: t.tier, tier_chance: t.tier_chance })}
                               </option>
                             );
                           })}
@@ -2235,11 +2234,11 @@ export default function VisageCardChecker() {
                       {evalResult && (
                         <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[11px] text-mh-slate-300">
                           <div>
-                            <span className="text-mh-slate-400">At Lv.10: </span>
+                            <span className="text-mh-slate-400">{tx('At Lv.10:')}{' '}</span>
                             <span className="font-mono font-bold text-white">{evalResult.level10}</span>
                           </div>
                           <div>
-                            <span className="text-mh-slate-400">Best Possible: </span>
+                            <span className="text-mh-slate-400">{tx('Best Possible:')}{' '}</span>
                             <span className="font-mono font-bold text-amber-300">{evalResult.bestPossibleLevel10}</span>
                           </div>
                         </div>
@@ -2262,25 +2261,25 @@ export default function VisageCardChecker() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[#FFD700] text-sm">❖</span>
                 <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
-                  Resketch Slots & Reroll Evaluation
+                  {tx('Resketch Slots & Reroll Evaluation')}
                 </h2>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-mh-slate-300">
-                  {unlockedResketchCount} / 5 Unlocked (Lv. {cardLevel})
+                  {unlockedResketchCount}{' '}{tx('/ 5 Unlocked (Lv.')}{' '}{cardLevel})
                 </span>
                 <button
                   type="button"
                   onClick={scrollToSimulator}
-                  title="Jump to the Upgrade & Resketch Simulator"
+                  title={tx('Jump to the Upgrade & Resketch Simulator')}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 hover:text-white text-[11px] font-bold transition-all active:scale-95 cursor-pointer"
                 >
                   <Dices size={13} className="text-amber-300 shrink-0" />
-                  <span>Try Simulation</span>
+                  <span>{tx('Try Simulation')}</span>
                 </button>
               </div>
 
               {/* Resketch Cost Preview Pill */}
               <div className="flex items-center gap-3 px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs font-mono">
-                <span className="text-mh-slate-400 text-[10px]">Cost / Attempt:</span>
+                <span className="text-mh-slate-400 text-[10px]">{tx('Cost / Attempt:')}</span>
                 <div className="flex items-center gap-1 text-white font-bold">
                   <img
                     src={BRUSH_CONFIG[cardQuality].icon}
@@ -2292,7 +2291,7 @@ export default function VisageCardChecker() {
                 <div className="flex items-center gap-1 text-amber-300 font-bold">
                   <img
                     src={ZENNY_ICON}
-                    alt="Zenny"
+                    alt={tx('Zenny')}
                     className="w-3.5 h-3.5 object-contain"
                   />
                   <span>{currentCost.zenny.toLocaleString()}</span>
@@ -2303,14 +2302,14 @@ export default function VisageCardChecker() {
             {/* Weight Presets Bar */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-mh-slate-300">What stats are you aiming for?</span>
+                <span className="font-semibold text-mh-slate-300">{tx('What stats are you aiming for?')}</span>
                 <button
                   type="button"
                   onClick={() => setShowWeightSliders((prev) => !prev)}
                   className="flex items-center gap-1 text-[11px] text-amber-400 hover:text-amber-300 font-semibold transition-colors"
                 >
                   <Sliders size={12} />
-                  {showWeightSliders ? 'Hide Sliders' : 'Customize Weights'}
+                  {showWeightSliders ? tx('Hide Sliders') : tx('Customize Weights')}
                 </button>
               </div>
 
@@ -2327,13 +2326,13 @@ export default function VisageCardChecker() {
                         : 'bg-white/5 border-white/10 text-mh-slate-400 hover:text-white',
                     )}
                   >
-                    {preset.label}
+                    {tx(preset.label)}
                   </button>
                 ))}
 
                 {/* Who will wear the card: sets Power's element and, for adventurers, the weights */}
                 <div ref={adventurerPickerRef} className="relative flex items-center gap-1.5 sm:ml-auto">
-                  <span className="text-[11px] font-semibold text-mh-slate-400">For</span>
+                  <span className="text-[11px] font-semibold text-mh-slate-400">{tx('For')}</span>
                   <button
                     type="button"
                     onClick={() => setShowAdventurerPicker((prev) => !prev)}
@@ -2348,9 +2347,9 @@ export default function VisageCardChecker() {
                     title={
                       wearer
                         ? wearer.is_default
-                          ? 'Fated Adventurer (your Hunter)'
+                          ? tx('Fated Adventurer (your Hunter)')
                           : `${wearer.name} · ${wearer.element_specialization || 'Neutral'}`
-                        : 'No adventurer (base power)'
+                        : tx('No adventurer (base power)')
                     }
                   >
                     {wearer ? (
@@ -2368,7 +2367,7 @@ export default function VisageCardChecker() {
                         <div className="w-6 h-6 rounded-md border border-white/20 bg-white/5 flex items-center justify-center text-mh-slate-400 shrink-0">
                           <UserX size={13} />
                         </div>
-                        <span className="text-[11px] text-mh-slate-400">None</span>
+                        <span className="text-[11px] text-mh-slate-400">{tx('None')}</span>
                       </div>
                     )}
                     <ChevronDown
@@ -2384,7 +2383,7 @@ export default function VisageCardChecker() {
                   {showAdventurerPicker && (
                     <div className="absolute right-0 top-full mt-1.5 z-50 w-72 sm:w-80 bg-mh-slate-900/95 border border-white/15 rounded-2xl shadow-2xl p-3 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 space-y-2.5">
                       <div className="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-bold text-mh-slate-300">
-                        <span>Select Adventurer</span>
+                        <span>{tx('Select Adventurer')}</span>
                         {wearerId && (
                           <button
                             type="button"
@@ -2395,7 +2394,7 @@ export default function VisageCardChecker() {
                             className="text-[10px] text-red-300 hover:text-red-200 transition-colors flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-red-500/10 cursor-pointer"
                           >
                             <UserX size={11} />
-                            <span>Clear</span>
+                            <span>{tx('Clear')}</span>
                           </button>
                         )}
                       </div>
@@ -2420,8 +2419,8 @@ export default function VisageCardChecker() {
                             <UserX size={16} className="text-mh-slate-400" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-bold">No Adventurer</div>
-                            <div className="text-[10px] text-mh-slate-400">Evaluate base universal power</div>
+                            <div className="text-xs font-bold">{tx('No Adventurer')}</div>
+                            <div className="text-[10px] text-mh-slate-400">{tx('Evaluate base universal power')}</div>
                           </div>
                           {!wearerId && <Check size={14} className="text-amber-400 shrink-0" />}
                         </button>
@@ -2430,7 +2429,7 @@ export default function VisageCardChecker() {
                         {adventurerGroups.owned.length > 0 && (
                           <div className="space-y-1">
                             <span className="text-[10px] font-bold text-mh-slate-400 uppercase tracking-wider block px-1">
-                              Owned Characters
+                              {tx('Owned Characters')}
                             </span>
                             <div className="grid grid-cols-5 gap-1.5">
                               {adventurerGroups.owned.map((adv) => {
@@ -2446,7 +2445,7 @@ export default function VisageCardChecker() {
                                     }}
                                     title={
                                       adv.is_default
-                                        ? 'Fated Adventurer (your Hunter)'
+                                        ? tx('Fated Adventurer (your Hunter)')
                                         : `${adv.name}${el ? ` · ${el}` : ''}${adv.rarity ? ` (${adv.rarity})` : ''}`
                                     }
                                     className={cn(
@@ -2471,7 +2470,7 @@ export default function VisageCardChecker() {
                                     </div>
                                     {adv.is_default && (
                                       <span className="absolute -top-1 -right-1 bg-amber-500 text-black text-[8px] font-extrabold px-1 rounded-full shadow">
-                                        YOU
+                                        {tx('YOU')}
                                       </span>
                                     )}
                                     {isSelected && !adv.is_default && (
@@ -2490,7 +2489,7 @@ export default function VisageCardChecker() {
                         {adventurerGroups.notOwned.length > 0 && (
                           <div className="space-y-1 pt-1 border-t border-white/10">
                             <span className="text-[10px] font-bold text-mh-slate-500 uppercase tracking-wider block px-1">
-                              Other Characters
+                              {tx('Other Characters')}
                             </span>
                             <div className="grid grid-cols-5 gap-1.5">
                               {adventurerGroups.notOwned.map((adv) => {
@@ -2544,20 +2543,17 @@ export default function VisageCardChecker() {
 
               {activePresetElement && (
                 <p className="text-[11px] text-amber-200/90 leading-relaxed">
-                  Weights set for a {activePresetElement} adventurer: {activePresetElement} Attack 85%, Damage, Defense
-                  and Physical Attack 5% each. Other elemental attacks are Inactive on them and don't count.
+                  {tx('Weights set for a')}{' '}{activePresetElement}{' '}{tx('adventurer:')}{' '}{activePresetElement}{' '}{tx('Attack 85%, Damage, Defense and Physical Attack 5% each. Other elemental attacks are Inactive on them and don\'t count.')}
                 </p>
               )}
               {wearerIsHunter && (
                 <p className="text-[11px] text-sky-200/90 leading-relaxed">
-                  Your Hunter's useful stats depend on your weapon, so set the weights to match it below.
+                  {tx('Your Hunter\'s useful stats depend on your weapon, so set the weights to match it below.')}
                 </p>
               )}
 
               <p className="text-[10px] text-mh-slate-500 leading-relaxed">
-                Weights split 100% across the stats you want. Each roll is scored against the best possible roll of that
-                stat on a {cardQuality} card, so a perfect card scores 100. Players using the same preset get scores
-                they can compare directly. Shares are a guide, not exact damage maths.
+                {tx('Weights split 100% across the stats you want. Each roll is scored against the best possible roll of that stat on a')}{' '}{cardQuality}{' '}{tx('card, so a perfect card scores 100. Players using the same preset get scores they can compare directly. Shares are a guide, not exact damage maths.')}
               </p>
 
               {/* Custom Weight Sliders (if opened) */}
@@ -2568,8 +2564,8 @@ export default function VisageCardChecker() {
                     <div className="p-3 rounded-xl bg-black/40 border border-white/10 space-y-2.5 animate-in fade-in duration-150">
                       <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
                         <span className="text-mh-slate-400">
-                          Split 100% across the stats you want (0% = not counted). <b>0</b> clears a stat,{' '}
-                          <b>Max</b> gives it whatever is left.
+                          {tx('Split 100% across the stats you want (0% = not counted).')}{' '}<b>0</b>{' '}{tx('clears a stat,')}{' '}
+                          <b>{tx('Max')}</b>{' '}{tx('gives it whatever is left.')}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -2581,7 +2577,7 @@ export default function VisageCardChecker() {
                             disabled={total === 0}
                             className="px-2 py-0.5 rounded-lg text-[10px] font-bold border bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10 disabled:opacity-30"
                           >
-                            Zero all
+                            {tx('Zero all')}
                           </button>
                           <span
                           className={cn(
@@ -2623,7 +2619,7 @@ export default function VisageCardChecker() {
                                   type="button"
                                   onClick={() => setShare(0)}
                                   disabled={current === 0}
-                                  title={`Set ${eff} to 0% (not counted)`}
+                                  title={tx('Set {eff} to 0% (not counted)', { eff })}
                                   className={cn(btn, 'bg-white/5 border-white/15 text-mh-slate-300 hover:bg-white/10')}
                                 >
                                   0
@@ -2647,13 +2643,13 @@ export default function VisageCardChecker() {
                                   type="button"
                                   onClick={() => setShare(maxForThis)}
                                   disabled={current === maxForThis}
-                                  title={`Give ${eff} the remaining ${100 - total}%`}
+                                  title={tx('Give {eff} the remaining {value}%', { eff, value: 100 - total })}
                                   className={cn(
                                     btn,
                                     'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25',
                                   )}
                                 >
-                                  Max
+                                  {tx('Max')}
                                 </button>
                               </div>
                             </div>
@@ -2662,7 +2658,7 @@ export default function VisageCardChecker() {
                       </div>
                       {total !== 100 && total > 0 && (
                         <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-amber-200">
-                          <span>{100 - total}% unallocated.</span>
+                          <span>{100 - total}{tx('% unallocated.')}</span>
                           <button
                             type="button"
                             onClick={() => {
@@ -2671,7 +2667,7 @@ export default function VisageCardChecker() {
                             }}
                             className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 font-semibold"
                           >
-                            Scale to 100%
+                            {tx('Scale to 100%')}
                           </button>
                         </div>
                       )}
@@ -2710,9 +2706,9 @@ export default function VisageCardChecker() {
                       )}
                     >
                       <div className="flex items-center justify-between text-[11px] font-bold">
-                        <span className={slotTheme.text}>Slot #{slotIdx + 1}</span>
+                        <span className={slotTheme.text}>{tx('Slot #')}{slotIdx + 1}</span>
                         {!isUnlocked && (
-                          <span className="text-[9px] text-mh-slate-500 font-mono">Lv. {(slotIdx + 1) * 2}</span>
+                          <span className="text-[9px] text-mh-slate-500 font-mono">{tx('Lv.')}{' '}{(slotIdx + 1) * 2}</span>
                         )}
                         {rollQuality && (
                           <span className={cn('text-[9px] font-mono px-1.5 py-0.5 rounded uppercase', slotTheme.badge)}>
@@ -2734,7 +2730,7 @@ export default function VisageCardChecker() {
                             }}
                             className="w-full bg-mh-slate-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none cursor-pointer truncate"
                           >
-                            <option value="">Select Effect…</option>
+                            <option value="">{tx('Select Effect…')}</option>
                             {possibleResketchEffects.map((eff) => (
                               <option key={eff} value={eff}>
                                 {eff}
@@ -2756,7 +2752,7 @@ export default function VisageCardChecker() {
                             }}
                             className="w-full bg-mh-slate-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none cursor-pointer disabled:opacity-40 font-mono"
                           >
-                            <option value="">Select Value…</option>
+                            <option value="">{tx('Select Value…')}</option>
                             {availableValues.map((v, i) => (
                               <option key={i} value={v.value}>
                                 {v.raw} ({v.rollQuality})
@@ -2767,8 +2763,8 @@ export default function VisageCardChecker() {
                           {/* Individual slot rank */}
                           {slotDesc && slotDesc.rank && (
                             <div className="text-[10px] text-mh-slate-400 flex items-center justify-between pt-1 border-t border-white/5 font-mono">
-                              <span>Rank {slotDesc.rank}/{slotDesc.ofValues}</span>
-                              <span className="text-amber-400 font-bold">Max: {slotDesc.best}</span>
+                              <span>{tx('Rank')}{' '}{slotDesc.rank}/{slotDesc.ofValues}</span>
+                              <span className="text-amber-400 font-bold">{tx('Max:')}{' '}{slotDesc.best}</span>
                             </div>
                           )}
 
@@ -2781,20 +2777,20 @@ export default function VisageCardChecker() {
                               )}
                               title={
                                 slotWeight > 0
-                                  ? `Roll is ${Math.round(slotRollPct ?? 0)}% of the best ${slotData.effect}; ${slotData.effect} has a ${slotWeight}% share. Each slot can add up to ${scoreText(100 / Math.max(1, unlockedResketchCount))} pts.`
-                                  : `${slotData.effect} has a 0% share with the current weights, so it adds nothing to the score`
+                                  ? tx('Roll is {value}% of the best {effect}; {effect2} has a {slotWeight}% share. Each slot can add up to {value2} pts.', { value: Math.round(slotRollPct ?? 0), effect: slotData.effect, effect2: slotData.effect, slotWeight, value2: scoreText(100 / Math.max(1, unlockedResketchCount)) })
+                                  : tx('{effect} has a 0% share with the current weights, so it adds nothing to the score', { effect: slotData.effect })
                               }
                             >
                               {slotWeight > 0
-                                ? `+${scoreText(slotPoints)} pts · ${Math.round(slotRollPct ?? 0)}% roll`
-                                : '0 pts · not counted'}
+                                ? tx('+{value} pts · {value2}% roll', { value: scoreText(slotPoints), value2: Math.round(slotRollPct ?? 0) })
+                                : tx('0 pts · not counted')}
                             </div>
                           )}
                         </div>
                       ) : (
                         <div className="flex flex-col items-center justify-center py-4 text-mh-slate-600 text-[10px]">
-                          <span>🔒 Locked</span>
-                          <span>Unlocks at Lv. {(slotIdx + 1) * 2}</span>
+                          <span>{tx('🔒 Locked')}</span>
+                          <span>{tx('Unlocks at Lv.')}{' '}{(slotIdx + 1) * 2}</span>
                         </div>
                       )}
                     </div>
@@ -2814,7 +2810,7 @@ export default function VisageCardChecker() {
                   className="flex items-center gap-1 text-[11px] text-mh-slate-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <RotateCcw size={12} />
-                  Reset Slots
+                  {tx('Reset Slots')}
                 </button>
               </div>
             </div>
@@ -2859,16 +2855,14 @@ export default function VisageCardChecker() {
                         <AlertTriangle size={16} className="text-amber-400 shrink-0 mt-0.5" />
                         <p>
                           <span className="font-bold">{ignored.join(', ')}</span>{' '}
-                          {ignored.length > 1 ? "aren't" : "isn't"} counted with{' '}
-                          {presetLabel ? `the ${presetLabel} preset` : 'your custom weights'}, so changing{' '}
-                          {ignored.length > 1 ? 'those values' : 'that value'} won't move the score or odds. Pick another
-                          preset or use Customize Weights if you want {ignored.length > 1 ? 'them' : 'it'} counted.
+                          {ignored.length > 1 ? tx('aren\'t') : tx('isn\'t')}{' '}{tx('counted with')}{' '}
+                          {presetLabel ? tx('the {presetLabel} preset', { presetLabel }) : tx('your custom weights')}{tx(', so changing')}{' '}
+                          {ignored.length > 1 ? tx('those values') : tx('that value')}{' '}{tx('won\'t move the score or odds. Pick another preset or use Customize Weights if you want')}{' '}{ignored.length > 1 ? 'them' : 'it'}{' '}{tx('counted.')}
                         </p>
                       </div>
                     )}
                     <p className="text-[10px] text-mh-slate-500 leading-relaxed">
-                      The score, percentile and odds below only use your resketch slots. Base effects can't be changed by a
-                      resketch, so they're rated separately in Base Effects Assessment above.
+                      {tx('The score, percentile and odds below only use your resketch slots. Base effects can\'t be changed by a resketch, so they\'re rated separately in Base Effects Assessment above.')}
                     </p>
                   </div>
                 );
@@ -2878,19 +2872,19 @@ export default function VisageCardChecker() {
             {unlockedResketchCount === 0 ? (
               <div className="p-6 rounded-xl bg-black/30 border border-white/5 text-center text-xs text-mh-slate-500 space-y-1">
                 <HelpCircle size={20} className="mx-auto text-mh-slate-600 mb-1" />
-                <p>Resketch slots unlock from card Lv. 2. Raise the card level above to evaluate slots.</p>
+                <p>{tx('Resketch slots unlock from card Lv. 2. Raise the card level above to evaluate slots.')}</p>
               </div>
             ) : totalShare(customWeights) === 0 ? (
               <div className="p-6 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center text-xs text-amber-200 space-y-1">
                 <Sliders size={20} className="mx-auto text-amber-400 mb-1" />
-                <p>Give at least one stat a share in Customize Weights (or pick a preset) to score this card.</p>
+                <p>{tx('Give at least one stat a share in Customize Weights (or pick a preset) to score this card.')}</p>
               </div>
             ) : !resketchAnalysis ? (
               <div className="p-6 rounded-xl bg-black/30 border border-white/5 text-center text-xs text-mh-slate-500 space-y-1">
                 <HelpCircle size={20} className="mx-auto text-mh-slate-600 mb-1" />
                 <p>
-                  Enter the effect and value in each of your {unlockedResketchCount} unlocked slot
-                  {unlockedResketchCount > 1 ? 's' : ''} to calculate resketch odds.
+                  {tx('Enter the effect and value in each of your')}{' '}{unlockedResketchCount}{' '}{tx('unlocked slot')}
+                  {unlockedResketchCount > 1 ? 's' : ''}{' '}{tx('to calculate resketch odds.')}
                 </p>
               </div>
             ) : !allSlotsFilled ? (
@@ -2898,15 +2892,12 @@ export default function VisageCardChecker() {
                 <Info size={20} className="shrink-0 mt-0.5 text-sky-300" />
                 <div className="space-y-1 text-xs">
                   <p className="font-display font-bold text-sm tracking-wide">
-                    Fill all {unlockedResketchCount} unlocked slots for a reroll verdict ({filledSlotCount}/
-                    {unlockedResketchCount} entered)
+                    {tx('Fill all')}{' '}{unlockedResketchCount}{' '}{tx('unlocked slots for a reroll verdict (')}{filledSlotCount}/
+                    {unlockedResketchCount}{' '}{tx('entered)')}
                   </p>
                   <p className="opacity-90 leading-relaxed text-[11px]">
-                    A resketch rerolls every unlocked slot at once, so the odds compare your whole set against a new
-                    full set. Blank slots count as 0, as if they held a stat you don't want, so your current{' '}
-                    <span className="font-mono font-bold">{scoreText(resketchAnalysis.currentScore)} / 100</span> is a
-                    minimum and your card would look worse than it really is. Enter the stats you actually have, even
-                    ones you don't want.
+                    {tx('A resketch rerolls every unlocked slot at once, so the odds compare your whole set against a new full set. Blank slots count as 0, as if they held a stat you don\'t want, so your current')}{' '}
+                    <span className="font-mono font-bold">{scoreText(resketchAnalysis.currentScore)} / 100</span>{' '}{tx('is a minimum and your card would look worse than it really is. Enter the stats you actually have, even ones you don\'t want.')}
                   </p>
                 </div>
               </div>
@@ -2916,7 +2907,7 @@ export default function VisageCardChecker() {
                   {/* Metric 1: Current Score */}
                   <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-mh-slate-400 tracking-wider">
-                      Current Set Score
+                      {tx('Current Set Score')}
                     </span>
                     <div className="font-mono text-2xl font-black text-white">
                       {scoreText(resketchAnalysis.currentScore)}
@@ -2924,20 +2915,20 @@ export default function VisageCardChecker() {
                     </div>
                     <span className={cn('text-[10px]', isCustomWeights ? 'text-amber-300' : 'text-mh-slate-500')}>
                       {isCustomWeights
-                        ? 'Custom weights: only comparable with the same weights'
-                        : `${activePresetLabel} standard: comparable with other players`}
+                        ? tx('Custom weights: only comparable with the same weights')
+                        : tx('{activePresetLabel} standard: comparable with other players', { activePresetLabel })}
                     </span>
                   </div>
 
                   {/* Metric 2: Percentile */}
                   <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-mh-slate-400 tracking-wider">
-                      Percentile Rank
+                      {tx('Percentile Rank')}
                     </span>
                     <div className="font-mono text-2xl font-black text-[#FFD700]">
                       {pct(resketchAnalysis.currentSetIsBetterThan, 1)}
                     </div>
-                    <span className="text-[10px] text-mh-slate-400">Of possible sets score lower</span>
+                    <span className="text-[10px] text-mh-slate-400">{tx('Of possible sets score lower')}</span>
                   </div>
 
                   {/* Metric 3: Chance to Improve */}
@@ -2952,18 +2943,18 @@ export default function VisageCardChecker() {
                     )}
                   >
                     <span className="text-[10px] uppercase font-bold opacity-80 tracking-wider">
-                      Chance Better / Roll
+                      {tx('Chance Better / Roll')}
                     </span>
                     <div className="font-mono text-2xl font-black">
                       {pct(resketchAnalysis.chanceBetterPerResketch, 2)}
                     </div>
-                    <span className="text-[10px] opacity-75">Per resketch attempt</span>
+                    <span className="text-[10px] opacity-75">{tx('Per resketch attempt')}</span>
                   </div>
 
                   {/* Metric 4: Cost per attempt with consumable icons */}
                   <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-1.5">
                     <span className="text-[10px] uppercase font-bold text-mh-slate-400 tracking-wider block">
-                      Cost Per Resketch
+                      {tx('Cost Per Resketch')}
                     </span>
                     <div className="flex items-center gap-2 font-mono text-base font-bold text-white">
                       <img
@@ -2976,8 +2967,8 @@ export default function VisageCardChecker() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 text-xs text-mh-slate-300 font-mono">
-                      <img src={ZENNY_ICON} alt="Zenny" className="w-4 h-4 object-contain shrink-0" />
-                      <span>{resketchAnalysis.costPerResketch.zenny.toLocaleString()} Zenny</span>
+                      <img src={ZENNY_ICON} alt={tx('Zenny')} className="w-4 h-4 object-contain shrink-0" />
+                      <span>{resketchAnalysis.costPerResketch.zenny.toLocaleString()}{' '}{tx('Zenny')}</span>
                     </div>
                   </div>
                 </div>
@@ -2987,7 +2978,7 @@ export default function VisageCardChecker() {
                   <div className={cn('p-4 rounded-xl border flex items-start gap-3 shadow-lg', resketchVerdict.style)}>
                     <TrendingUp size={22} className="shrink-0 mt-0.5 text-amber-400" />
                     <div className="space-y-1 text-xs">
-                      <span className="font-display font-bold text-sm tracking-wide">{resketchVerdict.title}</span>
+                      <span className="font-display font-bold text-sm tracking-wide">{tx(resketchVerdict.title)}</span>
                       <p className="opacity-90 leading-relaxed text-[11px]">{resketchVerdict.body}</p>
                     </div>
                   </div>
@@ -3014,24 +3005,22 @@ export default function VisageCardChecker() {
               className="w-5 h-5 object-contain shrink-0 drop-shadow"
             />
             <h2 className="font-display text-sm font-bold tracking-wide uppercase text-white">
-              Card Power: how it's calculated
+              {tx('Card Power: how it\'s calculated')}
             </h2>
           </div>
           <span className="text-[10px] text-mh-slate-500 font-mono">
-            Game data 1.0.9.4 · checked against 12 cards read in game
+            {tx('Game data 1.0.9.4 · checked against 12 cards read in game')}
           </span>
         </div>
 
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-100 leading-relaxed">
-          <span className="font-bold">Power = level points + points from each resketch effect</span>, added up and then
-          rounded down. The two base effects at the top of the card never add power. The same rules apply to every
-          visage, so only the card and the element of whoever wears it matter.
+          <span className="font-bold">{tx('Power = level points + points from each resketch effect')}</span>{tx(', added up and then rounded down. The two base effects at the top of the card never add power. The same rules apply to every visage, so only the card and the element of whoever wears it matter.')}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* What changes power */}
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">What changes a card's power</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">{tx('What changes a card\'s power')}</h3>
             <div className="rounded-xl border border-white/10 overflow-hidden text-xs">
               {(
                 [
@@ -3076,7 +3065,7 @@ export default function VisageCardChecker() {
                   >
                     {row.how}
                   </span>
-                  <span className="text-[11px] text-mh-slate-400 leading-snug">{row.note}</span>
+                  <span className="text-[11px] text-mh-slate-400 leading-snug">{tx(row.note)}</span>
                 </div>
               ))}
             </div>
@@ -3085,7 +3074,7 @@ export default function VisageCardChecker() {
           {/* Live breakdown */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400 flex flex-wrap items-baseline gap-x-2">
-              <span>Your card right now</span>
+              <span>{tx('Your card right now')}</span>
               <span className="text-[10px] normal-case tracking-normal font-normal text-mh-slate-400">{wearerLabel}</span>
             </h3>
             <div className="rounded-xl border border-white/10 overflow-hidden text-xs">
@@ -3139,20 +3128,20 @@ export default function VisageCardChecker() {
                     draggable={false}
                     className="w-4 h-4 object-contain shrink-0"
                   />
-                  Power (rounded down)
+                  {tx('Power (rounded down)')}
                 </span>
                 <span className="font-mono font-black text-amber-300 text-sm">{powerResult.power}</span>
               </div>
             </div>
             {powerCard.randomEffects.length === 0 && (
               <p className="text-[11px] text-mh-slate-500">
-                Enter your resketch slots above to see what each one adds.
+                {tx('Enter your resketch slots above to see what each one adds.')}
               </p>
             )}
 
             {/* Same card on each element */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] font-semibold text-mh-slate-300">The same card worn by each element</span>
+              <span className="text-[11px] font-semibold text-mh-slate-300">{tx('The same card worn by each element')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
@@ -3176,9 +3165,9 @@ export default function VisageCardChecker() {
                             ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200'
                             : 'bg-white/5 border-white/10 text-mh-slate-300',
                       )}
-                      title={isCurrent ? 'Current wearer' : isBest ? 'Highest power for this card' : undefined}
+                      title={isCurrent ? tx('Current wearer') : isBest ? tx('Highest power for this card') : undefined}
                     >
-                      {opt.label} <span className="font-bold text-white">{value}</span>
+                      {tx(opt.label)} <span className="font-bold text-white">{value}</span>
                       {isBest && ' ★'}
                     </span>
                   );
@@ -3190,15 +3179,15 @@ export default function VisageCardChecker() {
 
         {/* Level points */}
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">Level points by rarity</h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">{tx('Level points by rarity')}</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-[11px] font-mono border-separate border-spacing-0.5">
               <thead>
                 <tr className="text-mh-slate-500">
-                  <th className="text-left font-semibold px-1.5">Rarity</th>
+                  <th className="text-left font-semibold px-1.5">{tx('Rarity')}</th>
                   {Array.from({ length: 10 }, (_, i) => (
                     <th key={i} className={cn('font-semibold px-1', i + 1 === cardLevel && 'text-amber-300')}>
-                      Lv {i + 1}
+                      {tx('Lv')}{' '}{i + 1}
                     </th>
                   ))}
                 </tr>
@@ -3234,7 +3223,7 @@ export default function VisageCardChecker() {
         {/* Value → points table for the current rarity */}
         <details className="group rounded-xl border border-white/10 bg-black/20">
           <summary className="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-mh-slate-200 flex items-center justify-between">
-            <span>Points for Damage, Elemental Critical Damage and Defense on a {cardQuality} card</span>
+            <span>{tx('Points for Damage, Elemental Critical Damage and Defense on a')}{' '}{cardQuality}{' '}{tx('card')}</span>
             <ChevronDown size={14} className="text-mh-slate-400 transition-transform group-open:rotate-180" />
           </summary>
           <div className="px-3 pb-3 space-y-2">
@@ -3243,7 +3232,7 @@ export default function VisageCardChecker() {
                 <div className="text-[11px] font-bold text-white">
                   {effect}{' '}
                   <span className="font-normal text-mh-slate-400">
-                    {effect === 'Defense' ? '(× 1)' : '(× 1.5 on the card, these are the points before it)'}
+                    {effect === 'Defense' ? '(× 1)' : tx('(× 1.5 on the card, these are the points before it)')}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -3265,18 +3254,17 @@ export default function VisageCardChecker() {
               </div>
             ))}
             <p className="text-[10px] text-mh-slate-500">
-              Physical and elemental Attack need no table: their points are the value shown on the card.
+              {tx('Physical and elemental Attack need no table: their points are the value shown on the card.')}
             </p>
           </div>
         </details>
 
         <ul className="text-[11px] text-mh-slate-400 leading-relaxed list-disc pl-4 space-y-0.5">
           <li>
-            Picking an adventurer above uses their element. For your own Hunter, use your weapon's element, or
-            non-elemental.
+            {tx('Picking an adventurer above uses their element. For your own Hunter, use your weapon\'s element, or non-elemental.')}
           </li>
-          <li>The core slot bonus from Proof of Mastery isn't part of the number shown on the card.</li>
-          <li>New monsters and adventurers don't change these rules; only a game rebalance would.</li>
+          <li>{tx('The core slot bonus from Proof of Mastery isn\'t part of the number shown on the card.')}</li>
+          <li>{tx('New monsters and adventurers don\'t change these rules; only a game rebalance would.')}</li>
         </ul>
       </section>
 

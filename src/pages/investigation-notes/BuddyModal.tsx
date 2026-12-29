@@ -18,6 +18,8 @@ import { ROLE_ICONS } from '../../components/RoleIcon';
 import { BuddyTierRow, BuddyTierLevelPill } from './BuddyTierLevel';
 import { BuddyChallengeButton, type BuddyChallengeActions } from './BuddyChallengeButton';
 import BuddyPairings from './BuddyPairings';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const ROLE_DESCRIPTIONS: Record<BuddyRole, string> = {
   Assault: 'Direct damage specialist focused on dealing burst and sustained offensive damage to monsters.',
@@ -49,6 +51,7 @@ export default function BuddyModal({
   onRemoveFromCollection,
   challengeActions,
 }: BuddyModalProps) {
+  const t = useT();
   const [imageError, setImageError] = useState(false);
   const profile = useAuthStore((s) => s.profile);
   const isAdmin = profile?.role === 'admin';
@@ -60,8 +63,8 @@ export default function BuddyModal({
   const defaultOf = adventurers.find((a) => a.id === buddy.default_of_adventurer_id);
   const skillGroups = [
     { kind: 'skill', title: 'Skills' },
-    { kind: 'passive', title: 'Passive Skills' },
-    { kind: 'other', title: 'Unique Skills' },
+    { kind: 'passive', title: msg('Passive Skills') },
+    { kind: 'other', title: msg('Unique Skills') },
   ] as const;
 
   const isOwned = Boolean(collectionEntry);
@@ -113,7 +116,7 @@ export default function BuddyModal({
                 tierCfg.badgeBorder,
               )}
             >
-              {buddy.tier} Companion
+              {buddy.tier}{' '}{t('Companion')}
             </span>
 
             {/* Role Badge */}
@@ -126,15 +129,15 @@ export default function BuddyModal({
               )}
             >
               <RoleIcon size={26} />
-              <span>{buddy.role} Role</span>
+              <span>{buddy.role}{' '}{t('Role')}</span>
             </span>
 
             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
               <span
                 className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold border border-amber-500/50 bg-amber-500/20 text-amber-300 shadow-sm"
-                title="***Spoiler***"
+                title={t('***Spoiler***')}
               >
-                Coming
+                {t('Coming')}
               </span>
             )}
           </div>
@@ -177,31 +180,31 @@ export default function BuddyModal({
                 {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                   <span
                     className="rounded bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-xs font-bold text-amber-300 uppercase tracking-wider"
-                    title="***Spoiler***"
+                    title={t('***Spoiler***')}
                   >
-                    Coming
+                    {t('Coming')}
                   </span>
                 )}
               </div>
               <p className="text-xs text-mh-slate-400 mt-1">
-                {buddy.species ? `${buddy.species} Companion` : 'Aesoland Companion'} &bull; Monster Hunter Outlanders
+                {buddy.species ? t('{species} Companion', { species: buddy.species }) : t('Aesoland Companion')}{' '}{t('• Monster Hunter Outlanders')}
               </p>
               {defaultOf && (
-                <p className="text-xs text-mh-slate-400 mt-1">Default buddy of {defaultOf.name}</p>
+                <p className="text-xs text-mh-slate-400 mt-1">{t('Default buddy of')}{' '}{defaultOf.name}</p>
               )}
 
               {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                 <div className="mt-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">
                   <div className="flex items-center gap-1.5 font-bold text-amber-400">
-                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wider border border-amber-500/40">Coming</span>
-                    <span>Upcoming Companion</span>
+                    <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] uppercase tracking-wider border border-amber-500/40">{t('Coming')}</span>
+                    <span>{t('Upcoming Companion')}</span>
                   </div>
                   <p className="mt-1 text-[11px] text-amber-300 font-bold tracking-wider">
-                    ***Spoiler***
+                    {t('***Spoiler***')}
                   </p>
                   {isAdmin && buddy.status_reason && (
                     <p className="mt-1 text-[10px] text-mh-slate-400">
-                      <span className="font-semibold text-mh-slate-300">Admin note:</span> {buddy.status_reason}
+                      <span className="font-semibold text-mh-slate-300">{t('Admin note:')}</span> {buddy.status_reason}
                     </p>
                   )}
                 </div>
@@ -214,7 +217,7 @@ export default function BuddyModal({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-400">
                 <Check size={14} className="text-mh-gold-400" />
-                <span>Hunter Collection Status</span>
+                <span>{t('Hunter Collection Status')}</span>
               </div>
               <span className={cn(
                 'rounded-full px-2.5 py-0.5 text-[11px] font-bold',
@@ -222,15 +225,15 @@ export default function BuddyModal({
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                   : 'bg-mh-slate-800 text-mh-slate-400 border border-mh-slate-700'
               )}>
-                {isOwned ? (currentTierLevel >= 2 ? 'Owned · Tier Max (2)' : `Owned · Tier ${currentTierLevel}`) : 'Not Owned'}
+                {isOwned ? (currentTierLevel >= 2 ? t('Owned · Tier Max (2)') : t('Owned · Tier {currentTierLevel}', { currentTierLevel })) : t('Not Owned')}
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-mh-slate-800 flex-wrap">
               <p className="text-xs text-mh-slate-400">
                 {isOwned
-                  ? 'This companion is unlocked in your field guide roster.'
-                  : 'Mark as collected when unlocked in Monster Hunter Outlanders.'}
+                  ? t('This companion is unlocked in your field guide roster.')
+                  : t('Mark as collected when unlocked in Monster Hunter Outlanders.')}
               </p>
 
               <div className="flex items-center gap-2">
@@ -257,12 +260,12 @@ export default function BuddyModal({
                   {isOwned ? (
                     <>
                       <X size={13} />
-                      <span>Remove</span>
+                      <span>{t('Remove')}</span>
                     </>
                   ) : (
                     <>
                       <Plus size={13} />
-                      <span>Mark Collected</span>
+                      <span>{t('Mark Collected')}</span>
                     </>
                   )}
                 </button>
@@ -274,7 +277,7 @@ export default function BuddyModal({
               <div className="space-y-2 pt-2 border-t border-mh-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-mh-slate-300">
-                    Buddy Tier Level
+                    {t('Buddy Tier Level')}
                   </span>
                   <BuddyTierLevelPill level={currentTierLevel} />
                 </div>
@@ -287,7 +290,7 @@ export default function BuddyModal({
           <div className="rounded-xl border border-mh-slate-800 bg-mh-slate-900/60 p-4 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-mh-slate-300">
               <RoleIcon size={28} />
-              <span>Combat Role: {buddy.role}</span>
+              <span>{t('Combat Role:')}{' '}{buddy.role}</span>
             </div>
             <p className="text-xs text-mh-slate-400 leading-relaxed">
               {ROLE_DESCRIPTIONS[buddy.role]}
@@ -298,11 +301,11 @@ export default function BuddyModal({
           <div className="rounded-xl border border-mh-gold-500/30 bg-gradient-to-br from-mh-gold-500/10 via-mh-slate-900/60 to-mh-slate-950 p-4 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-400">
               <Sparkles size={14} />
-              <span>Inherent Core Passive Skill</span>
+              <span>{t('Inherent Core Passive Skill')}</span>
             </div>
             <div className="rounded-lg bg-black/40 p-3 border border-mh-slate-800">
               <p className="text-sm text-mh-slate-100 leading-relaxed font-medium">
-                {buddy.core_passive || 'No passive skill documented for this companion.'}
+                {buddy.core_passive || t('No passive skill documented for this companion.')}
               </p>
             </div>
           </div>
@@ -312,7 +315,7 @@ export default function BuddyModal({
 
           {/* Description */}
           {buddy.description && (
-            <p className="text-xs italic text-mh-slate-400 leading-relaxed px-1">{buddy.description}</p>
+            <p className="text-xs italic text-mh-slate-400 leading-relaxed px-1">{t(buddy.description)}</p>
           )}
 
           {/* Skills */}
@@ -329,7 +332,7 @@ export default function BuddyModal({
                   {list.map((sk) => (
                     <li key={sk.id} className="py-1.5 text-xs">
                       <span className="font-semibold text-mh-slate-200">{sk.name}</span>
-                      {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{sk.description}</p>}
+                      {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{t(sk.description)}</p>}
                     </li>
                   ))}
                 </ul>
@@ -342,7 +345,7 @@ export default function BuddyModal({
             <div className="rounded-xl border border-mh-slate-800/80 bg-mh-slate-950/40 p-4 space-y-1">
               <div className="flex items-center gap-1.5 text-xs font-bold text-mh-slate-400 uppercase tracking-wider">
                 <Info size={13} />
-                <span>Notes &amp; Lore</span>
+                <span>{t('Notes & Lore')}</span>
               </div>
               <p className="text-xs text-mh-slate-400 leading-relaxed">
                 {buddy.notes}
@@ -353,12 +356,12 @@ export default function BuddyModal({
 
         {/* Footer */}
         <div className="border-t border-mh-slate-800 bg-mh-slate-950/90 px-6 py-3 flex items-center justify-between text-xs text-mh-slate-500">
-          <span>Monster Hunter Outlanders Companion</span>
+          <span>{t('Monster Hunter Outlanders Companion')}</span>
           <button
             onClick={onClose}
             className="rounded-lg bg-mh-slate-800 px-4 py-1.5 text-xs font-bold text-mh-slate-200 hover:bg-mh-slate-700 hover:text-white transition-colors"
           >
-            Close
+            {t('Close')}
           </button>
         </div>
       </div>

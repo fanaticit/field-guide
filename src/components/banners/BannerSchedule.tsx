@@ -12,15 +12,18 @@ import { usePublicAdventurers } from '../../hooks/useAdminAdventurers';
 import { usePublicBuddies } from '../../hooks/useAdminBuddies';
 import { bannerState, buddyOwner, buddySpoilerLabel, formatBannerDate, showBannerOnSpoilers, sortBanners, type BannerImage, type BannerState, type DBBanner } from '../../lib/banners';
 import BannerCard, { type RelatedBuddy } from './BannerCard';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const GROUPS: { state: BannerState; title: string; blurb: string }[] = [
-  { state: 'live', title: 'Live Now', blurb: 'Recently launched recruitments (hidden 1 week after start).' },
-  { state: 'upcoming', title: 'Coming Soon', blurb: 'Scheduled in the game files with start and end times.' },
-  { state: 'unscheduled', title: 'Prepared – Not Scheduled', blurb: 'Datamined banners with no dates yet. Details may change before release.' },
-  { state: 'permanent', title: 'Always Available', blurb: 'Permanent recruitments.' },
+  { state: 'live', title: msg('Live Now'), blurb: msg('Recently launched recruitments (hidden 1 week after start).') },
+  { state: 'upcoming', title: msg('Coming Soon'), blurb: msg('Scheduled in the game files with start and end times.') },
+  { state: 'unscheduled', title: msg('Prepared – Not Scheduled'), blurb: msg('Datamined banners with no dates yet. Details may change before release.') },
+  { state: 'permanent', title: msg('Always Available'), blurb: msg('Permanent recruitments.') },
 ];
 
 export default function BannerSchedule({ onImageClick }: { onImageClick: (img: BannerImage) => void }) {
+  const t = useT();
   const { data: banners = [], isLoading, error } = useBanners();
   const { data: adventurers = [] } = usePublicAdventurers({ showSpoilers: true });
   const { data: buddies = [] } = usePublicBuddies({ showSpoilers: true });
@@ -70,12 +73,12 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
   if (isLoading) {
     return (
       <p className="flex items-center gap-2 text-sm text-mh-slate-400">
-        <Loader2 size={16} className="animate-spin" /> Loading recruitment schedule…
+        <Loader2 size={16} className="animate-spin" />{' '}{t('Loading recruitment schedule…')}
       </p>
     );
   }
   if (error) {
-    return <p className="text-sm text-red-300">Couldn't load the recruitment schedule. Please refresh the page.</p>;
+    return <p className="text-sm text-red-300">{t('Couldn\'t load the recruitment schedule. Please refresh the page.')}</p>;
   }
 
   const past = grouped.get('ended') ?? [];
@@ -100,7 +103,7 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
                 </div>
               </div>
               {state === 'live' && (
-                <span className="text-xs text-mh-gold-400 font-mono">Now: {formatBannerDate(new Date(now).toISOString())}</span>
+                <span className="text-xs text-mh-gold-400 font-mono">{t('Now:')}{' '}{formatBannerDate(new Date(now).toISOString())}</span>
               )}
             </div>
             <div className="grid grid-cols-1 gap-6">
@@ -131,7 +134,7 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
             aria-expanded={showPast}
           >
             <span className="text-lg font-bold text-white font-display">
-              Past Banners <span className="text-sm text-mh-slate-500">({past.length})</span>
+              {t('Past Banners')}{' '}<span className="text-sm text-mh-slate-500">({past.length})</span>
             </span>
             <ChevronDown size={18} className={showPast ? 'rotate-180 transition-transform text-mh-slate-400' : 'transition-transform text-mh-slate-400'} />
           </button>

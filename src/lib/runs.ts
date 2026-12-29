@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // runs.ts — Speed run boards: times, grades, places and names.
 // ─────────────────────────────────────────────────────────────
@@ -97,14 +98,14 @@ interface ModeInfo {
 
 export const MODES: Record<RunMode, ModeInfo> = {
   extreme: {
-    label: 'Extreme Free Hunt',
+    label: msg('Extreme Free Hunt'),
     squads: 1,
     period: 'hunt',
     coOp: true,
     typeLabel: 'Level',
     variants: [
-      { id: 'lv16', label: 'Level 16' },
-      { id: 'lv15', label: 'Level 15' },
+      { id: 'lv16', label: msg('Level 16') },
+      { id: 'lv15', label: msg('Level 15') },
     ],
   },
   arena: {
@@ -117,16 +118,16 @@ export const MODES: Record<RunMode, ModeInfo> = {
       { id: 'squad', label: 'Squad' },
     ],
   },
-  radiant: { label: 'Radiant Hunt', squads: 1, period: 'week', typeLabel: 'Type', variants: [{ id: 'solo', label: 'Weekly hunt' }] },
+  radiant: { label: msg('Radiant Hunt'), squads: 1, period: 'week', typeLabel: 'Type', variants: [{ id: 'solo', label: msg('Weekly hunt') }] },
   monster: {
-    label: 'Monster Challenge',
+    label: msg('Monster Challenge'),
     squads: 2,
     period: 'cycle',
     typeLabel: 'Master tier',
     variants: [1, 2, 3, 4].map((t) => ({ id: `master-${t}`, label: `Tier ${t}`, full: `Master Tier ${t}` })),
   },
   apex: {
-    label: 'Apex Challenge',
+    label: msg('Apex Challenge'),
     squads: 1,
     period: 'season',
     coOp: true,
@@ -148,7 +149,7 @@ export const MAX_DIFFICULTY = 10;
 export const CONTROLS: { id: RunControls; label: string }[] = [
   { id: 'touch', label: 'Touch' },
   { id: 'controller', label: 'Controller' },
-  { id: 'keyboard', label: 'Keyboard & mouse' },
+  { id: 'keyboard', label: msg('Keyboard & mouse') },
 ];
 
 /** "3:21.45"; hundredths are left out when the hunter didn't give them */
