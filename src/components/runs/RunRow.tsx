@@ -8,7 +8,7 @@ import { ChevronDown, ExternalLink, EyeOff, Flag, Link2, Pencil, Play, Trash2 } 
 import { useAuthStore, selectIsAdmin } from '../../store/authStore';
 import { submitFeedback } from '../../hooks/useAdminFeedback';
 import { useRunActions, type RunAdventurer } from '../../hooks/useRuns';
-import { boardLabel, CONTROLS, formatTime, linkedGear, MODES, runPath, runSquads, type Run, type RunBoard } from '../../lib/runs';
+import { boardLabel, boardPeriod, CONTROLS, formatTime, levelText, linkedGear, MODES, runPath, runSquads, type Run, type RunBoard } from '../../lib/runs';
 import { parseVideo } from '../../lib/video';
 import { cn } from '../../lib/utils';
 import AuthorLink from '../profile/AuthorLink';
@@ -28,7 +28,7 @@ function ReportForm({ run, board, onDone }: { run: Run; board: RunBoard; onDone:
       await submitFeedback({
         user_id: user?.id,
         feedback_type: 'data',
-        title: `Speed run report: ${boardLabel(board)}, ${resultText(run)}`,
+        title: `Speed run report: ${boardLabel(board)}${board.mode === 'event' ? ` ${boardPeriod(board)}` : ''}, ${resultText(run, board)}`,
         description: `${text.trim()}\n\nRun by ${run.author?.username ?? run.author_id}: ${run.video_url}`,
         page_url: runPath(run),
       });
@@ -64,7 +64,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
   // Gear is optional, so a hunter who left it out is asked again on their own run
   const gearMissing = isMine && !run.hidden && MODES[board.mode].squads > linkedGear(run).length;
   const facts = [
-    run.difficulty ? `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}` : null,
+    levelText(board, run),
     run.hunting_power ? `Hunting Power ${run.hunting_power.toLocaleString('en-GB')}` : null,
     CONTROLS.find((c) => c.id === run.controls)?.label ?? null,
     `Added ${new Date(run.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,

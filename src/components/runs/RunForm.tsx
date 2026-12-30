@@ -3,15 +3,15 @@
 // Arena; the other modes also need each adventurer the hunter played, and ask for
 // a shared build or five armour pieces without requiring them. The board comes from the page. Changing
 // the challenge changes the questions, and offers the squads from the hunter's
-// last run on that mode. Free Hunts have many boards, so their monster has to be
+// last run on that mode. Radiant Hunt and events also ask for the difficulty. Free Hunts have many boards, so their monster has to be
 // picked unless its board was on screen.
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { useBuildOptions, useRunActions, useRunAdventurers, type RunInput } from '../../hooks/useRuns';
 import {
-  boardMonsters, boardOfType, compareResults, CONTROLS, firstBoard, formatTime, gradeOf, isHunt, MAX_DIFFICULTY, MODE_IDS, MODES, parseTime, PERIOD_LABEL,
-  periodsOf, runSquads, typesOf, type Run, type RunBoard, type RunControls, type RunMode,
+  boardMonsters, boardOfType, compareResults, CONTROLS, firstBoard, formatTime, gradeOf, hasCoOp, hasSupports, isHunt, MAX_DIFFICULTY, MODE_IDS, MODES,
+  parseTime, PERIOD_LABEL, periodsOf, ranksByLevel, runSquads, typesOf, usesPoints, type Run, type RunBoard, type RunControls, type RunMode,
 } from '../../lib/runs';
 import { parseVideo, VIDEO_SITE_NAMES } from '../../lib/video';
 import { cn } from '../../lib/utils';
@@ -31,13 +31,15 @@ interface RunFormProps {
   coOp: boolean;
   /** The hunter's own runs, newest details are offered again */
   myRuns: Run[];
+  /** A shared build to start with, from the invite after saving one */
+  buildId?: string;
   /** Set when changing a run */
   run?: Run;
   onClose: () => void;
   onSaved: (boardId: string, runId: string, coOp: boolean) => void;
 }
 
-export default function RunForm({ userId, boards, mode: startMode, boardId: startBoard, coOp: startCoOp, myRuns, run, onClose, onSaved }: RunFormProps) {
+export default function RunForm({ userId, boards, mode: startMode, boardId: startBoard, coOp: startCoOp, myRuns, buildId, run, onClose, onSaved }: RunFormProps) {
   const uid = useId();
   const { save } = useRunActions();
   const adventurerMap = useRunAdventurers();
@@ -59,18 +61,24 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
   // Offer the squads from the last run on this mode, or else the last run that had one
   const modeOf = (r: Run) => boards.find((b) => b.id === r.board_id)?.mode;
   const last = newest.find((r) => modeOf(r) === board.mode) ?? newest.find((r) => modeOf(r) !== 'arena' && r.adventurer_id);
-  const lastRadiant = newest.find((r) => r.difficulty > 0);
+  const lastRadiant = newest.find((r) => modeOf(r) === 'radiant');
   const [edited, setSquads] = useState<[Squad, Squad] | null>(null);
   const from = run ?? last;
   const [first, second] = from ? runSquads(from) : [];
-  const squads: [Squad, Squad] = edited ?? [squadFrom(first), squadFrom(second)];
+  const linked = builds.find((b) => b.id === buildId);
+  const withLinked = linked?.adventurer_id
+    ? squadFrom({ armour: null, members: [{ adventurerId: linked.adventurer_id, build: { id: linked.id, title: linked.title }, played: true }] })
+    : null;
+  const squads: [Squad, Squad] = edited ?? [withLinked ?? squadFrom(first), squadFrom(second)];
 
   const [coOp, setCoOp] = useState(run?.co_op ?? startCoOp);
   const [video, setVideo] = useState(run?.video_url ?? '');
   const [time, setTime] = useState(run ? formatTime(run.time_ms) : '');
   const [arenaPick, setArenaPick] = useState(run?.adventurer_id ?? '');
-  const [difficulty, setDifficulty] = useState((run ?? lastRadiant)?.difficulty || MAX_DIFFICULTY);
-  const [modifiers, setModifiers] = useState((run ?? lastRadiant)?.modifiers ?? 0);
+  const radiantRun = run && modeOf(run) === 'radiant' ? run : lastRadiant;
+  const [difficulty, setDifficulty] = useState(radiantRun?.difficulty || MAX_DIFFICULTY);
+  const [modifiers, setModifiers] = useState(radiantRun?.modifiers ?? 0);
+  const [level, setLevel] = useState(run && modeOf(run) === 'event' ? String(run.difficulty) : '');
   const [power, setPower] = useState(run ? String(run.hunting_power ?? '') : '');
   const [controls, setControls] = useState<RunControls | null>((run ?? newest[0])?.controls ?? null);
   const [tips, setTips] = useState(run?.tips ?? '');
@@ -83,7 +91,13 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
   }, [onClose]);
 
   const isRadiant = board.mode === 'radiant';
-  const isCoOp = Boolean(mode.coOp) && coOp;
+  const isEvent = board.mode === 'event';
+  const levelName = usesPoints(board) ? 'Points' : 'Challenge Level';
+  const maxLevel = board.max_level ?? 1000;
+  const levelOk = !isEvent || (Number(level) >= 1 && Number(level) <= maxLevel);
+  const levelBad = !levelOk && (tried || Number(level) > maxLevel);
+  const isCoOp = hasCoOp(board) && coOp;
+  const supports = hasSupports(board, isCoOp);
   const isSoloArena = board.mode === 'arena' && board.variant === 'solo';
   const adventurers = [...adventurerMap.values()];
   const adventurerId = mode.squads ? squads[0].main.adventurer : isSoloArena && board.adventurer_ids.includes(arenaPick) ? arenaPick : '';
@@ -96,19 +110,19 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
   const timeBad = !timeOk && (tried || time.trim().length > 4);
   const squadsOk = squads.slice(0, mode.squads).every((s) => s.main.adventurer) && !twice.length && (!isSoloArena || Boolean(adventurerId));
 
-  const result = { time_ms: ms ?? 0, difficulty: isRadiant ? difficulty : 0, modifiers: isRadiant && difficulty === MAX_DIFFICULTY ? modifiers : 0 };
+  const result = { time_ms: ms ?? 0, difficulty: isRadiant ? difficulty : isEvent ? Number(level) : 0, modifiers: isRadiant && difficulty === MAX_DIFFICULTY ? modifiers : 0 };
   // One run per hunter, board and adventurer: a new result goes over the old one
   const current = myRuns.find(
     (r) => picked && r.board_id === board.id && r.co_op === isCoOp && (r.adventurer_id ?? '') === adventurerId && r.id !== run?.id
   );
   const replaces = !run && current ? current : null;
-  const isWorse = Boolean(replaces && timeOk && compareResults(result, replaces) > 0);
+  const isWorse = Boolean(replaces && timeOk && levelOk && compareResults(result, replaces) > 0);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!picked || !parsedVideo || ms === null || !timeOk || !squadsOk) return;
-    const one = squadValues(mode.squads ? squads[0] : null, !isCoOp);
+    if (!picked || !parsedVideo || ms === null || !timeOk || !levelOk || !squadsOk) return;
+    const one = squadValues(mode.squads ? squads[0] : null, supports);
     const two = squadValues(mode.squads === 2 ? squads[1] : null, true);
     const input: RunInput = {
       board_id: board.id,
@@ -191,7 +205,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               </Field>
             )}
             <p aria-live="polite" className="text-sm text-mh-slate-300">
-              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{!isRadiant && `S rank ${formatTime(board.s_ms)}, `}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
+              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{ranksByLevel(board.mode) ? 'Limit' : `S rank ${formatTime(board.s_ms)}, limit`} {formatTime(board.limit_ms)}.
             </p>
           </div>
 
@@ -210,7 +224,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
             bad={timeBad}
             help={
               timeOk
-                ? isRadiant ? `${formatTime(ms)}.` : `${formatTime(ms)}, ${gradeOf(board, ms)} rank.`
+                ? ranksByLevel(board.mode) ? `${formatTime(ms)}.` : `${formatTime(ms)}, ${gradeOf(board, ms)} rank.`
                 : timeBad
                   ? `Enter a time between 0:20 and ${formatTime(board.limit_ms)}, such as 3:21.45.`
                   : `${mode.squads === 2 ? 'Both fights together, such' : 'Such'} as 3:21.45. Numbers alone work too: 32145.`
@@ -260,7 +274,18 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
             </div>
           )}
 
-          {mode.coOp && (
+          {isEvent && (
+            <Field
+              id={`${uid}-level`}
+              label={levelName}
+              bad={levelBad}
+              help={levelBad ? `Enter ${usesPoints(board) ? 'the points' : 'a level'} between 1 and ${maxLevel}.` : `Your difficulty and Omens together, up to ${maxLevel}. ${usesPoints(board) ? 'More points rank' : 'A higher level ranks'} above a faster time.`}
+            >
+              <input id={`${uid}-level`} value={level} onChange={(e) => setLevel(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" aria-invalid={levelBad} aria-describedby={`${uid}-level-help`} placeholder={String(maxLevel / 2)} className={cn(INPUT, 'max-w-40 tabular-nums')} />
+            </Field>
+          )}
+
+          {hasCoOp(board) && (
             <Field label="Hunters">
               <div>
                 <Choice label="Hunters" options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
@@ -276,7 +301,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
                 squad={squad}
                 onChange={(next) => setSquads(i ? [squads[0], next] : [next, squads[1]])}
                 usedElsewhere={mode.squads === 2 ? squadIds(squads[1 - i]) : []}
-                withSupports={!isCoOp}
+                withSupports={supports}
                 tried={tried}
                 adventurers={adventurers}
                 builds={builds}
@@ -312,7 +337,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               <span className="text-red-300">{save.error.message}</span>
             ) : replaces ? (
               <span className={isWorse ? 'text-amber-300' : 'text-mh-slate-300'}>
-                {isWorse ? `Your ${resultText(replaces)} ranks higher, and this will replace it.` : `This will replace your ${resultText(replaces)}.`}
+                {isWorse ? `Your ${resultText(replaces, board)} ranks higher, and this will replace it.` : `This will replace your ${resultText(replaces, board)}.`}
               </span>
             ) : null}
           </div>

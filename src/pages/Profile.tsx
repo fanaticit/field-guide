@@ -31,6 +31,8 @@ import {
   Palette,
   Eye,
   EyeOff,
+  Bell,
+  BellOff,
   ListChecks,
   ScrollText,
   ScanSearch,
@@ -44,6 +46,7 @@ import { DEFAULT_SECTION_THEMES, SITE_SECTIONS, THEME_REGISTRY, type RarityTheme
 import LoginModal from '../components/auth/LoginModal';
 import ProfileImageUploader from '../components/profile/ProfileImageUploader';
 import { cn } from '../lib/utils';
+import { saveRunNotifications, useRunNotifications } from '../hooks/useRunNotifications';
 import { useRefreshAuthorNames } from '../hooks/useChangeUsername';
 import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../lib/username';
 
@@ -120,6 +123,16 @@ export default function ProfilePage() {
   const [equipmentGender, setEquipmentGender] = useState<EquipmentGender>('male');
   const [showSpoilers, setShowSpoilers] = useState(false);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const savedNotify = useRunNotifications();
+  const [notify, setNotify] = useState(savedNotify);
+  useEffect(() => setNotify(savedNotify), [savedNotify]);
+
+  // The speed run invite links straight to its setting
+  useEffect(() => {
+    if (window.location.hash === '#speed-run-notifications') {
+      document.getElementById('speed-run-notifications')?.scrollIntoView({ block: 'center' });
+    }
+  }, []);
 
   // Refill the form when the saved profile changes. The avatar is synced on its own
   // because saving a profile image changes it, and that must not undo unsaved edits.
@@ -163,6 +176,15 @@ export default function ProfilePage() {
       }
     }
 
+    if (notify !== savedNotify) {
+      const problem = await saveRunNotifications(notify);
+      if (problem) {
+        useAuthStore.setState({ authError: problem });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+    }
+
     const success = await updateProfile({
       display_name: displayName.trim() || null,
       username: username.trim() || profile?.username || 'hunter',
@@ -182,6 +204,7 @@ export default function ProfilePage() {
   };
 
   const handleReset = () => {
+    setNotify(savedNotify);
     if (profile) {
       setDisplayName(profile.display_name ?? '');
       setUsername(profile.username ?? '');
@@ -462,6 +485,41 @@ export default function ProfilePage() {
                   </button>
                   <p className="text-[11px] text-mh-slate-500 mt-1.5">
                     Reveal unreleased or spoiler monster data, gear, and story details.
+                  </p>
+                </div>
+
+                {/* Speed run notifications toggle */}
+                <div id="speed-run-notifications">
+                  <p className="block text-xs font-semibold text-mh-slate-300 mb-1.5">Notifications</p>
+                  <button
+                    type="button"
+                    aria-pressed={notify}
+                    aria-describedby="speed-run-notifications-help"
+                    onClick={() => setNotify(!notify)}
+                    className={cn(
+                      'flex items-center justify-between w-full max-w-xs rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
+                      notify
+                        ? 'border-mh-gold-500/60 bg-mh-gold-500/10 text-mh-gold-300'
+                        : 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-400 hover:text-mh-slate-200',
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      {notify ? <Bell size={15} className="text-mh-gold-400" /> : <BellOff size={15} className="text-mh-slate-500" />}
+                      <span>Speed Run Notifications</span>
+                    </span>
+                    <span
+                      className={cn(
+                        'text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border',
+                        notify
+                          ? 'border-mh-gold-500/40 bg-mh-gold-500/20 text-mh-gold-300'
+                          : 'border-mh-slate-700 bg-mh-slate-900 text-mh-slate-500',
+                      )}
+                    >
+                      {notify ? 'On' : 'Off'}
+                    </span>
+                  </button>
+                  <p id="speed-run-notifications-help" className="text-[11px] text-mh-slate-500 mt-1.5">
+                    Invites to add a speed run, and the orange dot when another hunter overtakes you. Save your preferences to keep the change.
                   </p>
                 </div>
               </div>

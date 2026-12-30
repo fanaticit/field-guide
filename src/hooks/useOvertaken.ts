@@ -8,6 +8,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/authStore';
+import { useRunNotifications } from './useRunNotifications';
 import { useRunsSeenStore } from '../store/runsSeenStore';
 import { compareResults, type Run, type RunMode } from '../lib/runs';
 
@@ -54,9 +55,11 @@ function findRivals(myRuns: MyRun[], others: RivalRun[]): Overtaken[] {
   });
 }
 
-/** Every board where somebody is ahead of the signed-in hunter */
+/** Every board where somebody is ahead of the signed-in hunter. Nothing if they turned speed run notifications off. */
 export function useRivals() {
-  const userId = useAuthStore((s) => s.user?.id);
+  const notify = useRunNotifications();
+  const signedIn = useAuthStore((s) => s.user?.id);
+  const userId = notify ? signedIn : undefined;
   return useQuery({
     queryKey: ['runs', 'rivals', userId],
     enabled: Boolean(userId),

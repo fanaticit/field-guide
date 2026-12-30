@@ -15,6 +15,15 @@ So the first job is to fill the boards. A visitor who finds them empty has littl
 
 **Built, 27 December:** Extreme Free Hunts, level 15 and above, Solo and Co-op. They don't change every week, so runs stay useful. Their page shows which hunts nobody has a time for.
 
+**Built, 30 December:** Limited-time events, starting with When Lightning Trembles (Zinogre). Past events stay on the site, so hunters can still watch and add runs. Add each new event in the admin panel, under Speed runs.
+
+**Built, 30 December:** telling visitors about them.
+
+- The home page has a panel for the current event, or this week's Arena when there is no event.
+- A small invite beside the Speed Runs icon replaces the one that asked for feedback. It shows during an event, on pages for reading, from a visitor's third page. "Remind me later" waits 3 to 5 more pages and closing it waits until the next day. It stops once they have a run in the event, or turn off Speed Run Notifications in their settings. The rules are in `src/lib/runInvite.ts`.
+- The same card asks "Used this build in a hunt?" after a hunter saves a new build, with the build already linked in the form.
+- Each event shows its own picture. Run `tools\export_event_banners.bat` for a new one.
+
 **Next, by hand:** Brian adds a run of every type to start the boards off.
 
 ## Ideas, in suggested order

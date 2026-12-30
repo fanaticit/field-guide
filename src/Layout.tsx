@@ -9,6 +9,7 @@ import MainNav from './components/layout/MainNav';
 import GalleryPageBar from './components/layout/GalleryPageBar';
 import GuestCollectionSync from './components/auth/GuestCollectionSync';
 import ChooseUsername from './components/auth/ChooseUsername';
+import RunInvite from './components/runs/RunInvite';
 import SiteRating from './components/rating/SiteRating';
 import { cn } from './lib/utils';
 
@@ -56,6 +57,9 @@ export default function Layout() {
 
       {/* Main navigation — left rail on desktop/landscape, bottom bar on mobile portrait */}
       <MainNav />
+
+      {/* Tells visitors about the limited-time event, a few times at most */}
+      <RunInvite />
 
       {/* Copies collections saved in this browser into the account after login */}
       <GuestCollectionSync />

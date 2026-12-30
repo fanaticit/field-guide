@@ -1,7 +1,7 @@
 /* ============================================================
-   GOOGLE FONTS — Cinzel (headings) + Inter (body)
-   Loaded with <link> tags in src/root.tsx so the browser can fetch
-   them in parallel with this stylesheet.
+   FONTS — Cinzel (headings) + Inter (body)
+   Hosted on this site: see src/fonts.css. src/root.tsx preloads the
+   two main files so the browser can fetch them early.
    ============================================================ */
 
 @import "tailwindcss";
@@ -605,27 +605,16 @@ body {
   opacity: 0.6;
 }
 
-/* Feedback callout popover (coming off the feedback icon) */
-.main-nav-feedback-popover {
-  position: absolute;
-  left: calc(100% + 14px);
-  bottom: 4px;
-  z-index: 50;
-  width: max-content;
-  max-width: 300px;
-}
-
-.main-nav-feedback-popover__arrow {
-  position: absolute;
-  left: -5px;
-  bottom: 18px;
-  width: 10px;
-  height: 10px;
-  transform: rotate(45deg);
-  background: #17171c;
-  border-left: 1px solid rgba(234, 179, 8, 0.6);
-  border-bottom: 1px solid rgba(234, 179, 8, 0.6);
-  z-index: 1;
+/* Event invite (components/runs/RunInvite.tsx): beside the Speed Runs icon, under the menus */
+.run-invite {
+  --half-height: 96px;
+  position: fixed;
+  z-index: 38;
+  left: calc(var(--nav-left) + var(--nav-rail-w) + 32px);
+  top: clamp(calc(var(--half-height) + 8px), var(--anchor-y, 50%), calc(100dvh - var(--half-height) - 8px));
+  width: 320px;
+  transform: translateY(-50%);
+  animation: main-nav-pop-side 0.25s ease-out;
 }
 
 /* Sub-menu popover */
@@ -807,24 +796,18 @@ body {
     animation: main-nav-pop-up 0.18s ease-out;
   }
 
-  .main-nav-feedback-popover {
-    left: auto;
-    right: 0px;
-    bottom: calc(100% + 14px);
-    max-width: min(300px, calc(100vw - 32px));
-  }
-
-  .main-nav-feedback-popover__arrow {
-    left: auto;
-    right: 18px;
-    bottom: -5px;
-    border-left: none;
-    border-bottom: 1px solid rgba(234, 179, 8, 0.6);
-    border-right: 1px solid rgba(234, 179, 8, 0.6);
+  .run-invite {
+    top: auto;
+    left: 50%;
+    bottom: calc(var(--nav-margin) + var(--nav-bar-h) + 34px + env(safe-area-inset-bottom, 0px));
+    width: min(420px, calc(100vw - 24px));
+    transform: translateX(-50%);
+    animation: main-nav-pop-up 0.25s ease-out;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .run-invite,
   .main-nav__bubble,
   .main-nav__icon img,
   .main-nav__more,

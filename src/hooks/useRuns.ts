@@ -44,7 +44,7 @@ const PREVIEW_DAYS = 21;
 
 /**
  * Boards that have started and are still kept, newest first, and each mode's
- * next week, cycle or season once it can be seen. A hunt whose monster is marked
+ * next week, cycle, season or event once it can be seen. A hunt whose monster is marked
  * as a spoiler isn't in the game yet, so it is left out until that is cleared.
  */
 export function useRunBoards() {
@@ -56,7 +56,8 @@ export function useRunBoards() {
       const { data, error } = await supabase
         .from('run_boards')
         .select(
-          `id, mode, season, week, variant, starts_at, ends_at, s_ms, a_ms, b_ms, limit_ms, adventurer_ids, note, monster_id, monster_2_id, monster:monsters(${MONSTER_COLUMNS})`
+          // Every column, so the page also works while the ones for events (title, max_level) aren't there yet
+          `*, monster:monsters(${MONSTER_COLUMNS})`
         )
         .lte('starts_at', new Date(now + PREVIEW_DAYS * 86_400_000).toISOString())
         .gt('visible_until', new Date(now).toISOString())
@@ -121,6 +122,44 @@ export function useLatestRuns(enabled: boolean) {
   });
 }
 
+/** What to point visitors to: the limited-time event that is running, and this week's Arena Solo */
+export function useFeaturedBoards(enabled: boolean) {
+  return useQuery({
+    queryKey: ['run_boards', 'featured'],
+    enabled,
+    queryFn: async () => {
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('run_boards')
+        .select(`*, monster:monsters(${MONSTER_COLUMNS})`)
+        .in('mode', ['event', 'arena'])
+        .lte('starts_at', now)
+        .gt('ends_at', now)
+        .order('starts_at', { ascending: false });
+      if (error) throw error;
+      const boards = data as unknown as RunBoard[];
+      return {
+        event: boards.find((b) => b.mode === 'event') ?? null,
+        arena: boards.find((b) => b.mode === 'arena' && b.variant === 'solo') ?? null,
+      };
+    },
+    staleTime: 1000 * 60 * 30,
+  });
+}
+
+/** Whether a hunter has added a run to a board, hidden ones included */
+export function useHasRun(boardId: string | undefined, authorId: string | undefined) {
+  return useQuery({
+    queryKey: ['runs', 'has', boardId ?? null, authorId ?? null],
+    enabled: Boolean(boardId && authorId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('runs').select('id').eq('board_id', boardId!).eq('author_id', authorId!).limit(1);
+      if (error) throw error;
+      return data.length > 0;
+    },
+  });
+}
+
 export interface RunRank {
   run_id: string;
   place: number;
@@ -143,6 +182,8 @@ export interface BoardRecord {
   board_id: string;
   co_op: boolean;
   time_ms: number;
+  difficulty: number;
+  modifiers: number;
   author_id: string;
   author: { username: string } | null;
 }
@@ -158,9 +199,9 @@ export function useBoardRecords(boardIds: string[]) {
       if (!first.data.length) return new Map<string, BoardRecord>();
       const { data, error } = await supabase
         .from('runs')
-        .select('board_id, co_op, time_ms, author_id, author:profiles!runs_author_id_fkey(username)')
+        .select('board_id, co_op, time_ms, difficulty, modifiers, author_id, author:profiles!runs_author_id_fkey(username)')
         .in('id', first.data.map((r) => r.run_id))
-        .order('created_at', { ascending: false }); // of two equal times, the first one posted is kept
+        .order('created_at', { ascending: false }); // of two equal results, the first one posted is kept
       if (error) throw error;
       return new Map((data as unknown as BoardRecord[]).map((r) => [recordKey(r.board_id, r.co_op), r]));
     },

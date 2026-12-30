@@ -2,8 +2,8 @@
 import { Link } from 'react-router';
 import { User } from 'lucide-react';
 import {
-  boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, linkedGear, MODES, PERIOD_LABEL, samePeriod,
-  type BoardMonster, type Grade, type Run, type RunBoard, type RunMode,
+  boardMonsters, boardPeriod, formatTime, gradeOf, isHunt, isLive, levelText, linkedGear, MODES, PERIOD_LABEL, samePeriod, usesPoints,
+  type BoardMonster, type Grade, type Result, type Run, type RunBoard, type RunMode,
 } from '../../lib/runs';
 import ElementIcon from '../ElementIcon';
 import { profileIconUrl } from '../../lib/profileImage';
@@ -17,22 +17,24 @@ const GRADE_CLASS: Record<Grade, string> = {
   C: 'badge-fine',
 };
 
-type Result = Pick<Run, 'time_ms' | 'difficulty' | 'modifiers'>;
+/** "3:21", "difficulty 10 +2 in 3:21" for Radiant Hunt, or "Challenge Level 45 in 3:21" for an event */
+export const resultText = (r: Result, board: Pick<RunBoard, 'mode' | 'max_level'>) =>
+  board.mode === 'event' ? `${levelText(board, r)} in ${formatTime(r.time_ms)}` : r.difficulty ? `difficulty ${r.difficulty}${r.modifiers ? ` +${r.modifiers}` : ''} in ${formatTime(r.time_ms)}` : formatTime(r.time_ms);
 
-/** "3:21", or "difficulty 10 +2 in 3:21" for Radiant Hunt */
-export const resultText = (r: Result) =>
-  r.difficulty ? `difficulty ${r.difficulty}${r.modifiers ? ` +${r.modifiers}` : ''} in ${formatTime(r.time_ms)}` : formatTime(r.time_ms);
-
-/** S/A/B/C rank, or the difficulty for Radiant Hunt */
+/** S/A/B/C rank, or the difficulty for Radiant Hunt and the level for events */
 export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
   if (!run.difficulty) return <GradeBadge board={board} ms={run.time_ms} />;
-  const title = `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}`;
+  const title = levelText(board, run) ?? '';
+  const event = board.mode === 'event';
+  const top = event ? run.difficulty >= (board.max_level ?? Infinity) : run.modifiers > 0;
+  const high = event ? run.difficulty >= (board.max_level ?? Infinity) / 2 : run.difficulty === 10;
   return (
-    <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', run.modifiers ? 'badge-superior' : run.difficulty === 10 ? 'badge-epic' : 'badge-rare')}>
+    <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', top ? 'badge-superior' : high ? 'badge-epic' : 'badge-rare')}>
       <span aria-hidden="true">
-        <span className="hidden sm:inline">Difficulty </span>
+        {!usesPoints(board) && <span className="hidden sm:inline">{event ? 'Level' : 'Difficulty'} </span>}
         {run.difficulty}
         {run.modifiers > 0 && ` +${run.modifiers}`}
+        {usesPoints(board) && <span className="hidden sm:inline"> points</span>}
       </span>
       <span className="sr-only">{title}</span>
     </span>
@@ -173,7 +175,7 @@ export function Choice<T extends string>({
   );
 }
 
-/** Picks a week, cycle, season or hunt. `emptyLabel` adds an option for none, which is chosen while there is no board. */
+/** Picks a week, cycle, season, hunt or event. `emptyLabel` adds an option for none, which is chosen while there is no board. */
 export function PeriodSelect({
   id,
   mode,

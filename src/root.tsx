@@ -18,6 +18,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { startClientApp } from './lib/clientBoot';
 import { setAppNavigate } from './lib/appNavigate';
 import { buildMeta } from './seo/meta';
+import cinzelLatin from './assets/fonts/cinzel-latin.woff2?url';
+import interLatin from './assets/fonts/inter-latin.woff2?url';
+import './fonts.css';
 import './index.css';
 
 export const links: LinksFunction = () => [
@@ -26,12 +29,9 @@ export const links: LinksFunction = () => [
   { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
   { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
   { rel: 'manifest', href: '/manifest.webmanifest' },
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-  {
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap',
-  },
+  // The two fonts every page uses; the rest load on demand (src/fonts.css).
+  { rel: 'preload', as: 'font', type: 'font/woff2', href: interLatin, crossOrigin: 'anonymous' },
+  { rel: 'preload', as: 'font', type: 'font/woff2', href: cinzelLatin, crossOrigin: 'anonymous' },
 ];
 
 export function meta() {
