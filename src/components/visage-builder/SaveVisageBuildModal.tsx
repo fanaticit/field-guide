@@ -86,7 +86,7 @@ export default function SaveVisageBuildModal({
           <span className="text-[11px] text-mh-slate-500">{t('(otherwise only you can see it)')}</span>
         </label>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-red-400">{t(error)}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm text-mh-slate-400 hover:text-white">

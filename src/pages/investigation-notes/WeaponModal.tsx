@@ -276,7 +276,7 @@ export default function WeaponModal({
             </span>
 
             <span className="rounded-lg bg-mh-slate-900/90 border border-mh-slate-750 px-2.5 py-1 text-xs font-bold text-mh-slate-200 shadow-sm">
-              {weaponTypeObj?.name || weapon.weapon_type_id}
+              {t(weaponTypeObj?.name || weapon.weapon_type_id)}
             </span>
 
             {weapon.is_spoiler && (
@@ -291,7 +291,7 @@ export default function WeaponModal({
             {weapon.image ? (
               <img
                 src={weapon.image}
-                alt={weapon.name}
+                alt={t(weapon.name)}
                 className="max-h-[360px] sm:max-h-[440px] md:max-h-[500px] w-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.85)] group-hover:scale-105 transition-transform duration-300 ease-out"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = 'none';
@@ -355,16 +355,16 @@ export default function WeaponModal({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-base sm:text-xl md:text-2xl font-bold text-mh-slate-100 break-words leading-tight truncate">
-                  {getWeaponDisplayName(weapon, activeCraftedRarity)}
+                  {t(getWeaponDisplayName(weapon, activeCraftedRarity))}
                 </h2>
                 {getWeaponDisplayName(weapon, activeCraftedRarity) !== weapon.name && (
                   <span className="text-xs text-mh-slate-400 font-medium hidden sm:inline truncate">
-                    {t('(Base:')}{' '}{weapon.name})
+                    {t('(Base:')}{' '}{t(weapon.name)})
                   </span>
                 )}
                 {weapon.name_ja && (
                   <span className="text-xs text-mh-slate-500 font-medium hidden sm:inline truncate">
-                    ({weapon.name_ja})
+                    ({t(weapon.name_ja)})
                   </span>
                 )}
               </div>
@@ -374,11 +374,11 @@ export default function WeaponModal({
                   {activeCraftedRarity ? `✓ R${activeCraftedRarity}` : t(getRarityBadgeStyle(weapon.rarity || 1).label)}
                 </span>
                 <span className="rounded bg-mh-slate-800 border border-mh-slate-750 px-2 py-0.5 text-[10px] font-bold text-mh-slate-300 shadow-xs">
-                  {weaponTypeObj?.name || weapon.weapon_type_id}
+                  {t(weaponTypeObj?.name || weapon.weapon_type_id)}
                 </span>
                 {weapon.series && (
                   <span className="text-[10px] text-mh-slate-400 hidden sm:inline truncate">
-                    · {weapon.series}
+                    · {t(weapon.series)}
                   </span>
                 )}
               </div>
@@ -407,7 +407,7 @@ export default function WeaponModal({
                 {weapon.image ? (
                   <img
                     src={weapon.image}
-                    alt={weapon.name}
+                    alt={t(weapon.name)}
                     className="max-h-56 sm:max-h-64 w-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)]"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
@@ -548,7 +548,7 @@ export default function WeaponModal({
                   <p className="text-mh-slate-200 font-semibold">
                     {monsterObj ? (
                       <>
-                        {t('Hunt Target:')}{' '}<strong className="text-orange-300">{monsterObj.name}</strong>
+                        {t('Hunt Target:')}{' '}<strong className="text-orange-300">{t(monsterObj.name)}</strong>
                       </>
                     ) : (
                       <>
@@ -557,7 +557,7 @@ export default function WeaponModal({
                     )}
                   </p>
                   <p className="text-[11px] text-mh-slate-400 mt-0.5">
-                    {t('Hunt')}{' '}{monsterObj?.name || t('field materials')}{' '}{t('in investigations to forge and upgrade this weapon.')}
+                    {t('Hunt')}{' '}{t(monsterObj?.name || t('field materials'))}{' '}{t('in investigations to forge and upgrade this weapon.')}
                   </p>
                 </div>
               </div>
@@ -565,7 +565,7 @@ export default function WeaponModal({
               {/* Feedback / Error Alerts */}
               {errorMsg && (
                 <div className="rounded-xl bg-red-500/20 border border-red-500/40 p-2.5 text-xs text-red-300 font-medium">
-                  {errorMsg}
+                  {t(errorMsg)}
                 </div>
               )}
 
@@ -809,7 +809,7 @@ export default function WeaponModal({
                         : 'text-mh-slate-100',
                     )}
                   >
-                    {formatAffinity(activeStats.affinity) ?? '—'}
+                    {t(formatAffinity(activeStats.affinity) ?? '—')}
                   </div>
                 </div>
                 <div className="rounded-lg border border-mh-slate-750 bg-mh-slate-900 p-2">
@@ -825,7 +825,7 @@ export default function WeaponModal({
                   <div className="text-[10px] uppercase text-mh-slate-500">{t('Sharpness')}</div>
                   <div className="flex h-5 items-center">
                     {activeStats.sharpness && WEAPON_SHARPNESS_ICONS[activeStats.sharpness] ? (
-                      <img src={WEAPON_SHARPNESS_ICONS[activeStats.sharpness]} alt={activeStats.sharpness} className="h-3.5 w-auto" />
+                      <img src={WEAPON_SHARPNESS_ICONS[activeStats.sharpness]} alt={t(activeStats.sharpness)} className="h-3.5 w-auto" />
                     ) : (
                       <span className="font-mono text-sm font-bold text-mh-slate-100">—</span>
                     )}
@@ -833,9 +833,9 @@ export default function WeaponModal({
                 </div>
               </div>
               {weapon.deco_slots.length > 0 && (
-                <p className="text-[11px] text-mh-slate-500">{t('Deco slots:')}{' '}{weapon.deco_slots.join(' · ')}</p>
+                <p className="text-[11px] text-mh-slate-500">{t('Deco slots:')}{' '}{t(weapon.deco_slots.join(' · '))}</p>
               )}
-              {weapon.source_detail && <p className="text-[11px] text-mh-slate-400">{weapon.source_detail}</p>}
+              {weapon.source_detail && <p className="text-[11px] text-mh-slate-400">{t(weapon.source_detail)}</p>}
             </div>
 
             {/* Apex effect */}
@@ -849,7 +849,7 @@ export default function WeaponModal({
                   )}
                   <h4 className="text-xs font-bold uppercase tracking-wider text-mh-gold-400">{t('Apex Effect')}</h4>
                 </div>
-                <p className="font-display text-sm font-bold text-mh-slate-100 break-words leading-tight">{weapon.apex_effect.name}</p>
+                <p className="font-display text-sm font-bold text-mh-slate-100 break-words leading-tight">{t(weapon.apex_effect.name)}</p>
                 <p className="text-xs text-mh-slate-300 leading-relaxed">{t(weapon.apex_effect.description)}</p>
                 {weapon.awakening_slots && (
                   <div className="space-y-1 border-t border-mh-gold-500/20 pt-2">
@@ -858,12 +858,12 @@ export default function WeaponModal({
                       <p key={r} className="text-[11px] text-mh-slate-300">
                         <span className="font-mono font-bold text-mh-gold-300">R{r}</span>
                         {' — '}
-                        {(weapon.awakening_slots?.options[i] ?? []).join(' / ')}
+                        {t((weapon.awakening_slots?.options[i] ?? []).join(' / '))}
                       </p>
                     ))}
                   </div>
                 )}
-                {weapon.apex_season && <p className="text-[11px] text-mh-slate-500">{weapon.apex_season}</p>}
+                {weapon.apex_season && <p className="text-[11px] text-mh-slate-500">{t(weapon.apex_season)}</p>}
               </div>
             )}
 
@@ -901,13 +901,13 @@ export default function WeaponModal({
                                 {weapon.image ? (
                                   <img
                                     src={weapon.image}
-                                    alt={stepName}
+                                    alt={t(stepName)}
                                     className="h-12 w-12 sm:h-14 sm:w-14 object-contain shrink-0 filter drop-shadow"
                                   />
                                 ) : (
                                   <Sword size={20} className="text-mh-slate-500 shrink-0" />
                                 )}
-                                <span>{stepName}</span>
+                                <span>{t(stepName)}</span>
                               </div>
                             </td>
                             <td className="py-1.5 pr-2 font-mono text-mh-slate-100 whitespace-nowrap">
@@ -924,7 +924,7 @@ export default function WeaponModal({
                                   : 'text-mh-slate-500',
                               )}
                             >
-                              {stepAff ?? '—'}
+                              {t(stepAff ?? '—')}
                             </td>
                             <td className="py-1.5 pr-2 font-mono whitespace-nowrap">
                               {u.element_type !== 'raw' && u.element_damage ? (
@@ -939,7 +939,7 @@ export default function WeaponModal({
                             {hasAnySharpness && (
                               <td className="py-1.5 pr-2 whitespace-nowrap">
                                 {u.sharpness && WEAPON_SHARPNESS_ICONS[u.sharpness] ? (
-                                  <img src={WEAPON_SHARPNESS_ICONS[u.sharpness]} alt={u.sharpness} title={t('{sharpness} sharpness', { sharpness: u.sharpness })} className="h-3 w-auto" />
+                                  <img src={WEAPON_SHARPNESS_ICONS[u.sharpness]} alt={t(u.sharpness)} title={t('{sharpness} sharpness', { sharpness: u.sharpness })} className="h-3 w-auto" />
                                 ) : (
                                   <span className="text-mh-slate-600">—</span>
                                 )}
@@ -947,7 +947,7 @@ export default function WeaponModal({
                             )}
                             <td className="py-1.5 pr-2 text-mh-slate-300">{u.required_level ?? '—'}</td>
                             <td className="py-1.5 text-mh-slate-300">
-                              {u.materials.length ? u.materials.map((m) => `${m.item} ×${m.count}`).join(', ') : '—'}
+                              {u.materials.length ? t(u.materials.map((m) => `${m.item} ×${m.count}`).join(', ')) : '—'}
                             </td>
                           </tr>
                         );
@@ -966,7 +966,7 @@ export default function WeaponModal({
                   <span>{t('Field Notes')}</span>
                 </div>
                 <p className="text-xs text-mh-slate-300 leading-relaxed">
-                  {weapon.notes}
+                  {t(weapon.notes)}
                 </p>
               </div>
             )}

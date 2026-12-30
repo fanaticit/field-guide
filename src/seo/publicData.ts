@@ -13,6 +13,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { toSummary, type SiteRatingSummary } from '../lib/siteRating';
 import type { DBMeal, MealCostItem, MealCostType, MealSkillLine, MealUnlockType } from '../data/schemas/meal';
+import { msg } from '../i18n/translate';
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -854,7 +855,7 @@ export class PublicDataSource {
           // Named adventurers that are not public (spoilers) are left out
           if (kind === 'adventurer' && (!advId || !names.has(advId))) return [];
           return [{
-            name: kind === 'adventurer' ? names.get(advId!)! : String(r.style_name ?? 'Fated Adventurer'),
+            name: kind === 'adventurer' ? names.get(advId!)! : String(r.style_name ?? msg('Fated Adventurer')),
             slug: kind === 'adventurer' ? adventurers.slugs.get(advId!) ?? null : null,
             kind,
             weapon_type: str(r.weapon_type),
@@ -1101,7 +1102,7 @@ export class PublicDataSource {
           step: num(r.step) ?? 1,
           isGrandPrize: Boolean(r.is_grand_prize),
           unlocks: r.is_grand_prize
-            ? { id: null, name: String(r.unlocks_name ?? 'Investigation Grand Prize'), slug: null, icon: null }
+            ? { id: null, name: String(r.unlocks_name ?? msg('Investigation Grand Prize')), slug: null, icon: null }
             : ref(str(r.unlocks_monster_id), str(r.unlocks_name))!,
           serverDay: num(r.server_day),
           totalStudies: num(r.total_studies),

@@ -486,7 +486,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                 </>
               ) : (
                 <>
-                  <Loader2 size={12} className="animate-spin text-mh-gold-400" /> {reader.label || tx('Getting the card reader ready')}…{' '}
+                  <Loader2 size={12} className="animate-spin text-mh-gold-400" /> {tx(reader.label || tx('Getting the card reader ready'))}…{' '}
                   {Math.round(reader.progress * 100)}% <span className="text-mh-slate-500">{tx('(first time only, about 9 MB)')}</span>
                 </>
               )}
@@ -495,7 +495,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             {(error || (canRetry && lastFileRef.current)) && (
               <div className={cn('flex flex-wrap items-start gap-2 rounded-lg border px-3 py-2 text-xs', error ? 'border-red-500/30 bg-red-500/10 text-red-200' : 'border-white/10 bg-black/30 text-mh-slate-300')} data-video-error={error ? '' : undefined}>
                 {error && <AlertTriangle size={14} className="mt-0.5 shrink-0" />}
-                <p className="min-w-0 flex-1">{error ?? tx('Stopped reading {value}.', { value: lastFileRef.current?.name ?? 'the video' })}</p>
+                <p className="min-w-0 flex-1">{tx(error ?? tx('Stopped reading {value}.', { value: lastFileRef.current?.name ?? 'the video' }))}</p>
                 {canRetry && lastFileRef.current && (
                   <button
                     type="button"
@@ -510,7 +510,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                   <details className="w-full text-[10px] text-red-200/80" data-video-log="">
                     <summary className="cursor-pointer select-none">{tx('What happened (to send us if it keeps failing)')}</summary>
                     <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded bg-black/40 p-2 font-mono text-[10px] text-mh-slate-300">
-                      {logRef.current.join('\n')}
+                      {tx(logRef.current.join('\n'))}
                     </pre>
                     <button
                       type="button"
@@ -577,7 +577,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               <span className="font-mono text-xs text-mh-slate-400">{openSeconds}s</span>
             </p>
             <p className="text-[10px] text-mh-slate-500">
-              {opening.name} · {opening.mb >= 10 ? Math.round(opening.mb) : opening.mb.toFixed(1)}{' '}{tx('MB')}
+              {tx(opening.name)} · {opening.mb >= 10 ? Math.round(opening.mb) : tx(opening.mb.toFixed(1))}{' '}{tx('MB')}
             </p>
             {(opening.attempt > 1 || openSeconds >= 8) && (
               <p className="max-w-sm text-[11px] leading-relaxed text-mh-slate-400">
@@ -596,7 +596,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="flex flex-col items-center gap-3 py-6 text-center" data-video-preparing="">
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {reader.label || tx('Getting the card reader ready')}… {Math.round(reader.progress * 100)}%
+              {tx(reader.label || tx('Getting the card reader ready'))}… {Math.round(reader.progress * 100)}%
             </p>
             <div className="h-1.5 w-64 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-mh-gold-400 transition-all" style={{ width: `${Math.round(reader.progress * 100)}%` }} />
@@ -625,7 +625,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
             </div>
             {videoInfo && (
               <p className="text-[10px] text-mh-slate-500">
-                {videoInfo.name} · {videoInfo.seconds}s{videoInfo.cut ? tx(' (only the first {value} minutes are read)', { value: MAX_VIDEO_SECONDS / 60 }) : ''}
+                {tx(videoInfo.name)} · {videoInfo.seconds}s{videoInfo.cut ? tx(' (only the first {value} minutes are read)', { value: MAX_VIDEO_SECONDS / 60 }) : ''}
                 {cards.length > 0 && tx(' · {count} card{value} so far', { count: cards.length, value: cards.length === 1 ? '' : 's' })}
               </p>
             )}
@@ -661,14 +661,14 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                           setInclude({});
                         }}
                         aria-pressed={ink === k}
-                        title={cfg.name}
+                        title={tx(cfg.name)}
                         className={cn(
                           'flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold',
                           ink === k ? cn(cfg.bg, cfg.border, cfg.text) : 'border-white/10 bg-white/5 text-mh-slate-400 hover:text-white',
                         )}
                       >
                         <InkIconComponent iconName={cfg.iconName} size={13} />
-                        {cfg.shortName}
+                        {tx(cfg.shortName)}
                       </button>
                     );
                   })}
@@ -678,7 +678,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
 
             {error && (
               <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {tx(error)}
               </p>
             )}
 
@@ -701,9 +701,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                       <div className="flex items-start gap-1.5">
                         {v && <VisageIcon visage={v} rarity="superior" className="h-8 w-8 shrink-0" />}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold">{v?.name.replace(/^Visage:\s*/, '') ?? tx('Unknown card')}</p>
+                          <p className="truncate text-xs font-bold">{tx(v?.name.replace(/^Visage:\s*/, '') ?? tx('Unknown card'))}</p>
                           <p className="text-[10px] text-mh-slate-400">
-                            {c.scan.quality !== COMPARE_QUALITY ? c.scan.quality : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0}{' '}{tx('slot')}
+                            {c.scan.quality !== COMPARE_QUALITY ? tx(c.scan.quality) : `Lv ${c.scan.level ?? '?'}`} · {c.stats?.slots.length ?? 0}{' '}{tx('slot')}
                             {(c.stats?.slots.length ?? 0) === 1 ? '' : 's'} ·{' '}
                             {c.locked === null && lockOverride[c.id] === undefined ? (
                               <span className="text-amber-300" title={tx('The padlock next to Cost couldn’t be seen: tap the lock to set it')}>{tx('padlock not seen')}</span>
@@ -728,7 +728,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                       <ul className="space-y-px text-[10px] text-mh-slate-300">
                         {c.scan.base.map((b, i) => (
                           <li key={i} className="flex justify-between gap-1">
-                            <span className="truncate">{shortEffect(b.effect)}</span>
+                            <span className="truncate">{tx(shortEffect(b.effect))}</span>
                             <span className="shrink-0 font-mono">
                               +{b.value}% <span className={b.tier ? 'text-mh-slate-400' : 'text-amber-300'}>T{b.tier ?? '?'}</span>
                             </span>
@@ -777,7 +777,7 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
               <div className="rounded-xl border border-white/10 bg-black/30 p-3 space-y-2" data-video-save="">
                 <p className="flex items-center gap-1.5 text-xs font-bold">
                   {tx('Update')}{' '}{inkCfg && <InkIconComponent iconName={inkCfg.iconName} size={13} />}
-                  {inkCfg?.name ?? tx('this ink')}{' '}{tx('in My Cards')}
+                  {tx(inkCfg?.name ?? tx('this ink'))}{' '}{tx('in My Cards')}
                 </p>
                 <div className="grid gap-1.5 sm:grid-cols-3">
                   {(Object.keys(MODE_TEXT) as InkUpdateMode[]).map((m) => (
@@ -791,11 +791,11 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                       <input type="radio" name="video-mode" checked={mode === m} onChange={() => setMode(m)} className="mt-0.5 accent-amber-400" />
                       <span>
                         <span className="flex flex-wrap items-center gap-1 font-bold text-white">
-                          {MODE_TEXT[m].before}
+                          {tx(MODE_TEXT[m].before)}
                           {inkCfg && (
                             <span className={cn('inline-flex items-center gap-0.5', inkCfg.text)}>
                               <InkIconComponent iconName={inkCfg.iconName} size={12} />
-                              {inkCfg.shortName}
+                              {tx(inkCfg.shortName)}
                             </span>
                           )}
                           {tx('cards')}
@@ -857,12 +857,12 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
         {phase === 'done' && (
           <div className="space-y-3 py-2 text-center" data-video-done="">
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-200">
-              <Check size={16} /> {result}
+              <Check size={16} /> {tx(result)}
             </p>
             {savedInk && (
               <div className="mx-auto max-w-md rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-xs text-amber-100/90">
                 <p className="mb-2">
-                  {tx('Next: see which')}{' '}{inkCfg?.name ?? ''}{' '}{tx('cards to')}{' '}<strong>{tx('lock')}</strong>{tx(', which to')}{' '}<strong>{tx('assign')}</strong>{' '}{tx('to an adventurer and leave at Lv 1, and which to send to')}{' '}<strong>{tx('Visage Meld → Quick Add')}</strong>.
+                  {tx('Next: see which')}{' '}{tx(inkCfg?.name ?? '')}{' '}{tx('cards to')}{' '}<strong>{tx('lock')}</strong>{tx(', which to')}{' '}<strong>{tx('assign')}</strong>{' '}{tx('to an adventurer and leave at Lv 1, and which to send to')}{' '}<strong>{tx('Visage Meld → Quick Add')}</strong>.
                 </p>
                 <button
                   type="button"

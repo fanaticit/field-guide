@@ -51,6 +51,7 @@ interface MonsterCardProps {
 }
 
 function ElementChip({ el }: { el: string }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -59,7 +60,7 @@ function ElementChip({ el }: { el: string }) {
       )}
     >
       <ElementIcon element={el} size={11} />
-      <span>{ELEMENT_LABELS[el] ?? el}</span>
+      <span>{t(ELEMENT_LABELS[el] ?? el)}</span>
     </span>
   );
 }
@@ -77,7 +78,7 @@ export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardPro
           {icon ? (
             <img
               src={icon}
-              alt={monster.name}
+              alt={t(monster.name)}
               className="h-14 w-14 rounded-lg object-contain"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -106,11 +107,11 @@ export default function MonsterCard({ monster, icon, sortOrder }: MonsterCardPro
             <span className={`rarity-badge ${tierCfg.cls}`}>{t(tierCfg.label)}</span>
           </div>
           <p className="mt-1 text-sm font-bold leading-tight text-mh-slate-100 truncate">
-            {monster.name}
+            {t(monster.name)}
           </p>
           {monster.nameJa && (
             <p className="text-[10px] text-mh-slate-600 leading-none mt-0.5 truncate">
-              {monster.nameJa}
+              {t(monster.nameJa)}
             </p>
           )}
         </div>

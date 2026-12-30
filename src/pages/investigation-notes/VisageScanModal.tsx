@@ -80,7 +80,7 @@ export function ScanCardButton({ onClick, className, label = 'Scan a card from a
       )}
     >
       <ScanLine size={15} />
-      {label}
+      {t(label)}
     </button>
   );
 }
@@ -469,7 +469,7 @@ export default function VisageScanModal({
 
             {error && (
               <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t(error)}
               </p>
             )}
 
@@ -553,7 +553,7 @@ export default function VisageScanModal({
 
             {error && (
               <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t(error)}
               </p>
             )}
 
@@ -583,7 +583,7 @@ export default function VisageScanModal({
                         )}
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-xs font-bold text-white">{x.card?.name ?? t('Unknown card')}</span>
+                            <span className="truncate text-xs font-bold text-white">{t(x.card?.name ?? t('Unknown card'))}</span>
                             {x.entry.needsCheck && <span className="text-[9px] font-bold text-amber-300">{t('check')}</span>}
                             {x.entry.notSuperior && (
                               <span className="rounded border border-white/15 px-1 text-[9px] font-bold text-mh-slate-400" title={t('Only Superior cards are compared and saved')}>
@@ -592,18 +592,18 @@ export default function VisageScanModal({
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
-                            <span className={cn('rounded border px-1', VISAGE_RARITY_CONFIG[rar].badgeClass)}>{r.quality}</span>
+                            <span className={cn('rounded border px-1', VISAGE_RARITY_CONFIG[rar].badgeClass)}>{t(r.quality)}</span>
                             <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{r.level ?? '?'}</span>
                             {ink && (
                               <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
                                 <InkIconComponent iconName={ink.iconName} size={9} />
-                                {ink.shortName}
+                                {t(ink.shortName)}
                               </span>
                             )}
-                            {x.verdict && <span className={cn('rounded border px-1 normal-case', x.verdict.badgeStyle)}>{x.verdict.shortLabel}</span>}
+                            {x.verdict && <span className={cn('rounded border px-1 normal-case', x.verdict.badgeStyle)}>{t(x.verdict.shortLabel)}</span>}
                           </div>
                           <p className="truncate text-[10px] text-mh-slate-400">
-                            {r.base.map((b) => `${b.effect.replace('Ultimate Charge Rate', 'Ult. Charge').replace('Elemental damage', 'Element')} T${b.tier ?? '?'}`).join(' · ') || t('No base effects read')}
+                            {t(r.base.map((b) => `${b.effect.replace('Ultimate Charge Rate', 'Ult. Charge').replace('Elemental damage', 'Element')} T${b.tier ?? '?'}`).join(' · ') || t('No base effects read'))}
                             {r.slots.length > 0 && t(' · {count} slot{value}', { count: r.slots.length, value: r.slots.length === 1 ? '' : 's' })}
                           </p>
                         </div>
@@ -692,10 +692,10 @@ export default function VisageScanModal({
                   <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-2.5">
                     <VisageIcon visage={card} rarity={rarity} className="h-12 w-12 shrink-0" />
                     <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-bold">{card.name}</p>
+                      <p className="truncate font-display text-sm font-bold">{t(card.name)}</p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                         <span className={cn('rounded border px-1.5 py-0.5', VISAGE_RARITY_CONFIG[rarity].badgeClass)}>
-                          {result.quality}{!result.qualitySure && ' ?'}
+                          {t(result.quality)}{!result.qualitySure && ' ?'}
                         </span>
                         <span className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-mh-slate-200">
                           {t('Lv')}{' '}{result.level ?? '?'}
@@ -703,7 +703,7 @@ export default function VisageScanModal({
                         {inkCfg && (
                           <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5', inkCfg.bg, inkCfg.border, inkCfg.text)}>
                             <InkIconComponent iconName={inkCfg.iconName} size={10} />
-                            {inkCfg.shortName}{!result.inkSure && ' ?'}
+                            {t(inkCfg.shortName)}{!result.inkSure && ' ?'}
                           </span>
                         )}
                       </div>
@@ -722,7 +722,7 @@ export default function VisageScanModal({
                     {t('Base effects')}
                     {verdict && (
                       <span className={cn('rounded border px-1.5 py-0.5 text-[9px] normal-case tracking-normal', verdict.badgeStyle)}>
-                        {verdict.shortLabel}
+                        {t(verdict.shortLabel)}
                       </span>
                     )}
                   </p>
@@ -733,7 +733,7 @@ export default function VisageScanModal({
                       {result.base.map((b, i) => (
                         <li key={i} className="flex items-center gap-2 text-xs" data-scan-base={`${b.effect}|${b.tier ?? '?'}`}>
                           {b.tier ? <Check size={12} className="shrink-0 text-emerald-400" /> : <AlertTriangle size={12} className="shrink-0 text-amber-400" />}
-                          <span className="text-mh-slate-200">{b.effect}</span>
+                          <span className="text-mh-slate-200">{t(b.effect)}</span>
                           <span className="font-mono text-mh-slate-400">+{b.value}%</span>
                           {b.tier ? (
                             <span className="ml-auto rounded bg-white/10 px-1.5 text-[10px] font-bold text-mh-slate-200">{t('Tier')}{' '}{b.tier}</span>
@@ -757,7 +757,7 @@ export default function VisageScanModal({
                         {result.slots.map((s, i) => (
                           <li key={i} className="flex items-center gap-2 text-xs" data-scan-slot={`${s.effect}|${s.value}${s.valid ? '' : '?'}`}>
                             {s.valid ? <Check size={12} className="shrink-0 text-emerald-400" /> : <AlertTriangle size={12} className="shrink-0 text-amber-400" />}
-                            <span className="text-mh-slate-200">{s.effect}</span>
+                            <span className="text-mh-slate-200">{t(s.effect)}</span>
                             <span className="font-mono text-mh-slate-400">
                               +{s.value}
                               {/(Damage)$/.test(s.effect) ? '%' : ''}
@@ -800,7 +800,7 @@ export default function VisageScanModal({
               <ul className="space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-100">
                 {result.notes.map((n, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-400" /> {n}
+                    <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-400" /> {t(n)}
                   </li>
                 ))}
               </ul>

@@ -22,6 +22,7 @@ import {
   type QuestIndex,
 } from './objectivesLogic';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type Tone = 'hunt' | 'capture' | 'radiant';
 
@@ -66,6 +67,7 @@ function AddBox({ tone, label, icon, sub, held, blocked, onBackdrop, title, onCl
   onClick: () => void;
   onBlocked?: (reason: string) => void;
 }) {
+  const tx = useT();
   const t = TONE[tone];
   const disabled = Boolean(blocked);
   const subText = blocked ? blocked.short : sub;
@@ -74,7 +76,7 @@ function AddBox({ tone, label, icon, sub, held, blocked, onBackdrop, title, onCl
       type="button"
       onClick={() => (blocked ? onBlocked?.(blocked.full) : onClick())}
       aria-disabled={disabled || undefined}
-      title={blocked ? blocked.full : title}
+      title={blocked ? tx(blocked.full) : tx(title)}
       className={cn(
         'group/add relative flex min-h-[36px] w-full flex-col items-center justify-center rounded-lg border px-1.5 py-1 text-center transition-all select-none',
         onBackdrop ? t.backdropBox : t.box,
@@ -86,9 +88,9 @@ function AddBox({ tone, label, icon, sub, held, blocked, onBackdrop, title, onCl
     >
       <span className={cn('inline-flex items-center gap-1 font-mono text-[11px] font-bold leading-tight', t.text)}>
         {icon}
-        {label}
+        {tx(label)}
       </span>
-      {subText && <span className={cn('text-[9px] leading-tight', disabled ? 'text-mh-slate-300' : 'text-mh-slate-400')}>{subText}</span>}
+      {subText && <span className={cn('text-[9px] leading-tight', disabled ? 'text-mh-slate-300' : 'text-mh-slate-400')}>{tx(subText)}</span>}
       {!disabled && (
         <Plus size={11} className="absolute right-1 top-1 text-[var(--theme-accent)] opacity-0 transition-opacity group-hover/add:opacity-100" />
       )}
@@ -177,11 +179,11 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
           title={tx('Open {name}', { name: m.name })}
           className="shrink-0 rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
         >
-          <img src={m.icon ?? undefined} alt={m.name} className="h-9 w-9 object-contain" draggable={false} />
+          <img src={m.icon ?? undefined} alt={tx(m.name)} className="h-9 w-9 object-contain" draggable={false} />
         </button>
         <div className="min-w-0 flex-1">
-          <p className={cn('truncate text-[11px] font-bold leading-tight', m.is_radiant ? 'text-amber-200' : 'text-white')} title={m.name}>
-            {m.name}
+          <p className={cn('truncate text-[11px] font-bold leading-tight', m.is_radiant ? 'text-amber-200' : 'text-white')} title={tx(m.name)}>
+            {tx(m.name)}
           </p>
           <div className="mt-1 flex gap-1">
             <div className="min-w-0 flex-1">
@@ -228,12 +230,12 @@ function FreeHuntPicker({ idx, difficulty, held, full, onAdd, onBlocked }: {
           />
         </label>
         <p className="text-[11px] text-mh-slate-400">
-          {tx('Each monster has its Radiant beside it. Showing Difficulty')}{' '}<strong className="text-white">{ROMAN[difficulty]}</strong>{' '}{tx('quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.')}
+          {tx('Each monster has its Radiant beside it. Showing Difficulty')}{' '}<strong className="text-white">{tx(ROMAN[difficulty])}</strong>{' '}{tx('quests. A faded box means that quest doesn’t exist at this difficulty: hover or tap it to see which difficulties have it.')}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-4">
         {shown.flatMap(([base, twin], i) => [cell(base, `b${i}`), cell(twin, `r${i}`)])}
-        {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">{tx('No monster matches “')}{q}”.</p>}
+        {shown.length === 0 && <p className="col-span-full px-2 py-3 text-xs text-mh-slate-500">{tx('No monster matches “')}{tx(q)}”.</p>}
       </div>
     </div>
   );
@@ -261,7 +263,7 @@ const FIELD_COLS: FieldCol[] = [
       species: s as string | null,
     };
   }),
-  { key: 'radiant', primary: 'Any Radiant', secondary: 'Field', radiant: true, species: null },
+  { key: 'radiant', primary: 'Any Radiant', secondary: msg('Field'), radiant: true, species: null },
 ];
 
 /** A target's quests in one grid cell, stacked vertically. */
@@ -384,11 +386,11 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
                 )}
               >
                 <span className={cn('block text-[11px] font-bold leading-tight', col.radiant ? 'text-amber-200' : 'text-white')}>
-                  {col.primary}
+                  {tx(col.primary)}
                 </span>
                 {col.secondary && (
                   <span className={cn('block text-[9px] font-medium uppercase tracking-wider leading-tight', col.radiant ? 'text-amber-300/75' : 'text-mh-slate-400')}>
-                    {col.secondary}
+                    {tx(col.secondary)}
                   </span>
                 )}
               </div>
@@ -486,7 +488,7 @@ function FieldPicker({ idx, held, full, areasByName, onAdd, onBlocked }: {
                   )}
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
-                      {regionName}
+                      {tx(regionName)}
                     </p>
                     {regionHeld > 0 && (
                       <span className={cn('mt-1 inline-block rounded-full border px-1.5 text-[9px] font-bold leading-[15px]', visual.badge)}>
@@ -558,7 +560,7 @@ export default function QuestPicker({ idx, difficulty, held, areasByName, onAdd,
                 tab === t ? 'bg-[var(--theme-accent)] font-bold text-[var(--theme-on-accent)]' : 'text-mh-slate-400 hover:text-white',
               )}
             >
-              {t === 'free_hunt' ? tx('Free Hunt') : 'Field'}
+              {t === 'free_hunt' ? tx('Free Hunt') : tx('Field')}
             </button>
           ))}
         </div>

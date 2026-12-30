@@ -45,7 +45,7 @@ const SPOILER_TABS: { id: SpoilerTab; label: string }[] = [
 ];
 
 const EVENT_REWARDS = [
-  { points: 0, reward: '50,000 Zenny' },
+  { points: 0, reward: msg('50,000 Zenny') },
   { points: 200, reward: '200 Rutacoin' },
   { points: 400, reward: '“Wind Pressure” (Emote)' },
   { points: 600, reward: '8 Scale Pigment' },
@@ -457,7 +457,7 @@ export default function SpoilersPage() {
                       <span className="text-[9px] uppercase font-bold text-purple-400 tracking-wider">{tx('Day 7')}</span>
                     )}
                   </div>
-                  <span className="font-medium text-white text-[11px] leading-tight">{item.reward}</span>
+                  <span className="font-medium text-white text-[11px] leading-tight">{tx(item.reward)}</span>
                 </div>
               ))}
             </div>
@@ -530,7 +530,7 @@ export default function SpoilersPage() {
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {['Long Sword', 'Great Sword', 'Dual Blades', 'Lance', 'Hammer', 'Bow', 'Heavy Bowgun'].map((w) => (
                     <span key={w} className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-mh-slate-200 text-[11px]">
-                      {w}
+                      {tx(w)}
                     </span>
                   ))}
                 </div>
@@ -772,10 +772,10 @@ export default function SpoilersPage() {
             </button>
             <img
               src={modalImage.src}
-              alt={modalImage.alt}
+              alt={tx(modalImage.alt)}
               className="max-h-[85vh] w-auto rounded-xl object-contain mx-auto"
             />
-            <p className="text-center text-xs text-mh-slate-400 mt-2 pb-1 font-mono">{modalImage.alt}</p>
+            <p className="text-center text-xs text-mh-slate-400 mt-2 pb-1 font-mono">{tx(modalImage.alt)}</p>
           </div>
         </div>
       )}

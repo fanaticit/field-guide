@@ -47,7 +47,7 @@ export interface StatDef {
 export const STATS: StatDef[] = [
   { id: 'affinity', label: 'Affinity', unit: '%', hint: msg('Chance to land a critical hit.') },
   { id: 'critDamage', label: msg('Crit damage'), unit: '%', hint: msg('Extra non-elemental damage on critical hits.') },
-  { id: 'damage', label: 'Damage', unit: '%', hint: msg('Added to all damage you deal.') },
+  { id: 'damage', label: msg('Damage'), unit: '%', hint: msg('Added to all damage you deal.') },
   { id: 'fire', label: msg('Fire damage'), unit: '%', hint: msg('Only with a Fire weapon.') },
   { id: 'water', label: msg('Water damage'), unit: '%', hint: msg('Only with a Water weapon.') },
   { id: 'thunder', label: msg('Thunder damage'), unit: '%', hint: msg('Only with a Thunder weapon.') },

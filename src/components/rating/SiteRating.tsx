@@ -17,9 +17,10 @@ import { isRatingPublic } from '../../lib/siteRating';
 import HumanCheck, { useHumanCheck } from '../auth/HumanCheck';
 import { cn } from '../../lib/utils';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const FEEDBACK_SENT_KEY = 'fg_site_rating_feedback';
-const LABELS = ['', 'Poor', 'Needs work', 'OK', 'Good', 'Excellent'];
+const LABELS = ['', 'Poor', 'Needs work', 'OK', msg('Good'), 'Excellent'];
 
 /** Star colour by rating, so low and high ratings look different at a glance. */
 function tone(n: number) {
@@ -149,7 +150,7 @@ export default function SiteRating() {
 
       {isRatingPublic(summary) && (
         <p className="mt-1.5 text-[11px] text-mh-slate-500">
-          <span className="text-mh-gold-400">★</span> {summary.value.toFixed(1)}{' '}{tx('out of 5 from')}{' '}{summary.count.toLocaleString('en-GB')}{' '}{tx('hunter ratings')}
+          <span className="text-mh-gold-400">★</span> {tx(summary.value.toFixed(1))}{' '}{tx('out of 5 from')}{' '}{tx(summary.count.toLocaleString('en-GB'))}{' '}{tx('hunter ratings')}
         </p>
       )}
     </section>
@@ -332,7 +333,7 @@ function RatingFeedbackForm({
           onRefresh={humanCheck.reset}
         />
       )}
-      {error && <p className="text-[11px] text-red-300">{error}</p>}
+      {error && <p className="text-[11px] text-red-300">{tx(error)}</p>}
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-mh-slate-500">
           {signedIn ? tx('You’ll see our reply under Feedback → My Reports.') : tx('Goes straight to the site team.')}

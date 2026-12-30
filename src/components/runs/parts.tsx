@@ -31,13 +31,13 @@ export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
   if (!run.difficulty) return <GradeBadge board={board} ms={run.time_ms} />;
   const title = `Difficulty ${run.difficulty}${run.modifiers ? ` with ${run.modifiers} Advanced ${run.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}`;
   return (
-    <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', run.modifiers ? 'badge-superior' : run.difficulty === 10 ? 'badge-epic' : 'badge-rare')}>
+    <span title={t(title)} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', run.modifiers ? 'badge-superior' : run.difficulty === 10 ? 'badge-epic' : 'badge-rare')}>
       <span aria-hidden="true">
         <span className="hidden sm:inline">{t('Difficulty')}{' '}</span>
         {run.difficulty}
         {run.modifiers > 0 && ` +${run.modifiers}`}
       </span>
-      <span className="sr-only">{title}</span>
+      <span className="sr-only">{t(title)}</span>
     </span>
   );
 }
@@ -50,7 +50,7 @@ export function MonsterName({ monster, big }: { monster: BoardMonster | null; bi
     <span className="flex min-w-0 items-center gap-3">
       {monster.icon && <img src={monster.icon} alt="" loading="lazy" className={cn('shrink-0 object-contain', big ? 'h-16 w-16' : 'h-11 w-11')} />}
       <span className="min-w-0">
-        <span className={cn('block font-display font-bold text-white', big ? 'text-xl sm:text-2xl' : 'text-base')}>{monster.name}</span>
+        <span className={cn('block font-display font-bold text-white', big ? 'text-xl sm:text-2xl' : 'text-base')}>{t(monster.name)}</span>
         {Boolean(monster.weaknesses?.length) && (
           <span className="flex items-center gap-1.5 text-xs font-normal text-mh-slate-300">
             {t('Weak to')}{' '}{monster.weaknesses!.map((w) => <ElementIcon key={w} element={w} size={16} />)}
@@ -69,7 +69,7 @@ export function GradeBadge({ board, ms }: { board: RunBoard; ms: number }) {
       title={t('{grade} rank time', { grade })}
       className={cn('inline-flex h-6 w-6 shrink-0 items-center justify-center rounded font-display text-sm font-bold', GRADE_CLASS[grade])}
     >
-      {grade}
+      {t(grade)}
     </span>
   );
 }
@@ -155,7 +155,7 @@ export function Choice<T extends string>({
 }) {
   const t = useT();
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-white/10 bg-black/30 p-1">
+    <div role="group" aria-label={t(label)} className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-white/10 bg-black/30 p-1">
       {options.map((o) => (
         <button
           key={o.id}
@@ -171,7 +171,7 @@ export function Choice<T extends string>({
           {o.news && (
             <>
               <ReminderDot className="absolute -right-1 -top-1" />
-              <span className="sr-only">, {o.news}</span>
+              <span className="sr-only">, {t(o.news)}</span>
             </>
           )}
         </button>
@@ -203,19 +203,19 @@ export function PeriodSelect({
   const t = useT();
   const option = (b: RunBoard) => (
     <option key={b.id} value={b.id}>
-      {isHunt(mode) ? boardMonsters(b) : `${boardPeriod(b)}${isLive(b) ? ' (now)' : ''}`}
+      {isHunt(mode) ? t(boardMonsters(b)) : `${boardPeriod(b)}${isLive(b) ? ' (now)' : ''}`}
     </option>
   );
   return (
     <select
       id={id}
-      aria-label={id ? undefined : PERIOD_LABEL[MODES[mode].period]}
+      aria-label={id ? undefined : t(PERIOD_LABEL[MODES[mode].period])}
       aria-invalid={invalid}
       value={(board && periods.find((b) => samePeriod(b, board))?.id) ?? ''}
       onChange={(e) => onChange(periods.find((b) => b.id === e.target.value) ?? null)}
       className={className}
     >
-      {emptyLabel && <option value="">{emptyLabel}</option>}
+      {emptyLabel && <option value="">{t(emptyLabel)}</option>}
       {isHunt(mode)
         ? MODES[mode].variants.map((v) => (
             <optgroup key={v.id} label={t(v.label)}>{periods.filter((b) => b.variant === v.id).map(option)}</optgroup>

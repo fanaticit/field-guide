@@ -108,7 +108,7 @@ export function RarityBadge({ rarity, className, title }: { rarity: number; clas
   const s = getRarityBadgeStyle(rarity);
   return (
     <span
-      title={title}
+      title={tx(title)}
       className={cn('inline-flex items-center rounded border px-1.5 py-px font-mono text-[10px] font-bold leading-4', s.bg, s.text, s.border, className)}
     >
       {tx(s.label)}
@@ -169,12 +169,13 @@ export function SkillChip({ name, category, level, max, muted, highlight, title,
   title?: string;
   onClick?: () => void;
 }) {
+  const tx = useT();
   const tone = toneFor(category);
   const Comp = onClick ? 'button' : 'span';
   return (
     <Comp
       type={onClick ? 'button' : undefined}
-      title={title}
+      title={tx(title)}
       onClick={onClick}
       className={cn(
         'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold leading-4',
@@ -184,7 +185,7 @@ export function SkillChip({ name, category, level, max, muted, highlight, title,
       )}
     >
       <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot, muted && 'opacity-40')} />
-      {name}
+      {tx(name)}
       {level !== undefined && (
         <span className="font-mono">
           {level}
@@ -370,7 +371,7 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                 setOpen(false);
               }
             }}
-            placeholder={tSkill(placeholder)}
+            placeholder={tx(tSkill(placeholder))}
             className="h-10 w-full rounded-xl border border-mh-slate-700 bg-mh-slate-950 pl-9 pr-3 text-sm text-mh-slate-100 placeholder:text-mh-slate-500 focus:border-mh-gold-400 focus:outline-none"
             role="combobox"
             aria-expanded={open}
@@ -390,8 +391,8 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
                     )}
                   >
                     <span className={cn('h-2 w-2 shrink-0 rounded-full', toneFor(s.category).dot)} />
-                    <span className="flex-1 truncate font-semibold">{s.name}</span>
-                    <span className="hidden text-[10px] text-mh-slate-500 sm:inline">{s.category}</span>
+                    <span className="flex-1 truncate font-semibold">{tx(s.name)}</span>
+                    <span className="hidden text-[10px] text-mh-slate-500 sm:inline">{tx(s.category)}</span>
                     <span className="font-mono text-[10px] text-mh-slate-400">{tx('max')}{' '}{s.maxLevel}</span>
                     <span className="w-16 text-right text-[10px] text-mh-slate-500">
                       {(counts.get(s.key) ?? 0) > 0 ? tx('{value} pcs', { value: counts.get(s.key) }) : tx('set bonus')}
@@ -419,7 +420,7 @@ export function SkillPicker({ data, exclude, onPick, placeholder = 'Search a ski
         <div className="max-h-72 space-y-2 overflow-y-auto rounded-xl border border-mh-slate-800 bg-mh-slate-950/60 p-2.5">
           {grouped.map(([cat, list]) => (
             <div key={cat}>
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{cat}</p>
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{tx(cat)}</p>
               <div className="flex flex-wrap gap-1">
                 {list.map((s) => (
                   <SkillChip
@@ -465,7 +466,7 @@ export function TargetList({ data, targets, have, onLevel, onRemove }: {
               <span className="font-mono text-[10px] font-bold text-mh-gold-400" title={tx('Priority {value} for Auto Build', { value: i + 1 })}>{i + 1}</span>
             )}
             {met ? <CheckCircle2 size={13} className="text-emerald-300" /> : <span className={cn('h-2.5 w-2.5 rounded-full', tone.dot)} />}
-            <span className="font-bold text-mh-slate-100">{s?.name ?? t.key}</span>
+            <span className="font-bold text-mh-slate-100">{tx(s?.name ?? t.key)}</span>
             {got !== null && (
               <span className={cn('font-mono font-bold', met ? 'text-emerald-300' : 'text-mh-slate-300')}>
                 {got}/{t.level}
@@ -588,7 +589,7 @@ export function LabHeader({ title, description, current, minRarity, maxRarity, n
     <div className="space-y-2">
       <PageTitlePanel
         icon="/img/ui/Equipment%20Icon.png"
-        title={title}
+        title={tx(title)}
         hidden={introHidden}
         onToggleHidden={() => {
           localStorage.setItem(introKey, introHidden ? '0' : '1');
@@ -683,8 +684,8 @@ export function PieceSkillList({ data, piece, rarity, wanted, tones, allSteps }:
             )}
           >
             <span className={cn('shrink-0 rounded-full', tt ? cn('h-2 w-2', tt.dot) : cn('h-1.5 w-1.5', toneFor(s?.category).dot))} />
-            <span className={cn('min-w-0 flex-1 truncate', tt ? 'font-bold' : isWanted ? 'font-bold text-mh-gold-300' : 'font-medium text-mh-slate-200')} title={s?.name}>
-              {s?.name ?? key}
+            <span className={cn('min-w-0 flex-1 truncate', tt ? 'font-bold' : isWanted ? 'font-bold text-mh-gold-300' : 'font-medium text-mh-slate-200')} title={tx(s?.name)}>
+              {tx(s?.name ?? key)}
             </span>
             {lv > 0 ? (
               <span className={cn('font-mono font-bold', !tt && 'text-mh-slate-100')}>{lv}</span>
@@ -740,10 +741,10 @@ export function BuildRow({ data, build, myRarity, onSlot, onRemove, active, size
                 <PieceIcon piece={p} slot={id} size={icon} className={cn(!p && 'border-0 bg-transparent', locked && 'opacity-60')} />
                 {locked && <img src={LOCK_ICON} alt={tx('Locked')} className="absolute -bottom-1 -right-1.5 h-5 w-5 drop-shadow" />}
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wide text-mh-gold-400">{label}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wide text-mh-gold-400">{tx(label)}</span>
               {size !== 'sm' && (
                 <span className="line-clamp-2 min-h-[2.4em] w-full text-[10px] leading-tight text-mh-slate-300">
-                  {p ? p.setName : <span className="text-mh-slate-500">{tx('+ Add')}</span>}
+                  {p ? tx(p.setName) : <span className="text-mh-slate-500">{tx('+ Add')}</span>}
                 </span>
               )}
               {r !== null &&

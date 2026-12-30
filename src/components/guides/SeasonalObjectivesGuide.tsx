@@ -10,9 +10,10 @@ import { EPIC_CHEST_DROPS, SEASONAL_OBJECTIVES_FAQ } from './seasonalObjectivesF
 import { useT } from '../../i18n/useT';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  const t = useT();
   return (
     <section id={id} className="mho-panel px-4 py-4 sm:px-5 shadow-lg space-y-3">
-      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{title}</h2>
+      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{t(title)}</h2>
       {children}
     </section>
   );
@@ -85,9 +86,9 @@ export default function SeasonalObjectivesGuide() {
                           : 'text-mh-slate-200'
                     }`}
                   >
-                    {row.reward}
+                    {t(row.reward)}
                   </td>
-                  <td className="rounded-r-lg px-2 py-1.5 text-right font-mono font-bold text-white">{row.chance}</td>
+                  <td className="rounded-r-lg px-2 py-1.5 text-right font-mono font-bold text-white">{t(row.chance)}</td>
                 </tr>
               ))}
             </tbody>
@@ -113,8 +114,8 @@ export default function SeasonalObjectivesGuide() {
         <div className="space-y-4">
           {SEASONAL_OBJECTIVES_FAQ.map((f) => (
             <div key={f.q}>
-              <h3 className="text-sm font-bold text-white">{f.q}</h3>
-              <p className={`${p} mt-1`}>{f.a}</p>
+              <h3 className="text-sm font-bold text-white">{t(f.q)}</h3>
+              <p className={`${p} mt-1`}>{t(f.a)}</p>
             </div>
           ))}
         </div>

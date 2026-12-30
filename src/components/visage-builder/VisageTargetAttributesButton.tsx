@@ -82,7 +82,7 @@ export default function VisageTargetAttributesButton({
         <Sliders size={12} className={isCustomOrExplicit ? 'text-amber-300 shrink-0' : 'text-mh-slate-400 shrink-0'} />
         <span className="font-semibold whitespace-nowrap">{t('Target Attributes')}</span>
         <span className="hidden sm:inline rounded bg-black/40 border border-white/10 px-1.5 py-0.2 text-[10px] font-bold text-amber-300">
-          {shortSummary}
+          {t(shortSummary)}
         </span>
       </button>
 

@@ -251,7 +251,7 @@ function ReferenceIndexView({ initial }: { initial: IndexData }) {
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-white">{x.name(e.name)}</span>
                     {e.facts.length > 0 && (
-                      <span className="block truncate text-[11px] text-mh-slate-400">{e.facts.map((f) => factLabel(f, x)).join(' · ')}</span>
+                      <span className="block truncate text-[11px] text-mh-slate-400">{t(e.facts.map((f) => factLabel(f, x)).join(' · '))}</span>
                     )}
                   </span>
                 </Link>

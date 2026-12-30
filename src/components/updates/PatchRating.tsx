@@ -34,7 +34,7 @@ export default function PatchRating({ version }: { version: string }) {
                 : 'bg-white/5 hover:bg-white/10 border border-white/5 hover:border-mh-gold-500/30 text-mh-slate-300 hover:text-white'
             }`}
           >
-            <span className={`text-base transition-transform group-hover:scale-125 ${isBouncing ? 'animate-bounce' : ''}`}>{emoji}</span>
+            <span className={`text-base transition-transform group-hover:scale-125 ${isBouncing ? 'animate-bounce' : ''}`}>{t(emoji)}</span>
             <span className="font-mono text-xs font-bold tabular-nums text-mh-gold-300">{count}</span>
           </button>
         );

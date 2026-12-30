@@ -23,6 +23,7 @@ import {
 import { MonsterBadges, TargetCard, WeaknessChips } from './monsterInfo';
 import { useMonsterInfo } from './monsterInfoContext';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const OBJECTIVE_ICON = '/img/ui/Objective.png';
 const WEAPONS_ICON = '/img/ui/weapons.png';
@@ -46,7 +47,7 @@ function RegionChip({ region, areasByName }: { region: string | null; areasByNam
   return (
     <Chip className={cn('inline-flex items-center gap-1', visual.chip)}>
       {area?.icon && <img src={area.icon} alt="" className="h-4 w-4 shrink-0 object-contain" draggable={false} />}
-      <span>{region}</span>
+      <span>{t(region)}</span>
     </Chip>
   );
 }
@@ -91,7 +92,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
             title={t('Open {name}', { name: item.monster.name })}
             className="block rounded-lg transition-transform hover:scale-110 hover:bg-white/10 active:scale-95"
           >
-            <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={item.monster.name} className="h-12 w-12 object-contain" draggable={false} />
+            <img src={item.monster.icon ?? OBJECTIVE_ICON} alt={t(item.monster.name)} className="h-12 w-12 object-contain" draggable={false} />
           </button>
           <MonsterBadges monsterId={item.monster.id} />
         </div>
@@ -99,12 +100,12 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
         <img src={OBJECTIVE_ICON} alt="" className="h-12 w-12 shrink-0 object-contain" draggable={false} />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-bold text-white" title={item.quest?.objective ?? t(item.label)}>
-          {targetName(item)}
+        <p className="truncate text-[13px] font-bold text-white" title={t(item.quest?.objective ?? t(item.label))}>
+          {t(targetName(item))}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
           {r.mode === 'free_hunt' ? (
-            !hideRegionChip && <Chip className="bg-white/10 text-mh-slate-200">{t('Free Hunt ·')}{' '}{ROMAN[difficulty]}</Chip>
+            !hideRegionChip && <Chip className="bg-white/10 text-mh-slate-200">{t('Free Hunt ·')}{' '}{t(ROMAN[difficulty])}</Chip>
           ) : (
             !hideRegionChip && <RegionChip region={r.region} areasByName={areasByName} />
           )}
@@ -116,7 +117,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
             )
           )}
           {r.radiant && <Chip className="bg-amber-500/20 text-amber-200">{t('Radiant')}</Chip>}
-          {r.weapon !== 'any' && <Chip className="bg-purple-500/20 text-purple-200">{weaponLabel(r.weapon).replace(/^a /, '')}</Chip>}
+          {r.weapon !== 'any' && <Chip className="bg-purple-500/20 text-purple-200">{t(weaponLabel(r.weapon).replace(/^a /, ''))}</Chip>}
           {isDuplicate && (
             <Chip className="flex items-center gap-1 bg-emerald-600 text-white">
               <Copy size={15} />{' '}{t('Duplicate')}
@@ -125,7 +126,7 @@ export function QuestRow({ item, isDuplicate, flashing, difficulty, areasByName,
           {r.mode === 'free_hunt' && r.monsterId && <WeaknessChips monsterId={r.monsterId} />}
           {missing && (
             <Chip className="flex items-center gap-1 bg-amber-500/20 text-amber-200">
-              <AlertTriangle size={15} />{' '}{t('Not offered at Difficulty')}{' '}{ROMAN[difficulty]}
+              <AlertTriangle size={15} />{' '}{t('Not offered at Difficulty')}{' '}{t(ROMAN[difficulty])}
             </Chip>
           )}
         </div>
@@ -197,12 +198,12 @@ function GroupCard({ group, dupCount, flash, difficulty, areasByName, onDone }: 
             multi ? 'bg-[var(--theme-accent)] text-[var(--theme-on-accent)]' : 'bg-white/10 text-mh-slate-300',
           )}
         >
-          {group.letter}
+          {t(group.letter)}
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[13px] font-bold leading-snug text-white">
             {area?.icon && <img src={area.icon} alt="" className="h-5 w-5 shrink-0 object-contain" draggable={false} />}
-            <span>{group.plan}</span>
+            <span>{t(group.plan)}</span>
           </p>
           <p className="text-[11px] text-mh-slate-400">
             {multi ? (
@@ -332,7 +333,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
     ? `Difficulty ${ROMAN[difficulty]}`
     : isAnyRegion
       ? 'Weapon quests · clear in any area'
-      : 'Field';
+      : msg('Field');
 
   const cardBorder = isRegion
     ? visual!.border
@@ -394,7 +395,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 className="truncate font-display text-sm font-bold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-              {title}
+              {t(title)}
             </h3>
             <span
               className={cn(
@@ -414,7 +415,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
               </span>
             )}
           </div>
-          <p className="text-[11px] font-medium text-mh-slate-300/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">{subtitle}</p>
+          <p className="text-[11px] font-medium text-mh-slate-300/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">{t(subtitle)}</p>
         </div>
 
         {area.items.length > 1 &&
@@ -460,7 +461,7 @@ function AreaCard({ area, anyRegionItems, targetsByUid, dupCount, flash, difficu
               key={pq.uid}
               className="rounded-md border border-purple-400/35 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-purple-100"
             >
-              {targetName(pq)} · {pq.req.weapon}
+              {t(targetName(pq))} · {t(pq.req.weapon)}
             </span>
           ))}
         </div>

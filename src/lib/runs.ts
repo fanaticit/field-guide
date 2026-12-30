@@ -109,12 +109,12 @@ export const MODES: Record<RunMode, ModeInfo> = {
     ],
   },
   arena: {
-    label: 'Arena',
+    label: msg('Arena'),
     squads: 0,
     period: 'week',
     typeLabel: 'Arena type',
     variants: [
-      { id: 'solo', label: 'Solo' },
+      { id: 'solo', label: msg('Solo') },
       { id: 'squad', label: 'Squad' },
     ],
   },

@@ -53,15 +53,15 @@ export default function ArmourSummary({ armour, link }: { armour: string; link?:
           const p = data?.get(id);
           const icon = (gender === 'female' ? p?.icon_f : p?.icon_m) ?? p?.icon_m ?? p?.icon_f ?? slot.icon;
           return (
-            <li key={slot.id} title={[slot.label, nameOf(id)].filter(Boolean).join(': ')} className="flex w-12 flex-col items-center gap-0.5">
-              <img src={icon} alt={[slot.label, nameOf(id)].filter(Boolean).join(': ')} loading="lazy" className="h-10 w-10 rounded-md bg-mh-slate-800 object-contain" />
+            <li key={slot.id} title={t([slot.label, nameOf(id)].filter(Boolean).join(': '))} className="flex w-12 flex-col items-center gap-0.5">
+              <img src={icon} alt={t([slot.label, nameOf(id)].filter(Boolean).join(': '))} loading="lazy" className="h-10 w-10 rounded-md bg-mh-slate-800 object-contain" />
               {rarity && <span className="text-xs tabular-nums text-mh-slate-300">R{rarity}</span>}
             </li>
           );
         })}
       </ul>
       {sets.size > 0 && (
-        <p className="text-sm text-mh-slate-100">{[...sets].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', ')}</p>
+        <p className="text-sm text-mh-slate-100">{t([...sets].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', '))}</p>
       )}
       {link && (
         <Link to={armourPath(armour)} className="inline-flex items-center gap-1 self-start text-xs font-semibold text-[var(--theme-accent)] hover:underline">

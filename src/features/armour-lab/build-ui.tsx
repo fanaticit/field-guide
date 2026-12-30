@@ -22,13 +22,14 @@ import { LOCK_ICON, SkillPips, isLockedInBuild, toneFor } from './ui';
 import { useT } from '../../i18n/useT';
 
 export function WantedProgress({ data, result, targets }: { data: LabData; result: BuildResult; targets: LabTarget[] }) {
+  const tx = useT();
   if (targets.length === 0) return null;
   return (
     <div className="space-y-1">
       {targetProgress(result, targets).map((t) => (
         <div key={t.key} className="flex items-center gap-2 text-xs">
           {t.met ? <CheckCircle2 size={13} className="shrink-0 text-emerald-400" /> : <span className="h-3 w-3 shrink-0 rounded-full border border-mh-slate-500" />}
-          <span className={cn('min-w-0 flex-1 truncate font-semibold', t.met ? 'text-emerald-200' : 'text-mh-slate-200')}>{data.skills.get(t.key)?.name}</span>
+          <span className={cn('min-w-0 flex-1 truncate font-semibold', t.met ? 'text-emerald-200' : 'text-mh-slate-200')}>{tx(data.skills.get(t.key)?.name)}</span>
           <div className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-mh-slate-800">
             <div className={cn('h-full', t.met ? 'bg-emerald-400' : 'bg-sky-400')} style={{ width: `${(t.have / t.level) * 100}%` }} />
           </div>
@@ -56,7 +57,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
           <div key={l.key} className={cn('rounded-lg transition-colors', changedKeys?.has(l.key) && 'bg-sky-500/15 ring-1 ring-sky-400/50')}>
             <button type="button" onClick={() => setOpen(isOpen ? null : l.key)} className="flex w-full items-center gap-2 px-1.5 py-1 text-left text-xs">
               <span className={cn('h-2 w-2 shrink-0 rounded-full', tone.dot)} />
-              <span className={cn('min-w-0 flex-1 truncate font-semibold', wanted.has(l.key) ? 'text-mh-gold-300' : 'text-mh-slate-100')}>{l.name}</span>
+              <span className={cn('min-w-0 flex-1 truncate font-semibold', wanted.has(l.key) ? 'text-mh-gold-300' : 'text-mh-slate-100')}>{tx(l.name)}</span>
               {wasted > 0 && (
                 <span className="rounded bg-rose-500/15 px-1 text-[10px] font-bold text-rose-300" title={tx('{raw} levels from your gear, but the skill caps at {max}', { raw: l.raw, max: l.max })}>
                   +{wasted}{' '}{tx('wasted')}
@@ -73,7 +74,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                     <>
                       {sk?.skill_description && (
                         <p className="text-mh-slate-300 leading-snug pt-0.5">
-                          {sk.skill_description}
+                          {tx(sk.skill_description)}
                         </p>
                       )}
                       {(sk?.trigger || sk?.duration_s != null || sk?.conditions) && (
@@ -81,7 +82,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                           {sk.trigger && (
                             <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 px-1.5 py-0.2 text-purple-300 border border-purple-500/20">
                               <img src="/img/ui/trigger.png" alt="" className="h-3 w-3 object-contain shrink-0" />
-                              <span>{sk.trigger}</span>
+                              <span>{tx(sk.trigger)}</span>
                             </span>
                           )}
                           {sk.duration_s != null && (
@@ -93,7 +94,7 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                           {sk.conditions && (
                             <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.2 text-emerald-300 border border-emerald-500/20">
                               <img src="/images/comsume/ItemIcon_TalismanInfusion_Green.png" alt="" className="h-3 w-3 object-contain shrink-0" />
-                              <span>{sk.conditions}</span>
+                              <span>{tx(sk.conditions)}</span>
                             </span>
                           )}
                         </div>
@@ -120,14 +121,14 @@ export function BuildSkillsList({ data, result, wanted, changedKeys }: { data: L
                           {tx('Lv')}{lv}
                           {current && ' ◀'}
                         </span>
-                        <span>{text ?? '—'}</span>
+                        <span>{tx(text ?? '—')}</span>
                       </li>
                     );
                   })}
                 </ol>
                 {wasted > 0 && (
                   <p className="text-rose-300">
-                    {tx('Your gear gives Lv')}{l.raw}{tx(', but')}{' '}{l.name}{' '}{tx('stops at Lv')}{l.max} — {wasted}{' '}{tx('level')}{wasted === 1 ? tx(' is') : tx('s are')}{' '}{tx('wasted.')}
+                    {tx('Your gear gives Lv')}{l.raw}{tx(', but')}{' '}{tx(l.name)}{' '}{tx('stops at Lv')}{l.max} — {wasted}{' '}{tx('level')}{wasted === 1 ? tx(' is') : tx('s are')}{' '}{tx('wasted.')}
                   </p>
                 )}
                 <p>
@@ -167,7 +168,7 @@ export function BuildSkillChips({ result, wanted, changedKeys }: { result: Build
             )}
           >
             <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot)} />
-            {l.name}
+            {tx(l.name)}
             <span className="font-mono">
               {l.level}
               <span className="opacity-50">/{l.max}</span>
@@ -189,7 +190,7 @@ export function SetBonusList({ result }: { result: BuildResult }) {
         <p key={s.setKey} className={cn('flex items-center gap-1.5 text-xs', s.active ? 'text-orange-200' : 'text-mh-slate-500')}>
           <Flame size={12} className={cn('shrink-0', s.active && 'text-orange-400')} />
           <span className="min-w-0 flex-1 truncate">
-            {s.setName}{' '}
+            {tx(s.setName)}{' '}
             <span className="font-mono">
               ({Math.min(s.count, s.needed)}/{s.needed})
             </span>
@@ -237,7 +238,7 @@ export function RarityOutlook({ data, build, result, myRarity, wanted, onRarity 
             <button type="button" onClick={() => onRarity(next.rarity!)} className="font-bold text-sky-200 underline">
               R{next.rarity}
             </button>
-            : {next.diff!.skills.map((s) => `${s.name} ${s.from}→${s.to}`).join(', ')}
+            : {tx(next.diff!.skills.map((s) => `${s.name} ${s.from}→${s.to}`).join(', '))}
           </p>
         ) : (
           <p className="text-mh-slate-400">{tx('No more skill changes above R')}{myRarity}.</p>
@@ -283,7 +284,7 @@ function RarityTable({ data, build, myRarity, wanted, onRarity }: { data: LabDat
         <tbody>
           {rows.map((row) => (
             <tr key={row.key} className="border-t border-mh-slate-800">
-              <td className={cn('sticky left-0 max-w-[120px] truncate bg-mh-slate-900 px-2 py-1 font-semibold', wanted.has(row.key) ? 'text-mh-gold-300' : 'text-mh-slate-200')}>{row.name}</td>
+              <td className={cn('sticky left-0 max-w-[120px] truncate bg-mh-slate-900 px-2 py-1 font-semibold', wanted.has(row.key) ? 'text-mh-gold-300' : 'text-mh-slate-200')}>{tx(row.name)}</td>
               {cols.map((c, i) => {
                 const lv = c.res.skillLevel[row.key] ?? 0;
                 const prev = i > 0 ? (cols[i - 1].res.skillLevel[row.key] ?? 0) : lv;
@@ -363,7 +364,7 @@ export function LockedWarning({ data, build, myRarity }: { data: LabData; build:
         </p>
         {locked.map((p) => (
           <p key={p.id} className="text-rose-200/90">
-            {slotLabel(p.slot)} · {p.setName}{' '}{tx('— needs R')}{p.rarity}
+            {tx(slotLabel(p.slot))} · {tx(p.setName)}{' '}{tx('— needs R')}{p.rarity}
           </p>
         ))}
         <p className="text-[10px] text-rose-200/70">{tx('They stay in your build, with their skills shown at the rarity they start at.')}</p>

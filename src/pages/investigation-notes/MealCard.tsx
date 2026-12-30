@@ -12,6 +12,7 @@ import { useT } from '../../i18n/useT';
 export const UNLOCK_ICONS = { start: Sparkles, scroll: ScrollText, consume: Leaf } as const;
 
 export function MealIcon({ src, name, className }: { src: string | null; name: string; className?: string }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -20,12 +21,12 @@ export function MealIcon({ src, name, className }: { src: string | null; name: s
       </div>
     );
   }
-  return <img src={src} alt={name} loading="lazy" onError={() => setFailed(true)} className={cn('object-contain', className)} />;
+  return <img src={src} alt={t(name)} loading="lazy" onError={() => setFailed(true)} className={cn('object-contain', className)} />;
 }
 
 export function MealSkillChip({ meal, className }: { meal: DBMeal; className?: string }) {
   const t = useT();
-  const label = mealSkillLabel(meal);
+  const label = mealSkillLabel(meal, t);
   const cfg = SKILL_LINE_CONFIG[meal.skill_line];
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-bold', cfg.bg, cfg.text, cfg.border, className)}>
@@ -36,16 +37,17 @@ export function MealSkillChip({ meal, className }: { meal: DBMeal; className?: s
 }
 
 export function MealCost({ meal, compact = false }: { meal: DBMeal; compact?: boolean }) {
+  const t = useT();
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
       {meal.cost_items.map((c) => (
         <span key={c.name} className="inline-flex items-center gap-1" title={`${c.name} x${c.count}`}>
           {c.icon && <img src={c.icon} alt="" className="h-4 w-4 object-contain" />}
           {compact && c.icon ? (
-            <span>×{c.count.toLocaleString()}</span>
+            <span>×{t(c.count.toLocaleString())}</span>
           ) : (
             <span>
-              {c.name} ×{c.count.toLocaleString()}
+              {t(c.name)} ×{t(c.count.toLocaleString())}
             </span>
           )}
         </span>
@@ -182,7 +184,7 @@ export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggl
 
       {/* Body */}
       <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-8">
-        <h3 className="font-display text-sm font-bold leading-tight text-white">{meal.name}</h3>
+        <h3 className="font-display text-sm font-bold leading-tight text-white">{t(meal.name)}</h3>
         <MealSkillChip meal={meal} className="self-start" />
 
         <div className="flex items-center gap-3 text-[11px] text-mh-slate-400">
@@ -198,7 +200,7 @@ export default function MealCard({ meal, tier, isBest, unlocked, isNext, onToggl
         <div className="space-y-1 border-t border-mh-slate-800 pt-2 text-[11px] text-mh-slate-300">
           <div className="flex items-start gap-1.5">
             <UnlockIcon size={12} className="mt-0.5 shrink-0 text-mh-gold-400" />
-            <span className="line-clamp-2">{mealUnlockShort(meal)}</span>
+            <span className="line-clamp-2">{mealUnlockShort(meal, t)}</span>
           </div>
           <div className="text-mh-slate-400">
             <MealCost meal={meal} compact />

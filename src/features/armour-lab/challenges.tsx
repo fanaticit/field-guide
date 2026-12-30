@@ -198,7 +198,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                       onChange={(e) => setProjectId(e.target.value)}
                       className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                     >
-                      {projects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{p.name}</option>)}
+                      {projects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{t(p.name)}</option>)}
                     </select>
                     <span className="block text-[10px] text-mh-slate-500">{t('The pieces are added; everything already in the project stays.')}</span>
                   </label>
@@ -228,8 +228,8 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                   {pieces.map(({ slot, piece }) => (
                     <div key={slot} className="flex items-center gap-2 px-3 py-1.5 text-xs">
                       {piece.image && <img src={piece.image} alt="" className="h-6 w-6 shrink-0 object-contain" loading="lazy" />}
-                      <span className="w-14 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{slotLabel(slot)}</span>
-                      <span className="min-w-0 flex-1 truncate text-mh-slate-200">{piece.setName}</span>
+                      <span className="w-14 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{t(slotLabel(slot))}</span>
+                      <span className="min-w-0 flex-1 truncate text-mh-slate-200">{t(piece.setName)}</span>
                       {tracked(piece.id) ? (
                         <CopyChoice another={Boolean(another[slot])} onChange={(v) => setAnother((a) => ({ ...a, [slot]: v }))} />
                       ) : (
@@ -239,7 +239,7 @@ export function AddSetToChallenges({ lab, className }: { lab: LabPage; className
                   ))}
                 </div>
 
-                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
+                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{t(error)}</p>}
 
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !px-3 !py-1.5 !text-sm">{t('Cancel')}</button>

@@ -1297,7 +1297,7 @@ export default function VisageSetBuilder() {
                   ? 'bg-black/20 text-white/40 border-[var(--border-subtle)] opacity-60 cursor-not-allowed'
                   : 'bg-black/30 hover:bg-white/10 text-white border-[var(--border-subtle)] hover:border-[var(--theme-accent)] active:scale-95 cursor-pointer'
               }`}
-              title={voteDisabledReason ?? (hasUpvoted ? tx('Remove your upvote') : tx('Upvote this set'))}
+              title={tx(voteDisabledReason ?? (hasUpvoted ? tx('Remove your upvote') : tx('Upvote this set')))}
             >
               {isUpvoteAnimating && (
                 <span className="absolute -top-3.5 right-1 text-xs font-black text-amber-300 pointer-events-none animate-bounce drop-shadow-[0_0_6px_rgba(251,191,36,0.9)]">
@@ -1812,7 +1812,7 @@ export default function VisageSetBuilder() {
                 <AlertTriangle size={15} className="text-amber-300 shrink-0 mt-0.5" />
                 <p className="leading-snug">
                   <strong className="text-white">
-                    {staleCardsBanner.count}{' '}{tx('assigned card')}{staleCardsBanner.count === 1 ? '' : 's'} ({staleCardsBanner.slots.join(', ')})
+                    {staleCardsBanner.count}{' '}{tx('assigned card')}{staleCardsBanner.count === 1 ? '' : 's'} ({tx(staleCardsBanner.slots.join(', '))})
                   </strong>{' '}
                   {staleCardsBanner.count === 1 ? 'is' : 'are'}{' '}{tx('no longer in')}{' '}<strong>{tx('My Cards')}</strong>{' '}{tx('(possibly updated or cleared after upgrading) and')}{' '}
                   {staleCardsBanner.count === 1 ? 'was' : 'were'}{' '}{tx('unassigned from this set. Click Match My Cards to reassign your updated cards.')}
@@ -2028,7 +2028,7 @@ export default function VisageSetBuilder() {
                           ? tx('{name}: {copyCount} cop{value} in My Cards', { name: s.name, copyCount, value: copyCount === 1 ? 'y' : 'ies' })
                           : tx('{name} ({collectedCards}/{totalCards} collected)', { name: s.name, collectedCards: s.collectedCards, totalCards: s.totalCards })
                       }
-                      aria-label={labelName}
+                      aria-label={tx(labelName)}
                       aria-pressed={isSelected}
                       className={cn(
                         'relative flex items-center gap-1.5 rounded-xl shrink-0 transition-all text-left border select-none cursor-pointer',
@@ -2058,7 +2058,7 @@ export default function VisageSetBuilder() {
                               isSelected ? 'text-[#FFD700]' : 'text-mh-slate-200',
                             )}
                           >
-                            {labelName}
+                            {tx(labelName)}
                           </span>
                           {matchCount !== null ? (
                             <span className="text-[10px] font-mono font-bold px-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -2098,7 +2098,7 @@ export default function VisageSetBuilder() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <InkIconComponent iconName={activeSet.iconName || getInkConfig(activeSet.id).iconName} size={13} />
                   <span className="font-display text-xs font-bold text-[#FFD700] whitespace-nowrap">
-                    {activeSet.name}
+                    {tx(activeSet.name)}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[11px] sm:text-xs text-mh-slate-200">
@@ -2107,7 +2107,7 @@ export default function VisageSetBuilder() {
                       <span className="font-display font-bold text-mh-gold-300 mr-1.5">
                         [ {tier.pieces}{tx('-Piece Set ]')}
                       </span>
-                      <span className="text-mh-slate-100">{tier.description}</span>
+                      <span className="text-mh-slate-100">{tx(tier.description)}</span>
                     </div>
                   ))}
                 </div>
@@ -2222,7 +2222,7 @@ export default function VisageSetBuilder() {
                                             inBuild ? 'text-[#FFD700]' : 'text-white',
                                           )}
                                         >
-                                          {card.name}
+                                          {tx(card.name)}
                                         </span>
                                       </div>
                                       <div className="flex items-center gap-1 mt-0.5 flex-wrap">
@@ -2259,7 +2259,7 @@ export default function VisageSetBuilder() {
 
                                   <div className="text-[11px] leading-snug text-mh-slate-200">
                                     {card.core_effect ? (
-                                      card.core_effect
+                                      tx(card.core_effect)
                                     ) : (
                                       <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                     )}
@@ -2346,7 +2346,7 @@ export default function VisageSetBuilder() {
                                   {card.monster_icon && (
                                     <img
                                       src={card.monster_icon}
-                                      alt={card.monster_name || card.name}
+                                      alt={tx(card.monster_name || card.name)}
                                       draggable={false}
                                       className="w-7 h-7 rounded-md bg-black/45 border border-white/10 p-0.5 object-contain shrink-0"
                                     />
@@ -2359,7 +2359,7 @@ export default function VisageSetBuilder() {
                                         inBuild ? 'text-[#FFD700]' : 'text-white',
                                       )}
                                     >
-                                      {card.name}
+                                      {tx(card.name)}
                                     </div>
                                     <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                                       {isCore && (
@@ -2383,7 +2383,7 @@ export default function VisageSetBuilder() {
                               {/* Core Details Text */}
                               <td className="py-1.5 px-2 align-middle text-[11px] sm:text-xs text-mh-slate-200 leading-snug">
                                 {card.core_effect ? (
-                                  card.core_effect
+                                  tx(card.core_effect)
                                 ) : (
                                   <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                 )}
@@ -2645,7 +2645,7 @@ export default function VisageSetBuilder() {
           <div className="mho-panel relative w-full max-w-sm space-y-3 rounded-2xl border border-sky-400/40 p-4 text-white">
             <h2 className="font-display text-sm font-bold text-sky-200">{tx('Move it from')}{' '}{tx(movePrompt.label)}?</h2>
             <p className="text-xs leading-relaxed text-mh-slate-300">
-              <strong className="text-white">{movePrompt.name}</strong>{' '}{tx('is in')}{' '}{tx(movePrompt.label)}{tx(', an active set. A card can only be in one active set, so when you save this set it leaves')}{' '}{tx(movePrompt.label)}{' '}{tx('(that slot is left open).')}
+              <strong className="text-white">{tx(movePrompt.name)}</strong>{' '}{tx('is in')}{' '}{tx(movePrompt.label)}{tx(', an active set. A card can only be in one active set, so when you save this set it leaves')}{' '}{tx(movePrompt.label)}{' '}{tx('(that slot is left open).')}
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setMovePrompt(null)} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
@@ -2739,7 +2739,7 @@ export default function VisageSetBuilder() {
       {selectionFeedback && (
         <div className="fixed bottom-44 lg:bottom-24 right-6 z-50 flex items-center gap-2 mho-panel-deep !border-[var(--border-active)] text-white text-xs font-semibold px-4 py-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-          <span>{selectionFeedback}</span>
+          <span>{tx(selectionFeedback)}</span>
         </div>
       )}
     </div>

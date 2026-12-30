@@ -77,7 +77,7 @@ export function NewProjectField({ onCreate, onDone, placeholder = 'Project name'
           autoFocus
           value={name}
           maxLength={60}
-          placeholder={placeholder}
+          placeholder={tx(placeholder)}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') onDone(); }}
           className="w-36 min-w-0 bg-transparent text-xs font-bold text-white placeholder:text-sky-600 focus:outline-none"
@@ -87,7 +87,7 @@ export function NewProjectField({ onCreate, onDone, placeholder = 'Project name'
         </button>
         <button type="button" onClick={onDone} className="text-sky-500 hover:text-white" title={tx('Cancel')}><X size={13} /></button>
       </span>
-      {error && <span className="max-w-[16rem] text-[10px] text-red-300">{error}</span>}
+      {error && <span className="max-w-[16rem] text-[10px] text-red-300">{tx(error)}</span>}
     </span>
   );
 }
@@ -144,7 +144,7 @@ export function ProjectSwitcher({
           >
             <span className="flex items-center gap-2">
               {p.is_focus && <Star size={11} className="-mr-1 shrink-0 fill-yellow-400 text-yellow-400" aria-label={tx('Focus project')} />}
-              <span className="truncate">{p.name}</span>
+              <span className="truncate">{tx(p.name)}</span>
               <span className={cn('ml-auto shrink-0 font-mono text-[10px]', pr.percent >= 100 ? 'text-emerald-300' : 'text-sky-300')}>
                 {pr.percent}%
               </span>
@@ -259,7 +259,7 @@ export function ProjectOverview({
             </>
           ) : (
             <>
-              <h2 className="min-w-0 flex-1 truncate font-display text-xs font-bold uppercase tracking-wider text-white">{project.name}</h2>
+              <h2 className="min-w-0 flex-1 truncate font-display text-xs font-bold uppercase tracking-wider text-white">{tx(project.name)}</h2>
               {onToggleFocus && (
                 <button
                   type="button"
@@ -351,9 +351,9 @@ export function ProjectOverview({
                       {image && <img src={image} alt="" loading="lazy" className="h-full w-full object-contain" />}
                     </span>
                     <span className="relative min-w-0 flex-1">
-                      <span className="block truncate text-[11px] font-semibold text-white">{itemName}</span>
+                      <span className="block truncate text-[11px] font-semibold text-white">{tx(itemName)}</span>
                       <span className="block truncate text-[10px] text-sky-400">
-                        {levelLabel}{goal ? ` → ${goal}` : ''}
+                        {tx(levelLabel)}{goal ? ` → ${goal}` : ''}
                         {plan?.requiredLevel ? ` · Lv ${plan.requiredLevel}` : ''}
                       </span>
                     </span>
@@ -374,10 +374,10 @@ export function ProjectOverview({
                 {doneItems.map(({ item, name: itemName, image }) => (
                   <li
                     key={item.challenge_id}
-                    title={itemName}
+                    title={tx(itemName)}
                     className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md border border-emerald-500/40 bg-emerald-500/10"
                   >
-                    {image && <img src={image} alt={itemName} loading="lazy" className="h-full w-full object-contain" />}
+                    {image && <img src={image} alt={tx(itemName)} loading="lazy" className="h-full w-full object-contain" />}
                     <CheckCircle2 size={12} className="absolute bottom-0 right-0 rounded-full bg-black text-emerald-400" />
                   </li>
                 ))}
@@ -404,9 +404,9 @@ export function ProjectOverview({
                   {done && <CheckCircle2 size={12} className="absolute bottom-0 right-0 rounded-full bg-black text-emerald-400" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-semibold text-white" title={itemName}>{itemName}</p>
+                  <p className="truncate text-[11px] font-semibold text-white" title={tx(itemName)}>{tx(itemName)}</p>
                   <p className="truncate text-[10px] text-sky-500">
-                    {item.slot ? PROJECT_SLOT_LABELS[item.slot] : 'Item'} · {levelLabel}
+                    {item.slot ? tx(PROJECT_SLOT_LABELS[item.slot]) : 'Item'} · {tx(levelLabel)}
                     {plan?.requiredLevel ? tx(' · needs Lv {requiredLevel}', { requiredLevel: plan.requiredLevel }) : ''}
                   </p>
                   {copyOptions && onSwitchCopy && (
@@ -533,7 +533,7 @@ export function ProjectHuntList({
                       {m.icon ? <img src={m.icon} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Package size={14} className="text-sky-500" />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-bold text-white">{m.monsterName}</span>
+                      <span className="block truncate text-xs font-bold text-white">{tx(m.monsterName)}</span>
                       <span className="block truncate text-[10px] text-sky-500">
                         {m.total > 0 && tx('{total} part{value} · ', { total: m.total, value: m.total === 1 ? '' : 's' })}{m.challengeIds.length}{' '}{tx('item')}{m.challengeIds.length === 1 ? '' : 's'}
                       </span>
@@ -550,8 +550,8 @@ export function ProjectHuntList({
                           );
                         })}
                         {m.tiers.map((t) => (
-                          <span key={t} title={tierHint(levels?.get(tierNumber(t) ?? 0), t)} className="rounded border border-yellow-500/30 bg-yellow-500/15 px-1 text-[9px] font-bold text-yellow-300">
-                            {t}
+                          <span key={t} title={tx(tierHint(levels?.get(tierNumber(t) ?? 0), t))} className="rounded border border-yellow-500/30 bg-yellow-500/15 px-1 text-[9px] font-bold text-yellow-300">
+                            {tx(t)}
                           </span>
                         ))}
                       </span>
@@ -572,7 +572,7 @@ export function ProjectHuntList({
                   <div className="space-y-1.5 border-t border-white/10 px-2 py-2">
                     {!general && m.tiers.length > 0 && (
                       <ul className="space-y-0.5 text-[10px] text-sky-300">
-                        {m.tiers.map((t) => <li key={t}>{tierHint(levels?.get(tierNumber(t) ?? 0), t)}</li>)}
+                        {m.tiers.map((t) => <li key={t}>{tx(tierHint(levels?.get(tierNumber(t) ?? 0), t))}</li>)}
                       </ul>
                     )}
                     {(m.inks?.length ?? 0) > 0 && (
@@ -582,7 +582,7 @@ export function ProjectHuntList({
                           const cfg = getInkConfig(ink);
                           return (
                             <span key={ink} className={cn('inline-flex items-center gap-0.5 rounded border px-1', cfg.bg, cfg.border, cfg.text)}>
-                              <InkIconComponent iconName={cfg.iconName} size={9} /> {cfg.shortName}
+                              <InkIconComponent iconName={cfg.iconName} size={9} /> {tx(cfg.shortName)}
                             </span>
                           );
                         })}
@@ -597,11 +597,11 @@ export function ProjectHuntList({
                             general ? 'border-sky-700/50 bg-sky-900/40 text-sky-300' : 'border-yellow-500/30 bg-yellow-500/10 text-yellow-200',
                           )}
                         >
-                          {mat.item} <span className="font-bold">×{mat.count}</span>
+                          {tx(mat.item)} <span className="font-bold">×{mat.count}</span>
                         </span>
                       ))}
                     </div>
-                    <p className="text-[10px] text-sky-500">{tx('For:')}{' '}{m.challengeIds.map(nameOf).join(', ')}</p>
+                    <p className="text-[10px] text-sky-500">{tx('For:')}{' '}{tx(m.challengeIds.map(nameOf).join(', '))}</p>
                   </div>
                 )}
               </li>
@@ -624,7 +624,7 @@ export function ProjectHuntList({
           {monsters.length > 0 && <HuntViewToggle icons={iconsOnWide} onChange={setIconsOnWide} />}
         </div>
         <p className="mt-1 text-[10px] text-sky-500">
-          {description}
+          {tx(description)}
         </p>
       </div>
 
@@ -632,7 +632,7 @@ export function ProjectHuntList({
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-white/5 p-6 text-center">
           <Crosshair size={28} className="mx-auto mb-2 text-sky-700" />
           <p className="text-xs font-semibold text-sky-400">{tx('Nothing left to hunt')}</p>
-          <p className="mt-1 text-[10px] text-sky-600">{emptyText}</p>
+          <p className="mt-1 text-[10px] text-sky-600">{tx(emptyText)}</p>
         </div>
       ) : (
         <>
@@ -695,7 +695,7 @@ export function CloseProjectDialog({
     >
       <div className="mho-panel w-full max-w-md space-y-3 p-4 text-white shadow-2xl">
         <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide">
-          <span className="text-xs text-[#FFD700]">❖</span>{' '}{tx('Close “')}{project.name}”?
+          <span className="text-xs text-[#FFD700]">❖</span>{' '}{tx('Close “')}{tx(project.name)}”?
         </h2>
         <p className="text-xs leading-relaxed text-mh-slate-300">
           {tx('The project is removed. Everything you\'ve crafted, upgraded, recruited or collected stays in your challenges and collections at the level you reached')}{keptCount > 0 ? tx(' ({keptCount} item{value})', { keptCount, value: keptCount === 1 ? '' : 's' }) : ''}{tx('. Weapons are saved to your weapon collection.')}
@@ -769,7 +769,7 @@ export function RemoveChallengeDialog({
         <h2 className="flex items-center gap-2 font-display text-base font-bold uppercase tracking-wide">
           <span className="text-xs text-[#FFD700]">❖</span>{' '}{tx('Remove challenge?')}
         </h2>
-        <p className="text-sm font-semibold text-white">{name}</p>
+        <p className="text-sm font-semibold text-white">{tx(name)}</p>
 
         {projects.length > 0 && (
           <div className="space-y-1.5" role="radiogroup" aria-label={tx('Remove from')}>
@@ -786,7 +786,7 @@ export function RemoveChallengeDialog({
               >
                 <input type="radio" name="remove-choice" checked={choice === p.id} onChange={() => setChoice(p.id)} className="mt-0.5 accent-sky-400" />
                 <span>
-                  <span className="font-bold text-white">{tx('Only from “')}{p.name}”</span>
+                  <span className="font-bold text-white">{tx('Only from “')}{tx(p.name)}”</span>
                   <span className="block text-[10px] text-mh-slate-400">
                     {tx('The challenge stays in your list')}{projects.length > 1 ? tx(' and your other projects') : ''}.
                   </span>
@@ -968,7 +968,7 @@ export function ProjectMenuButton({
                     )}>
                       {busyId === p.id ? <Loader2 size={10} className="animate-spin text-white" /> : inIt && <Check size={11} strokeWidth={3} />}
                     </span>
-                    <span className="truncate">{p.name}</span>
+                    <span className="truncate">{tx(p.name)}</span>
                     {p.is_focus && <Star size={10} className="ml-auto shrink-0 fill-yellow-400 text-yellow-400" aria-label={tx('Focus project')} />}
                   </button>
                 </li>
@@ -988,7 +988,7 @@ export function ProjectMenuButton({
               </button>
             )}
           </div>
-          {error && <p className="px-1 text-[10px] text-red-300">{error}</p>}
+          {error && <p className="px-1 text-[10px] text-red-300">{tx(error)}</p>}
         </div>,
         document.body,
       )}
@@ -1056,7 +1056,7 @@ export function AddToProjectDialog({
         <div className="flex items-start gap-2">
           <h2 className="flex min-w-0 flex-1 items-center gap-2 font-display text-base font-bold uppercase tracking-wide">
             <FolderPlus size={16} className="shrink-0 text-[var(--theme-accent)]" />
-            <span className="truncate">{tx('Add to “')}{project.name}”</span>
+            <span className="truncate">{tx('Add to “')}{tx(project.name)}”</span>
           </h2>
           <button type="button" onClick={onCancel} className="text-sky-500 hover:text-white" title={tx('Close')}><X size={16} /></button>
         </div>
@@ -1089,7 +1089,7 @@ export function AddToProjectDialog({
             return (
               <section key={group} className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-sky-400">{group}</h3>
+                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-sky-400">{tx(group)}</h3>
                   <span className="font-mono text-[10px] text-sky-600">{list.length}</span>
                   <button type="button" onClick={() => flip(ids, !all)} className="ml-auto text-[10px] font-bold text-sky-400 hover:text-white">
                     {all ? 'Clear' : tx('Select all')}
@@ -1118,7 +1118,7 @@ export function AddToProjectDialog({
                             {o.image && <img src={o.image} alt="" loading="lazy" className="h-full w-full object-contain" />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[11px] font-semibold text-white">{o.name}</span>
+                            <span className="block truncate text-[11px] font-semibold text-white">{tx(o.name)}</span>
                             <span className="block truncate text-[10px] text-sky-500">{tx(o.detail)}</span>
                           </span>
                           {o.challenge.status === 'completed' && <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />}
@@ -1132,7 +1132,7 @@ export function AddToProjectDialog({
           })}
         </div>
 
-        {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1.5 text-[11px] text-red-200">{error}</p>}
+        {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1.5 text-[11px] text-red-200">{tx(error)}</p>}
 
         <div className="flex items-center gap-2 border-t border-white/10 pt-3">
           {visibleIds.length > 0 && (

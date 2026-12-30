@@ -140,7 +140,7 @@ export function LabNotices({ lab }: { lab: LabPage }) {
             <b>
               R{lab.change.from} → R{lab.change.to}:
             </b>{' '}
-            {lab.change.text.join(' · ')}
+            {tx(lab.change.text.join(' · '))}
           </span>
           <button type="button" onClick={() => lab.setChange(null)} className="ml-auto text-sky-300 hover:text-white" aria-label={tx('Dismiss')}>
             <X size={13} />
@@ -149,7 +149,7 @@ export function LabNotices({ lab }: { lab: LabPage }) {
       )}
       {lab.notice && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200" role="status">
-          <CheckCircle2 size={14} /> {lab.notice}
+          <CheckCircle2 size={14} /> {tx(lab.notice)}
           <button type="button" onClick={() => lab.setNotice(null)} className="ml-auto" aria-label={tx('Dismiss')}>
             <X size={13} />
           </button>

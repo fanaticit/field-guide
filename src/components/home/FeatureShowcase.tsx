@@ -32,7 +32,7 @@ const SECTIONS: Section[] = [
     accent: 'superior',
     icon: '/img/ui/Objective.png',
     title: msg('Season 0'),
-    tagline: "This season's tools for tracking Anonymous Request objectives.",
+    tagline: msg('This season\'s tools for tracking Anonymous Request objectives.'),
     features: [
       {
         title: msg('Season 0 Objectives - Find Duplicates'),
@@ -41,7 +41,7 @@ const SECTIONS: Section[] = [
         youtubeUrl: 'https://youtube.com/shorts/DFrg1RDjN_g?feature=share',
         videoAspect: 'shorts',
         to: '/seasonal/objectives',
-        linkLabel: 'Open Season 0 Objectives',
+        linkLabel: msg('Open Season 0 Objectives'),
       },
     ],
   },
@@ -49,7 +49,7 @@ const SECTIONS: Section[] = [
     accent: 'epic',
     icon: '/img/ui/Equipment%20Icon.png',
     title: 'Armory',
-    tagline: 'Find, plan and share the gear builds that power your hunts.',
+    tagline: msg('Find, plan and share the gear builds that power your hunts.'),
     features: [
       {
         title: msg('Browse every armour piece'),
@@ -58,7 +58,7 @@ const SECTIONS: Section[] = [
         youtubeUrl: 'https://youtube.com/shorts/8YuKjDmewgo?feature=share',
         videoAspect: 'shorts',
         to: '/armory/armour',
-        linkLabel: 'Browse armour',
+        linkLabel: msg('Browse armour'),
       },
       {
         title: msg('Browse community builds'),
@@ -67,7 +67,7 @@ const SECTIONS: Section[] = [
         image: 'armory-builds',
         imageAlt: 'Community builds list in the Armory',
         to: '/armory',
-        linkLabel: 'Browse builds',
+        linkLabel: msg('Browse builds'),
       },
       {
         title: msg('Create, save and chase your builds'),
@@ -76,7 +76,7 @@ const SECTIONS: Section[] = [
         image: 'build-planner',
         imageAlt: 'Build Planner showing equipment, visage cards and skills',
         to: '/armory/planner',
-        linkLabel: 'Open the Build Planner',
+        linkLabel: msg('Open the Build Planner'),
       },
     ],
   },
@@ -84,7 +84,7 @@ const SECTIONS: Section[] = [
     accent: 'rare',
     icon: '/img/ui/Challenge%20Icon.png',
     title: 'Challenges',
-    tagline: 'Your personal field guide for what to hunt next.',
+    tagline: msg('Your personal field guide for what to hunt next.'),
     features: [
       {
         title: msg('Know what to hunt each time you log in'),
@@ -93,7 +93,7 @@ const SECTIONS: Section[] = [
         youtubeUrl: 'https://youtube.com/shorts/DSptBWrux24?feature=share',
         videoAspect: 'shorts',
         to: '/challenges',
-        linkLabel: 'Start a challenge',
+        linkLabel: msg('Start a challenge'),
       },
       {
         title: msg('Track your buddies'),
@@ -102,7 +102,7 @@ const SECTIONS: Section[] = [
         image: 'buddies',
         imageAlt: 'Buddies collection with rarity, role and core passives',
         to: '/challenges/buddies',
-        linkLabel: 'View buddies',
+        linkLabel: msg('View buddies'),
       },
       {
         title: msg('Compare Weapons'),
@@ -111,7 +111,7 @@ const SECTIONS: Section[] = [
         image: 'compare-weapons',
         imageAlt: 'Weapon comparison modal showing stats across all available rarity tiers',
         to: '/challenges/weapons',
-        linkLabel: 'View Weapons',
+        linkLabel: msg('View Weapons'),
       },
     ],
   },
@@ -119,7 +119,7 @@ const SECTIONS: Section[] = [
     accent: 'fine',
     icon: '/img/ui/TabIcon_Role_Amulet.png',
     title: 'Gallery',
-    tagline: 'Visage Cards: manage your collection and build sets worth sharing.',
+    tagline: msg('Visage Cards: manage your collection and build sets worth sharing.'),
     features: [
       {
         title: msg('Check My Card'),
@@ -155,7 +155,7 @@ const SECTIONS: Section[] = [
         image: 'visage-sets',
         imageAlt: 'Community Visage sets with core effects and Send to Planner buttons',
         to: '/gallery/sets',
-        linkLabel: 'Browse Visage sets',
+        linkLabel: msg('Browse Visage sets'),
       },
     ],
   },
@@ -286,7 +286,7 @@ function FeatureVisual({ feature, accent }: { feature: Feature; accent: Accent }
     >
       <img
         src={`/img/home/${feature.image}.jpg`}
-        alt={feature.imageAlt ?? t(feature.title)}
+        alt={t(feature.imageAlt ?? t(feature.title))}
         width={1348}
         height={860}
         loading="lazy"
@@ -312,7 +312,7 @@ export default function FeatureShowcase() {
                   <span className={cn('mr-2 text-base', a.text)}>❖</span>
                   {t(section.title)}
                 </h2>
-                <p className="mt-1 text-sm text-[#A3A3A3]">{section.tagline}</p>
+                <p className="mt-1 text-sm text-[#A3A3A3]">{t(section.tagline)}</p>
               </div>
               <div className="hidden h-px flex-1 bg-white/10 sm:block" />
             </div>
@@ -330,7 +330,7 @@ export default function FeatureShowcase() {
                         a.text,
                       )}
                     >
-                      <span>{feature.linkLabel}</span>
+                      <span>{t(feature.linkLabel)}</span>
                       <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                     </Link>
                   </div>

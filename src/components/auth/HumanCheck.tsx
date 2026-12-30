@@ -54,7 +54,7 @@ export default function HumanCheck({ id, question, value, onChange, onRefresh }:
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <label htmlFor={id} className="text-xs font-medium text-mh-slate-400">
-          {t('Are you human? What is')}{' '}<span className="font-bold text-mh-slate-200">{question}</span>?
+          {t('Are you human? What is')}{' '}<span className="font-bold text-mh-slate-200">{t(question)}</span>?
         </label>
         <button
           type="button"

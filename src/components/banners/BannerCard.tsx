@@ -30,28 +30,29 @@ const ACCENT = {
 } as const;
 
 export function StatusBadge({ state }: { state: BannerState }) {
+  const t = useT();
   const base = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border';
   switch (state) {
     case 'live':
       return (
         <span className={cn(base, 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-sm')}>
           <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          {STATE_LABEL.live}
+          {t(STATE_LABEL.live)}
         </span>
       );
     case 'upcoming':
       return (
         <span className={cn(base, 'bg-amber-500/20 text-amber-300 border-amber-500/40')}>
           <Clock size={12} />
-          {STATE_LABEL.upcoming}
+          {t(STATE_LABEL.upcoming)}
         </span>
       );
     case 'unscheduled':
-      return <span className={cn(base, 'bg-purple-500/15 text-purple-300 border-purple-500/40')}>{STATE_LABEL.unscheduled}</span>;
+      return <span className={cn(base, 'bg-purple-500/15 text-purple-300 border-purple-500/40')}>{t(STATE_LABEL.unscheduled)}</span>;
     case 'permanent':
-      return <span className={cn(base, 'bg-sky-500/15 text-sky-300 border-sky-500/35')}>{STATE_LABEL.permanent}</span>;
+      return <span className={cn(base, 'bg-sky-500/15 text-sky-300 border-sky-500/35')}>{t(STATE_LABEL.permanent)}</span>;
     default:
-      return <span className={cn(base, 'bg-mh-slate-800 text-mh-slate-400 border-mh-slate-700')}>{STATE_LABEL.ended}</span>;
+      return <span className={cn(base, 'bg-mh-slate-800 text-mh-slate-400 border-mh-slate-700')}>{t(STATE_LABEL.ended)}</span>;
   }
 }
 
@@ -90,12 +91,12 @@ function RelatedBuddyTile({ buddy }: { buddy: RelatedBuddy }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">{buddy.name}</span>
+          <span className="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">{t(buddy.name)}</span>
           <span className={cn('px-1.5 py-0.5 rounded text-[10px] uppercase border', tier.badgeBg, tier.badgeText, tier.badgeBorder)}>
             {t(tier.label)}
           </span>
         </span>
-        <span className="mt-0.5 block text-[11px] text-mh-slate-400">{BUDDY_LINK_LABEL[buddy.kind]}</span>
+        <span className="mt-0.5 block text-[11px] text-mh-slate-400">{t(BUDDY_LINK_LABEL[buddy.kind])}</span>
       </span>
       <ArrowRight size={14} className="shrink-0 text-mh-slate-500 group-hover:text-emerald-300 group-hover:translate-x-0.5 transition-all" />
     </Link>
@@ -148,19 +149,19 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
             <img src={banner.icon} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg object-contain" loading="lazy" />
           )}
           <StatusBadge state={state} />
-          <h3 className={cn('font-display font-bold text-white', compact ? 'text-lg' : 'text-xl sm:text-2xl')}>{banner.name}</h3>
+          <h3 className={cn('font-display font-bold text-white', compact ? 'text-lg' : 'text-xl sm:text-2xl')}>{t(banner.name)}</h3>
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-mh-slate-300 border border-white/10">
-            {banner.banner_type || t(info.label)}
+            {t(banner.banner_type || t(info.label))}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          {countdown && <span className="font-semibold text-amber-300">{countdown}</span>}
+          {countdown && <span className="font-semibold text-amber-300">{t(countdown)}</span>}
           {!banner.is_permanent && (
             <span className="flex items-center gap-2 text-mh-slate-300 font-mono bg-black/40 px-3 py-1.5 rounded-lg border border-white/5">
               <Calendar size={13} className="text-mh-gold-400" />
-              <time dateTime={banner.start_at ?? undefined}>{formatBannerDate(banner.start_at)}</time>
+              <time dateTime={banner.start_at ?? undefined}>{t(formatBannerDate(banner.start_at))}</time>
               <span aria-hidden="true">→</span>
-              <time dateTime={banner.end_at ?? undefined}>{formatBannerDate(banner.end_at)}</time>
+              <time dateTime={banner.end_at ?? undefined}>{t(formatBannerDate(banner.end_at))}</time>
             </span>
           )}
         </div>
@@ -180,7 +181,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
             >
               <img
                 src={hero}
-                alt={heroAlt}
+                alt={t(heroAlt)}
                 loading="lazy"
                 className={cn(
                   'h-full w-full transition-transform duration-300 group-hover:scale-105',
@@ -220,33 +221,33 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
             {banner.featured_name && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5">
                 <span className="text-mh-slate-400 block text-[10px] uppercase">{t('Featured')}{' '}{banner.featured_type === 'Buddy' ? 'buddy' : 'adventurer'}</span>
-                <span className={cn('text-base font-bold', accent.name)}>{banner.featured_name}</span>
+                <span className={cn('text-base font-bold', accent.name)}>{t(banner.featured_name)}</span>
               </div>
             )}
             {(weapon || featuredRole || monster) && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5">
                 <span className="text-mh-slate-400 block text-[10px] uppercase">{weapon ? 'Weapon' : 'Monster'}{featuredRole ? t(' / Role') : ''}</span>
                 <span className="text-sm font-semibold text-white">
-                  {weapon ?? monster}
+                  {t(weapon ?? monster)}
                   {featuredRole ? ` (${featuredRole})` : ''}
                 </span>
                 {showMonsterSub && (
-                  <span className="block text-[11px] text-mh-slate-400 mt-0.5">{monster}</span>
+                  <span className="block text-[11px] text-mh-slate-400 mt-0.5">{t(monster)}</span>
                 )}
               </div>
             )}
             {info.currency && (
               <div className="p-3 rounded-xl bg-black/30 border border-white/5 col-span-2 sm:col-span-1">
                 <span className="text-mh-slate-400 block text-[10px] uppercase">{t('Recruitment currency')}</span>
-                <span className={cn('text-xs font-semibold', accent.name)}>{info.currency}</span>
+                <span className={cn('text-xs font-semibold', accent.name)}>{t(info.currency)}</span>
               </div>
             )}
           </div>
 
           {(banner.rate_up_text || banner.notes || isFeaturedRules || banner.ssr_pool.length > 0) && (
             <div className="rounded-xl bg-black/25 p-4 border border-white/5 text-xs text-mh-slate-300 leading-relaxed space-y-2">
-              {banner.rate_up_text && <p>{banner.rate_up_text}</p>}
-              {banner.notes && <p className="text-mh-slate-200">{banner.notes}</p>}
+              {banner.rate_up_text && <p>{t(banner.rate_up_text)}</p>}
+              {banner.notes && <p className="text-mh-slate-200">{t(banner.notes)}</p>}
               {isFeaturedRules && !compact && (
                 <ul className="list-disc list-inside space-y-1 text-mh-slate-400">
                   <li>{t('Featured SSR guarantee: within 90 recruits (50% chance the first SSR is the featured adventurer, 100% on the next).')}</li>
@@ -260,7 +261,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
               )}
               {banner.ssr_pool.length > 0 && (
                 <p className="text-mh-slate-400">
-                  <span className="font-semibold text-mh-slate-300">{t('SSR pool:')}</span> {banner.ssr_pool.join(', ')}
+                  <span className="font-semibold text-mh-slate-300">{t('SSR pool:')}</span> {t(banner.ssr_pool.join(', '))}
                 </p>
               )}
             </div>
@@ -268,7 +269,7 @@ export default function BannerCard({ banner, state, now, featuredLink, relatedBu
 
           {relatedBuddies.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] uppercase text-mh-slate-400">{banner.featured_name}’s {relatedBuddies.length > 1 ? 'buddies' : 'buddy'}</p>
+              <p className="text-[10px] uppercase text-mh-slate-400">{t(banner.featured_name)}’s {relatedBuddies.length > 1 ? 'buddies' : 'buddy'}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {relatedBuddies.map((buddy) => (
                   <RelatedBuddyTile key={buddy.id} buddy={buddy} />

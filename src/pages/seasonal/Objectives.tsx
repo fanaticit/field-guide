@@ -611,7 +611,7 @@ export default function SeasonalObjectives() {
           )}
         >
           {tx('Free Hunt')}
-          <span className={cn('rounded border px-2 py-0.5 font-mono text-xs font-bold', DIFF_STYLE[difficulty])}>{ROMAN[difficulty]}</span>
+          <span className={cn('rounded border px-2 py-0.5 font-mono text-xs font-bold', DIFF_STYLE[difficulty])}>{tx(ROMAN[difficulty])}</span>
           <ChevronDown size={13} className={cn('transition-transform', diffOpen && 'rotate-180')} />
         </button>
         <span className="flex items-center gap-1 text-[10px] text-mh-slate-500" title={signedIn ? tx('Saved to your account') : tx('Saved in this browser only. Log in to keep it on every device.')}>
@@ -642,7 +642,7 @@ export default function SeasonalObjectives() {
                     d === savedDifficulty ? cn(DIFF_STYLE[d], 'scale-105 border-current ring-2 ring-current/40') : 'border-mh-slate-700 bg-mh-slate-950 text-mh-slate-400 hover:text-white',
                   )}
                 >
-                  {ROMAN[d]}
+                  {tx(ROMAN[d])}
                 </button>
               ))}
             </div>
@@ -724,8 +724,8 @@ export default function SeasonalObjectives() {
             <div className="flex rounded-xl border border-mh-slate-700 bg-mh-slate-900/90 p-1 text-xs">
               {(
                 [
-                  ['combine', 'Combine hunts', Layers],
-                  ['area', 'By area', MapPinned],
+                  ['combine', msg('Combine hunts'), Layers],
+                  ['area', msg('By area'), MapPinned],
                 ] as const
               ).map(([id, label, Icon]) => (
                 <button
@@ -737,7 +737,7 @@ export default function SeasonalObjectives() {
                     view === id ? 'bg-[var(--theme-accent)] font-bold text-[var(--theme-on-accent)]' : 'text-mh-slate-400 hover:text-white',
                   )}
                 >
-                  <Icon size={13} /> {label}
+                  <Icon size={13} /> {tx(label)}
                 </button>
               ))}
             </div>
@@ -836,7 +836,7 @@ export default function SeasonalObjectives() {
           {toast.tone === 'warn' && <AlertTriangle size={16} className="shrink-0" />}
           {toast.tone === 'dup' && <Copy size={16} className="shrink-0" />}
           {toast.tone === 'info' && <Info size={16} className="shrink-0 text-amber-300" />}
-          <span>{toast.text}</span>
+          <span>{tx(toast.text)}</span>
           {toast.undo && (
             <button
               type="button"

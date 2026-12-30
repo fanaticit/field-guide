@@ -53,12 +53,12 @@ function Rung({ meal, best, unlocked, isNext, onSelect }: { meal: DBMeal; best: 
       )}
       <div className="min-w-0">
         <div className={cn('text-xs font-black leading-tight', cfg.text)}>
-          {meal.skill_line === 'special' ? meal.skill_name : `${cfg.sign}${meal.skill_value}%`}
+          {meal.skill_line === 'special' ? t(meal.skill_name) : `${cfg.sign}${meal.skill_value}%`}
         </div>
-        <div className="truncate text-[11px] font-semibold text-mh-slate-200">{meal.name}</div>
+        <div className="truncate text-[11px] font-semibold text-mh-slate-200">{t(meal.name)}</div>
         <div className="flex items-center gap-1 truncate text-[10px] text-mh-slate-500">
           <UnlockIcon size={10} className="shrink-0" />
-          <span className="truncate">{mealUnlockShort(meal)}</span>
+          <span className="truncate">{mealUnlockShort(meal, t)}</span>
         </div>
       </div>
     </button>

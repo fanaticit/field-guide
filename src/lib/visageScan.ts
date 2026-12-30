@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Visage card scan — turns the text read from a game screenshot (OCR lines with their
 // positions) into the Check My Card inputs: card, ink, quality, level, base effects and
@@ -92,15 +93,15 @@ export interface ScanResult {
 
 export const BASE_EFFECT_NAMES = ['Ultimate Charge Rate', 'Elemental damage', 'Affinity'];
 export const RESKETCH_EFFECT_NAMES = [
-  'Elemental Critical Damage',
+  msg('Elemental Critical Damage'),
   'Physical Attack',
   'Thunder Attack',
   'Dragon Attack',
   'Water Attack',
   'Fire Attack',
   'Ice Attack',
-  'Defense',
-  'Damage',
+  msg('Defense'),
+  msg('Damage'),
 ];
 // Longest first so "Elemental Critical Damage" wins over "Damage"
 const ALL_EFFECTS = [...BASE_EFFECT_NAMES, ...RESKETCH_EFFECT_NAMES].sort((a, b) => b.length - a.length);
@@ -129,7 +130,7 @@ const INK_WORDS: Record<string, string> = {
   destroyer: 'unyielding_destroyer',
 };
 
-const QUALITIES: ScanQuality[] = ['Superior', 'Epic', 'Rare'];
+const QUALITIES: ScanQuality[] = [msg('Superior'), msg('Epic'), msg('Rare')];
 
 // ── small helpers ────────────────────────────────────────────
 
@@ -430,7 +431,7 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
   let best: { col: Positioned[]; q: ScanQuality; lvl: number | null; hits: number; total: number; x: number } | null = null;
   for (const col of columns) {
     const baseLines = col.filter((e) => BASE_EFFECT_NAMES.includes(e.read.effect)).slice(0, 2);
-    let colBest = { q: (qualityText ?? 'Superior') as ScanQuality, lvl: level, hits: 0 };
+    let colBest = { q: (qualityText ?? msg('Superior')) as ScanQuality, lvl: level, hits: 0 };
     // The quality written on screen is tried first, so it wins a tie
     for (const q of qualityText ? [qualityText, ...QUALITIES.filter((x) => x !== qualityText)] : QUALITIES) {
       for (const lvl of levelsToTry(level)) {
@@ -449,7 +450,7 @@ export function parseVisageScan(lines: OcrLine[], imageWidth: number, data: Scan
     }
   }
 
-  let quality: ScanQuality = 'Superior';
+  let quality: ScanQuality = msg('Superior');
   let qualitySure = false;
   const base: ScanBase[] = [];
   const slots: ScanSlot[] = [];

@@ -115,10 +115,10 @@ export default function ActiveSetControl({
         disabled={Boolean(disabledReason) || busy}
         aria-pressed={isActive}
         title={
-          disabledReason ??
+          t(disabledReason ??
           (isActive
             ? t('{advName}’s active set: its My Cards copies can’t be used in another active set. Tap to make it a plan again.', { advName })
-            : t('Make this {advName}’s active set: the cards you assign here are kept for {advName2}', { advName, advName2: advName }))
+            : t('Make this {advName}’s active set: the cards you assign here are kept for {advName2}', { advName, advName2: advName })))
         }
         className={cn(
           'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-bold transition-all',
@@ -141,7 +141,7 @@ export default function ActiveSetControl({
             <div className="mho-panel relative w-full max-w-md space-y-3 rounded-2xl border border-emerald-400/40 p-4 text-white">
               <div className="flex items-start gap-2">
                 <h2 id="active-set-title" className="flex-1 font-display text-sm font-bold text-emerald-200">
-                  {t('Make this')}{' '}{advName}{t('’s active set?')}
+                  {t('Make this')}{' '}{t(advName)}{t('’s active set?')}
                 </h2>
                 <button type="button" onClick={() => setDialog(null)} disabled={busy} className="text-mh-slate-400 hover:text-white" aria-label={t('Close')}>
                   <X size={16} />
@@ -150,7 +150,7 @@ export default function ActiveSetControl({
 
               {dialog.replacing && (
                 <p className="text-xs leading-relaxed text-mh-slate-300">
-                  “{t(dialog.replacing.title)}{t('” is')}{' '}{advName}{t('’s active set now. It becomes a plan, and its cards are free again.')}
+                  “{t(dialog.replacing.title)}{t('” is')}{' '}{t(advName)}{t('’s active set now. It becomes a plan, and its cards are free again.')}
                 </p>
               )}
 
@@ -165,8 +165,8 @@ export default function ActiveSetControl({
                       const row = myCardsById.get(c.cardId);
                       return (
                         <li key={c.slot} className="list-disc">
-                          <strong>{row ? cardName(row.visage_id) : t('A card')}</strong>
-                          {row ? ` (Lv ${row.level})` : ''}{' '}{t('in')}{' '}{slotLabel(slotKey(c.slot))}{t(': in')}{' '}{activeSetLabel(c.other, adventurerName)}
+                          <strong>{row ? t(cardName(row.visage_id)) : t('A card')}</strong>
+                          {row ? ` (Lv ${row.level})` : ''}{' '}{t('in')}{' '}{t(slotLabel(slotKey(c.slot)))}{t(': in')}{' '}{t(activeSetLabel(c.other, adventurerName))}
                         </li>
                       );
                     })}
@@ -177,7 +177,7 @@ export default function ActiveSetControl({
                 </div>
               )}
 
-              {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
+              {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{t(error)}</p>}
 
               <div className="flex flex-col gap-2">
                 <button
@@ -211,7 +211,7 @@ export default function ActiveSetControl({
                     }}
                     className="btn-mho-panel flex items-center justify-center gap-1.5 !py-2 !text-xs font-bold"
                   >
-                    {t('Save and go to')}{' '}{activeSetLabel(o, adventurerName)} <ArrowRight size={13} />
+                    {t('Save and go to')}{' '}{t(activeSetLabel(o, adventurerName))} <ArrowRight size={13} />
                   </button>
                 ))}
                 <button type="button" onClick={() => setDialog(null)} disabled={busy} className="text-[11px] font-semibold text-mh-slate-400 hover:text-white">

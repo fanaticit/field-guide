@@ -32,7 +32,7 @@ const TIERS = [
   { id: 'most', min: 75, label: msg('Most hunters'), sub: msg('75% or more own these') },
   { id: 'popular', min: 50, label: 'Popular', sub: msg('50 to 74% own these') },
   { id: 'less', min: 25, label: msg('Less common'), sub: msg('25 to 49% own these') },
-  { id: 'rare', min: 0, label: 'Rare', sub: msg('Under 25% own these') },
+  { id: 'rare', min: 0, label: msg('Rare'), sub: msg('Under 25% own these') },
 ] as const;
 
 interface Entry {
@@ -170,7 +170,7 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
                   view === id ? 'bg-mh-slate-700 text-white' : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                <Icon size={13} /> {label}
+                <Icon size={13} /> {tx(label)}
               </button>
             ))}
           </div>
@@ -190,7 +190,7 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
                 <span key={e.adv.id}>
                   {i > 0 && ', '}
                   <button type="button" onClick={() => onInspect(e.adv)} className="font-semibold underline decoration-dotted underline-offset-2 hover:text-white">
-                    {e.adv.name}
+                    {tx(e.adv.name)}
                   </button>{' '}
                   ({e.pct}%)
                 </span>
@@ -253,6 +253,7 @@ export default function AdventurerBigPicture({ adventurers, isRecruited, communi
 }
 
 function Tile({ entry, onClick }: { entry: Entry; onClick: () => void }) {
+  const tx = useT();
   const { adv, pct, owned } = entry;
   const color = adv.rarity ? ADVENTURER_RARITY_CONFIG[adv.rarity].color : 'rgb(71 85 105)';
   return (
@@ -279,7 +280,7 @@ function Tile({ entry, onClick }: { entry: Entry; onClick: () => void }) {
             />
           ) : (
             <span className="flex h-full w-full items-center justify-center font-display text-xl font-bold text-mh-slate-500">
-              {adv.name.charAt(0)}
+              {tx(adv.name.charAt(0))}
             </span>
           )}
         </span>
@@ -301,7 +302,7 @@ function Tile({ entry, onClick }: { entry: Entry; onClick: () => void }) {
         </span>
       )}
       <span className={cn('w-full truncate text-[11px] leading-tight', owned ? 'text-mh-slate-200' : 'text-mh-slate-500')}>
-        {adv.name}
+        {tx(adv.name)}
       </span>
     </button>
   );
@@ -443,7 +444,7 @@ function Lollipop({
               owned ? 'text-white' : 'text-mh-slate-400',
             )}
           >
-            {label}
+            {tx(label)}
           </span>
           <span
             className="block h-10 w-10 overflow-hidden rounded-full border-2 bg-mh-slate-900 transition-transform group-hover:scale-110 group-focus-visible:scale-110 sm:h-12 sm:w-12"
@@ -453,7 +454,7 @@ function Lollipop({
               <img src={adv.image} alt="" loading="lazy" className={cn('h-full w-full object-cover', !owned && 'opacity-35 grayscale')} />
             ) : (
               <span className="flex h-full w-full items-center justify-center font-display font-bold text-mh-slate-500">
-                {adv.name.charAt(0)}
+                {tx(adv.name.charAt(0))}
               </span>
             )}
           </span>
@@ -470,7 +471,7 @@ function Lollipop({
             )}
           >
             <span className="block font-semibold text-white">
-              {adv.name} <span className="font-normal" style={{ color }}>{rarityShort}</span>
+              {tx(adv.name)} <span className="font-normal" style={{ color }}>{tx(rarityShort)}</span>
             </span>
             <span className="block text-mh-slate-300">
               {pct != null ? tx('{pct}% of hunters own them', { pct }) : tx('Fewer than 5 hunters own them')}
@@ -489,7 +490,7 @@ function Lollipop({
         )}
         style={{ top: `calc(${PLOT_TOP + PLOT_BOTTOM}px + ${plot})` }}
       >
-        {adv.name}
+        {tx(adv.name)}
       </span>
     </div>
   );

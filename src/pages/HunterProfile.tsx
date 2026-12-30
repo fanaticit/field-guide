@@ -44,10 +44,11 @@ function useSharedSets(authorId: string) {
 }
 
 function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+  const t = useT();
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-display text-base font-bold uppercase tracking-wide text-white">
-        {title}
+        {t(title)}
         {count ? <span className="ml-2 text-sm text-mh-slate-400">{count}</span> : null}
       </h2>
       {children}
@@ -73,7 +74,7 @@ function MyUsername() {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mh-slate-400">
       <p>
-        {t('Your username is')}{' '}<strong className="text-mh-slate-100">{username}</strong>{t('. Other hunters see it on what you share, not on this page.')}
+        {t('Your username is')}{' '}<strong className="text-mh-slate-100">{t(username)}</strong>{t('. Other hunters see it on what you share, not on this page.')}
       </p>
       <button
         type="button"
@@ -108,7 +109,7 @@ function Hunter({ userId }: { userId: string }) {
             <User size={28} className="text-mh-slate-500" />
           )}
         </div>
-        <h1 className="font-display text-xl font-bold text-white sm:text-2xl">{hunterLabel(userId)}</h1>
+        <h1 className="font-display text-xl font-bold text-white sm:text-2xl">{t(hunterLabel(userId))}</h1>
         <RunMedals list={runs.list} />
         {isMe && (
           <Link

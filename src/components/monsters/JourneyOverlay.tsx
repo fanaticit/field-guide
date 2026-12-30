@@ -58,10 +58,10 @@ export function JourneyBar({
           onClick={() => onOpenMonster(nextNeed.monsterId)}
           className="font-semibold text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white"
         >
-          {nextNeed.monsterName}
+          {tx(nextNeed.monsterName)}
         </button>
       ) : (
-        nextNeed.monsterName
+        tx(nextNeed.monsterName)
       )}
     </>
   ) : null;
@@ -105,7 +105,7 @@ export function JourneyBar({
         }
       >
         {spoilers ? <Eye size={11} /> : <EyeOff size={11} />}
-        {tx('Spoilers')}{' '}{spoilers ? 'on' : 'off'}
+        {tx('Spoilers')}{' '}{spoilers ? 'on' : tx('off')}
         <Link to="/settings" className="ml-1 text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white">
           {signedIn ? tx('Change in profile') : tx('Sign in to change')}
         </Link>
@@ -115,7 +115,7 @@ export function JourneyBar({
         <span className="text-[11px] text-mh-slate-300">
           {next
             ? spoilers
-              ? <>{tx('Next:')}{' '}<span className="font-semibold text-sky-300">{next.name}</span>{needFragment}</>
+              ? <>{tx('Next:')}{' '}<span className="font-semibold text-sky-300">{tx(next.name)}</span>{needFragment}</>
               : <>{tx('Next unlock hidden')}{needFragment}{' '}{tx('— turn spoilers on to see it')}</>
             : unlocked === path.length
               ? tx('Every journey monster is unlocked')

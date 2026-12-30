@@ -97,13 +97,13 @@ export default function BannerSchedule({ onImageClick }: { onImageClick: (img: B
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-white font-display">
-                    {title} <span className="text-sm text-mh-slate-500">({list.length})</span>
+                    {t(title)} <span className="text-sm text-mh-slate-500">({list.length})</span>
                   </h2>
-                  <p className="text-xs text-mh-slate-400">{blurb}</p>
+                  <p className="text-xs text-mh-slate-400">{t(blurb)}</p>
                 </div>
               </div>
               {state === 'live' && (
-                <span className="text-xs text-mh-gold-400 font-mono">{t('Now:')}{' '}{formatBannerDate(new Date(now).toISOString())}</span>
+                <span className="text-xs text-mh-gold-400 font-mono">{t('Now:')}{' '}{t(formatBannerDate(new Date(now).toISOString()))}</span>
               )}
             </div>
             <div className="grid grid-cols-1 gap-6">

@@ -13,7 +13,7 @@
 // names they need with their pre-rendered data (see pickGameNames), so
 // they are in the right language before any script runs.
 // ─────────────────────────────────────────────────────────────
-import { createContext, createElement, useContext, useEffect, type ReactNode } from 'react';
+import { createElement, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { localeInfo, type Locale } from './locales';
 import { useLocale } from './useT';
 import { loadMessages, setFallbackNames } from './translate';
@@ -21,7 +21,7 @@ import { loadMessages, setFallbackNames } from './translate';
 export type { GameNames } from './gameNameStore';
 import type { GameNames } from './gameNameStore';
 
-import { useGameNameStore } from './gameNameStore';
+import { PageGameNames, useGameNameStore } from './gameNameStore';
 
 const pending = new Map<Locale, Promise<GameNames>>();
 
@@ -92,12 +92,10 @@ export async function gameNamesFor(locale: Locale, data: unknown): Promise<GameN
   return pickGameNames(data, await loadGameNames(locale));
 }
 
-const PageGameNames = createContext<GameNames>({});
-
 /** Gives the components below the names a pre-rendered page came with. */
 export function GameNamesProvider({ names, children }: { names: GameNames | undefined; children: ReactNode }) {
   const parent = useContext(PageGameNames);
-  const value = names && Object.keys(names).length ? { ...parent, ...names } : parent;
+  const value = useMemo(() => (names && Object.keys(names).length ? { ...parent, ...names } : parent), [parent, names]);
   return createElement(PageGameNames.Provider, { value }, children);
 }
 

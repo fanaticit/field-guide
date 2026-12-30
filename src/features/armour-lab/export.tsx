@@ -250,10 +250,10 @@ export function ExportArmourImage({ lab, className }: { lab: LabPage; className?
                 )}
               </div>
 
-              {error && <p className="text-xs text-red-400">{error}</p>}
+              {error && <p className="text-xs text-red-400">{tx(error)}</p>}
 
               <div className="flex flex-wrap items-center justify-end gap-2">
-                <button type="button" onClick={copyLink} className="btn-mho-panel !px-3 !py-1.5 !text-sm" title={link}>
+                <button type="button" onClick={copyLink} className="btn-mho-panel !px-3 !py-1.5 !text-sm" title={tx(link)}>
                   {copied === 'link' ? <Check size={14} className="text-emerald-400" /> : <Link2 size={14} />}
                   <span>{copied === 'link' ? tx('Link Copied!') : tx('Copy Link')}</span>
                 </button>

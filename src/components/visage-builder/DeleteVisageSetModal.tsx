@@ -86,7 +86,7 @@ export default function DeleteVisageSetModal({
           )}
         </div>
 
-        {error && <p className="text-xs text-rose-400">{error}</p>}
+        {error && <p className="text-xs text-rose-400">{t(error)}</p>}
 
         <div className="flex items-center justify-end gap-2 pt-1">
           <button

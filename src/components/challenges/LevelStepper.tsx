@@ -14,6 +14,7 @@ import { challengeLevels, challengeMaxRarity, isVisageRollChallenge, type Hunter
 import { adventurerInsightLabel } from '../../data/schemas/adventurer';
 import { getRarityBadgeStyle } from '../../data/schemas/weapon';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type Kind = 'gear' | 'visage' | 'roll' | 'adventurer' | 'buddy' | 'monster';
 
@@ -26,7 +27,7 @@ function kindOf(c: HunterChallenge): Kind {
   return 'gear';
 }
 
-const VISAGE_NAMES = ['Not found', 'Fine', 'Rare', 'Epic', 'Superior'];
+const VISAGE_NAMES = ['Not found', 'Fine', msg('Rare'), msg('Epic'), msg('Superior')];
 const VISAGE_STYLE = [
   'bg-white/5 text-sky-400 border-white/10',
   'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
@@ -147,9 +148,9 @@ export function LevelStepper({
             <ChevronLeft size={13} />
           </button>
           <span className={cn('rounded border px-1.5 py-0.5 text-[11px] font-bold', chipStyle(c, cur))}>
-            {levelName(c, cur)}
+            {t(levelName(c, cur))}
           </span>
-          <span className="truncate text-[10px] text-sky-500">{t('of')}{' '}{levelName(c, goal)}</span>
+          <span className="truncate text-[10px] text-sky-500">{t('of')}{' '}{t(levelName(c, goal))}</span>
           <button
             type="button"
             onClick={() => next !== null && onSetLevel(next)}
@@ -160,10 +161,10 @@ export function LevelStepper({
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
                 : 'border-yellow-500/40 bg-yellow-500/15 text-yellow-300 hover:bg-yellow-500/25',
             )}
-            title={next !== null ? upLabel(c, cur, next) : t('Goal reached')}
+            title={next !== null ? t(upLabel(c, cur, next)) : t('Goal reached')}
           >
             {busy ? <Loader2 size={12} className="animate-spin" /> : reachedGoal && next === null ? <Check size={12} /> : <ChevronRight size={13} />}
-            {next !== null ? levelName(c, next) : 'Done'}
+            {next !== null ? t(levelName(c, next)) : 'Done'}
           </button>
         </div>
         {bar}
@@ -175,13 +176,13 @@ export function LevelStepper({
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">{levelHeading(kind)}</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">{t(levelHeading(kind))}</span>
           <span className={cn('rounded-md border px-2 py-0.5 text-sm font-bold', chipStyle(c, cur))}>
-            {levelName(c, cur)}
+            {t(levelName(c, cur))}
           </span>
         </div>
         <span className={cn('text-[11px] font-semibold', reachedGoal ? 'text-emerald-300' : 'text-sky-400')}>
-          {reachedGoal ? <><Check size={11} className="mr-0.5 inline" />{t('Goal reached')}</> : <>{t('Goal')}{' '}{levelName(c, goal)}</>}
+          {reachedGoal ? <><Check size={11} className="mr-0.5 inline" />{t('Goal reached')}</> : <>{t('Goal')}{' '}{t(levelName(c, goal))}</>}
         </span>
       </div>
 
@@ -213,7 +214,7 @@ export function LevelStepper({
             )}
           >
             {busy ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />}
-            {upLabel(c, cur, next)}
+            {t(upLabel(c, cur, next))}
           </button>
         ) : (
           <span className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-xs font-bold text-emerald-300">

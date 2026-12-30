@@ -95,7 +95,7 @@ export default function BuddyCard({
           {buddy.image && !imageError ? (
             <img
               src={buddy.image}
-              alt={buddy.name}
+              alt={t(buddy.name)}
               onError={() => setImageError(true)}
               className="h-full w-full object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-300"
             />
@@ -115,7 +115,7 @@ export default function BuddyCard({
                 'font-display text-base font-bold leading-tight transition-colors truncate',
                 isOwned ? 'text-mh-slate-100 group-hover:text-mh-gold-300' : 'text-mh-slate-200 group-hover:text-mh-gold-300',
               )}>
-                {buddy.name}
+                {t(buddy.name)}
               </h3>
               {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                 <span
@@ -128,7 +128,7 @@ export default function BuddyCard({
             </div>
             {buddy.name_ja && (
               <p className="text-[11px] text-mh-slate-500 font-medium truncate">
-                {buddy.name_ja}
+                {t(buddy.name_ja)}
               </p>
             )}
           </div>
@@ -143,7 +143,7 @@ export default function BuddyCard({
                 tierCfg.badgeBorder,
               )}
             >
-              {buddy.tier}
+              {t(buddy.tier)}
             </span>
 
             <span
@@ -155,7 +155,7 @@ export default function BuddyCard({
               )}
             >
               <RoleIcon size={18} className="shrink-0" />
-              <span>{buddy.role}</span>
+              <span>{t(buddy.role)}</span>
             </span>
 
             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
@@ -231,7 +231,7 @@ export default function BuddyCard({
             <span>{t('Core Passive')}</span>
           </div>
           <p className="text-xs text-mh-slate-300 line-clamp-2 leading-relaxed break-words">
-            {buddy.core_passive || (
+            {t(buddy.core_passive) || (
               <span className="text-mh-slate-500 italic">{t('No passive skill documented yet.')}</span>
             )}
           </p>
@@ -245,8 +245,8 @@ export default function BuddyCard({
                 <Zap size={11} className="text-mh-gold-400 shrink-0" />
                 <span>{uniqueSkills.length > 1 ? t('Unique Skills') : t('Unique Skill')}</span>
               </div>
-              <p className="text-xs text-mh-slate-200 font-semibold truncate" title={uniqueSkills.map((s) => s.name).join(' · ')}>
-                {uniqueSkills.map((s) => s.name).join(' · ')}
+              <p className="text-xs text-mh-slate-200 font-semibold truncate" title={t(uniqueSkills.map((s) => s.name).join(' · '))}>
+                {t(uniqueSkills.map((s) => s.name).join(' · '))}
               </p>
               {uniqueSkills[0].description && (
                 <p className="text-xs text-mh-slate-400 line-clamp-2 leading-relaxed break-words" title={t(uniqueSkills[0].description)}>

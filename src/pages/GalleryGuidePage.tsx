@@ -80,7 +80,7 @@ function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: strin
       {src ? (
         <img
           src={src}
-          alt={alt}
+          alt={t(alt)}
           width={1348}
           height={860}
           loading="lazy"
@@ -91,7 +91,7 @@ function GuideShot({ name, alt, to, icon, fallback }: { name: string; alt: strin
       ) : (
         <div className="flex aspect-[1348/860] w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,rgba(222,194,103,0.12),transparent_65%)] p-4 text-center">
           <img src={icon} alt="" draggable={false} className="h-16 w-16 object-contain opacity-90 transition-transform group-hover:scale-105" />
-          <p className="max-w-xs text-xs text-mh-slate-300">{alt}</p>
+          <p className="max-w-xs text-xs text-mh-slate-300">{t(alt)}</p>
           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--theme-accent)]">
             {t('Open the page')}{' '}<ArrowRight size={12} />
           </span>
@@ -202,7 +202,7 @@ function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string
       {!loaded && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,rgba(222,194,103,0.12),transparent_65%)] p-4 text-center">
           <img src={icon} alt="" draggable={false} className="h-12 w-12 object-contain opacity-90" />
-          <p className="max-w-xs text-xs text-mh-slate-300">{alt}</p>
+          <p className="max-w-xs text-xs text-mh-slate-300">{t(alt)}</p>
           <span className="text-[10px] font-semibold text-mh-slate-400">
             {shouldAttachSrc ? t('Loading example video…') : t('Example video loads when in view')}
           </span>
@@ -213,7 +213,7 @@ function GuideVideo({ src, alt, icon }: { src: string; alt: string; icon: string
         <video
           ref={videoRef}
           src={src}
-          aria-label={alt}
+          aria-label={t(alt)}
           autoPlay
           loop
           muted
@@ -259,6 +259,7 @@ function PageButton({ p, children }: { p: GalleryPage; children?: ReactNode }) {
 }
 
 function Step({ n, title, lead, children, id }: { n: number; title: string; lead: ReactNode; children: ReactNode; id: string }) {
+  const t = useT();
   return (
     <section id={id} className="mho-panel mho-card-rarity scroll-mt-4 space-y-4 rounded-2xl p-4 sm:p-5" data-guide-step={n}>
       <header className="flex items-start gap-3">
@@ -266,7 +267,7 @@ function Step({ n, title, lead, children, id }: { n: number; title: string; lead
           {n}
         </span>
         <div className="min-w-0 space-y-1">
-          <h2 className="font-display text-base font-bold uppercase tracking-wide text-white sm:text-lg">{title}</h2>
+          <h2 className="font-display text-base font-bold uppercase tracking-wide text-white sm:text-lg">{t(title)}</h2>
           <p className="text-xs leading-relaxed text-mh-slate-300 sm:text-sm">{lead}</p>
         </div>
       </header>
@@ -322,7 +323,7 @@ function AlbumStep() {
               claimed ? (
                 <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-100" data-album-lv25="done">
                   <p className="flex items-center gap-2 font-display text-sm font-bold">
-                    <CheckCircle2 size={16} className="text-emerald-400" />{' '}{t('Album Lv 25 since')}{' '}{claimedDate}
+                    <CheckCircle2 size={16} className="text-emerald-400" />{' '}{t('Album Lv 25 since')}{' '}{t(claimedDate)}
                   </p>
                   <p className="text-emerald-100/80">
                     {t('The Road to Album Lv25 page is now hidden from the Gallery bar. Start at step 2.')}

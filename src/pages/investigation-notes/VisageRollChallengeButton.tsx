@@ -123,16 +123,16 @@ export function VisageRollEffectsInfo({ card, className }: { card: DBVisage; cla
       <ul className="space-y-0.5">
         {options.map((o) => (
           <li key={o.effect} className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-mh-slate-200">{o.effect}</span>
+            <span className="font-semibold text-mh-slate-200">{t(o.effect)}</span>
             <span className="text-mh-slate-400">
               {o.minValue && o.maxValue ? `${o.minValue} – ${o.maxValue}` : null}
-              <span className="ml-2 font-mono text-amber-300">{formatChance(o.chance)}{' '}{t('/ slot')}</span>
+              <span className="ml-2 font-mono text-amber-300">{t(formatChance(o.chance))}{' '}{t('/ slot')}</span>
             </span>
           </li>
         ))}
       </ul>
       <p className="text-[10px] text-mh-slate-500">
-        {t('Chance a new copy rolls:')}{' '}{goals.map((g) => `${g.shortLabel} ${formatChance(g.chance)}`).join(' · ')}
+        {t('Chance a new copy rolls:')}{' '}{t(goals.map((g) => `${g.shortLabel} ${formatChance(g.chance)}`).join(' · '))}
       </p>
     </div>
   );

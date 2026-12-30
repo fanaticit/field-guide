@@ -287,14 +287,14 @@ export default function MyVisageCardsPage() {
                       setConfirmClearInk(false);
                     }}
                     aria-pressed={ink === k}
-                    title={cfg.name}
+                    title={t(cfg.name)}
                     className={cn(
                       'flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-bold',
                       ink === k ? cn(cfg.bg, cfg.border, cfg.text) : 'border-white/10 bg-white/5 text-mh-slate-300 hover:text-white',
                     )}
                   >
                     <InkIconComponent iconName={cfg.iconName} size={14} />
-                    <span className="hidden sm:inline">{cfg.shortName}</span>
+                    <span className="hidden sm:inline">{t(cfg.shortName)}</span>
                     <span className="opacity-70">({n})</span>
                   </button>
                 );
@@ -328,7 +328,7 @@ export default function MyVisageCardsPage() {
                     className="btn-mho-gold flex items-center gap-1.5 !px-2.5 !py-1.5 !text-[11px] font-bold"
                     data-my-cards-cleanup=""
                   >
-                    {t('Lock, keep or meld')}{' '}{getInkConfig(ink).shortName} <ArrowRight size={12} />
+                    {t('Lock, keep or meld')}{' '}{t(getInkConfig(ink).shortName)} <ArrowRight size={12} />
                   </button>
                 )}
                 {shown.length > 1 && (
@@ -362,7 +362,7 @@ export default function MyVisageCardsPage() {
           {notice && (
             <p className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200" data-my-cards-notice="">
               <Check size={14} className="shrink-0" />
-              <span className="flex-1">{notice}</span>
+              <span className="flex-1">{t(notice)}</span>
               <button type="button" onClick={() => navigate('/gallery/compare', { state: { focus: { mode: 'ink' } } })} className="font-bold underline">
                 {t('Open Compare')}
               </button>
@@ -382,7 +382,7 @@ export default function MyVisageCardsPage() {
                   <h2 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-mh-slate-300">
                     <span className={cn('inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 normal-case tracking-normal', cfg.bg, cfg.border, cfg.text)}>
                       <InkIconComponent iconName={cfg.iconName} size={12} />
-                      {cfg.shortName}
+                      {t(cfg.shortName)}
                     </span>
                     {s.points}{' '}{t('pt')}{s.points === 1 ? '' : 's'}
                     <span className="font-normal normal-case tracking-normal text-mh-slate-500">· {s.cards.length}{' '}{t('card')}{s.cards.length === 1 ? '' : 's'}</span>
@@ -489,10 +489,10 @@ function SavedCardTile({
       <div className="flex items-start gap-2.5">
         {visage && <VisageIcon visage={visage} rarity={rar} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1 space-y-0.5">
-          <p className="truncate text-xs font-bold">{visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card')}</p>
+          <p className="truncate text-xs font-bold">{t(visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card'))}</p>
           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
             <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{st.level}</span>
-            {analysis?.verdict && <span className={cn('rounded border px-1', analysis.verdict.badgeStyle)}>{analysis.verdict.shortLabel}</span>}
+            {analysis?.verdict && <span className={cn('rounded border px-1', analysis.verdict.badgeStyle)}>{t(analysis.verdict.shortLabel)}</span>}
           </div>
         </div>
         <button
@@ -511,13 +511,13 @@ function SavedCardTile({
       <div className="grid grid-cols-1 gap-0.5 text-[11px]">
         {st.base.map((b, i) => (
           <div key={`b${i}`} className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-mh-slate-300">{shortEffect(b.effect)}</span>
+            <span className="truncate text-mh-slate-300">{t(shortEffect(b.effect))}</span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
               {analysis?.base[i]?.atLevel && (
                 <span className="font-mono text-[11px] font-bold text-white" title={st.level < 10 && analysis.base[i].level10 ? t('+{level10} at Lv 10', { level10: analysis.base[i].level10 }) : undefined}>
-                  +{analysis.base[i].atLevel}
+                  +{t(analysis.base[i].atLevel)}
                   {st.level < 10 && analysis.base[i].level10 && (
-                    <span className="ml-1 font-normal text-[10px] text-mh-slate-500">→ {analysis.base[i].level10}</span>
+                    <span className="ml-1 font-normal text-[10px] text-mh-slate-500">→ {t(analysis.base[i].level10)}</span>
                   )}
                 </span>
               )}
@@ -530,9 +530,9 @@ function SavedCardTile({
         {st.slots.length > 0 && <div className="my-0.5 border-t border-white/5" />}
         {st.slots.map((sl, i) => (
           <div key={`s${i}`} className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-mh-slate-400">{shortEffect(sl.effect)}</span>
+            <span className="truncate text-mh-slate-400">{t(shortEffect(sl.effect))}</span>
             <span className={cn('rounded border px-1 font-mono text-[10px] font-bold', rarityBadge(analysis?.slots[i] ?? null))}>
-              {slotValueText(sl.effect, sl.value)}
+              {t(slotValueText(sl.effect, sl.value))}
             </span>
           </div>
         ))}
@@ -593,7 +593,7 @@ function SavedCardTile({
             className="flex w-full items-start gap-1.5 text-left text-[11px] text-mh-slate-400 hover:text-white"
           >
             <StickyNote size={11} className="mt-0.5 shrink-0" />
-            <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words', !card.notes && 'italic text-mh-slate-500')}>{card.notes || t('Add a note')}</span>
+            <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words', !card.notes && 'italic text-mh-slate-500')}>{t(card.notes || t('Add a note'))}</span>
           </button>
         )}
       </div>
@@ -609,7 +609,7 @@ function SavedCardTile({
             inCompare ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-white/10 bg-white/5 text-mh-slate-200 hover:text-white',
           )}
         >
-          {inCompare ? <Check size={12} /> : <Layers size={12} />} {inCompare ? t('In compare') : 'Compare'}
+          {inCompare ? <Check size={12} /> : <Layers size={12} />} {inCompare ? t('In compare') : t('Compare')}
         </button>
         <button type="button" onClick={onOpen} title={t('Open in Check my Card')} aria-label={t('Open in Check my Card')} className="rounded-md p-1.5 text-mh-slate-400 hover:bg-white/10 hover:text-white">
           <ExternalLink size={13} />
@@ -693,7 +693,7 @@ function RemoveUnlockedDialog({
               return (
                 <li key={k} className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-bold', cfg.bg, cfg.border, cfg.text)}>
                   <InkIconComponent iconName={cfg.iconName} size={10} />
-                  {cfg.shortName} ×{count}
+                  {t(cfg.shortName)} ×{count}
                 </li>
               );
             })}
@@ -706,7 +706,7 @@ function RemoveUnlockedDialog({
           </p>
         )}
         <p className="text-[11px] font-semibold text-red-300">{t('This can’t be undone.')}</p>
-        {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
+        {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{t(error)}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={onCancel} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">
             {t('Cancel')}

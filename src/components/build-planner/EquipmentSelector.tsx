@@ -110,9 +110,9 @@ function ArmourPieceTooltip({
       {/* Header */}
       <div className="border-b border-mh-slate-800 pb-1.5 flex items-start justify-between gap-1">
         <div className="flex flex-col min-w-0">
-          <span className="text-xs font-bold text-white leading-tight truncate">{pieceName}</span>
+          <span className="text-xs font-bold text-white leading-tight truncate">{tx(pieceName)}</span>
           <span className="text-[10px] text-mh-slate-400 leading-tight">
-            {SLOT_LABEL[slot]}{' '}{tx('· Rarity')}{' '}{piece.rarity ?? 1}
+            {tx(SLOT_LABEL[slot])}{' '}{tx('· Rarity')}{' '}{piece.rarity ?? 1}
           </span>
         </div>
       </div>
@@ -136,7 +136,7 @@ function ArmourPieceTooltip({
             return (
               <div key={sk.id} className="flex flex-col gap-0.5 bg-black/40 p-1.5 rounded border border-white/5">
                 <div className="flex items-center justify-between gap-1">
-                  <span className={`text-[11px] font-bold ${catColor}`}>{sk.name}</span>
+                  <span className={`text-[11px] font-bold ${catColor}`}>{tx(sk.name)}</span>
                   <span className={`text-[10px] font-display font-black ${catColor}`}>{tx('Lv.')}{' '}{sk.level}</span>
                 </div>
                 {sk.description && (
@@ -159,7 +159,7 @@ function ArmourPieceTooltip({
           </div>
           <div className="flex flex-col gap-0.5 bg-amber-500/10 p-1.5 rounded border border-amber-500/20">
             <span className="text-[11px] font-bold text-amber-300">
-              {setBonus.name}
+              {tx(setBonus.name)}
             </span>
             {setBonus.description && (
               <span className="text-[10px] text-mh-slate-200 leading-tight">{tx(setBonus.description)}</span>
@@ -256,14 +256,14 @@ function SearchableDropdown({
           <button
             type="button"
             onClick={onPlaceholderClick}
-            title={placeholderTitle || tx('View details')}
+            title={tx(placeholderTitle || tx('View details'))}
             className="w-8 h-8 shrink-0 opacity-70 hover:opacity-100 transition-all cursor-pointer flex items-center justify-center hover:scale-110 active:scale-95"
           >
-            <img src={placeholderIcon} alt={label} className="w-full h-full object-contain filter grayscale invert opacity-70 brightness-200" />
+            <img src={placeholderIcon} alt={tx(label)} className="w-full h-full object-contain filter grayscale invert opacity-70 brightness-200" />
           </button>
         ) : (
           <div className="w-8 h-8 shrink-0 opacity-60">
-            <img src={placeholderIcon} alt={label} className="w-full h-full object-contain filter grayscale invert opacity-70 brightness-200" />
+            <img src={placeholderIcon} alt={tx(label)} className="w-full h-full object-contain filter grayscale invert opacity-70 brightness-200" />
           </div>
         )
       ) : (
@@ -280,18 +280,18 @@ function SearchableDropdown({
           className={`w-full flex items-center justify-between bg-mh-slate-800/80 hover:bg-mh-slate-700 border rounded-lg p-2 px-3 transition-colors text-left h-[50px] ${highlightClasses ? highlightClasses : 'border-mh-slate-700'}`}
         >
           <div className="flex flex-col min-w-0">
-            <span className="text-[9px] font-bold text-rarity-3 uppercase tracking-wider mb-0.5">{label}</span>
+            <span className="text-[9px] font-bold text-rarity-3 uppercase tracking-wider mb-0.5">{tx(label)}</span>
             {isLoading ? (
               <span className="text-xs text-mh-slate-500 animate-pulse">{tx('Loading...')}</span>
             ) : selected ? (
               <>
-                <span className="text-sm font-bold text-white leading-tight truncate">{selected.primaryLabel}</span>
+                <span className="text-sm font-bold text-white leading-tight truncate">{tx(selected.primaryLabel)}</span>
                 {selected.secondaryLabel && (
-                  <span className="text-[10px] text-mh-slate-400 leading-tight truncate">{selected.secondaryLabel}</span>
+                  <span className="text-[10px] text-mh-slate-400 leading-tight truncate">{tx(selected.secondaryLabel)}</span>
                 )}
               </>
             ) : (
-              <span className="text-xs text-mh-slate-500">{placeholder || tx('Select...')}</span>
+              <span className="text-xs text-mh-slate-500">{tx(placeholder || tx('Select...'))}</span>
             )}
           </div>
           <span className="text-[10px] text-mh-slate-600 shrink-0 ml-2">▼</span>
@@ -323,7 +323,7 @@ function SearchableDropdown({
               {filtered.length === 0 ? (
                 <div className="p-3 text-center">
                   <p className="text-xs text-mh-slate-400 italic">
-                    {query ? tx('No results for "{query}"', { query }) : emptyMessage || tx('No items found')}
+                    {query ? tx('No results for "{query}"', { query }) : tx(emptyMessage || tx('No items found'))}
                   </p>
                 </div>
               ) : (
@@ -335,22 +335,22 @@ function SearchableDropdown({
                   >
                     <div className="w-8 h-8 rounded bg-black/20 border border-white/5 flex items-center justify-center shrink-0 p-0.5">
                       {item.icon ? (
-                        <img src={item.icon} alt={item.primaryLabel} className="w-full h-full object-contain opacity-90" />
+                        <img src={item.icon} alt={tx(item.primaryLabel)} className="w-full h-full object-contain opacity-90" />
                       ) : (
                         <div className="w-4 h-4 rounded-full bg-mh-slate-700" />
                       )}
                     </div>
                     <div className="flex flex-col min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-bold text-white leading-tight truncate">{item.primaryLabel}</span>
+                        <span className="text-xs font-bold text-white leading-tight truncate">{tx(item.primaryLabel)}</span>
                         {item.badge && (
                           <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold shrink-0 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            {item.badge}
+                            {tx(item.badge)}
                           </span>
                         )}
                       </div>
                       {item.secondaryLabel && (
-                        <span className="text-[10px] text-mh-slate-400 leading-tight truncate">{item.secondaryLabel}</span>
+                        <span className="text-[10px] text-mh-slate-400 leading-tight truncate">{tx(item.secondaryLabel)}</span>
                       )}
                     </div>
                   </button>
@@ -366,7 +366,7 @@ function SearchableDropdown({
                     <button
                       key={idx}
                       type="button"
-                      title={btn.title}
+                      title={tx(btn.title)}
                       onClick={() => btn.onClick()}
                       className={cn(
                         'flex-1 py-2 px-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-w-0',
@@ -393,11 +393,11 @@ function SearchableDropdown({
         <button
           type="button"
           onClick={onImageClick}
-          title={imageTitle || tx('View details in Weapons Guide')}
+          title={tx(imageTitle || tx('View details in Weapons Guide'))}
           className="w-[50px] h-[50px] rounded bg-mh-slate-900 border border-mh-slate-800 hover:border-rarity-3/80 hover:bg-mh-slate-800/90 flex-shrink-0 flex items-center justify-center overflow-hidden p-0 transition-all cursor-pointer group shadow-sm hover:scale-105 active:scale-95"
         >
           {selectedImage ? (
-            <img src={selectedImage} alt={selected?.primaryLabel || 'Selected'} className="w-[46px] h-[46px] object-contain drop-shadow-md group-hover:brightness-110 transition-all" />
+            <img src={selectedImage} alt={tx(selected?.primaryLabel || 'Selected')} className="w-[46px] h-[46px] object-contain drop-shadow-md group-hover:brightness-110 transition-all" />
           ) : (
             <div className="w-4 h-4 bg-mh-slate-800 rounded-full group-hover:bg-rarity-3/60 transition-colors" />
           )}
@@ -405,7 +405,7 @@ function SearchableDropdown({
       ) : (
         <div className="w-[50px] h-[50px] rounded bg-mh-slate-900 border border-mh-slate-800 flex-shrink-0 flex items-center justify-center overflow-hidden p-0">
           {selectedImage ? (
-            <img src={selectedImage} alt={selected?.primaryLabel || 'Selected'} className="w-[46px] h-[46px] object-contain drop-shadow-md" />
+            <img src={selectedImage} alt={tx(selected?.primaryLabel || 'Selected')} className="w-[46px] h-[46px] object-contain drop-shadow-md" />
           ) : (
             <div className="w-4 h-4 bg-mh-slate-800 rounded-full" />
           )}
@@ -747,12 +747,12 @@ export function EquipmentSelector() {
                       }`}
                       title={!current ? tx('{value}: Empty', { value: SLOT_LABEL[slot] }) : undefined}
                     >
-                      <img src={icon} alt={SLOT_LABEL[slot]} className="w-6 h-6 object-contain" />
+                      <img src={icon} alt={tx(SLOT_LABEL[slot])} className="w-6 h-6 object-contain" />
                       <span className={`text-[10px] font-bold uppercase mt-1 leading-none ${isHighlighted ? 'text-white' : 'text-mh-slate-400'}`}>
-                        {SLOT_LABEL[slot]}
+                        {tx(SLOT_LABEL[slot])}
                       </span>
                       <span className={`text-[10px] truncate w-full mt-0.5 ${isHighlighted ? 'text-white font-semibold' : 'text-mh-slate-300 group-hover:text-white'}`}>
-                        {pieceName ?? <span className="text-mh-slate-500">{tx('None')}</span>}
+                        {tx(pieceName) ?? <span className="text-mh-slate-500">{tx('None')}</span>}
                       </span>
                     </button>
                     {isHovered && current && (

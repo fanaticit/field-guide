@@ -477,7 +477,7 @@ export default function VisageAutoMatchPanel({
         <div className="space-y-2.5">
           {statusMessage && (
             <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200">
-              <span>{statusMessage}</span>
+              <span>{tx(statusMessage)}</span>
               <button
                 type="button"
                 onClick={() => setStatusMessage(null)}
@@ -541,7 +541,7 @@ export default function VisageAutoMatchPanel({
                   <span className="inline-flex items-center gap-1">
                     <img src={POWER_ICON} alt="" draggable={false} className="w-3.5 h-3.5 object-contain shrink-0" />
                     <span>{tx('Power:')}</span>
-                    <strong className="text-sky-300">{Math.round(displayedResult.totalPower).toLocaleString()}</strong>
+                    <strong className="text-sky-300">{tx(Math.round(displayedResult.totalPower).toLocaleString())}</strong>
                   </span>
                 </div>
               </div>
@@ -623,7 +623,7 @@ export default function VisageAutoMatchPanel({
                                   isCore ? 'bg-amber-400 text-black' : 'bg-white/10 text-mh-slate-300',
                                 )}
                               >
-                                {slotLabel(item.slot)}
+                                {tx(slotLabel(item.slot))}
                               </span>
                               <span
                                 className={cn(
@@ -634,14 +634,14 @@ export default function VisageAutoMatchPanel({
                                 )}
                               >
                                 <InkIconComponent iconName={inkCfg.iconName} size={11} />
-                                {inkCfg.shortName}
+                                {tx(inkCfg.shortName)}
                               </span>
                               <span className="inline-flex items-center rounded-md border border-amber-400/70 bg-amber-500/20 px-2 py-0.5 font-display text-xs font-black text-amber-200 tabular-nums shadow-sm">
                                 {item.blueprintPoints} {item.blueprintPoints === 1 ? 'pt' : 'pts'}
                               </span>
                               <span className="text-[11px] font-bold text-amber-200/90">{tx('Missing')}</span>
                             </div>
-                            <p className="text-[11px] text-amber-100/85 leading-snug">{item.note}</p>
+                            <p className="text-[11px] text-amber-100/85 leading-snug">{tx(item.note)}</p>
 
                             <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                               {onFocusSlot && (
@@ -710,9 +710,9 @@ export default function VisageAutoMatchPanel({
                                   isCore ? 'bg-amber-400 text-black' : 'bg-white/10 text-mh-slate-300',
                                 )}
                               >
-                                {slotLabel(item.slot)}
+                                {tx(slotLabel(item.slot))}
                               </span>
-                              <span className="text-xs font-bold text-white truncate">{m.visage.name}</span>
+                              <span className="text-xs font-bold text-white truncate">{tx(m.visage.name)}</span>
                               <span className="rounded bg-black/50 border border-white/10 px-1.5 py-0.2 font-mono text-[10px] font-bold text-amber-200">
                                 {tx('Lv.')}{m.row.level}
                               </span>
@@ -735,7 +735,7 @@ export default function VisageAutoMatchPanel({
                                 )}
                               >
                                 <InkIconComponent iconName={inkCfg.iconName} size={10} />
-                                {inkCfg.shortName}
+                                {tx(inkCfg.shortName)}
                               </span>
                               {!isCommunityView && assignedCardIds[item.slot] && onUnlinkSlot && (
                                 <button
@@ -759,7 +759,7 @@ export default function VisageAutoMatchPanel({
                               <AlertTriangle size={10} className="shrink-0" />
                               <span>
                                 {tx('Placeholder for')}{' '}{item.blueprintVisage ? `${item.blueprintVisage.name} ` : 'a '}({item.blueprintPoints}{tx('pt')}{' '}
-                                {getInkConfig(item.blueprintInk).shortName}{item.blueprintVisage ? '' : tx(' card')})
+                                {tx(getInkConfig(item.blueprintInk).shortName)}{item.blueprintVisage ? '' : tx(' card')})
                               </span>
                             </div>
                           ) : item.swapped && item.blueprintVisage ? (
@@ -794,7 +794,7 @@ export default function VisageAutoMatchPanel({
                             return (
                               <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-1.5 py-1" data-replacement-challenge="">
                                 <span className="text-[10px] text-amber-100/90">
-                                  {tx('Want the planned')}{' '}{isCore && bp ? bp.name.replace(/^Visage:\s*/, '') : tx('{blueprintPoints}pt {shortName} card', { blueprintPoints: item.blueprintPoints, shortName: bpInkCfg.shortName })}?
+                                  {tx('Want the planned')}{' '}{isCore && bp ? tx(bp.name.replace(/^Visage:\s*/, '')) : tx('{blueprintPoints}pt {shortName} card', { blueprintPoints: item.blueprintPoints, shortName: bpInkCfg.shortName })}?
                                 </span>
                                 {/* The Core: a challenge for that card. Slots 2–5: any card of the ink and points */}
                                 {isCore && bp ? (
@@ -819,8 +819,8 @@ export default function VisageAutoMatchPanel({
                           })()}
 
                           {m.row.notes && (
-                            <p className="text-[10px] italic text-mh-slate-400 truncate" title={m.row.notes}>
-                              {tx('Note:')}{' '}{m.row.notes}
+                            <p className="text-[10px] italic text-mh-slate-400 truncate" title={tx(m.row.notes)}>
+                              {tx('Note:')}{' '}{tx(m.row.notes)}
                             </p>
                           )}
 
@@ -837,8 +837,8 @@ export default function VisageAutoMatchPanel({
                                 >
                                   <VisageStatIcon effect={b.effect} size={16} box={12} />
                                   <span>
-                                    {shortEffect(b.effect)}{' '}
-                                    {b.atLevel ? (b.atLevel.startsWith('+') ? b.atLevel : `+${b.atLevel}`) : b.tier ? `T${b.tier}` : ''}
+                                    {tx(shortEffect(b.effect))}{' '}
+                                    {b.atLevel ? (b.atLevel.startsWith('+') ? tx(b.atLevel) : `+${b.atLevel}`) : b.tier ? `T${b.tier}` : ''}
                                   </span>
                                 </span>
                               ))}
@@ -858,7 +858,7 @@ export default function VisageAutoMatchPanel({
                                 >
                                   <VisageStatIcon effect={sl.effect} size={16} box={12} />
                                   <span>
-                                    {shortEffect(sl.effect)} {formatAttributeValue(sl.value, sl.isPercent)}
+                                    {tx(shortEffect(sl.effect))} {tx(formatAttributeValue(sl.value, sl.isPercent))}
                                   </span>
                                 </span>
                               ))}
@@ -894,7 +894,7 @@ export default function VisageAutoMatchPanel({
                     draggable={false}
                     className="w-4 h-4 object-contain shrink-0 drop-shadow"
                   />
-                  <span>{tx('Power')}{' '}{Math.round(displayedResult.totalPower).toLocaleString()}</span>
+                  <span>{tx('Power')}{' '}{tx(Math.round(displayedResult.totalPower).toLocaleString())}</span>
                 </span>
               </div>
 
@@ -902,7 +902,7 @@ export default function VisageAutoMatchPanel({
                 <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2 space-y-1">
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
-                      {tx('⭐ Core Effect ·')}{' '}{displayedResult.coreCardName}
+                      {tx('⭐ Core Effect ·')}{' '}{tx(displayedResult.coreCardName)}
                     </span>
                     <span
                       className={cn(
@@ -916,7 +916,7 @@ export default function VisageAutoMatchPanel({
                     </span>
                   </div>
                   <p className="text-[11px] text-mh-slate-100 leading-snug">
-                    {displayedResult.coreEffect || tx('No core effect listed.')}
+                    {tx(displayedResult.coreEffect || tx('No core effect listed.'))}
                   </p>
                 </div>
               )}
@@ -982,13 +982,13 @@ export default function VisageAutoMatchPanel({
                                 'text-[11px] font-bold truncate',
                                 attr.aimed ? 'text-amber-100' : 'text-mh-slate-200',
                               )}
-                              title={attr.effect}
+                              title={tx(attr.effect)}
                             >
-                              {shortEffect(attr.effect)}
+                              {tx(shortEffect(attr.effect))}
                             </div>
                             {breakdownParts.length > 0 && (
-                              <div className="text-[9px] text-mh-slate-400 tabular-nums truncate" title={breakdownParts.join(' · ')}>
-                                {breakdownParts.join(' · ')}
+                              <div className="text-[9px] text-mh-slate-400 tabular-nums truncate" title={tx(breakdownParts.join(' · '))}>
+                                {tx(breakdownParts.join(' · '))}
                               </div>
                             )}
                           </div>
@@ -1001,14 +1001,14 @@ export default function VisageAutoMatchPanel({
                                     attr.aimed ? 'text-amber-300' : 'text-white',
                                   )}
                                 >
-                                  {formatAttributeValue(attr.total, attr.isPercent)}
+                                  {tx(formatAttributeValue(attr.total, attr.isPercent))}
                                 </div>
                                 {attr.setBonusConditional > 0 && (
                                   <div
                                     className="font-mono text-[10px] font-bold text-sky-300 tabular-nums"
                                     title={tx('Up to this total when conditional Ink Set Bonus is active')}
                                   >
-                                    ~{formatAttributeValue(attr.totalUpTo, attr.isPercent)}
+                                    ~{tx(formatAttributeValue(attr.totalUpTo, attr.isPercent))}
                                   </div>
                                 )}
                               </>
@@ -1017,7 +1017,7 @@ export default function VisageAutoMatchPanel({
                                 className="font-mono text-xs font-black text-sky-300 tabular-nums"
                                 title={tx('Conditional Ink Set Bonus')}
                               >
-                                ~{formatAttributeValue(attr.setBonusConditional, attr.isPercent)}
+                                ~{tx(formatAttributeValue(attr.setBonusConditional, attr.isPercent))}
                               </div>
                             )}
                           </div>
@@ -1046,7 +1046,7 @@ export default function VisageAutoMatchPanel({
                           <div className="flex items-center justify-between gap-1.5">
                             <span className={cn('inline-flex items-center gap-1.5 text-xs font-bold', cfg.text)}>
                               <InkIconComponent iconName={cfg.iconName} size={13} />
-                              <span>{bonus.name}</span>
+                              <span>{tx(bonus.name)}</span>
                             </span>
                             <span className="font-mono text-[10px] font-bold text-mh-slate-300">
                               {bonus.count}{' '}{tx('pc')}{bonus.count === 1 ? '' : 's'}
@@ -1059,7 +1059,7 @@ export default function VisageAutoMatchPanel({
                                   <span className="font-display font-bold text-mh-gold-300 mr-1">
                                     [{t.pieces}{tx('pc]')}
                                   </span>
-                                  {t.description}
+                                  {tx(t.description)}
                                 </p>
                               ))}
                             </div>
@@ -1089,7 +1089,7 @@ export default function VisageAutoMatchPanel({
               {activeBaseEntries.map(([stat, pct]) => (
                 <span key={`base-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
                   <VisageStatIcon effect={stat} size={15} box={12} />
-                  <span>{shortEffect(stat)}</span>
+                  <span>{tx(shortEffect(stat))}</span>
                   <strong className="font-mono text-sky-300 tabular-nums">{pct}%</strong>
                 </span>
               ))}
@@ -1106,7 +1106,7 @@ export default function VisageAutoMatchPanel({
               {activeResketchEntries.map(([stat, pct]) => (
                 <span key={`roll-${stat}`} className="inline-flex items-center gap-1 text-mh-slate-100 whitespace-nowrap">
                   <VisageStatIcon effect={stat} size={15} box={12} />
-                  <span>{shortEffect(stat)}</span>
+                  <span>{tx(shortEffect(stat))}</span>
                   <strong className="font-mono text-amber-300 tabular-nums">{pct}%</strong>
                 </span>
               ))}

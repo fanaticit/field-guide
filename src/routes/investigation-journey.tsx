@@ -16,6 +16,9 @@ import { absoluteUrl, canonicalPath } from '../seo/site';
 import { extractYouTubeId, getYouTubeEmbedUrl } from '../lib/youtube';
 import ReferenceShell, { DataTable, Section } from '../components/reference/ReferenceShell';
 import { useT } from '../i18n/useT';
+import { joinList, type TFunction } from '../i18n/translate';
+import { useLocale } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 const page = PAGES.investigationJourney;
 
@@ -36,8 +39,10 @@ export async function clientLoader() {
 const list = (items: string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-const rewardText = (s: JourneyPageStep) =>
-  s.rewards.map((r) => `${r.count.toLocaleString('en-GB')} ${r.item}`.replace(/^1 /, '')).join(', ');
+const rewardText = (s: JourneyPageStep, t?: TFunction) =>
+  s.rewards
+    .map((r) => (t ? t('{count} {item}', { count: r.count.toLocaleString('en-GB'), item: r.item }) : `${r.count.toLocaleString('en-GB')} ${r.item}`).replace(/^1 /, ''))
+    .join(t ? t(', ') : ', ');
 
 const monsterSteps = (steps: JourneyPageStep[]) => steps.filter((s) => !s.isGrandPrize);
 
@@ -128,16 +133,18 @@ export function HydrateFallback() {
 // ── Page parts ───────────────────────────────────────────────
 
 function MonsterName({ m }: { m: JourneyMonsterRef }) {
+  const t = useT();
   return m.slug ? (
     <Link to={`/monsters/${m.slug}/`} className="font-semibold text-white underline decoration-white/20 underline-offset-2 hover:text-mh-gold-300">
-      {m.name}
+      {t(m.name)}
     </Link>
   ) : (
-    <span className="font-semibold text-white">{m.name}</span>
+    <span className="font-semibold text-white">{t(m.name)}</span>
   );
 }
 
 function PathNode({ m, label, sub, grand = false }: { m: JourneyMonsterRef; label: string; sub?: string; grand?: boolean }) {
+  const t = useT();
   return (
     <li className="flex w-full flex-col items-center gap-1 rounded-xl border border-white/10 bg-black/25 px-2 py-2 text-center sm:w-28">
       {grand ? (
@@ -147,9 +154,9 @@ function PathNode({ m, label, sub, grand = false }: { m: JourneyMonsterRef; labe
       ) : (
         <span className="h-12 w-12 rounded bg-white/5" aria-hidden="true" />
       )}
-      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">{label}</span>
+      <span className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">{t(label)}</span>
       <span className="text-xs leading-tight"><MonsterName m={m} /></span>
-      {sub && <span className="text-[10px] text-mh-slate-400">{sub}</span>}
+      {sub && <span className="text-[10px] text-mh-slate-400">{t(sub)}</span>}
     </li>
   );
 }
@@ -168,15 +175,15 @@ function JourneyPath({ steps }: { steps: JourneyPageStep[] }) {
   const first = steps[0];
   const items: React.ReactElement[] = [];
   if (first?.studiesOf && first.monsterStudies) {
-    items.push(<PathNode key="start" m={first.studiesOf} label={t('Start')} sub={`Study it ${first.monsterStudies}×`} />);
+    items.push(<PathNode key="start" m={first.studiesOf} label={t('Start')} sub={t('Study it {count}×', { count: first.monsterStudies })} />);
   }
   for (const s of steps) {
     if (items.length) items.push(<Arrow key={`a-${s.id}`} />);
     items.push(
       s.isGrandPrize ? (
-        <PathNode key={s.id} m={s.unlocks} label={t('Grand Prize')} sub={rewardText(s)} grand />
+        <PathNode key={s.id} m={s.unlocks} label={t('Grand Prize')} sub={rewardText(s, t)} grand />
       ) : (
-        <PathNode key={s.id} m={s.unlocks} label={t('Step {step}', { step: s.step })} sub={s.serverDay != null ? `Server day ${s.serverDay}` : 'No day limit'} />
+        <PathNode key={s.id} m={s.unlocks} label={t('Step {step}', { step: s.step })} sub={s.serverDay != null ? t('Server day {day}', { day: s.serverDay }) : t('No day limit')} />
       ),
     );
   }
@@ -187,6 +194,7 @@ function JourneyPath({ steps }: { steps: JourneyPageStep[] }) {
 
 export default function InvestigationJourneyPage() {
   const t = useT();
+  const locale = useLocale();
   const initial = useLoaderData<typeof loader>();
   const { data } = useQuery({
     queryKey: ['public-investigation-journey'],
@@ -216,7 +224,7 @@ export default function InvestigationJourneyPage() {
       ]}
       title={t('Investigation Journey – Monster Hunter Outlanders')}
       subtitle={steps.length ? t('{count} hidden monsters · {count2} journeys · requirements and rewards', { count: monsters.length, count2: journeys.length }) : t(page.description)}
-      tool={{ label: 'Track it in the Monster Field Guide', path: '/challenges/monsters?journey=1' }}
+      tool={{ label: msg('Track it in the Monster Field Guide'), path: '/challenges/monsters?journey=1' }}
       updatedAt={data.fetchedAt}
     >
       {steps.length === 0 ? (
@@ -226,7 +234,13 @@ export default function InvestigationJourneyPage() {
       ) : (
         <>
           <Section title={t('Quick answer')}>
-            <p className="text-sm leading-relaxed text-mh-slate-200">{summary(steps)}</p>
+            <p className="text-sm leading-relaxed text-mh-slate-200">
+              {t('The Investigation Journey in Monster Hunter Outlanders unlocks {count} hidden monsters in {parts} parts: {names}. Each step needs Investigation Notes studies and, for most steps, a number of days since your game server opened.', {
+                count: monsterSteps(steps).length,
+                parts: new Set(steps.map((s) => s.journey)).size,
+                names: joinList(locale, monsterSteps(steps).map((s) => t(s.unlocks.name))),
+              })}
+            </p>
             <p className="mt-2 text-sm leading-relaxed text-mh-slate-300">
               {t('Each journey unlocks')}{' '}{monsterSteps(steps.filter((s) => s.journey === journeys[0])).length}{' '}{t('monsters in order and ends with a Grand Prize.')}
               {monsterReward && t(' Every monster step rewards {value}', { value: rewardText(monsterReward) })}
@@ -271,16 +285,16 @@ export default function InvestigationJourneyPage() {
               <Section key={j} title={t('Journey {j} requirements and rewards', { j })}>
                 <DataTable
                   caption={t('Investigation Journey {j}: what each step needs and gives', { j })}
-                  headers={['Step', 'Unlocks', 'Server day', 'Total studies', 'Monster studies', 'Ecological Rank', 'Lair difficulty', 'Reward']}
+                  headers={[msg('Step'), msg('Unlocks'), msg('Server day'), 'Total studies', 'Monster studies', msg('Ecological Rank'), msg('Lair difficulty'), msg('Reward')]}
                   rows={js.map((s) => [
                     s.step,
-                    s.unlocks.name,
-                    s.serverDay != null ? `Day ${s.serverDay}` : '–',
+                    t(s.unlocks.name),
+                    s.serverDay != null ? t('Day {day}', { day: s.serverDay }) : '–',
                     s.totalStudies ?? '–',
-                    s.monsterStudies && s.studiesOf ? `${s.monsterStudies} × ${s.studiesOf.name}` : '–',
+                    s.monsterStudies && s.studiesOf ? `${s.monsterStudies} × ${t(s.studiesOf.name)}` : '–',
                     s.ecologicalRank ?? '–',
                     s.lairDifficulty ?? '–',
-                    rewardText(s) || '–',
+                    rewardText(s, t) || '–',
                   ])}
                 />
               </Section>
@@ -297,11 +311,11 @@ export default function InvestigationJourneyPage() {
                 {t('The time gate is the number of')}{' '}<strong className="text-white">{t('days since your game server opened')}</strong>{t(', not a calendar date. The game works it out from your server\'s open time, so it is different on every server.')}
               </li>
               {first(monsters)?.studiesOf && (
-                <li>{t('The first step needs studies of')}{' '}{first(monsters)!.studiesOf!.name}{t(', which starts the journey.')}</li>
+                <li>{t('The first step needs studies of')}{' '}{t(first(monsters)!.studiesOf!.name)}{t(', which starts the journey.')}</li>
               )}
               {noMonsterNeeded.map((s) => (
                 <li key={s.id}>
-                  {t('Journey')}{' '}{s.journey}{t(', step')}{' '}{s.step} ({s.unlocks.name}{t(') has no monster requirement — only the server day and total studies.')}
+                  {t('Journey')}{' '}{s.journey}{t(', step')}{' '}{s.step} ({t(s.unlocks.name)}{t(') has no monster requirement — only the server day and total studies.')}
                 </li>
               ))}
               {grand && <li>{t('The Grand Prizes only need the monster studies of the journey\'s last monster.')}</li>}
@@ -333,8 +347,8 @@ export default function InvestigationJourneyPage() {
                         </li>
                       )}
                     </ul>
-                    {s.whatUnlockingDoes && <p className="mt-1 text-xs leading-relaxed text-mh-slate-400">{s.whatUnlockingDoes}</p>}
-                    {s.rewards.length > 0 && <p className="mt-1 text-xs text-mh-gold-300">{t('Reward:')}{' '}{rewardText(s)}</p>}
+                    {s.whatUnlockingDoes && <p className="mt-1 text-xs leading-relaxed text-mh-slate-400">{t(s.whatUnlockingDoes)}</p>}
+                    {s.rewards.length > 0 && <p className="mt-1 text-xs text-mh-gold-300">{t('Reward:')}{' '}{rewardText(s, t)}</p>}
                   </div>
                 </div>
               ))}

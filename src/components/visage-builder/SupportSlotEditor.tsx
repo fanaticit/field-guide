@@ -155,7 +155,7 @@ export default function SupportSlotEditor({
                   disabled={!anyFits}
                   onClick={() => pickInk(i)}
                   data-support-ink={i}
-                  title={anyFits ? c.name : t('No {shortName} card fits: point limit ({VISAGE_POINT_CAP}) exceeded', { shortName: c.shortName, VISAGE_POINT_CAP })}
+                  title={anyFits ? t(c.name) : t('No {shortName} card fits: point limit ({VISAGE_POINT_CAP}) exceeded', { shortName: c.shortName, VISAGE_POINT_CAP })}
                   className={cn(
                     'flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-[11px] font-bold transition-colors disabled:opacity-35',
                     on ? 'bg-mh-slate-800 text-white ring-1 ring-mh-gold-400' : 'text-mh-slate-300 hover:bg-mh-slate-800/80 hover:text-white',
@@ -164,7 +164,7 @@ export default function SupportSlotEditor({
                   <span className={cn('flex h-4 w-4 shrink-0 items-center justify-center rounded-full', c.dotColor)}>
                     <InkIconComponent iconName={c.iconName} size={10} />
                   </span>
-                  <span className="truncate">{c.shortName}</span>
+                  <span className="truncate">{t(c.shortName)}</span>
                 </button>
               );
             })}

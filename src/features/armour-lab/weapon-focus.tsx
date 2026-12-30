@@ -96,7 +96,7 @@ export function WeaponFocusMenu({ weapons }: { weapons: FocusWeapon[] }) {
       >
         <Crosshair size={13} />
         {tx('Weapon focus')}
-        <span className="rounded bg-mh-slate-800 px-1.5 py-0.5 text-[11px] text-white">{selected?.name ?? 'Any'}</span>
+        <span className="rounded bg-mh-slate-800 px-1.5 py-0.5 text-[11px] text-white">{tx(selected?.name ?? 'Any')}</span>
         <ChevronDown size={13} className={cn('transition-transform', open && 'rotate-180')} />
       </button>
 
@@ -111,14 +111,14 @@ export function WeaponFocusMenu({ weapons }: { weapons: FocusWeapon[] }) {
           </p>
           <FocusOption active={!selected} onClick={() => choose(null)} title={tx('Any')} subtitle={tx('No extra skills — Auto Build uses only your skills.')} />
           {weapons.map((w) => (
-            <FocusOption key={w.id} active={selected?.id === w.id} onClick={() => choose(w.id)} title={w.name} icon={w.icon}>
+            <FocusOption key={w.id} active={selected?.id === w.id} onClick={() => choose(w.id)} title={tx(w.name)} icon={w.icon}>
               {w.skills.length === 0 ? (
                 <p className="text-[11px] italic text-mh-slate-500">{tx('No skills set for this weapon yet.')}</p>
               ) : (
                 <ul className="space-y-1">
                   {w.skills.map((s) => (
                     <li key={s.key} className={cn('text-[11px] leading-snug', s.cap === 0 && 'opacity-50')}>
-                      <span className="font-bold text-mh-gold-300">{s.name}</span>
+                      <span className="font-bold text-mh-gold-300">{tx(s.name)}</span>
                       {mine.has(s.key) && <span className="ml-1.5 text-sky-300">{tx('· in your skills (your level is used)')}</span>}
                       {s.cap === 0 && <span className="ml-1.5 text-mh-slate-500">{tx('· not on any armour yet')}</span>}
                       {s.description && <span className="block text-mh-slate-300">{tx(s.description)}</span>}
@@ -143,6 +143,7 @@ function FocusOption({ active, onClick, title, subtitle, icon, children }: {
   icon?: string | null;
   children?: React.ReactNode;
 }) {
+  const tx = useT();
   return (
     <div
       role="option"
@@ -163,10 +164,10 @@ function FocusOption({ active, onClick, title, subtitle, icon, children }: {
     >
       <span className="mb-1 flex items-center gap-2">
         {icon ? <img src={icon} alt="" className="h-5 w-5 object-contain" /> : <span className="h-5 w-5" />}
-        <span className="text-xs font-bold uppercase tracking-wide text-white">{title}</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-white">{tx(title)}</span>
         {active && <Check size={14} className="ml-auto text-mh-gold-400" />}
       </span>
-      {subtitle && <span className="block pl-7 text-[11px] text-mh-slate-400">{subtitle}</span>}
+      {subtitle && <span className="block pl-7 text-[11px] text-mh-slate-400">{tx(subtitle)}</span>}
       {children && <div className="pl-7">{children}</div>}
     </div>
   );

@@ -166,7 +166,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
                     )}
                   >
                     <span className="flex items-center gap-1 text-xs font-bold text-white">
-                      {tx('Option')}{' '}{LETTERS[i]}
+                      {tx('Option')}{' '}{tx(LETTERS[i])}
                       {run.picked === i && sameBuild(o.build) && <CheckCircle2 size={12} className="text-mh-gold-400" />}
                     </span>
                     <span className="block truncate text-[10px] text-mh-slate-400">
@@ -183,7 +183,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
                           return (
                             <span key={d.def.id} className={cn('mr-1.5', v > 0 ? 'text-emerald-300' : 'text-rose-300')}>
                               {tx(d.def.label)} {d.always === 0 ? '~' : ''}
-                              {formatStat(d.def, v)}
+                              {tx(formatStat(d.def, v))}
                             </span>
                           );
                         })}
@@ -207,7 +207,7 @@ export function AutoBuildResults({ auto, data, myRarity, currentBuild, onFreeSlo
               {option.freeSlots.length === 1 ? tx('One slot is') : tx('{count} slots are', { count: option.freeSlots.length })}{' '}{tx('free — wear anything there:')}
               {option.freeSlots.map((s) => (
                 <button key={s} type="button" onClick={() => onFreeSlot(s)} className="rounded-md border border-emerald-400/60 px-1.5 font-bold hover:bg-emerald-400 hover:text-black">
-                  {slotLabel(s)}
+                  {tx(slotLabel(s))}
                 </button>
               ))}
             </p>
@@ -264,7 +264,7 @@ function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuild
       <ul className="space-y-0.5">
         {slots.map((s) => (
           <li key={s}>
-            <b className="text-white">{slotLabel(s)}:</b> {setOf(b.build, s)} <span className="text-mh-slate-500">{tx('instead of')}{' '}{setOf(a.build, s)}</span>
+            <b className="text-white">{tx(slotLabel(s))}:</b> {tx(setOf(b.build, s))} <span className="text-mh-slate-500">{tx('instead of')}{' '}{tx(setOf(a.build, s))}</span>
           </li>
         ))}
       </ul>
@@ -272,7 +272,7 @@ function OptionDifference({ data, a, b, statsOf }: { data: LabData; a: AutoBuild
         <p className="mt-0.5 text-mh-slate-400">
           {extras.map((s) => (
             <span key={s.key} className={cn('mr-2 whitespace-nowrap', s.to > s.from ? 'text-emerald-300' : 'text-rose-300')}>
-              {s.name} {s.from}→{s.to}
+              {tx(s.name)} {s.from}→{s.to}
             </span>
           ))}
           {d.defence !== 0 && <span className={d.defence > 0 ? 'text-emerald-300' : 'text-rose-300'}>{tx('Defence')}{' '}{d.defence > 0 ? '+' : ''}{d.defence}</span>}
@@ -336,9 +336,9 @@ function GoalSummary({ data, outcome, reached, myRarity, name }: {
       {focus.length > 0 && (
         <p className="text-[11px] text-mh-slate-300">
           <b className="text-mh-slate-200">{tx('Weapon focus added:')}</b>{' '}
-          {focus.filter((x) => x.have > 0).map((x) => `${name(x.g.key)} Lv${x.have}`).join(', ') || tx('nothing — your skills use every useful slot')}
+          {tx(focus.filter((x) => x.have > 0).map((x) => `${name(x.g.key)} Lv${x.have}`).join(', ') || tx('nothing — your skills use every useful slot'))}
           {focus.some((x) => x.have === 0) && focus.some((x) => x.have > 0) && (
-            <span className="text-mh-slate-500">{' '}{tx('· no room for')}{' '}{focus.filter((x) => x.have === 0).map((x) => name(x.g.key)).join(', ')}</span>
+            <span className="text-mh-slate-500">{' '}{tx('· no room for')}{' '}{tx(focus.filter((x) => x.have === 0).map((x) => name(x.g.key)).join(', '))}</span>
           )}
         </p>
       )}

@@ -138,7 +138,7 @@ function Sync() {
         <div className="text-xs leading-relaxed flex-1">
           {done ? (
             <p>
-              <span className="font-bold">{tx('Collection saved to your account.')}</span>{' '}{tx('Added')}{' '}{message.text}{' '}{tx('from this browser.')}
+              <span className="font-bold">{tx('Collection saved to your account.')}</span>{' '}{tx('Added')}{' '}{tx(message.text)}{' '}{tx('from this browser.')}
               {message.skipped > 0 &&
                 tx(' {skipped} item{value} no longer on the site and {value2} skipped.', { skipped: message.skipped, value: message.skipped === 1 ? " is" : 's are', value2: message.skipped === 1 ? 'was' : 'were' })}
             </p>

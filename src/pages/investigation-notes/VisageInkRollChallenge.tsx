@@ -60,6 +60,7 @@ export function VisageInkRollButton({
   /** 'standard': the same look as the "+ Hunt a better roll" / Send to Challenges button */
   variant?: 'amber' | 'standard';
 }) {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const [open, setOpen] = useState(false);
   const inkCfg = getInkConfig(ink);
@@ -74,8 +75,8 @@ export function VisageInkRollButton({
           if (!user) { onRequireLogin(); return; }
           setOpen(true);
         }}
-        title={title ?? `Hunt a better base effect roll on ${points ? `every ${points}-point card` : 'every card'} in ${inkCfg.name}`}
-        aria-label={typeof text === 'string' ? text : undefined}
+        title={t(title ?? `Hunt a better base effect roll on ${points ? `every ${points}-point card` : 'every card'} in ${inkCfg.name}`)}
+        aria-label={typeof text === 'string' ? t(text) : undefined}
         className={cn(
           'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10px] shadow-sm transition-colors',
           variant === 'standard'
@@ -211,7 +212,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
         <div className="flex items-start gap-3">
           <Dices size={22} className="mt-0.5 shrink-0 text-amber-300" />
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-base font-bold">{t('Ink set roll challenge ·')}{' '}{inkCfg.name}</h2>
+            <h2 className="font-display text-base font-bold">{t('Ink set roll challenge ·')}{' '}{t(inkCfg.name)}</h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               {t('Hunt a new Superior copy of each card with the base effect you want. It shows as one challenge and is done when any of the cards rolls it.')}
             </p>
@@ -226,7 +227,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
         ) : done ? (
           <div className="space-y-3">
             <p className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-              <Check size={14} className="mt-0.5 shrink-0" /> {done}
+              <Check size={14} className="mt-0.5 shrink-0" /> {t(done)}
             </p>
             <div className="flex gap-2">
               <a href={doneHref} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold text-center">{t('Open Challenges')}</a>
@@ -270,7 +271,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
             {goal && (
               <div className="space-y-1.5 rounded-lg border border-white/10 bg-black/30 p-2.5">
                 <p className="text-[11px] text-mh-slate-200">
-                  <strong className="text-amber-300">{included.length}</strong>{' '}{t('of')}{' '}{scopeName}: {describeRollEffects(goal.effects)}
+                  <strong className="text-amber-300">{included.length}</strong>{' '}{t('of')}{' '}{t(scopeName)}: {t(describeRollEffects(goal.effects))}
                   {alreadyRolling > 0 && <span className="text-sky-400"> · {alreadyRolling}{' '}{t('already being rolled will move into this')}</span>}
                   <span className="block text-[10px] text-sky-400">{t('Shown as one challenge: it\'s done when you roll it on any of these cards.')}</span>
                 </p>
@@ -278,17 +279,17 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
                   {included.map(({ card, option }) => (
                     <li key={card.id} className="flex items-center gap-2 text-[11px]">
                       <VisageIcon visage={card} rarity="superior" className="h-6 w-6 shrink-0" />
-                      <span className="truncate font-semibold text-mh-slate-200">{card.name}</span>
+                      <span className="truncate font-semibold text-mh-slate-200">{t(card.name)}</span>
                       <span className="text-[10px] text-mh-slate-500">{card.points}{' '}{t('pt')}</span>
                       <span className="ml-auto shrink-0 font-mono text-[10px] text-amber-300" title={t('Chance a new Superior copy rolls this')}>
-                        {formatChance(inkRollChance(option.chance, goal.both))}
+                        {t(formatChance(inkRollChance(option.chance, goal.both)))}
                       </span>
                     </li>
                   ))}
                 </ul>
                 {skipped.length > 0 && (
                   <p className="text-[10px] text-mh-slate-500">
-                    {t('Left out (can’t roll')}{' '}{goal.effect}): {skipped.map((c) => c.name).join(', ')}
+                    {t('Left out (can’t roll')}{' '}{t(goal.effect)}): {t(skipped.map((c) => c.name).join(', '))}
                   </p>
                 )}
               </div>
@@ -305,7 +306,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
                 className="w-full rounded-lg border border-[var(--border-subtle)] bg-black/40 px-2 py-1.5 text-xs text-white outline-none focus:border-[#FFD700]/70"
               >
                 <option value="">{t('Just add to Challenges')}</option>
-                {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                {projects.map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
                 <option value={NEW_PROJECT}>{t('+ New project…')}</option>
               </select>
               {projectId === NEW_PROJECT && (
@@ -319,7 +320,7 @@ function InkRollDialog({ ink, initialScope, userId, onClose }: { ink: string; in
               )}
             </div>
 
-            {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
+            {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{t(error)}</p>}
 
             <div className="flex gap-2">
               <button type="button" onClick={onClose} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">{t('Cancel')}</button>

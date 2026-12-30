@@ -45,7 +45,7 @@ function SeasonEndsChip({ days }: { days: number }) {
     >
       <Clock size={11} className="shrink-0" />
       {days < 0 ? t('{SEASON} ended {label}', { SEASON, label: SEASON_END?.label }) : t('{SEASON} ends {label}', { SEASON, label: SEASON_END?.label })}
-      {days >= 0 && <strong className="font-mono">· {seasonEndText(days)}</strong>}
+      {days >= 0 && <strong className="font-mono">· {t(seasonEndText(days))}</strong>}
     </span>
   );
 }
@@ -260,7 +260,7 @@ export default function AppearanceRewards({
                 ? t('Which appearance part did you get?')
                 : setLabel
                   ? `${chestLabel} · ${setLabel}`
-                  : chestLabel}
+                  : t(chestLabel)}
             </h2>
             <span
               className={cn(
@@ -287,7 +287,7 @@ export default function AppearanceRewards({
           {prompt ? (
             <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] leading-snug text-mh-slate-400">
               <span>
-                {promptText && <strong className="text-white">{promptText}. </strong>}
+                {promptText && <strong className="text-white">{t(promptText)}. </strong>}
                 {allCollected
                   ? t('You have already collected all obtainable pieces for this period.')
                   : t('Tap the piece that dropped to mark it collected.')}
@@ -305,10 +305,10 @@ export default function AppearanceRewards({
           ) : (
             <p className="mt-0.5 text-[11px] leading-snug text-mh-slate-400">
               {hintText ? (
-                <strong className="text-[var(--theme-accent)]">{hintText}</strong>
+                <strong className="text-[var(--theme-accent)]">{t(hintText)}</strong>
               ) : (
                 <>
-                  {periodLabel && <strong className="text-white">{periodLabel}. </strong>}
+                  {periodLabel && <strong className="text-white">{t(periodLabel)}. </strong>}
                   {t('Tap any piece to track your collection. Unowned parts drop first from the Superior chest reward.')}
                 </>
               )}
@@ -370,7 +370,7 @@ export default function AppearanceRewards({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate font-display text-xs font-bold text-white">
-                      {group.colour}
+                      {t(group.colour)}
                     </span>
                     <span
                       className="rounded border px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider"
@@ -380,7 +380,7 @@ export default function AppearanceRewards({
                         color: tone.colorHex,
                       }}
                     >
-                      {group.rarity}
+                      {t(group.rarity)}
                     </span>
                   </div>
                   <p className="mt-0.5 font-mono text-[11px]" style={{ color: tone.colorHex }}>
@@ -400,7 +400,7 @@ export default function AppearanceRewards({
                       role="checkbox"
                       aria-checked={owned}
                       aria-label={`${item.name} (${owned ? 'collected' : 'not collected'})`}
-                      title={item.notes ? t('{name}\nNote: {notes}', { name: item.name, notes: item.notes }) : item.name}
+                      title={item.notes ? t('{name}\nNote: {notes}', { name: item.name, notes: item.notes }) : t(item.name)}
                       onClick={() => onToggle(item)}
                       className={cn(
                         'group relative flex flex-col items-center justify-between gap-1 rounded-lg border-2 px-1 py-1.5 transition-all active:scale-95',
@@ -417,7 +417,7 @@ export default function AppearanceRewards({
                       {item.notes && (
                         <span
                           className="absolute left-1 top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500/20 text-amber-300"
-                          title={item.notes}
+                          title={t(item.notes)}
                         >
                           <Info size={9} />
                         </span>
@@ -450,7 +450,7 @@ export default function AppearanceRewards({
                           owned ? 'text-white' : 'text-mh-slate-400 group-hover:text-mh-slate-200',
                         )}
                       >
-                        {item.part || item.name}
+                        {t(item.part || item.name)}
                       </span>
                     </button>
                   );
@@ -468,7 +468,7 @@ export default function AppearanceRewards({
             <span key={note.key} className="inline-flex items-center gap-1">
               <Info size={11} className="shrink-0 text-amber-300" />
               <span>
-                <strong className="text-amber-200">{t(note.label)}:</strong> {note.notes}
+                <strong className="text-amber-200">{t(note.label)}:</strong> {t(note.notes)}
               </span>
             </span>
           ))}

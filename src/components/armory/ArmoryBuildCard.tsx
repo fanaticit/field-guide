@@ -135,7 +135,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             {adventurer?.image ? (
               <img
                 src={adventurer.image}
-                alt={adventurer?.name || 'Adventurer'}
+                alt={t(adventurer?.name || 'Adventurer')}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -151,7 +151,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             {build.buddy?.image ? (
               <img
                 src={build.buddy.image}
-                alt={build.buddy?.name || 'Buddy'}
+                alt={t(build.buddy?.name || 'Buddy')}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -167,7 +167,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             {build.weapon_type?.icon ? (
               <img
                 src={build.weapon_type.icon}
-                alt={build.weapon_type.name}
+                alt={t(build.weapon_type.name)}
                 className="w-full h-full object-contain filter drop-shadow"
               />
             ) : (
@@ -235,7 +235,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
         <div className="flex items-center gap-1 min-w-0 flex-1 justify-between">
           {/* Weapon Slot */}
           <div
-            title={weaponTitle}
+            title={t(weaponTitle)}
             className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center p-0.5 relative border transition-all ${
               weaponIcon
                 ? 'bg-mh-slate-800/90 border-mh-slate-700/80 shadow-sm'
@@ -245,7 +245,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             {weaponIcon ? (
               <img
                 src={weaponIcon}
-                alt={weaponName || 'Weapon'}
+                alt={t(weaponName || 'Weapon')}
                 className="w-full h-full object-contain filter drop-shadow"
               />
             ) : (
@@ -266,7 +266,7 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
             return (
               <div
                 key={slot.slotKey}
-                title={slotTitle}
+                title={t(slotTitle)}
                 className={`w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center p-0.5 relative border transition-all ${
                   m?.icon
                     ? 'bg-mh-slate-800/90 border-mh-slate-700/80 shadow-sm'
@@ -276,13 +276,13 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
                 {m?.icon ? (
                   <img
                     src={m.icon}
-                    alt={m.name}
+                    alt={t(m.name)}
                     className="w-full h-full object-contain filter drop-shadow"
                   />
                 ) : (
                   <img
                     src={slot.placeholder}
-                    alt={slot.name}
+                    alt={t(slot.name)}
                     className="w-3.5 h-3.5 object-contain opacity-20 filter grayscale"
                   />
                 )}
@@ -352,13 +352,13 @@ export function ArmoryBuildCard({ build, monsterMap, hideAuthor = false }: Armor
       {/* Description Snippet */}
       {desc ? (
         <p className="text-[11px] text-mh-slate-300 mt-2 line-clamp-1 leading-normal">
-          {desc}
+          {t(desc)}
         </p>
       ) : null}
 
       {/* ── BOTTOM: Date & Navigation hint ─────────────────────────── */}
       <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-mh-slate-750/40 text-[10px] text-mh-slate-500">
-        <span>{new Date(build.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+        <span>{t(new Date(build.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))}</span>
         <span className="text-rarity-5/80 font-bold group-hover:text-rarity-5 flex items-center gap-0.5 transition-colors">
           {t('View Build')}{' '}<span className="transition-transform group-hover:translate-x-0.5">→</span>
         </span>

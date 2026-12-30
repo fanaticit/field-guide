@@ -381,7 +381,7 @@ export default function Armory() {
                 </option>
                 {availableAdventurers.map((adv) => (
                   <option key={adv.id} value={adv.id} className="bg-mh-slate-900 text-mh-slate-200">
-                    {adv.name}
+                    {t(adv.name)}
                   </option>
                 ))}
               </select>
@@ -402,7 +402,7 @@ export default function Armory() {
                 </option>
                 {availableWeaponTypes.map((wt) => (
                   <option key={wt.id} value={wt.id} className="bg-mh-slate-900 text-mh-slate-200">
-                    {wt.name}
+                    {t(wt.name)}
                   </option>
                 ))}
               </select>
@@ -422,7 +422,7 @@ export default function Armory() {
               </option>
               {availableInks.map((ink) => (
                 <option key={ink.id} value={ink.id} className="bg-mh-slate-900 text-mh-slate-200">
-                  {ink.name}
+                  {t(ink.name)}
                 </option>
               ))}
             </select>
@@ -458,13 +458,13 @@ export default function Armory() {
         <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--text-secondary)] px-1 -mt-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span>
-              {t('Showing')}{' '}<strong className="text-white">{filteredBuilds.length}</strong> {filteredBuilds.length === 1 ? 'build' : 'builds'}
+              {t('Showing')}{' '}<strong className="text-white">{filteredBuilds.length}</strong> {filteredBuilds.length === 1 ? 'build' : t('builds')}
               {builds && filteredBuilds.length !== builds.length && t(' (filtered from {count})', { count: builds.length })}
             </span>
             {selectedAdventurer !== 'all' && (
               <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/20 border border-blue-500/40 px-2 py-0.5 text-[11px] font-semibold text-blue-300">
                 <User size={11} className="text-blue-400" />
-                <span>{t('Hunter:')}{' '}{activeAdventurerName}</span>
+                <span>{t('Hunter:')}{' '}{t(activeAdventurerName)}</span>
                 <button
                   type="button"
                   onClick={() => {

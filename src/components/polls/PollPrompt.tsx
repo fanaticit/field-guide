@@ -46,8 +46,8 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
     >
       <MessageCircleQuestion size={14} className="shrink-0 text-mh-gold-400" aria-hidden="true" />
       {/* The question shortens with "…" when space is tight; hover shows it in full */}
-      <span className="min-w-0 flex-1 truncate font-semibold text-mh-slate-100" title={poll.question}>
-        {poll.question}
+      <span className="min-w-0 flex-1 truncate font-semibold text-mh-slate-100" title={t(poll.question)}>
+        {t(poll.question)}
       </span>
 
       {!vote ? (
@@ -83,8 +83,8 @@ export default function PollPrompt({ pollId, className }: { pollId: string; clas
           {counts && <span className="hidden text-mh-slate-500 md:inline">({total}{' '}{t('vote')}{total === 1 ? '' : 's'})</span>}
         </span>
       ) : (
-        <span className="min-w-0 truncate font-semibold text-emerald-300" aria-live="polite" title={poll.thanksMessage}>
-          {poll.thanksMessage ?? t('Thanks for voting!')}
+        <span className="min-w-0 truncate font-semibold text-emerald-300" aria-live="polite" title={t(poll.thanksMessage)}>
+          {t(poll.thanksMessage ?? t('Thanks for voting!'))}
         </span>
       )}
 

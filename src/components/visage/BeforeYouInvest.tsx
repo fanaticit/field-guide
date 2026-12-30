@@ -93,10 +93,10 @@ export default function BeforeYouInvest({ quality, level, verdict, resketch, res
         ) : (
           <span className="text-xs text-mh-slate-400">{t('Enter the base effects to see if this card is worth your materials.')}</span>
         )}
-        {verdict && <span className="text-[10px] text-mh-slate-400">({verdict.shortLabel})</span>}
+        {verdict && <span className="text-[10px] text-mh-slate-400">({t(verdict.shortLabel)})</span>}
       </div>
 
-      {advice && <p className="text-xs leading-relaxed opacity-90">{advice.body}</p>}
+      {advice && <p className="text-xs leading-relaxed opacity-90">{t(advice.body)}</p>}
 
       <div className="grid gap-2 sm:grid-cols-2 text-[11px]">
         {/* Levelling */}
@@ -110,12 +110,12 @@ export default function BeforeYouInvest({ quality, level, verdict, resketch, res
             <>
               <p className="text-mh-slate-300">
                 {t('Lv')}{' '}{lvl} → 10: {exact ? '' : t('about ')}
-                <span className="font-mono font-bold text-white">{fmt(zennyToMax)}</span>{' '}{t('Zenny ·')}{' '}
-                <span className="font-mono font-bold text-white">{fmt(expToMax)}</span>{' '}{t('EXP')}
+                <span className="font-mono font-bold text-white">{t(fmt(zennyToMax))}</span>{' '}{t('Zenny ·')}{' '}
+                <span className="font-mono font-bold text-white">{t(fmt(expToMax))}</span>{' '}{t('EXP')}
               </p>
               <p className="text-mh-slate-400">
                 {t('Opens')}{' '}{slotsToCome}{' '}{t('more resketch slot')}{slotsToCome === 1 ? '' : 's'}{' '}{t('(at Lv')}{' '}
-                {SLOT_UNLOCK_LEVELS.filter((l) => l > lvl).join(', ')}).
+                {t(SLOT_UNLOCK_LEVELS.filter((l) => l > lvl).join(', '))}).
               </p>
             </>
           )}
@@ -128,14 +128,14 @@ export default function BeforeYouInvest({ quality, level, verdict, resketch, res
           </p>
           {resketch ? (
             <p className="text-mh-slate-300">
-              {t('A resketch beats your slots')}{' '}<span className="font-mono font-bold text-white">{pct(resketch.chanceBetter)}</span>{' '}{t('of the time')}
+              {t('A resketch beats your slots')}{' '}<span className="font-mono font-bold text-white">{t(pct(resketch.chanceBetter))}</span>{' '}{t('of the time')}
               {Number.isFinite(resketch.attempts) && (
                 <>
-                  {t(': about')}{' '}<span className="font-mono font-bold text-white">{fmt(resketch.attempts)}</span>{' '}{t('tries')}
+                  {t(': about')}{' '}<span className="font-mono font-bold text-white">{t(fmt(resketch.attempts))}</span>{' '}{t('tries')}
                   {resketch.brushes !== null && Number.isFinite(resketch.brushes) && (
                     <>
                       {' '}
-                      (~<span className="font-mono font-bold text-white">{fmt(resketch.brushes)}</span>{' '}{t('brushes)')}
+                      (~<span className="font-mono font-bold text-white">{t(fmt(resketch.brushes))}</span>{' '}{t('brushes)')}
                     </>
                   )}
                 </>
@@ -147,7 +147,7 @@ export default function BeforeYouInvest({ quality, level, verdict, resketch, res
           )}
           {resketchAtMax && resketchAtMax.count > 0 && (
             <p className="text-mh-slate-400">
-              {t('At Lv 10 each resketch costs')}{' '}{resketchAtMax.count}× {resketchAtMax.item} + {fmt(resketchAtMax.zenny)}{' '}{t('Zenny.')}
+              {t('At Lv 10 each resketch costs')}{' '}{resketchAtMax.count}× {t(resketchAtMax.item)} + {t(fmt(resketchAtMax.zenny))}{' '}{t('Zenny.')}
             </p>
           )}
         </div>

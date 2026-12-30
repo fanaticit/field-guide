@@ -16,10 +16,11 @@ import { buildWeaponFaqs } from './weaponGuideFaq';
 import { useT } from '../../i18n/useT';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  const tx = useT();
   return (
     <section id={id} className="mho-panel px-4 py-4 sm:px-5 shadow-lg space-y-3">
       <h2 className="font-display text-sm sm:text-base font-bold uppercase tracking-wide text-mh-gold-400">
-        {title}
+        {tx(title)}
       </h2>
       {children}
     </section>
@@ -30,14 +31,15 @@ const p = 'text-sm leading-relaxed text-mh-slate-300';
 const fmtNum = (n: number) => n.toLocaleString('en-GB');
 
 function WeaponCell({ w, detail }: { w: WeaponStatSummary | null; detail: string | null }) {
+  const tx = useT();
   if (!w) return <span className="text-mh-slate-500">–</span>;
   const displayName = w.maxName && w.maxName !== w.name ? w.maxName : w.name;
   return (
     <div className="space-y-0.5">
       <Link to={`/weapons/${w.slug}/`} className="font-medium text-white underline decoration-white/25 hover:text-mh-gold-400">
-        {displayName}
+        {tx(displayName)}
       </Link>
-      {detail && <div className="text-[11px] text-mh-slate-400 tabular-nums">{detail}</div>}
+      {detail && <div className="text-[11px] text-mh-slate-400 tabular-nums">{tx(detail)}</div>}
     </div>
   );
 }
@@ -89,7 +91,7 @@ export function TopWeaponsTable({ data }: { data: WeaponsGuideData | null }) {
                       to={`/challenges/weapons/?type=${encodeURIComponent(t.id)}`}
                       className="hover:text-mh-gold-400"
                     >
-                      {t.name}
+                      {tx(t.name)}
                     </Link>
                     <div className="text-[11px] font-normal text-mh-slate-500">{t.count}{' '}{tx('weapons')}</div>
                   </th>
@@ -123,8 +125,8 @@ export function WeaponsFaqSection({ data }: { data: WeaponsGuideData | null }) {
       <div className="space-y-4">
         {faqs.map((f) => (
           <div key={f.q}>
-            <h3 className="text-sm font-bold text-white">{f.q}</h3>
-            <p className={`${p} mt-1`}>{f.a}</p>
+            <h3 className="text-sm font-bold text-white">{tx(f.q)}</h3>
+            <p className={`${p} mt-1`}>{tx(f.a)}</p>
           </div>
         ))}
       </div>

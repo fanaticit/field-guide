@@ -560,7 +560,7 @@ export default function AdventurerGuide() {
                     )}
                   >
                     <RoleIcon role={r} size={26} />
-                    <span>{r}</span>
+                    <span>{t(r)}</span>
                   </button>
                 );
               })}
@@ -603,7 +603,7 @@ export default function AdventurerGuide() {
               <option value="all">{t('All Weapons')}</option>
               {WEAPON_TYPES.map((w) => (
                 <option key={w.id} value={w.id}>
-                  {w.name}
+                  {t(w.name)}
                 </option>
               ))}
             </select>
@@ -719,7 +719,7 @@ export default function AdventurerGuide() {
                             {adv.image ? (
                               <img
                                 src={adv.image}
-                                alt={adv.name}
+                                alt={t(adv.name)}
                                 className="h-full w-full object-contain drop-shadow-md"
                               />
                             ) : (
@@ -728,7 +728,7 @@ export default function AdventurerGuide() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <p className="font-bold text-mh-slate-100 truncate">{adv.name}</p>
+                              <p className="font-bold text-mh-slate-100 truncate">{t(adv.name)}</p>
                               <AdventurerRarityBadge rarity={adv.rarity} className="!rounded !px-1.5 !py-0 !text-[9px]" />
                               {adv.is_default && (
                                 <span className="rounded bg-mh-gold-500/20 border border-mh-gold-500/40 px-1.5 py-0.2 text-[9px] font-bold text-mh-gold-300 uppercase">
@@ -753,7 +753,7 @@ export default function AdventurerGuide() {
                               )}
                             </div>
                             {adv.name_ja && (
-                              <p className="text-[10px] text-mh-slate-500 truncate">{adv.name_ja}</p>
+                              <p className="text-[10px] text-mh-slate-500 truncate">{t(adv.name_ja)}</p>
                             )}
                             {!adv.is_default && community?.byAdventurer.get(adv.id) && (
                               <CommunityStatLine stat={community.byAdventurer.get(adv.id)!} className="mt-1 w-fit max-w-full" />
@@ -847,14 +847,14 @@ export default function AdventurerGuide() {
               </div>
               <div>
                 <h3 className="font-display text-base font-bold text-white flex items-center gap-2">
-                  <span>{pageGuide?.title || t('Adventurer System Guide')}</span>
+                  <span>{t(pageGuide?.title || t('Adventurer System Guide'))}</span>
                   <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300 border border-red-500/30">
                     {t('YouTube Guide')}
                   </span>
                 </h3>
                 <p className="text-xs text-mh-slate-400 mt-0.5">
-                  {pageGuide?.description ||
-                    t('Watch this video overview to learn more about Outlanders adventurers, roles, recruitment, and insight progression.')}
+                  {t(pageGuide?.description ||
+                    t('Watch this video overview to learn more about Outlanders adventurers, roles, recruitment, and insight progression.'))}
                 </p>
               </div>
             </div>
@@ -875,7 +875,7 @@ export default function AdventurerGuide() {
           <div className="relative w-full max-w-4xl mx-auto aspect-video overflow-hidden rounded-xl border border-mh-slate-700 bg-black shadow-2xl">
             <iframe
               src={guideEmbedUrl}
-              title={pageGuide?.title || t('Adventurer System Guide')}
+              title={t(pageGuide?.title || t('Adventurer System Guide'))}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="absolute inset-0 h-full w-full border-0"

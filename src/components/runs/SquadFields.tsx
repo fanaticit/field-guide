@@ -29,7 +29,7 @@ export function Field({ id, label, optional, help, bad, children }: { id?: strin
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-mh-slate-100">
-        {label}
+        {t(label)}
         {optional && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('optional')}</span>}
       </label>
       {children}
@@ -48,7 +48,7 @@ function BuildSelect({ label, slot, builds, userId, onChange }: { label: string;
   const mine = fits.filter((b) => b.author_id === userId);
   const others = fits.filter((b) => b.author_id !== userId);
   return (
-    <select aria-label={label} value={slot.build} onChange={(e) => onChange(e.target.value)} disabled={!fits.length} className={cn(INPUT, 'disabled:opacity-60')}>
+    <select aria-label={t(label)} value={slot.build} onChange={(e) => onChange(e.target.value)} disabled={!fits.length} className={cn(INPUT, 'disabled:opacity-60')}>
       <option value="">{!slot.adventurer ? 'Build' : fits.length ? t('Choose a build') : t('No shared builds yet')}</option>
       {mine.length > 0 && (
         <optgroup label={t('Your builds')}>
@@ -69,13 +69,14 @@ function BuildSelect({ label, slot, builds, userId, onChange }: { label: string;
 }
 
 function AdventurerSelect({ label, value, adventurers, taken, empty, onChange }: { label: string; value: string; adventurers: RunAdventurer[]; taken: string[]; empty: string; onChange: (id: string) => void }) {
+  const t = useT();
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={INPUT}>
-      <option value="">{empty}</option>
+    <select aria-label={t(label)} value={value} onChange={(e) => onChange(e.target.value)} className={INPUT}>
+      <option value="">{t(empty)}</option>
       {adventurers
         .filter((a) => a.id === value || (!a.is_spoiler && !taken.includes(a.id)))
         .map((a) => (
-          <option key={a.id} value={a.id}>{a.name}</option>
+          <option key={a.id} value={a.id}>{t(a.name)}</option>
         ))}
     </select>
   );
@@ -200,7 +201,7 @@ export function SquadFields({ title, squad, onChange, usedElsewhere, withSupport
 
   return (
     <fieldset className={cn('flex min-w-0 flex-col gap-5', title && 'rounded-xl border border-mh-slate-700 p-3 sm:p-4')}>
-      {title && <legend className="px-1.5 font-display text-sm font-bold text-white">{title}</legend>}
+      {title && <legend className="px-1.5 font-display text-sm font-bold text-white">{t(title)}</legend>}
       <Field label={t('Adventurer you played')} bad={adventurerBad} help={adventurerBad ? 'Pick who you played.' : undefined}>
         <AdventurerSelect label={t('Adventurer you played')} empty="Choose" value={main.adventurer} adventurers={adventurers} taken={taken} onChange={(adventurer) => set({ main: { adventurer, build: '' } })} />
       </Field>

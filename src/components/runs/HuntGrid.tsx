@@ -42,11 +42,11 @@ export default function HuntGrid({ boards, coOp }: { boards: RunBoard[]; coOp: b
                         to={`/speed-runs?board=${b.id}${coOp ? '&coop=1' : ''}`}
                         className="block truncate text-sm font-semibold text-white after:absolute after:inset-0 after:content-['']"
                       >
-                        {b.monster?.name ?? t('Unknown monster')}
+                        {t(b.monster?.name ?? t('Unknown monster'))}
                       </Link>
                       {record ? (
                         <Link to={`/profile/${record.author_id}`} className="relative z-10 block w-fit max-w-full truncate text-xs text-mh-slate-300 hover:text-white hover:underline">
-                          {record.author?.username ?? t('Unknown hunter')}
+                          {t(record.author?.username ?? t('Unknown hunter'))}
                         </Link>
                       ) : (
                         records && <span className="block text-xs text-mh-slate-400">{t('1st place is open')}</span>
@@ -54,7 +54,7 @@ export default function HuntGrid({ boards, coOp }: { boards: RunBoard[]; coOp: b
                     </span>
                     {record && (
                       <>
-                        <span className="font-display text-base font-bold tabular-nums text-white">{formatTime(record.time_ms)}</span>
+                        <span className="font-display text-base font-bold tabular-nums text-white">{t(formatTime(record.time_ms))}</span>
                         <GradeBadge board={b} ms={record.time_ms} />
                       </>
                     )}

@@ -21,7 +21,7 @@ export default function UpvoteButton({ count, voted, disabledReason, onClick, cl
         e.stopPropagation();
         onClick();
       }}
-      title={disabledReason ?? (voted ? t('Remove your upvote') : t('Upvote this set'))}
+      title={t(disabledReason ?? (voted ? t('Remove your upvote') : t('Upvote this set')))}
       aria-pressed={voted}
       className={cn(
         'inline-flex items-center gap-0.5 rounded-lg border px-1.5 py-1 text-xs font-bold transition-colors shrink-0',

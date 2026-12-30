@@ -371,9 +371,9 @@ export default function MealsGuidePage() {
                             {m.icon && <img src={m.icon} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 object-contain" />}
                             <span>
                               <span className={`font-bold ${cfg.text}`}>
-                                {line === 'special' ? m.skill_name : `${cfg.sign}${m.skill_value}%`}
+                                {line === 'special' ? t(m.skill_name) : `${cfg.sign}${m.skill_value}%`}
                               </span>{' '}
-                              <span className="font-semibold text-white">{m.name}</span>
+                              <span className="font-semibold text-white">{t(m.name)}</span>
                               {m === top && (
                                 <span className="ml-1.5 rounded bg-mh-gold-500 px-1 py-0.5 text-[9px] font-black uppercase text-slate-950">
                                   {t('Best')}
@@ -423,7 +423,7 @@ export default function MealsGuidePage() {
                     {m.icon && (
                       <img
                         src={m.icon}
-                        alt={m.name}
+                        alt={t(m.name)}
                         width={48}
                         height={48}
                         loading="lazy"
@@ -433,7 +433,7 @@ export default function MealsGuidePage() {
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-sm font-bold text-white">
-                          {t('How to unlock')}{' '}{m.name}
+                          {t('How to unlock')}{' '}{t(m.name)}
                           <span className="ml-2 text-[11px] font-normal text-mh-slate-500">
                             {t(UNLOCK_TYPE_CONFIG[m.unlock_type].label)}
                           </span>
@@ -448,41 +448,41 @@ export default function MealsGuidePage() {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className={`font-bold ${cfg.text}`}>{mealSkillLabel(m) ?? t('No meal skill')}</span>
+                        <span className={`font-bold ${cfg.text}`}>{mealSkillLabel(m, t) ?? t('No meal skill')}</span>
                         {tier && (
                           <span className="text-mh-slate-400">
                             {t(cfg.label)}{' '}{t('tier')}{' '}{tier.tier}{' '}{t('of')}{' '}{tier.of}
                             {isBest ? t(' (Best)') : ''}
                           </span>
                         )}
-                        <span className="text-mh-slate-400">{statsText(m)}</span>
+                        <span className="text-mh-slate-400">{t(statsText(m))}</span>
                       </div>
 
                       {m.skill_line === 'special' && m.skill_description && (
-                        <p className="text-xs leading-relaxed text-mh-slate-300">{m.skill_description}</p>
+                        <p className="text-xs leading-relaxed text-mh-slate-300">{t(m.skill_description)}</p>
                       )}
 
                       {m.unlock_type === 'start' ? (
                         <p className="text-sm leading-relaxed text-mh-slate-300">
-                          {t('Known from the start. Order')}{' '}{m.name}{' '}{t('at the canteen right away.')}
+                          {t('Known from the start. Order')}{' '}{t(m.name)}{' '}{t('at the canteen right away.')}
                         </p>
                       ) : m.unlock_type === 'consume' ? (
                         <ol className="list-decimal space-y-0.5 pl-5 text-sm text-mh-slate-300">
                           <li>
-                            {t('Collect')}{' '}<strong className="text-white">{m.unlock_count} {m.unlock_item}</strong>
+                            {t('Collect')}{' '}<strong className="text-white">{m.unlock_count} {t(m.unlock_item)}</strong>
                             {sources.length > 0 ? t(' from any of the locations below.') : '.'}
                           </li>
-                          <li>{t('Eat all')}{' '}{m.unlock_count}{' '}{t('of them to permanently unlock the')}{' '}{m.name}{' '}{t('recipe.')}</li>
-                          <li>{t('Order')}{' '}{m.name}{' '}{t('at the canteen.')}</li>
+                          <li>{t('Eat all')}{' '}{m.unlock_count}{' '}{t('of them to permanently unlock the')}{' '}{t(m.name)}{' '}{t('recipe.')}</li>
+                          <li>{t('Order')}{' '}{t(m.name)}{' '}{t('at the canteen.')}</li>
                         </ol>
                       ) : (
                         <ol className="list-decimal space-y-0.5 pl-5 text-sm text-mh-slate-300">
                           <li>
-                            {t('Obtain the')}{' '}<strong className="text-white">{m.unlock_item ?? t('recipe scroll')}</strong>
+                            {t('Obtain the')}{' '}<strong className="text-white">{t(m.unlock_item ?? t('recipe scroll'))}</strong>
                             {sources.length > 0 ? t(' from the source below.') : '.'}
                           </li>
-                          <li>{t('Use the scroll to permanently learn the')}{' '}{m.name}{' '}{t('recipe.')}</li>
-                          <li>{t('Order')}{' '}{m.name}{' '}{t('at the canteen.')}</li>
+                          <li>{t('Use the scroll to permanently learn the')}{' '}{t(m.name)}{' '}{t('recipe.')}</li>
+                          <li>{t('Order')}{' '}{t(m.name)}{' '}{t('at the canteen.')}</li>
                         </ol>
                       )}
 
@@ -498,11 +498,11 @@ export default function MealsGuidePage() {
                       )}
 
                       <p className="text-xs text-mh-slate-400">
-                        <strong className="text-mh-slate-200">{t('Cost per meal:')}</strong> {costText(m)}
+                        <strong className="text-mh-slate-200">{t('Cost per meal:')}</strong> {t(costText(m))}
                         {rpVal != null && t(' ({rpVal} RP per 1% buff)', { rpVal })}
                       </p>
 
-                      {m.notes && <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-400">{m.notes}</p>}
+                      {m.notes && <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-400">{t(m.notes)}</p>}
                     </div>
                   </div>
                 );
@@ -514,8 +514,8 @@ export default function MealsGuidePage() {
             <div className="space-y-4">
               {faqs.map((f) => (
                 <div key={f.q}>
-                  <h3 className="text-sm font-bold text-white">{f.q}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-mh-slate-300">{f.a}</p>
+                  <h3 className="text-sm font-bold text-white">{t(f.q)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-mh-slate-300">{t(f.a)}</p>
                 </div>
               ))}
             </div>

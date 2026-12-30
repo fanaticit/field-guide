@@ -108,8 +108,8 @@ function StatTile({ total, onClick }: { total: StatTotal; onClick: () => void })
       <StatIcon id={def.id} size={32} box={16} />
       <span className="min-w-0 flex-1 truncate text-[11px] text-mh-slate-300">{tx(def.label)}</span>
       <span className="whitespace-nowrap font-mono text-xs font-bold text-mh-slate-100">
-        {always !== 0 ? formatStat(def, always) : <span className="text-mh-slate-500">0</span>}
-        {extra && <span className="ml-1 text-mh-gold-300">~{formatStat(def, upTo)}</span>}
+        {always !== 0 ? tx(formatStat(def, always)) : <span className="text-mh-slate-500">0</span>}
+        {extra && <span className="ml-1 text-mh-gold-300">~{tx(formatStat(def, upTo))}</span>}
       </span>
     </button>
   );
@@ -154,8 +154,8 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
       <header className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
         <StatIcon id={def.id} size={36} box={18} className="self-center" />
         <h3 className="text-sm font-bold text-white">{tx(def.label)}</h3>
-        <span className="font-mono text-sm font-bold text-mh-slate-100">{formatStat(def, always)}</span>
-        {upTo !== always && <span className="font-mono text-sm font-bold text-mh-gold-300">{tx('~ up to')}{' '}{formatStat(def, upTo)}</span>}
+        <span className="font-mono text-sm font-bold text-mh-slate-100">{tx(formatStat(def, always))}</span>
+        {upTo !== always && <span className="font-mono text-sm font-bold text-mh-gold-300">{tx('~ up to')}{' '}{tx(formatStat(def, upTo))}</span>}
       </header>
       {def.hint && <p className="mb-1.5 text-[11px] text-mh-slate-500">{tx(def.hint)}</p>}
       {pieceDefence !== null && (
@@ -169,9 +169,9 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
         <ul className="space-y-0.5">
           {steady.map((p, i) => (
             <li key={`a${i}`} className="flex items-baseline gap-2 text-[11px]">
-              <span className="w-12 shrink-0 font-mono font-bold text-mh-slate-100">{formatStat(def, p.value)}</span>
+              <span className="w-12 shrink-0 font-mono font-bold text-mh-slate-100">{tx(formatStat(def, p.value))}</span>
               <span className="text-mh-slate-200">
-                {p.skillName} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
+                {tx(p.skillName)} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
               </span>
               <span className="ml-auto text-[10px] uppercase tracking-wider text-mh-slate-500">{tx('Always')}</span>
             </li>
@@ -182,13 +182,13 @@ function StatSection({ total, highlight, pieceDefence }: { total: StatTotal; hig
         <ul className={cn('space-y-1', steady.length > 0 && 'mt-1.5 border-t border-mh-slate-800 pt-1.5')}>
           {conditional.map((p, i) => (
             <li key={`c${i}`} className="flex items-baseline gap-2 text-[11px]">
-              <span className="w-12 shrink-0 font-mono font-bold text-mh-gold-300">~{formatStat(def, p.value)}</span>
+              <span className="w-12 shrink-0 font-mono font-bold text-mh-gold-300">~{tx(formatStat(def, p.value))}</span>
               <span className="min-w-0">
                 <span className="text-mh-slate-200">
-                  {p.skillName} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
+                  {tx(p.skillName)} <span className="text-mh-slate-500">{tx('Lv')}{p.level}</span>
                 </span>
                 <span className="block text-mh-slate-400">
-                  {p.condition ?? tx('When active')}
+                  {tx(p.condition ?? tx('When active'))}
                   {p.durationS && !(p.condition ?? '').includes(`${p.durationS}s`) ? tx(' · lasts {durationS}s', { durationS: p.durationS }) : ''}
                 </span>
               </span>
@@ -228,8 +228,8 @@ export function StatDiff({ from, to, className }: { from: StatTotal[]; to: StatT
             <StatIcon id={def.id} size={24} box={12} />
             {tx(def.label)}
             <span className="font-mono">
-              {always !== 0 && formatStat(def, always)}
-              {upTo !== always && <span className="text-mh-gold-300">{always !== 0 ? ' ' : ''}~{formatStat(def, upTo)}</span>}
+              {always !== 0 && tx(formatStat(def, always))}
+              {upTo !== always && <span className="text-mh-gold-300">{always !== 0 ? ' ' : ''}~{tx(formatStat(def, upTo))}</span>}
             </span>
           </span>
         );
@@ -245,6 +245,7 @@ export function StatDiff({ from, to, className }: { from: StatTotal[]; to: StatT
  * separately, so it is left out here.
  */
 export function TopStats({ data, result }: { data: LabData; result: BuildResult }) {
+  const tx = useT();
   const statsOf = useStatsCalculator(data);
   const top = useMemo(
     () =>
@@ -266,7 +267,7 @@ export function TopStats({ data, result }: { data: LabData; result: BuildResult 
           >
             <StatIcon id={t.def.id} size={24} box={13} />
             {extra && <span className="text-mh-gold-300">~</span>}
-            {formatStat(t.def, t.upTo)}
+            {tx(formatStat(t.def, t.upTo))}
           </span>
         );
       })}

@@ -107,7 +107,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
     <div className="space-y-2.5" data-my-cards-grid={ink}>
       {focus && (
         <div className="flex items-center gap-2 rounded-xl border border-mh-gold-400/50 bg-mh-gold-500/10 px-3 py-1.5 text-xs text-mh-gold-100" data-match-focus={focus.slotLabel}>
-          <span className="font-bold">{t('Filling')}{' '}{focus.slotLabel}:</span>
+          <span className="font-bold">{t('Filling')}{' '}{t(focus.slotLabel)}:</span>
           <span>
             {hasFocusGroup
               ? t('a {points}-pt {shortName} card. Tap a copy below.', { points: focus.points, shortName: inkCfg.shortName })
@@ -153,8 +153,8 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                         <span className="absolute -right-1 -top-1 rounded bg-black/90 px-1 text-[9px] font-black text-amber-300">{card.points}</span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-white" title={card.name}>
-                          {card.name.replace(/^Visage:\s*/, '')}
+                        <p className="truncate text-xs font-bold text-white" title={t(card.name)}>
+                          {t(card.name.replace(/^Visage:\s*/, ''))}
                         </p>
                         <div className="flex flex-wrap items-center gap-1 text-[10px]">
                           <span className="rounded border border-emerald-500/40 bg-emerald-500/15 px-1 font-bold text-emerald-300" data-copy-count={list.length}>
@@ -162,7 +162,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                           </span>
                           {planned.length > 0 && (
                             <span className="rounded border border-amber-400/40 bg-amber-500/10 px-1 font-semibold text-amber-200" title={t('This card is in your planned set')}>
-                              {t('Planned:')}{' '}{planned.map(slotLabel).join(', ')}
+                              {t('Planned:')}{' '}{t(planned.map(slotLabel).join(', '))}
                             </span>
                           )}
                         </div>
@@ -212,15 +212,15 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                                   <Crown size={8} />{' '}{t('Best')}
                                 </span>
                               )}
-                              {a.verdict && <span className={cn('truncate rounded border px-1 font-semibold', a.verdict.badgeStyle)}>{a.verdict.shortLabel}</span>}
+                              {a.verdict && <span className={cn('truncate rounded border px-1 font-semibold', a.verdict.badgeStyle)}>{t(a.verdict.shortLabel)}</span>}
                               {other && (
                                 <span className="truncate rounded border border-sky-400/50 bg-sky-500/15 px-1 font-semibold text-sky-200" title={t('This copy is in {other}, an active set', { other })}>
-                                  {t('In')}{' '}{other}
+                                  {t('In')}{' '}{t(other)}
                                 </span>
                               )}
                               <span className="ml-auto shrink-0">
                                 {inSlot ? (
-                                  <span className="rounded bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase text-slate-950">{t('In')}{' '}{slotLabel(inSlot)}</span>
+                                  <span className="rounded bg-emerald-500 px-1.5 py-px text-[9px] font-black uppercase text-slate-950">{t('In')}{' '}{t(slotLabel(inSlot))}</span>
                                 ) : (
                                   <span className="rounded border border-amber-400/50 px-1.5 py-px text-[9px] font-bold text-amber-200">{t('Use')}</span>
                                 )}
@@ -230,17 +230,17 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
                               {st.base.map((b, bi) => (
                                 <span key={`b${bi}`} className={cn('inline-flex items-center gap-0.5 rounded border px-1 text-[10px] font-semibold', rarityBadge(a.base[bi]?.rarity ?? null))}>
                                   <VisageStatIcon effect={b.effect} size={13} box={10} />
-                                  {shortEffect(b.effect)} {a.base[bi]?.atLevel ? `+${a.base[bi].atLevel}` : ''} T{b.tier ?? '?'}
+                                  {t(shortEffect(b.effect))} {a.base[bi]?.atLevel ? `+${a.base[bi].atLevel}` : ''} T{b.tier ?? '?'}
                                 </span>
                               ))}
                               {st.slots.slice(0, a.unlocked).map((sl, si) => (
                                 <span key={`s${si}`} className={cn('inline-flex items-center gap-0.5 rounded border px-1 text-[10px] font-semibold', rarityBadge(a.slots[si] ?? null))}>
                                   <VisageStatIcon effect={sl.effect} size={13} box={10} />
-                                  {shortEffect(sl.effect)} {slotValueText(sl.effect, sl.value)}
+                                  {t(shortEffect(sl.effect))} {t(slotValueText(sl.effect, sl.value))}
                                 </span>
                               ))}
                             </div>
-                            {row.notes && <p className="mt-0.5 truncate text-[10px] italic text-mh-slate-400">{t('Note:')}{' '}{row.notes}</p>}
+                            {row.notes && <p className="mt-0.5 truncate text-[10px] italic text-mh-slate-400">{t('Note:')}{' '}{t(row.notes)}</p>}
                           </button>
                         );
                       })}
@@ -253,7 +253,7 @@ export default function MyCardsCopyGrid({ ink, cards, copies, loadout, assignedC
         );
       })}
       <p className="px-1 text-[10px] text-mh-slate-500">
-        {t('Only cards saved in My Cards are shown (')}{inkCfg.shortName}{t('). Copies are sorted best first. Tap a copy to use it in the set; tap it again to take it out. Your planned set doesn’t change.')}
+        {t('Only cards saved in My Cards are shown (')}{t(inkCfg.shortName)}{t('). Copies are sorted best first. Tap a copy to use it in the set; tap it again to take it out. Your planned set doesn’t change.')}
       </p>
     </div>
   );

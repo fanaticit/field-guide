@@ -5,6 +5,7 @@ import type { MouseEvent, KeyboardEvent } from 'react';
 import { Link, useNavigate } from '../../i18n/router';
 import { profilePath } from '../../lib/hunterId';
 import { cn } from '../../lib/utils';
+import { useT } from '../../i18n/useT';
 
 interface AuthorLinkProps {
   userId?: string | null;
@@ -15,8 +16,9 @@ interface AuthorLinkProps {
 }
 
 export default function AuthorLink({ userId, name, className, insideLink = false }: AuthorLinkProps) {
+  const t = useT();
   const navigate = useNavigate();
-  if (!userId) return <span className={className}>{name}</span>;
+  if (!userId) return <span className={className}>{t(name)}</span>;
 
   const to = profilePath(userId);
   const shared = {
@@ -28,7 +30,7 @@ export default function AuthorLink({ userId, name, className, insideLink = false
   if (!insideLink) {
     return (
       <Link to={to} {...shared} onClick={(e) => e.stopPropagation()}>
-        {name}
+        {t(name)}
       </Link>
     );
   }
@@ -53,7 +55,7 @@ export default function AuthorLink({ userId, name, className, insideLink = false
         if (e.key === 'Enter') open(e, false);
       }}
     >
-      {name}
+      {t(name)}
     </span>
   );
 }

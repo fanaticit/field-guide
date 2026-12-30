@@ -851,7 +851,7 @@ export default function BuildPlanner() {
       {selectionFeedback && (
         <div className="fixed bottom-24 lg:bottom-6 right-6 z-50 flex items-center gap-2 mho-panel-deep !border-[var(--border-active)] text-white text-xs font-semibold px-4 py-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-          <span>{selectionFeedback}</span>
+          <span>{t(selectionFeedback)}</span>
         </div>
       )}
     </div>

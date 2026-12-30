@@ -89,7 +89,7 @@ export function CommunityStatLine({ stat, className }: { stat: AdventurerCommuni
       <Users size={11} className="shrink-0 text-sky-300" />
       <span className="truncate">
         {t('Owned by')}{' '}<span className="font-black text-white">{stat.pct}%</span>
-        {' · '}{t('avg insight')}{' '}<span className="font-black text-white">{stat.avgInsight.toFixed(1)}</span>
+        {' · '}{t('avg insight')}{' '}<span className="font-black text-white">{t(stat.avgInsight.toFixed(1))}</span>
         {stat.maxed > 0 && (
           <>
             {' · '}<span className="font-black text-amber-300">{stat.maxed}{' '}{t('maxed')}</span>
@@ -189,7 +189,7 @@ export default function AdventurerCard({
           {adventurer.image && !imageError ? (
             <img
               src={adventurer.image}
-              alt={adventurer.name}
+              alt={t(adventurer.name)}
               className="h-full w-full object-contain drop-shadow-lg group-hover:scale-105 transition-transform duration-300"
               onError={() => setImageError(true)}
             />
@@ -214,7 +214,7 @@ export default function AdventurerCard({
                 activeRecruited ? 'text-mh-slate-100 group-hover:text-mh-gold-300' : 'text-mh-slate-200 group-hover:text-mh-gold-300',
               )}
             >
-              {adventurer.name}
+              {t(adventurer.name)}
             </h3>
 
             {isPlayerCharacter && (
@@ -280,7 +280,7 @@ export default function AdventurerCard({
               {weaponIconSrc ? (
                 <img
                   src={weaponIconSrc}
-                  alt={activeWeaponObj?.name || activeWeaponId}
+                  alt={t(activeWeaponObj?.name || activeWeaponId)}
                   className="h-4 w-4 object-contain brightness-110"
                 />
               ) : (

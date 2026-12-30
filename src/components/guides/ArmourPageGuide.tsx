@@ -10,9 +10,10 @@ import { fillArmourFaq } from './armourGuideFaq';
 import { useT } from '../../i18n/useT';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  const t = useT();
   return (
     <section id={id} className="mho-panel px-4 py-4 sm:px-5 shadow-lg space-y-3">
-      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{title}</h2>
+      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{t(title)}</h2>
       {children}
     </section>
   );
@@ -58,7 +59,7 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
             {data.weaponTypes.map((w) => (
               <li key={w.id}>
                 <Link to={`/armory/?weapon=${w.id}`} className={chip}>
-                  {w.name}{' '}{t('builds')}
+                  {t(w.name)}{' '}{t('builds')}
                 </Link>
               </li>
             ))}
@@ -70,8 +71,8 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
         <div className="space-y-4">
           {faq.map((f) => (
             <div key={f.q}>
-              <h3 className="text-sm font-bold text-white">{f.q}</h3>
-              <p className={`${p} mt-1`}>{f.a}</p>
+              <h3 className="text-sm font-bold text-white">{t(f.q)}</h3>
+              <p className={`${p} mt-1`}>{t(f.a)}</p>
             </div>
           ))}
         </div>
@@ -84,17 +85,17 @@ export default function ArmourPageGuide({ data }: { data: ArmourGuideData | null
           </p>
           {[...byRarity.entries()].map(([rarity, sets]) => (
             <div key={rarity}>
-              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-400">{rarity}</h3>
+              <h3 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-400">{t(rarity)}</h3>
               <ul className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm text-mh-slate-300 sm:grid-cols-2 lg:grid-cols-3">
                 {sets.map((s) => (
                   <li key={`${s.name}-${s.variant ?? ''}`}>
-                    <span className="text-white">{s.name}</span>
+                    <span className="text-white">{t(s.name)}</span>
                     {s.variant ? ` (${s.variant})` : ''}
                     {s.monster && (
                       <>
                         {' – '}
                         <Link to={`/monsters/${s.monster.slug}/`} className="underline hover:text-mh-gold-400">
-                          {s.monster.name}
+                          {t(s.monster.name)}
                         </Link>
                       </>
                     )}

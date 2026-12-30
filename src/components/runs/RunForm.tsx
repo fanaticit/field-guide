@@ -18,6 +18,7 @@ import { cn } from '../../lib/utils';
 import { AdventurerIcon, Choice, PeriodSelect, resultText } from './parts';
 import { Field, INPUT, SquadFields, squadFrom, squadIds, squadValues, type Squad } from './SquadFields';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const MIN_MS = 20_000;
 const MAX_TIPS = 600;
@@ -193,7 +194,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               </Field>
             )}
             <p aria-live="polite" className="text-sm text-mh-slate-300">
-              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{!isRadiant && t('S rank {value}, ', { value: formatTime(board.s_ms) })}{isRadiant ? 'Limit' : 'limit'} {formatTime(board.limit_ms)}.
+              {picked && <><span className="font-semibold text-white">{t(boardMonsters(board))}</span>. </>}{!isRadiant && t('S rank {value}, ', { value: formatTime(board.s_ms) })}{isRadiant ? 'Limit' : 'limit'} {t(formatTime(board.limit_ms))}.
             </p>
           </div>
 
@@ -236,7 +237,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
                     )}
                   >
                     <AdventurerIcon adventurer={adventurerMap.get(id)} size={48} />
-                    {adventurerMap.get(id)?.name}
+                    {t(adventurerMap.get(id)?.name)}
                   </button>
                 ))}
               </div>
@@ -265,7 +266,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
           {mode.coOp && (
             <Field label={t('Hunters')}>
               <div>
-                <Choice label={t('Hunters')} options={[{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
+                <Choice label={t('Hunters')} options={[{ id: 'solo', label: msg('Solo') }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
               </div>
             </Field>
           )}
@@ -287,7 +288,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
             ))}
           {twice.length > 0 && (
             <p role="alert" className="text-sm text-red-300">
-              {twice.map((id) => adventurerMap.get(id)?.name).join(' and ')}{' '}{t('can’t be in both squads.')}
+              {t(twice.map((id) => adventurerMap.get(id)?.name).join(' and '))}{' '}{t('can’t be in both squads.')}
             </p>
           )}
 

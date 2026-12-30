@@ -5,6 +5,7 @@ import { isRatingPublic, type SiteRatingSummary } from '../lib/siteRating';
 import { PAGES } from '../seo/pages';
 import { buildMeta } from '../seo/meta';
 import { absoluteUrl, GAME_NAME, SITE_NAME, YOUTUBE_CHANNEL_URL } from '../seo/site';
+import { msg } from '../i18n/translate';
 
 const page = PAGES.home;
 
@@ -55,7 +56,7 @@ export function meta({ loaderData }: { loaderData?: SiteRatingSummary | null }) 
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: SITE_NAME,
-        alternateName: ['MHO Field Guide', 'Field Guide'],
+        alternateName: ['MHO Field Guide', msg('Field Guide')],
         url: absoluteUrl('/'),
         description: page.description,
         inLanguage: 'en',

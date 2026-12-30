@@ -119,12 +119,12 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
             <>
               {t('You:')}{' '}<span className="font-semibold text-white">{you.owned}</span>{' '}{t('of')}{' '}{total}{' '}{t('owned,')}{' '}
               <span className="font-semibold text-white">{you.insight}</span>{' '}{t('insight levels.')}{' '}
-              {t('Average hunter:')}{' '}{avgOwned.toFixed(1)}{' '}{t('owned,')}{' '}{avgInsight.toFixed(1)}{' '}{t('levels.')}{' '}
-              {youQuadrant && <span className="font-semibold text-white">{QUADRANTS[youQuadrant]}.</span>}
+              {t('Average hunter:')}{' '}{t(avgOwned.toFixed(1))}{' '}{t('owned,')}{' '}{t(avgInsight.toFixed(1))}{' '}{t('levels.')}{' '}
+              {youQuadrant && <span className="font-semibold text-white">{t(QUADRANTS[youQuadrant])}.</span>}
             </>
           ) : (
             <>
-              {t('Average hunter:')}{' '}{avgOwned.toFixed(1)}{' '}{t('of')}{' '}{total}{' '}{t('owned,')}{' '}{avgInsight.toFixed(1)}{' '}{t('insight levels. Mark your recruits to see where you sit.')}
+              {t('Average hunter:')}{' '}{t(avgOwned.toFixed(1))}{' '}{t('of')}{' '}{total}{' '}{t('owned,')}{' '}{t(avgInsight.toFixed(1))}{' '}{t('insight levels. Mark your recruits to see where you sit.')}
             </>
           )}
         </p>
@@ -174,8 +174,8 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
           {/* Community averages: the quadrant split */}
           <line x1={ax} x2={ax} y1={M.t} y2={M.t + PH} stroke="white" strokeOpacity={0.35} strokeDasharray="4 4" />
           <line x1={M.l} x2={M.l + PW} y1={ay} y2={ay} stroke="white" strokeOpacity={0.35} strokeDasharray="4 4" />
-          <text x={ax + 4} y={M.t + PH - 5} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{avgOwned.toFixed(1)}</text>
-          <text x={M.l + 4} y={ay - 4} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{avgInsight.toFixed(1)}</text>
+          <text x={ax + 4} y={M.t + PH - 5} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{t(avgOwned.toFixed(1))}</text>
+          <text x={M.l + 4} y={ay - 4} className="fill-mh-slate-400 text-[9px]">{t('avg')}{' '}{t(avgInsight.toFixed(1))}</text>
 
           {/* Quadrant names, faint, in the outer corners; one is left out when a bubble covers it */}
           {(
@@ -196,7 +196,7 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
             });
             return covered ? null : (
               <text key={k} x={x} y={y} textAnchor={anchor} className="fill-mh-slate-500/70 text-[9px] uppercase tracking-wider">
-                {QUADRANTS[k]}
+                {t(QUADRANTS[k])}
               </text>
             );
           })}
@@ -268,9 +268,9 @@ function QuadrantChart({ rarity, total, points, avgOwned, avgInsight, you, track
             className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-white/15 bg-mh-slate-950/95 px-2.5 py-1.5 text-[11px] leading-snug shadow-xl"
             style={{ left: `${(100 * hover.x) / W}%`, top: `calc(${(100 * hover.y) / H}% - 6px)` }}
           >
-            <div className="font-semibold text-white">{hover.lines[0]}</div>
+            <div className="font-semibold text-white">{t(hover.lines[0])}</div>
             {hover.lines.slice(1).map((l) => (
-              <div key={l} className="text-mh-slate-300">{l}</div>
+              <div key={l} className="text-mh-slate-300">{t(l)}</div>
             ))}
           </div>
         )}

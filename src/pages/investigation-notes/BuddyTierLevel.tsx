@@ -95,7 +95,7 @@ export function BuddyTierPicker({ level, onChange }: BuddyTierPickerProps) {
                   : 'text-mh-slate-300 hover:bg-mh-slate-800 hover:text-white',
               )}
             >
-              <span>{buddyTierLevelLabel(lvl)}</span>
+              <span>{t(buddyTierLevelLabel(lvl))}</span>
               {lvl === level && <Check size={12} className="text-mh-gold-400" />}
             </button>
           ))}

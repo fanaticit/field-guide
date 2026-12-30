@@ -60,9 +60,9 @@ function TickRow({ label, sub, color, bg, values, onToggle }: {
     <div className="flex items-center gap-x-3">
       <div className="w-[118px] shrink-0 sm:w-[150px]">
         <p className="font-display text-sm font-bold leading-tight" style={{ color }}>
-          {label} <span className="font-mono text-xs">{got}/{values.length}</span>
+          {t(label)} <span className="font-mono text-xs">{got}/{values.length}</span>
         </p>
-        <p className="text-[10px] leading-tight text-mh-slate-400">{sub}</p>
+        <p className="text-[10px] leading-tight text-mh-slate-400">{t(sub)}</p>
       </div>
       <div className="flex gap-1.5">
         {values.map((on, i) => (
@@ -119,7 +119,7 @@ export default function DailyRewards({ superior, epic, prompt, promptText, onUnd
         {prompt ? (
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] leading-snug text-mh-slate-400">
             <span>
-              <strong className="text-white">{promptText ?? t('Quest complete')}.</strong>{' '}{t('Tick it if the chest paid a guarantee.')}
+              <strong className="text-white">{t(promptText ?? t('Quest complete'))}.</strong>{' '}{t('Tick it if the chest paid a guarantee.')}
             </span>
             {onUndo && (
               <button type="button" onClick={onUndo} className="font-bold text-[var(--theme-accent)] underline-offset-2 hover:underline">

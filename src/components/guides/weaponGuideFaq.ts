@@ -10,6 +10,7 @@ import {
   type WeaponStatSummary,
   type WeaponTypeSummary,
 } from '../../seo/publicData';
+import { msg } from '../../i18n/translate';
 
 export interface WeaponFaqItem {
   q: string;
@@ -89,23 +90,23 @@ export function buildWeaponFaqs(data: WeaponsGuideData | null): WeaponFaqItem[] 
 
   const coreFaqs: WeaponFaqItem[] = [
     {
-      q: 'What weapon is better in Monster Hunter Outlanders?',
+      q: msg('What weapon is better in Monster Hunter Outlanders?'),
       a: `The best weapon depends on the monster you are hunting and your build. Compare five stats: raw Attack for consistent physical hits, Element damage (Fire, Water, Thunder, Ice, or Dragon) when hitting a monster’s weak element, Status buildup (Poison, Paralysis, Sleep, or Blast) for crowd control and extra procs, Affinity for critical-hit chance, and Sharpness or decoration slots. At ${maxRarityText}, Apex weapons hold the highest raw and elemental stat ceiling, while monster-forged weapons are easier to craft early and often add affinity or status effects. Use the Field Guide’s side-by-side Weapon Comparison tool to check which weapon wins at your current rarity.`,
     },
     {
-      q: 'Can I compare weapons and see their damage for each level?',
+      q: msg('Can I compare weapons and see their damage for each level?'),
       a: `Yes. On the Field Guide Weapons Collection page (/challenges/weapons/), pick any two weapons to open the side-by-side Weapon Comparison view and see their exact Attack, Attack difference, Affinity, Element or Status damage, Sharpness, and upgrade materials across every rarity tier up to ${maxRarityText}. You can also open any individual weapon page under /weapons/ to view its full upgrade table with Attack, Affinity, Element, and required Hunter level for every rarity.`,
     },
     {
-      q: 'What weapon types are in Monster Hunter Outlanders?',
+      q: msg('What weapon types are in Monster Hunter Outlanders?'),
       a: `The Field Guide currently tracks ${countText}: ${typeSummary}. Each weapon type pairs with specific adventurers and playstyles, and you can filter the Weapons Collection by weapon type, element, or max rarity.`,
     },
     {
-      q: 'How do weapon upgrades, rarities, and Apex weapons work in Monster Hunter Outlanders?',
+      q: msg('How do weapon upgrades, rarities, and Apex weapons work in Monster Hunter Outlanders?'),
       a: `Weapons start at a base rarity and can be upgraded step by step up to their max rarity (up to ${maxRarityText}). Each rarity tier increases Attack, Element, and Affinity, raises the required Hunter level, and evolves the weapon’s name at milestone tiers. Apex weapons${data && data.apexCount > 0 ? ` (${data.apexCount} variants tracked)` : ''} are endgame weapons forged from Apex Challenge materials that reach the highest attack values and let you switch between raw and elemental variants.`,
     },
     {
-      q: 'Where can I see which monster to hunt to craft or upgrade a weapon?',
+      q: msg('Where can I see which monster to hunt to craft or upgrade a weapon?'),
       a: 'Every weapon page under /weapons/ links straight to the monster it is crafted from (with that monster’s weaknesses, hitzones, and hunt levels), and the Weapons Collection tool lets you inspect full forge and per-rarity upgrade materials and send weapons to your Hunter’s Challenges checklist.',
     },
   ];

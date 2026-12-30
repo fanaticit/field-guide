@@ -267,8 +267,8 @@ type Selection =
   | { kind: 'monster' | 'activity' | 'material' | 'recruit' | 'ids'; value: string }
   | null;
 
-const VISAGE_TARGET_LABELS = ['Fine', 'Rare', 'Epic', 'Superior'];
-const BUDDY_TARGET_LABELS = ['Recruit', 'Tier 1', 'Tier Max'];
+const VISAGE_TARGET_LABELS = ['Fine', msg('Rare'), msg('Epic'), msg('Superior')];
+const BUDDY_TARGET_LABELS = ['Recruit', msg('Tier 1'), 'Tier Max'];
 
 /** Where an item is now, in words (for the project item list). */
 function projectLevelLabel(c: HunterChallenge): string {
@@ -359,7 +359,7 @@ function CopyChip({ note, className }: { note: string; className?: string }) {
       className={cn('inline-flex max-w-full shrink-0 items-center gap-1 truncate rounded border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-bold text-amber-200', className)}
       title={tx('You\'re tracking more than one of these; each copy has its own progress')}
     >
-      <Copy size={9} className="shrink-0" /> {note}
+      <Copy size={9} className="shrink-0" /> {tx(note)}
     </span>
   );
 }
@@ -426,7 +426,7 @@ function RollGroupCards({ members, compact = false }: { members: HunterChallenge
             {art}
           </Link>
         ) : (
-          <span key={m.id} title={m.set_name ?? 'Visage'} className="inline-flex">{art}</span>
+          <span key={m.id} title={tx(m.set_name ?? 'Visage')} className="inline-flex">{art}</span>
         );
       })}
       {/* Several cards: point at them, since each one is its own link */}
@@ -573,7 +573,7 @@ function ChallengeCard({
         {/* Piece icon */}
         <div className="shrink-0 flex items-center justify-center">
           {isVisage ? visageArt(c, 'h-10 w-10') : pieceImg && (
-            <img src={pieceImg} alt={slotLabel} className="h-10 w-10 object-contain"
+            <img src={pieceImg} alt={tx(slotLabel)} className="h-10 w-10 object-contain"
               onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
           )}
         </div>
@@ -581,7 +581,7 @@ function ChallengeCard({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-1.5">
-            <p className="text-xs font-bold text-sky-100 truncate">{getChallengeDisplayName(c, weaponsMap)}</p>
+            <p className="text-xs font-bold text-sky-100 truncate">{tx(getChallengeDisplayName(c, weaponsMap))}</p>
             {copyNote && <CopyChip note={copyNote} />}
             <a
               href={detailUrl}
@@ -595,9 +595,9 @@ function ChallengeCard({
           </div>
           <div className="flex flex-col gap-0.5 mt-0.5">
             <div className="flex items-center gap-2">
-              <p className="text-[10px] text-sky-400 truncate">{slotLabel}</p>
+              <p className="text-[10px] text-sky-400 truncate">{tx(slotLabel)}</p>
               <span className={cn('rounded px-1.5 py-0.2 text-[9px] font-bold border', style.badge)}>
-                {label}
+                {tx(label)}
               </span>
             </div>
             {isMonster ? (
@@ -611,7 +611,7 @@ function ChallengeCard({
             ) : isVisage ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {!isDone
-                  ? tx('Search: Find {value} card', { value: c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior' })
+                  ? tx('Search: Find {value} card', { value: c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? msg('Rare') : c.current_rarity === 2 ? msg('Epic') : msg('Superior') })
                   : tx('Card found in collection')}
               </p>
             ) : isAdventurer ? (
@@ -639,32 +639,32 @@ function ChallengeCard({
             ) : partsByMonster.some((g) => g.monsterId !== '__general__') && !isDone ? (
               <p className="text-[10px] text-sky-400 truncate">
                 {tx('Hunt')}{' '}
-                {partsByMonster.filter((g) => g.monsterId !== '__general__').map((g) => {
+                {tx(partsByMonster.filter((g) => g.monsterId !== '__general__').map((g) => {
                   const lvl = huntAt(g.monsterId, g.tiers[g.tiers.length - 1] ?? null);
                   return `${g.monsterName}${lvl ? ` ★${lvl.hunt_difficulty}${lvl.monster_level ? ` Lv ${lvl.monster_level}` : ''}` : g.tiers.length ? ` (Rank ${g.tiers.join(', ')})` : ''}`;
-                }).join(', ')}
+                }).join(', '))}
                 {nextStepLevel ? tx(' · needs Lv {nextStepLevel}', { nextStepLevel }) : ''}
               </p>
             ) : challengeMonsterName && !isDone ? (
               <p className="text-[10px] text-sky-400 truncate">
-                {tx('Hunt')}{' '}{challengeMonsterName} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
+                {tx('Hunt')}{' '}{tx(challengeMonsterName)} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
               </p>
             ) : challengeMonsterName ? (
-              <p className="text-[10px] text-sky-400 truncate">{challengeMonsterName}</p>
+              <p className="text-[10px] text-sky-400 truncate">{tx(challengeMonsterName)}</p>
             ) : null}
           </div>
           {requiredMaterials.length > 0 && !isDone && (
             <p className="mt-1 text-[10px] text-sky-300 flex items-center gap-1.5 flex-wrap">
               <Package size={10} className="text-yellow-400 shrink-0" />
               <span>
-                {requiredMaterials.map((m) => `${m.item} ×${m.count}`).join(', ')}
+                {tx(requiredMaterials.map((m) => `${m.item} ×${m.count}`).join(', '))}
               </span>
             </p>
           )}
           {c.missing_material && !isDone && (
             <p className="mt-1 text-[10px] text-sky-300 flex items-center gap-1">
               <PackageSearch size={10} className="text-yellow-500/70 shrink-0" />
-              <span className="truncate">{c.missing_material}</span>
+              <span className="truncate">{tx(c.missing_material)}</span>
             </p>
           )}
           {groupSize > 1 && <div className="mt-1"><RollGroupCards members={groupMembers!} compact /></div>}
@@ -691,7 +691,7 @@ function ChallengeCard({
         {/* Piece image */}
         <div className="shrink-0 flex items-center justify-center">
           {isVisage ? visageArt(c, 'h-16 w-16') : pieceImg ? (
-            <img src={pieceImg} alt={slotLabel} className="h-16 w-16 object-contain"
+            <img src={pieceImg} alt={tx(slotLabel)} className="h-16 w-16 object-contain"
               onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }} />
           ) : (
             <Shield size={32} className="text-sky-600" />
@@ -712,7 +712,7 @@ function ChallengeCard({
                 <ExternalLink size={10} />
               </a>
               <span className={cn('rounded px-2 py-0.5 text-[10px] font-bold border', style.badge)}>
-                {label}
+                {tx(label)}
               </span>
               {projectMenu}
               <button
@@ -726,18 +726,18 @@ function ChallengeCard({
             </div>
             <h3
               className="font-display text-sm font-bold leading-snug text-white break-words"
-              title={getChallengeDisplayName(c, weaponsMap)}
+              title={tx(getChallengeDisplayName(c, weaponsMap))}
             >
-              {getChallengeDisplayName(c, weaponsMap)}
+              {tx(getChallengeDisplayName(c, weaponsMap))}
             </h3>
 
             {copyNote && <CopyChip note={copyNote} className="mt-1" />}
             <p className="text-xs text-sky-400 mt-0.5">
-              {slotLabel}
+              {tx(slotLabel)}
               {isMonster ? (
                 !isDone ? (
                   <span className="text-sky-500">
-                    {' · '}{tx('Goal:')}{' '}{c.notes || tx('Field Research')}
+                    {' · '}{tx('Goal:')}{' '}{tx(c.notes || tx('Field Research'))}
                   </span>
                 ) : null
               ) : isVisageRoll ? (
@@ -747,7 +747,7 @@ function ChallengeCard({
               ) : isVisage ? (
                 !isDone ? (
                   <span className="text-sky-500">
-                    {' · '}{tx('Search for')}{' '}{c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior'}{' '}{tx('card')}
+                    {' · '}{tx('Search for')}{' '}{c.current_rarity === 0 ? 'Fine' : c.current_rarity === 1 ? tx('Rare') : c.current_rarity === 2 ? tx('Epic') : tx('Superior')}{' '}{tx('card')}
                   </span>
                 ) : null
               ) : isAdventurer ? (
@@ -768,10 +768,10 @@ function ChallengeCard({
                 ) : null
               ) : challengeMonsterName && !isDone ? (
                 <span className="text-sky-500">
-                  {' · '}{tx('Hunt')}{' '}{challengeMonsterName} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
+                  {' · '}{tx('Hunt')}{' '}{tx(challengeMonsterName)} {monsterRanks.length > 0 ? tx('at Rank {value}', { value: monsterRanks.join(', ') }) : ''}
                 </span>
               ) : challengeMonsterName ? (
-                <span className="text-sky-500"> · {challengeMonsterName}</span>
+                <span className="text-sky-500"> · {tx(challengeMonsterName)}</span>
               ) : null}
             </p>
 
@@ -801,7 +801,7 @@ function ChallengeCard({
               </span>
             ) : monsterRanks.length > 0 && (
               <span className="rounded bg-yellow-500/15 border border-yellow-500/30 px-1.5 py-0.2 text-[9px] font-bold text-yellow-300">
-                {tx('Rank')}{' '}{monsterRanks.join(', ')}{' '}{tx('Monster')}
+                {tx('Rank')}{' '}{tx(monsterRanks.join(', '))}{' '}{tx('Monster')}
               </span>
             )}
           </div>
@@ -814,7 +814,7 @@ function ChallengeCard({
                     <div className="flex items-center gap-1.5">
                       {g.icon && !general && <img src={g.icon} alt="" className="h-5 w-5 shrink-0 object-contain" loading="lazy" />}
                       <span className={cn('text-[11px] font-bold', general ? 'text-sky-300' : 'text-yellow-200')}>
-                        {general ? tx('Other materials') : g.monsterName}
+                        {general ? tx('Other materials') : tx(g.monsterName)}
                       </span>
                       {!general && (
                         <span className="ml-auto flex flex-wrap justify-end gap-1">
@@ -842,7 +842,7 @@ function ChallengeCard({
                             general ? 'bg-sky-900/40 text-sky-300 border-sky-700/50' : 'bg-yellow-500/10 text-yellow-100 border-yellow-500/25',
                           )}
                         >
-                          <span>{general || !m.item.toLowerCase().startsWith(g.monsterName.toLowerCase()) ? m.item : m.item.slice(g.monsterName.length).trim()}</span>
+                          <span>{general || !m.item.toLowerCase().startsWith(g.monsterName.toLowerCase()) ? tx(m.item) : tx(m.item.slice(g.monsterName.length).trim())}</span>
                           <span className={cn('text-[10px] font-bold', general ? 'text-sky-400' : 'text-yellow-400')}>×{m.count}</span>
                         </span>
                       ))}
@@ -855,7 +855,7 @@ function ChallengeCard({
             <div className="flex flex-wrap gap-1.5">
               {requiredMaterials.map((m, idx) => (
                 <span key={idx} className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium border bg-sky-900/40 text-sky-300 border-sky-700/50">
-                  <span>{m.item}</span>
+                  <span>{tx(m.item)}</span>
                   <span className="text-[10px] text-sky-400">×{m.count}</span>
                 </span>
               ))}
@@ -914,11 +914,11 @@ function ChallengeCard({
                   <div className="flex flex-col gap-0.5">
                     <span className="text-[11px] font-bold text-sky-200 flex items-center gap-1.5">
                       <PackageSearch size={12} className="text-yellow-500/70" />
-                      {c.missing_material}
+                      {tx(c.missing_material)}
                     </span>
                     {c.missing_material_activity && (
                       <span className="text-[10px] text-sky-500 pl-4.5 truncate">
-                        {c.missing_material_activity}
+                        {tx(c.missing_material_activity)}
                       </span>
                     )}
                   </div>
@@ -950,7 +950,7 @@ function ChallengeCard({
       {c.completed_at && (
         <p className="text-[10px] text-sky-600 flex items-center gap-1">
           <Clock size={10} />
-          {tx('Completed')}{' '}{new Date(c.completed_at).toLocaleDateString()}
+          {tx('Completed')}{' '}{tx(new Date(c.completed_at).toLocaleDateString())}
         </p>
       )}
 
@@ -1115,7 +1115,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                   {group.setIcon ? (
                     <img
                       src={group.setIcon}
-                      alt={group.monsterName}
+                      alt={tx(group.monsterName)}
                       className="h-12 w-12 object-contain"
                       onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                     />
@@ -1126,11 +1126,11 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
 
                 <div className="flex-1 min-w-0">
                   <p className="font-display text-sm font-bold text-white truncate">
-                    {group.monsterName}
+                    {tx(group.monsterName)}
                   </p>
                   <p className="text-[10px] text-sky-500">
-                    {breakdown || tx('{challengeCount} item{value}', { challengeCount, value: challengeCount !== 1 ? 's' : '' })}
-                    {ranksNeeded && <span className="ml-1.5 text-yellow-500/80">{tx('· Needs Rank')}{' '}{ranksNeeded}</span>}
+                    {tx(breakdown || tx('{challengeCount} item{value}', { challengeCount, value: challengeCount !== 1 ? 's' : '' }))}
+                    {ranksNeeded && <span className="ml-1.5 text-yellow-500/80">{tx('· Needs Rank')}{' '}{tx(ranksNeeded)}</span>}
                   </p>
                 </div>
 
@@ -1158,7 +1158,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                             {isVisageItem ? visageArt(c, 'h-7 w-7') : (c.piece_image ?? slotIcon) && (
                               <img
                                 src={c.piece_image ?? slotIcon!}
-                                alt={slotLabel}
+                                alt={tx(slotLabel)}
                                 className="h-7 w-7 object-contain"
                                 onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                               />
@@ -1167,10 +1167,10 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
 
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-semibold text-sky-200 truncate">
-                              {c.challenge_type === 'monster' ? (c.notes || tx('Study Task')) : slotLabel}
+                              {c.challenge_type === 'monster' ? (tx(c.notes || tx('Study Task'))) : tx(slotLabel)}
                             </p>
                             <p className="text-[10px] text-sky-500 truncate">
-                              {c.challenge_type === 'monster' ? (c.monster_name || tx('Monster Study')) : getChallengeDisplayName(c, weaponsMap)}
+                              {c.challenge_type === 'monster' ? (tx(c.monster_name || tx('Monster Study'))) : tx(getChallengeDisplayName(c, weaponsMap))}
                             </p>
                           </div>
 
@@ -1199,7 +1199,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                                         : 'bg-sky-900/50 text-sky-300 border border-sky-700/50',
                                     )}
                                   >
-                                    <span>{m.item}</span>
+                                    <span>{tx(m.item)}</span>
                                     <span className={cn('text-[9px]', isMonsterPiece ? 'text-yellow-400 font-bold' : 'text-sky-400')}>
                                       ×{m.count}
                                     </span>
@@ -1213,7 +1213,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                         {c.missing_material && (
                           <div className="pl-9 flex items-center gap-1.5 text-[10px] text-sky-400">
                             <PackageSearch size={10} className="text-yellow-500/70 shrink-0" />
-                            <span className="truncate">{c.missing_material}</span>
+                            <span className="truncate">{tx(c.missing_material)}</span>
                           </div>
                         )}
                       </div>
@@ -1271,7 +1271,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                     : "bg-sky-800/40 border-sky-700/50 hover:bg-sky-800/70"
                 )}
               >
-                <span className="text-xs font-semibold text-sky-200 truncate pr-2">{activity}</span>
+                <span className="text-xs font-semibold text-sky-200 truncate pr-2">{tx(activity)}</span>
                 <span className="text-[10px] font-bold text-sky-500 bg-sky-800 px-2 py-0.5 rounded-full shrink-0">
                   x{count}
                 </span>
@@ -1300,7 +1300,7 @@ function HuntingTargetsPanel({ monsterGroups, selection, onSelect, sketches, wea
                     : "bg-white/5 border-[var(--border-subtle)] hover:bg-white/10"
                 )}
               >
-                <span className="text-xs font-semibold text-[var(--theme-accent)] truncate pr-2">{material}</span>
+                <span className="text-xs font-semibold text-[var(--theme-accent)] truncate pr-2">{tx(material)}</span>
                 <span className="text-[10px] font-bold text-[var(--theme-accent)] bg-black/30 px-2 py-0.5 rounded-full shrink-0">
                   x{count}
                 </span>
@@ -1349,7 +1349,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
         return (
           <div key={cat} className="space-y-1.5">
             <h3 className="text-[10px] font-bold text-sky-400 px-1 uppercase tracking-wider">
-              {title} <span className="text-sky-600">· {items.length}</span>
+              {tx(title)} <span className="text-sky-600">· {items.length}</span>
             </h3>
             {items.map((c) => {
               const isSelected = selection?.kind === 'recruit' && selection.value === c.id;
@@ -1372,7 +1372,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
                     {img ? (
                       <img
                         src={img}
-                        alt={c.set_name ?? ''}
+                        alt={tx(c.set_name ?? '')}
                         className="h-9 w-9 object-contain"
                         onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                       />
@@ -1381,11 +1381,11 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
                     )}
                   </div>
                   <span className="flex-1 min-w-0 text-xs font-semibold text-sky-200 truncate">
-                    {c.set_name ?? 'Unknown'}
+                    {tx(c.set_name ?? 'Unknown')}
                   </span>
                   <div className="shrink-0 flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                     <span className="text-[10px] font-bold text-sky-400">
-                      {challengeStatusLabel(c)}
+                      {tx(challengeStatusLabel(c))}
                     </span>
                     <a
                       href={getChallengeDetailUrl(c)}
@@ -1991,7 +1991,7 @@ export default function HunterChallenges() {
               className="ml-auto flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-all hover:text-white"
               title={tx('Go to the {label} collection', { label: CATEGORY_TABS.find((t) => t.id === category)?.label })}
             >
-              <span>{tx('Go to')}{' '}{CATEGORY_TABS.find((t) => t.id === category)?.label}{' '}{tx('Collection')}</span>
+              <span>{tx('Go to')}{' '}{tx(CATEGORY_TABS.find((t) => t.id === category)?.label)}{' '}{tx('Collection')}</span>
               <ArrowRight size={12} />
             </button>
           )}

@@ -84,7 +84,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
                 <div className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md border', cfg.bg, cfg.border, cfg.text)}>
                   <InkIconComponent iconName={cfg.iconName} size={13} />
                 </div>
-                <span className="flex-1 truncate text-xs font-bold text-white">{missingLabel(m)}</span>
+                <span className="flex-1 truncate text-xs font-bold text-white">{t(missingLabel(m))}</span>
                 <span className="text-[10px] font-mono text-[var(--text-secondary)]">
                   {m.owned}/{m.needed}{' '}{t('owned')}
                 </span>
@@ -105,7 +105,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
               className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-xs text-white"
             >
               <option value="">{t('No project — just Challenges')}</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {projects.map((p) => <option key={p.id} value={p.id}>{t(p.name)}</option>)}
               <option value={NEW_PROJECT}>{t('+ New project…')}</option>
             </select>
           </label>
@@ -121,7 +121,7 @@ export default function MissingCardsChallengeModal({ open, missing, adding, erro
           )}
         </div>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-red-400">{t(error)}</p>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button

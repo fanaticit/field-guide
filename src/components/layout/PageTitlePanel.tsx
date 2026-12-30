@@ -38,7 +38,7 @@ export default function PageTitlePanel({
       <img src={icon} alt="" draggable={false} className="h-8 w-8 shrink-0 object-contain" />
       <h1 className="font-display text-base font-bold uppercase tracking-wide text-white flex items-center gap-1.5 shrink-0">
         <span className="text-[var(--theme-accent)] text-sm">❖</span>
-        {title}
+        {t(title)}
       </h1>
 
       {!hidden && (

@@ -2,8 +2,9 @@
 // keys.mjs — Finds every piece of the site's own wording that is
 // shown through the translation dictionaries:
 //   t('…'), tx('…'), x.t('…'), msg('…'), translate(locale, '…')
-// plus the page titles/descriptions in src/seo/pages.ts and the
-// default title/description in src/seo/site.ts.
+// plus the page titles/descriptions in src/seo/pages.ts, the
+// default title/description in src/seo/site.ts, the game patch notes
+// (src/data/patches/*.ts) and the site's own update posts (metadata.json).
 // Used by report.mjs and by tests/11-languages.spec.ts.
 // ─────────────────────────────────────────────────────────────
 import fs from 'node:fs';
@@ -20,6 +21,37 @@ function walk(dir, out = []) {
     else if (/\.(ts|tsx)$/.test(e.name) && !/\.d\.ts$/.test(e.name)) out.push(p);
   }
   return out;
+}
+
+// Patch notes: every text in the file except links, pictures, dates and ids.
+const NOT_TEXT_PROPS = new Set(['icon', 'to', 'at', 'date', 'version', 'id', 'comingAt', 'wide']);
+function isPatchText(node) {
+  const p = node.parent;
+  if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isLiteralTypeNode(p)) return false;
+  if (ts.isPropertyAssignment(p) && p.name === node) return false;
+  if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && NOT_TEXT_PROPS.has(p.name.text)) return false;
+  const s = node.text;
+  return /[A-Za-z]{2,}/.test(s) && !/^(\/|https?:|#)/.test(s) && !/^[a-z0-9_-]+$/.test(s) && !/^\d{4}-\d{2}-\d{2}/.test(s) && !/^[a-z]{2}-[A-Z]{2}$/.test(s);
+}
+
+/** Texts of the site's update posts in metadata.json. */
+export function metadataTexts(root) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(root, 'metadata.json'), 'utf8'));
+    const out = [];
+    const post = (r) => {
+      for (const k of ['title', 'description']) if (typeof r[k] === 'string') out.push(r[k]);
+      for (const c of r.changes ?? []) {
+        if (typeof c === 'string') out.push(c);
+        else for (const k of ['title', 'description', 'page_label']) if (typeof c?.[k] === 'string') out.push(c[k]);
+      }
+    };
+    post(m);
+    for (const r of m.releases ?? []) post(r);
+    return out.filter((s) => /[A-Za-z]/.test(s));
+  } catch {
+    return [];
+  }
 }
 
 const literal = (n) => (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) ? n.text : null);
@@ -40,6 +72,7 @@ export function collectKeys(root) {
     const sf = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const isPages = rel === 'src/seo/pages.ts';
     const isSite = rel === 'src/seo/site.ts';
+    const isPatch = /^src\/data\/patches\/patch-.*\.ts$/.test(rel);
     const visit = (node) => {
       if (ts.isCallExpression(node)) {
         const callee = node.expression;
@@ -57,12 +90,18 @@ export function collectKeys(root) {
         if (literal(v) !== null) add(literal(v), sf, v);
         if (ts.isArrayLiteralExpression(v)) v.elements.forEach((e) => literal(e) !== null && add(literal(e), sf, e));
       }
+      if (isPatch && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && isPatchText(node)) add(node.text, sf, node);
       if (isSite && ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^DEFAULT_(TITLE|DESCRIPTION)$/.test(node.name.text) && node.initializer) {
         if (literal(node.initializer) !== null) add(literal(node.initializer), sf, node.initializer);
       }
       ts.forEachChild(node, visit);
     };
     visit(sf);
+  }
+  for (const text of metadataTexts(root)) {
+    const list = keys.get(text) ?? [];
+    if (!list.includes('metadata.json')) list.push('metadata.json');
+    keys.set(text, list);
   }
   return keys;
 }

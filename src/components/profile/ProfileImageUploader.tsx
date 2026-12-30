@@ -402,7 +402,7 @@ export default function ProfileImageUploader({ onSignIn }: { onSignIn: () => voi
       {message && (
         <p role="status" className={`flex items-center gap-2 text-sm ${message.ok ? 'text-green-400' : 'text-red-400'}`}>
           {message.ok ? <CheckCircle2 size={16} className="shrink-0" /> : <AlertCircle size={16} className="shrink-0" />}
-          {message.text}
+          {t(message.text)}
         </p>
       )}
     </section>

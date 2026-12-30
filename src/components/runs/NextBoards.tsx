@@ -40,7 +40,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
         <AlertTriangle size={18} className="shrink-0 text-amber-300" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-amber-300">{t('Spoiler warning')}</span>
-          <span className="text-mh-slate-200">{mode.period === 'week' ? t('Next week') : t('Coming next')}, {weekLabel(boards[0])}</span>
+          <span className="text-mh-slate-200">{mode.period === 'week' ? t('Next week') : t('Coming next')}, {t(weekLabel(boards[0]))}</span>
         </span>
         <span className="text-xs font-semibold text-mh-slate-300">
           <span className="group-open:hidden">{t('Show')}</span>
@@ -52,7 +52,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
         <ul className="grid gap-4 md:grid-cols-2">
           {boards.map((b) => (
             <li key={b.id} className="flex flex-col gap-2.5">
-              {typeOf(b) && <h3 className="text-xs font-semibold text-mh-slate-300">{typeOf(b)}</h3>}
+              {typeOf(b) && <h3 className="text-xs font-semibold text-mh-slate-300">{t(typeOf(b))}</h3>}
               <MonsterName monster={b.monster} />
               <MonsterName monster={b.monster_2} />
               {b.adventurer_ids.length > 0 && (
@@ -60,7 +60,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
                   <span className="text-mh-slate-400">{b.mode === 'radiant' ? t('Bonus coins') : t('Play as')}</span>
                   {b.adventurer_ids.map((id) => (
                     <span key={id} className="inline-flex items-center gap-1.5">
-                      <AdventurerIcon adventurer={adventurers.get(id)} size={24} /> {adventurers.get(id)?.name}
+                      <AdventurerIcon adventurer={adventurers.get(id)} size={24} /> {t(adventurers.get(id)?.name)}
                     </span>
                   ))}
                 </div>

@@ -9,6 +9,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { cn } from '../../lib/utils';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 interface Props {
   /** Spoiler items currently shown (used when spoilers are on). */
@@ -47,7 +48,7 @@ export default function SpoilerIndicator({ shown, hidden, noun = 'unreleased ite
       {spoilersOn ? <Eye size={11} /> : <EyeOff size={11} />}
       <span>
         {compact
-          ? t('Spoilers {value}', { value: spoilersOn ? 'on' : 'off' })
+          ? t('Spoilers {value}', { value: spoilersOn ? 'on' : msg('off') })
           : spoilersOn
             ? t('Spoilers on · {count} {noun} shown', { count, noun })
             : t('Spoilers off · {count} {noun} hidden', { count, noun })}

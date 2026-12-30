@@ -1,4 +1,8 @@
-import { msg } from '../../i18n/translate';
+import { msg, type TFunction } from '../../i18n/translate';
+
+// English wording when no translator is passed (exactly as before).
+const plain: TFunction = ((text: string, vars?: Record<string, unknown>) =>
+  vars ? text.replace(/\{(\w+)\}/g, (w, k: string) => (k in vars ? String(vars[k]) : w)) : text) as TFunction;
 // ─────────────────────────────────────────────────────────────
 // Meal (canteen) schema — public.meals, imported from import/MHO_meals.csv
 // by scripts/import_mho_meals.py
@@ -54,33 +58,33 @@ export const SKILL_LINE_CONFIG: Record<
   MealSkillLine,
   { label: string; short: string; sign: '+' | '-' | ''; text: string; bg: string; border: string }
 > = {
-  damage: { label: 'Damage', short: 'Damage', sign: '+', text: 'text-red-300', bg: 'bg-red-500/15', border: 'border-red-500/40' },
+  damage: { label: msg('Damage'), short: msg('Damage'), sign: '+', text: 'text-red-300', bg: 'bg-red-500/15', border: 'border-red-500/40' },
   damage_taken: { label: msg('Damage taken'), short: 'Defence', sign: '-', text: 'text-cyan-300', bg: 'bg-cyan-500/15', border: 'border-cyan-500/40' },
-  healing: { label: 'Healing', short: 'Healing', sign: '+', text: 'text-emerald-300', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40' },
+  healing: { label: msg('Healing'), short: msg('Healing'), sign: '+', text: 'text-emerald-300', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40' },
   part_break: { label: msg('Part break'), short: msg('Part break'), sign: '+', text: 'text-amber-300', bg: 'bg-amber-500/15', border: 'border-amber-500/40' },
-  special: { label: 'Special', short: 'Special', sign: '', text: 'text-purple-300', bg: 'bg-purple-500/15', border: 'border-purple-500/40' },
+  special: { label: msg('Special'), short: msg('Special'), sign: '', text: 'text-purple-300', bg: 'bg-purple-500/15', border: 'border-purple-500/40' },
   none: { label: msg('No meal skill'), short: 'Basic', sign: '', text: 'text-mh-slate-300', bg: 'bg-mh-slate-700/30', border: 'border-mh-slate-600/50' },
 };
 
 export const UNLOCK_TYPE_CONFIG: Record<MealUnlockType, { label: string; verb: string }> = {
   start: { label: msg('Known from the start'), verb: 'Known' },
-  scroll: { label: msg('Recipe scroll'), verb: 'Scroll' },
+  scroll: { label: msg('Recipe scroll'), verb: msg('Scroll') },
   consume: { label: msg('Eat ingredient'), verb: 'Eat' },
 };
 
 /** "Damage +20%", "Damage Taken -12%", or the special skill's name */
-export function mealSkillLabel(m: Pick<DBMeal, 'skill_line' | 'skill_value' | 'skill_name'>): string | null {
+export function mealSkillLabel(m: Pick<DBMeal, 'skill_line' | 'skill_value' | 'skill_name'>, t: TFunction = plain): string | null {
   if (m.skill_line === 'none') return null;
-  if (m.skill_line === 'special' || m.skill_value == null) return m.skill_name;
+  if (m.skill_line === 'special' || m.skill_value == null) return t(m.skill_name);
   const cfg = SKILL_LINE_CONFIG[m.skill_line];
-  return `${cfg.label} ${cfg.sign}${m.skill_value}%`;
+  return t('{label} {sign}{value}%', { label: t(cfg.label), sign: cfg.sign, value: m.skill_value });
 }
 
 /** Short one-line "how to unlock" for cards and tables */
-export function mealUnlockShort(m: DBMeal): string {
-  if (m.unlock_type === 'start') return 'Known from the start';
-  if (m.unlock_type === 'consume') return `Eat ${m.unlock_count ?? ''} ${m.unlock_item ?? 'ingredient'}`.replace(/\s+/g, ' ');
-  return m.unlock_sources[0] ? `Scroll: ${m.unlock_sources[0].replace(/\s*\([A-Z0-9_]+\)$/, '')}` : 'Recipe scroll';
+export function mealUnlockShort(m: DBMeal, t: TFunction = plain): string {
+  if (m.unlock_type === 'start') return t('Known from the start');
+  if (m.unlock_type === 'consume') return t('Eat {count} {item}', { count: m.unlock_count ?? '', item: m.unlock_item ?? t('ingredient') }).replace(/\s+/g, ' ');
+  return m.unlock_sources[0] ? t('Scroll: {source}', { source: m.unlock_sources[0].replace(/\s*\([A-Z0-9_]+\)$/, '') }) : t('Recipe scroll');
 }
 
 /** Ladder tier (1-based) of a meal within its line, and how many tiers the line has */

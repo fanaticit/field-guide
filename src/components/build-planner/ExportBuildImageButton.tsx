@@ -286,7 +286,7 @@ export function ExportBuildImageButton() {
               ) : null}
             </div>
 
-            {error && <p className="text-xs text-red-400">{error}</p>}
+            {error && <p className="text-xs text-red-400">{t(error)}</p>}
 
             <div className="flex items-center justify-end gap-2">
               <button
@@ -294,7 +294,7 @@ export function ExportBuildImageButton() {
                 onClick={copyLink}
                 disabled={!buildLink}
                 className="btn-mho-panel !text-sm !py-1.5 !px-3 disabled:opacity-50 disabled:cursor-not-allowed"
-                title={buildLink ? buildLink : t('Save the build first to get a link')}
+                title={buildLink ? t(buildLink) : t('Save the build first to get a link')}
               >
                 {linkCopied ? <Check size={14} className="text-emerald-400" /> : <Link2 size={14} />}
                 <span>{linkCopied ? t('Link Copied!') : t('Copy Link')}</span>

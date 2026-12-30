@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { ADVENTURER_MAX_INSIGHT, adventurerInsightLabel } from '../data/schemas/adventurer';
 import { WEAPON_FORGE_MATERIALS } from '../data/core/gear-materials';
+import { msg } from '../i18n/translate';
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -1502,11 +1503,11 @@ export function challengeStatusLabel(c: HunterChallenge): string {
   if (isVisage) {
     if (c.status === 'crafting') return 'Find (Fine)';
     if (c.status === 'upgrading') {
-      const nextR = c.current_rarity === 1 ? 'Rare' : c.current_rarity === 2 ? 'Epic' : 'Superior';
+      const nextR = c.current_rarity === 1 ? msg('Rare') : c.current_rarity === 2 ? msg('Epic') : msg('Superior');
       return `Find → ${nextR}`;
     }
     if (c.status === 'completed') {
-      const reached = ['Fine', 'Rare', 'Epic', 'Superior'][Math.min(4, Math.max(1, c.current_rarity || 4)) - 1];
+      const reached = ['Fine', msg('Rare'), msg('Epic'), msg('Superior')][Math.min(4, Math.max(1, c.current_rarity || 4)) - 1];
       return `Found (${reached})`;
     }
     return 'Abandoned';
@@ -1526,7 +1527,7 @@ export function challengeStatusLabel(c: HunterChallenge): string {
   const isBuddy = c.challenge_type === 'buddy' || Boolean(c.buddy_id);
   if (isBuddy) {
     const target = challengeMaxRarity(c);
-    const targetLabel = target === 1 ? 'Recruit' : target === 2 ? 'Tier 1' : 'Tier Max (2)';
+    const targetLabel = target === 1 ? 'Recruit' : target === 2 ? msg('Tier 1') : 'Tier Max (2)';
     if (target <= 1) return c.status === 'completed' ? 'Recruited' : 'Recruit';
     if (c.status === 'completed') return targetLabel;
     if (c.status === 'upgrading') {

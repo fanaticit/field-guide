@@ -214,7 +214,7 @@ export default function VisageBuilderPanel({
     return (
       <div key={slot} className="flex flex-col items-center relative w-full" data-builder-slot={String(slot)}>
         <label className={cn('text-[9px] font-bold mb-1 uppercase tracking-wider', core ? 'text-rarity-5' : 'text-mh-slate-500')}>
-          {slotLabel(slot)}
+          {t(slotLabel(slot))}
         </label>
 
         {!core && !visage ? (
@@ -292,7 +292,7 @@ export default function VisageBuilderPanel({
                   setOpenSlot(null);
                 }
               }}
-              title={ink ? cfg.name : t('No ink')}
+              title={ink ? t(cfg.name) : t('No ink')}
               className={cn(
                 'w-6 h-6 rounded-full flex items-center justify-center text-white transition-all',
                 !ink && 'bg-mh-slate-700 ring-1 ring-black/40',
@@ -331,7 +331,7 @@ export default function VisageBuilderPanel({
                         <div className="w-4 h-4 flex items-center justify-center shrink-0">
                           <InkIconComponent iconName={c.iconName} size={10} />
                         </div>
-                        {c.shortName}
+                        {t(c.shortName)}
                         {!owned && (
                           <img
                             src="/img/ui/lock.png"
@@ -370,10 +370,10 @@ export default function VisageBuilderPanel({
       <div className="mt-2 rounded-xl border border-mh-slate-700 bg-mh-slate-900 p-2 shadow-2xl flex flex-col gap-2 max-h-[360px]">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs font-bold text-mh-slate-300 shrink-0">{t('Pick for')}{' '}{slotLabel(openSlot)}</span>
+            <span className="text-xs font-bold text-mh-slate-300 shrink-0">{t('Pick for')}{' '}{t(slotLabel(openSlot))}</span>
             {filterInk && (
               <span className="flex items-center gap-1 bg-mh-slate-800 px-1.5 py-0.5 rounded border border-mh-slate-700 text-[9px] font-bold text-mh-slate-400">
-                {getInkConfig(filterInk).shortName}{' '}{t('only')}
+                {t(getInkConfig(filterInk).shortName)}{' '}{t('only')}
                 <button onClick={() => setFilterInk(null)} className="text-mh-slate-500 hover:text-red-400">
                   ×
                 </button>
@@ -494,7 +494,7 @@ export default function VisageBuilderPanel({
           >
             <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
             <span className="text-left leading-tight">
-              {t('Auto-fill')}{' '}{coreInkCfg.shortName}
+              {t('Auto-fill')}{' '}{t(coreInkCfg.shortName)}
               <span className="block text-[8px] font-semibold normal-case opacity-80">
                 {mineOnly ? t('from My Cards') : t('from Any')}
               </span>
@@ -510,14 +510,14 @@ export default function VisageBuilderPanel({
             <div className="flex items-center gap-1.5 text-rarity-5 text-[11px] font-black uppercase tracking-wider">
               <Sparkles size={13} className="shrink-0" />
               <span>{t('Core Effect')}</span>
-              <span className="text-mh-slate-400 font-bold">{t('•')}{' '}{loadout.core.visage.name}</span>
+              <span className="text-mh-slate-400 font-bold">{t('•')}{' '}{t(loadout.core.visage.name)}</span>
             </div>
             <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/30">
               {t('Active')}
             </span>
           </div>
           <p className="text-xs text-mh-slate-200 leading-snug">
-            {loadout.core.visage.core_effect || t('No inherent core effect listed for this card.')}
+            {t(loadout.core.visage.core_effect || t('No inherent core effect listed for this card.'))}
           </p>
         </div>
       )}
@@ -526,7 +526,7 @@ export default function VisageBuilderPanel({
 
       {notice && (
         <div className="flex items-start gap-2 p-2 rounded-lg border border-red-500/40 bg-red-500/10 text-[11px] text-red-300">
-          <span className="flex-1">{notice}</span>
+          <span className="flex-1">{t(notice)}</span>
           <button onClick={() => onNotice(null)} className="text-red-400 hover:text-white">
             ×
           </button>
@@ -549,9 +549,9 @@ export default function VisageBuilderPanel({
             <>
               {t('⚠ Missing')}{' '}{buildability.missing.length}{' '}{t('card')}{buildability.missing.length > 1 ? 's' : ''}:{' '}
               <span className="font-normal">
-                {buildability.missing
+                {t(buildability.missing
                   .map((m) => `${m.visage ? `${missingLabel(m)} (${getInkConfig(m.ink).shortName})` : missingLabel(m)}${m.needed > 1 ? ` ×${m.needed}` : ''}`)
-                  .join(', ')}
+                  .join(', '))}
               </span>
             </>
           )}
@@ -586,7 +586,7 @@ export default function VisageBuilderPanel({
               )}
             </div>
             <span className="text-[10px] text-mh-slate-400 leading-snug">
-              {t('Core slot card counts as 2 cards toward its Ink set bonus (')}{coreInkCfg?.name || 'Core'}).
+              {t('Core slot card counts as 2 cards toward its Ink set bonus (')}{t(coreInkCfg?.name || 'Core')}).
             </span>
           </div>
         </label>

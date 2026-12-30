@@ -1,13 +1,14 @@
+import { msg } from '../../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Generated weapon rarity names and max-rarity names from game data
 // ─────────────────────────────────────────────────────────────
 
 export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
   "101000113": {
-    "1": "Jagras Blade I",
-    "2": "Jagras Blade I",
-    "3": "Jagras Blade I",
-    "4": "Jagras Blade I",
+    "1": msg('Jagras Blade I'),
+    "2": msg('Jagras Blade I'),
+    "3": msg('Jagras Blade I'),
+    "4": msg('Jagras Blade I'),
     "5": "Jagras Blade II",
     "6": "Jagras Blade II",
     "7": "Jagras Hacker III",
@@ -20,10 +21,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Jagras Hacker VI"
   },
   "101000115": {
-    "1": "Jagras Assault I",
-    "2": "Jagras Assault I",
-    "3": "Jagras Assault I",
-    "4": "Jagras Assault I",
+    "1": msg('Jagras Assault I'),
+    "2": msg('Jagras Assault I'),
+    "3": msg('Jagras Assault I'),
+    "4": msg('Jagras Assault I'),
     "5": "Jagras Assault II",
     "6": "Jagras Assault II",
     "7": "Jagras Cannon III",
@@ -36,10 +37,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Jagras Cannon VI"
   },
   "101000211": {
-    "1": "First Dance I",
-    "2": "First Dance I",
-    "3": "First Dance I",
-    "4": "First Dance I",
+    "1": msg('First Dance I'),
+    "2": msg('First Dance I'),
+    "3": msg('First Dance I'),
+    "4": msg('First Dance I'),
     "5": "First Dance II",
     "6": "First Dance II",
     "7": "Last Dance III",
@@ -52,10 +53,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Last Dance VI"
   },
   "101000212": {
-    "1": "Kulu Arrow I",
-    "2": "Kulu Arrow I",
-    "3": "Kulu Arrow I",
-    "4": "Kulu Arrow I",
+    "1": msg('Kulu Arrow I'),
+    "2": msg('Kulu Arrow I'),
+    "3": msg('Kulu Arrow I'),
+    "4": msg('Kulu Arrow I'),
     "5": "Kulu Arrow II",
     "6": "Kulu Arrow II",
     "7": "Archer's Dance III",
@@ -68,10 +69,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Archer's Dance VI"
   },
   "101000214": {
-    "1": "Rending Beaks I",
-    "2": "Rending Beaks I",
-    "3": "Rending Beaks I",
-    "4": "Rending Beaks I",
+    "1": msg('Rending Beaks I'),
+    "2": msg('Rending Beaks I'),
+    "3": msg('Rending Beaks I'),
+    "4": msg('Rending Beaks I'),
     "5": "Rending Beaks II",
     "6": "Rending Beaks II",
     "7": "Arcanaria III",
@@ -84,10 +85,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Arcanaria VI"
   },
   "101000216": {
-    "1": "Kulu Lance I",
-    "2": "Kulu Lance I",
-    "3": "Kulu Lance I",
-    "4": "Kulu Lance I",
+    "1": msg('Kulu Lance I'),
+    "2": msg('Kulu Lance I'),
+    "3": msg('Kulu Lance I'),
+    "4": msg('Kulu Lance I'),
     "5": "Kulu Lance II",
     "6": "Kulu Lance II",
     "7": "Kulu Hasta III",
@@ -100,10 +101,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Kulu Hasta VI"
   },
   "101000220": {
-    "1": "Kulu Beak I",
-    "2": "Kulu Beak I",
-    "3": "Kulu Beak I",
-    "4": "Kulu Beak I",
+    "1": msg('Kulu Beak I'),
+    "2": msg('Kulu Beak I'),
+    "3": msg('Kulu Beak I'),
+    "4": msg('Kulu Beak I'),
     "5": "Kulu Beak II",
     "6": "Kulu Beak II",
     "7": "Crushing Beak III",
@@ -112,14 +113,14 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "10": "Crushing Beak IV",
     "11": "Crushing Beak V",
     "12": "Crushing Beak V",
-    "13": "Crushing Beak VI",
-    "14": "Crushing Beak VI"
+    "13": msg('Crushing Beak VI'),
+    "14": msg('Crushing Beak VI')
   },
   "101000312": {
-    "1": "Blooming Arch I",
-    "2": "Blooming Arch I",
-    "3": "Blooming Arch I",
-    "4": "Blooming Arch I",
+    "1": msg('Blooming Arch I'),
+    "2": msg('Blooming Arch I'),
+    "3": msg('Blooming Arch I'),
+    "4": msg('Blooming Arch I'),
     "5": "Blooming Arch II",
     "6": "Blooming Arch II",
     "7": "Datura String III",
@@ -132,10 +133,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Datura String VI"
   },
   "101000315": {
-    "1": "Blooming Shooter I",
-    "2": "Blooming Shooter I",
-    "3": "Blooming Shooter I",
-    "4": "Blooming Shooter I",
+    "1": msg('Blooming Shooter I'),
+    "2": msg('Blooming Shooter I'),
+    "3": msg('Blooming Shooter I'),
+    "4": msg('Blooming Shooter I'),
     "5": "Blooming Shooter II",
     "6": "Blooming Shooter II",
     "7": "Datura Blaster III",
@@ -148,8 +149,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Datura Blaster VI"
   },
   "101010220": {
-    "5": "Radiant Kulu Beak II",
-    "6": "Radiant Kulu Beak II",
+    "5": msg('Radiant Kulu Beak II'),
+    "6": msg('Radiant Kulu Beak II'),
     "7": "Radiant Crushing Beak III",
     "8": "Radiant Crushing Beak III",
     "9": "Radiant Crushing Beak IV",
@@ -160,10 +161,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Crushing Beak VI"
   },
   "101080611": {
-    "1": "Iron Katana I",
-    "2": "Iron Katana I",
-    "3": "Iron Katana I",
-    "4": "Iron Katana I",
+    "1": msg('Iron Katana I'),
+    "2": msg('Iron Katana I'),
+    "3": msg('Iron Katana I'),
+    "4": msg('Iron Katana I'),
     "5": "Iron Grace II",
     "6": "Iron Grace II",
     "7": "Iron Gospel III",
@@ -176,10 +177,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Iron Gospel VI"
   },
   "101080612": {
-    "1": "Iron Bow I",
-    "2": "Iron Bow I",
-    "3": "Iron Bow I",
-    "4": "Iron Bow I",
+    "1": msg('Iron Bow I'),
+    "2": msg('Iron Bow I'),
+    "3": msg('Iron Bow I'),
+    "4": msg('Iron Bow I'),
     "5": "Steel Bow II",
     "6": "Steel Bow II",
     "7": "Alloy Bow III",
@@ -192,10 +193,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Alloy Bow VI"
   },
   "101080613": {
-    "1": "Buster Sword I",
-    "2": "Buster Sword I",
-    "3": "Buster Sword I",
-    "4": "Buster Sword I",
+    "1": msg('Buster Sword I'),
+    "2": msg('Buster Sword I'),
+    "3": msg('Buster Sword I'),
+    "4": msg('Buster Sword I'),
     "5": "Buster Blade II",
     "6": "Buster Blade II",
     "7": "Chrome Razor III",
@@ -208,10 +209,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Chrome Razor VI"
   },
   "101080614": {
-    "1": "Dual Blades I",
-    "2": "Dual Blades I",
-    "3": "Dual Blades I",
-    "4": "Dual Blades I",
+    "1": msg('Dual Blades I'),
+    "2": msg('Dual Blades I'),
+    "3": msg('Dual Blades I'),
+    "4": msg('Dual Blades I'),
     "5": "Dual Slicers II",
     "6": "Dual Slicers II",
     "7": "Chrome Slicers III",
@@ -224,10 +225,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Chrome Slicers VI"
   },
   "101080615": {
-    "1": "Iron Assault I",
-    "2": "Iron Assault I",
-    "3": "Iron Assault I",
-    "4": "Iron Assault I",
+    "1": msg('Iron Assault I'),
+    "2": msg('Iron Assault I'),
+    "3": msg('Iron Assault I'),
+    "4": msg('Iron Assault I'),
     "5": "Steel Assault II",
     "6": "Steel Assault II",
     "7": "Chrome Assault III",
@@ -240,10 +241,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Chrome Assault VI"
   },
   "101080616": {
-    "1": "Iron Lance I",
-    "2": "Iron Lance I",
-    "3": "Iron Lance I",
-    "4": "Iron Lance I",
+    "1": msg('Iron Lance I'),
+    "2": msg('Iron Lance I'),
+    "3": msg('Iron Lance I'),
+    "4": msg('Iron Lance I'),
     "5": "Steel Lance II",
     "6": "Steel Lance II",
     "7": "Chrome Lance III",
@@ -256,10 +257,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Chrome Lance VI"
   },
   "101080620": {
-    "1": "Iron Hammer I",
-    "2": "Iron Hammer I",
-    "3": "Iron Hammer I",
-    "4": "Iron Hammer I",
+    "1": msg('Iron Hammer I'),
+    "2": msg('Iron Hammer I'),
+    "3": msg('Iron Hammer I'),
+    "4": msg('Iron Hammer I'),
     "5": "Iron Demon II",
     "6": "Iron Demon II",
     "7": "Iron Archdemon III",
@@ -268,12 +269,12 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "10": "Iron Archdemon IV",
     "11": "Iron Archdemon V",
     "12": "Iron Archdemon V",
-    "13": "Iron Archdemon VI",
-    "14": "Iron Archdemon VI"
+    "13": msg('Iron Archdemon VI'),
+    "14": msg('Iron Archdemon VI')
   },
   "101080911": {
-    "4": "Dark Shotel I",
-    "5": "Dark Shotel I",
+    "4": msg('Dark Shotel I'),
+    "5": msg('Dark Shotel I'),
     "6": "Dark Shotel II",
     "7": "Dark Shotel II",
     "8": "Dark Scimitar III",
@@ -285,8 +286,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dark Scimitar VI"
   },
   "101080914": {
-    "4": "Taurus Pangas I",
-    "5": "Taurus Pangas I",
+    "4": msg('Taurus Pangas I'),
+    "5": msg('Taurus Pangas I'),
     "6": "Taurus Pangas II",
     "7": "Taurus Pangas II",
     "8": "Dark Ripper III",
@@ -298,8 +299,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dark Ripper VI"
   },
   "101080916": {
-    "4": "Hornetaur Lance I",
-    "5": "Hornetaur Lance I",
+    "4": msg('Hornetaur Lance I'),
+    "5": msg('Hornetaur Lance I'),
     "6": "Hornetaur Lance II",
     "7": "Hornetaur Lance II",
     "8": "Dark Stinger III",
@@ -311,10 +312,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dark Stinger VI"
   },
   "101082011": {
-    "1": "Guild Crimson Crest Long Sword I",
-    "2": "Guild Crimson Crest Long Sword I",
-    "3": "Guild Crimson Crest Long Sword I",
-    "4": "Guild Crimson Crest Long Sword I",
+    "1": msg('Guild Crimson Crest Long Sword I'),
+    "2": msg('Guild Crimson Crest Long Sword I'),
+    "3": msg('Guild Crimson Crest Long Sword I'),
+    "4": msg('Guild Crimson Crest Long Sword I'),
     "5": "Guild Crimson Crest Long Sword II",
     "6": "Guild Crimson Crest Long Sword II",
     "7": "Guild Crimson Crest Long Sword III",
@@ -327,10 +328,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword VI"
   },
   "101082012": {
-    "1": "Guild Crimson Crest Bow I",
-    "2": "Guild Crimson Crest Bow I",
-    "3": "Guild Crimson Crest Bow I",
-    "4": "Guild Crimson Crest Bow I",
+    "1": msg('Guild Crimson Crest Bow I'),
+    "2": msg('Guild Crimson Crest Bow I'),
+    "3": msg('Guild Crimson Crest Bow I'),
+    "4": msg('Guild Crimson Crest Bow I'),
     "5": "Guild Crimson Crest Bow II",
     "6": "Guild Crimson Crest Bow II",
     "7": "Guild Crimson Crest Bow III",
@@ -343,10 +344,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow VI"
   },
   "101082013": {
-    "1": "Guild Crimson Crest Great Sword I",
-    "2": "Guild Crimson Crest Great Sword I",
-    "3": "Guild Crimson Crest Great Sword I",
-    "4": "Guild Crimson Crest Great Sword I",
+    "1": msg('Guild Crimson Crest Great Sword I'),
+    "2": msg('Guild Crimson Crest Great Sword I'),
+    "3": msg('Guild Crimson Crest Great Sword I'),
+    "4": msg('Guild Crimson Crest Great Sword I'),
     "5": "Guild Crimson Crest Great Sword II",
     "6": "Guild Crimson Crest Great Sword II",
     "7": "Guild Crimson Crest Great Sword III",
@@ -359,10 +360,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword VI"
   },
   "101082014": {
-    "1": "Guild Crimson Crest Dual Blades I",
-    "2": "Guild Crimson Crest Dual Blades I",
-    "3": "Guild Crimson Crest Dual Blades I",
-    "4": "Guild Crimson Crest Dual Blades I",
+    "1": msg('Guild Crimson Crest Dual Blades I'),
+    "2": msg('Guild Crimson Crest Dual Blades I'),
+    "3": msg('Guild Crimson Crest Dual Blades I'),
+    "4": msg('Guild Crimson Crest Dual Blades I'),
     "5": "Guild Crimson Crest Dual Blades II",
     "6": "Guild Crimson Crest Dual Blades II",
     "7": "Guild Crimson Crest Dual Blades III",
@@ -375,10 +376,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades VI"
   },
   "101082015": {
-    "1": "Guild Crimson Crest Heavy Bowgun I",
-    "2": "Guild Crimson Crest Heavy Bowgun I",
-    "3": "Guild Crimson Crest Heavy Bowgun I",
-    "4": "Guild Crimson Crest Heavy Bowgun I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun I'),
     "5": "Guild Crimson Crest Heavy Bowgun II",
     "6": "Guild Crimson Crest Heavy Bowgun II",
     "7": "Guild Crimson Crest Heavy Bowgun III",
@@ -391,10 +392,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun VI"
   },
   "101082016": {
-    "1": "Guild Crimson Crest Lance I",
-    "2": "Guild Crimson Crest Lance I",
-    "3": "Guild Crimson Crest Lance I",
-    "4": "Guild Crimson Crest Lance I",
+    "1": msg('Guild Crimson Crest Lance I'),
+    "2": msg('Guild Crimson Crest Lance I'),
+    "3": msg('Guild Crimson Crest Lance I'),
+    "4": msg('Guild Crimson Crest Lance I'),
     "5": "Guild Crimson Crest Lance II",
     "6": "Guild Crimson Crest Lance II",
     "7": "Guild Crimson Crest Lance III",
@@ -407,10 +408,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance VI"
   },
   "101082020": {
-    "1": "Guild Crimson Crest Hammer I",
-    "2": "Guild Crimson Crest Hammer I",
-    "3": "Guild Crimson Crest Hammer I",
-    "4": "Guild Crimson Crest Hammer I",
+    "1": msg('Guild Crimson Crest Hammer I'),
+    "2": msg('Guild Crimson Crest Hammer I'),
+    "3": msg('Guild Crimson Crest Hammer I'),
+    "4": msg('Guild Crimson Crest Hammer I'),
     "5": "Guild Crimson Crest Hammer II",
     "6": "Guild Crimson Crest Hammer II",
     "7": "Guild Crimson Crest Hammer III",
@@ -423,9 +424,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer VI"
   },
   "101082111": {
-    "3": "Bone Shotel I",
-    "4": "Bone Shotel I",
-    "5": "Bone Shotel I",
+    "3": msg('Bone Shotel I'),
+    "4": msg('Bone Shotel I'),
+    "5": msg('Bone Shotel I'),
     "6": "Hard Bone Shotel II",
     "7": "Hard Bone Shotel II",
     "8": "Bone Reaper III",
@@ -437,9 +438,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Bone Reaper VI"
   },
   "101082112": {
-    "3": "Hunter's Bow I",
-    "4": "Hunter's Bow I",
-    "5": "Hunter's Bow I",
+    "3": msg('Hunter\'s Bow I'),
+    "4": msg('Hunter\'s Bow I'),
+    "5": msg('Hunter\'s Bow I'),
     "6": "Hunter's Stoutbow II",
     "7": "Hunter's Stoutbow II",
     "8": "Hunter's Proudbow III",
@@ -451,9 +452,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Hunter's Proudbow VI"
   },
   "101082113": {
-    "3": "Bone Cleaver I",
-    "4": "Bone Cleaver I",
-    "5": "Bone Cleaver I",
+    "3": msg('Bone Cleaver I'),
+    "4": msg('Bone Cleaver I'),
+    "5": msg('Bone Cleaver I'),
     "6": "Bone Slasher II",
     "7": "Bone Slasher II",
     "8": "Giant Jawblade III",
@@ -465,9 +466,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Giant Jawblade VI"
   },
   "101082114": {
-    "3": "Bone Hatchets I",
-    "4": "Bone Hatchets I",
-    "5": "Bone Hatchets I",
+    "3": msg('Bone Hatchets I'),
+    "4": msg('Bone Hatchets I'),
+    "5": msg('Bone Hatchets I'),
     "6": "Wild Hatchets II",
     "7": "Wild Hatchets II",
     "8": "Strong Hatchets III",
@@ -476,12 +477,12 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "11": "Strong Hatchets IV",
     "12": "Strong Hatchets V",
     "13": "Strong Hatchets V",
-    "14": "Strong Hatchets VI"
+    "14": msg('Strong Hatchets VI')
   },
   "101082115": {
-    "3": "Bone Shooter I",
-    "4": "Bone Shooter I",
-    "5": "Bone Shooter I",
+    "3": msg('Bone Shooter I'),
+    "4": msg('Bone Shooter I'),
+    "5": msg('Bone Shooter I'),
     "6": "Heavy Shooter II",
     "7": "Heavy Shooter II",
     "8": "Power Shooter III",
@@ -493,9 +494,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Power Shooter VI"
   },
   "101082116": {
-    "3": "Bone Lance I",
-    "4": "Bone Lance I",
-    "5": "Bone Lance I",
+    "3": msg('Bone Lance I'),
+    "4": msg('Bone Lance I'),
+    "5": msg('Bone Lance I'),
     "6": "Hard Bone Lance II",
     "7": "Hard Bone Lance II",
     "8": "Heavy Bone Lance III",
@@ -507,9 +508,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Heavy Bone Lance VI"
   },
   "101082120": {
-    "3": "Bone Bludgeon I",
-    "4": "Bone Bludgeon I",
-    "5": "Bone Bludgeon I",
+    "3": msg('Bone Bludgeon I'),
+    "4": msg('Bone Bludgeon I'),
+    "5": msg('Bone Bludgeon I'),
     "6": "Fossil Bludgeon II",
     "7": "Fossil Bludgeon II",
     "8": "Grandrock III",
@@ -521,8 +522,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Grandrock VI"
   },
   "101082211": {
-    "6": "Blacksteel Long Sword II",
-    "7": "Blacksteel Long Sword II",
+    "6": msg('Blacksteel Long Sword II'),
+    "7": msg('Blacksteel Long Sword II'),
     "8": "Blacksteel Long Sword III",
     "9": "Blacksteel Long Sword III",
     "10": "Blacksteel Long Sword IV",
@@ -532,8 +533,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Long Sword VI"
   },
   "101082212": {
-    "6": "Blacksteel Bow II",
-    "7": "Blacksteel Bow II",
+    "6": msg('Blacksteel Bow II'),
+    "7": msg('Blacksteel Bow II'),
     "8": "Blacksteel Bow III",
     "9": "Blacksteel Bow III",
     "10": "Blacksteel Bow IV",
@@ -543,8 +544,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Bow VI"
   },
   "101082213": {
-    "6": "Blacksteel Chopper II",
-    "7": "Blacksteel Chopper II",
+    "6": msg('Blacksteel Chopper II'),
+    "7": msg('Blacksteel Chopper II'),
     "8": "Blacksteel Chopper III",
     "9": "Blacksteel Chopper III",
     "10": "Blacksteel Chopper IV",
@@ -554,8 +555,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Chopper VI"
   },
   "101082214": {
-    "6": "Blacksteel Twins II",
-    "7": "Blacksteel Twins II",
+    "6": msg('Blacksteel Twins II'),
+    "7": msg('Blacksteel Twins II'),
     "8": "Blacksteel Twins III",
     "9": "Blacksteel Twins III",
     "10": "Blacksteel Twins IV",
@@ -565,8 +566,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Twins VI"
   },
   "101082215": {
-    "6": "Blacksteel Cannon II",
-    "7": "Blacksteel Cannon II",
+    "6": msg('Blacksteel Cannon II'),
+    "7": msg('Blacksteel Cannon II'),
     "8": "Blacksteel Cannon III",
     "9": "Blacksteel Cannon III",
     "10": "Blacksteel Cannon IV",
@@ -576,8 +577,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Cannon VI"
   },
   "101082216": {
-    "6": "Blacksteel Lance II",
-    "7": "Blacksteel Lance II",
+    "6": msg('Blacksteel Lance II'),
+    "7": msg('Blacksteel Lance II'),
     "8": "Blacksteel Lance III",
     "9": "Blacksteel Lance III",
     "10": "Blacksteel Lance IV",
@@ -587,8 +588,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Lance VI"
   },
   "101082220": {
-    "6": "Blacksteel Hammer II",
-    "7": "Blacksteel Hammer II",
+    "6": msg('Blacksteel Hammer II'),
+    "7": msg('Blacksteel Hammer II'),
     "8": "Blacksteel Hammer III",
     "9": "Blacksteel Hammer III",
     "10": "Blacksteel Hammer IV",
@@ -598,8 +599,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Hammer VI"
   },
   "101082311": {
-    "4": "Dragonbone Stabber I",
-    "5": "Dragonbone Stabber I",
+    "4": msg('Dragonbone Stabber I'),
+    "5": msg('Dragonbone Stabber I'),
     "6": "Dragonbone Stabber II",
     "7": "Dragonbone Stabber II",
     "8": "Dragonbone Stabber III",
@@ -611,8 +612,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Stabber VI"
   },
   "101082312": {
-    "4": "Dragonbone Bow I",
-    "5": "Dragonbone Bow I",
+    "4": msg('Dragonbone Bow I'),
+    "5": msg('Dragonbone Bow I'),
     "6": "Dragonbone Bow II",
     "7": "Dragonbone Bow II",
     "8": "Dragonbone Bow III",
@@ -624,8 +625,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Bow VI"
   },
   "101082313": {
-    "4": "Dragonbone Cleaver I",
-    "5": "Dragonbone Cleaver I",
+    "4": msg('Dragonbone Cleaver I'),
+    "5": msg('Dragonbone Cleaver I'),
     "6": "Dragonbone Cleaver II",
     "7": "Dragonbone Cleaver II",
     "8": "Dragonbone Cleaver III",
@@ -637,8 +638,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Cleaver VI"
   },
   "101082314": {
-    "4": "Dragonbone Twinblades I",
-    "5": "Dragonbone Twinblades I",
+    "4": msg('Dragonbone Twinblades I'),
+    "5": msg('Dragonbone Twinblades I'),
     "6": "Dragonbone Twinblades II",
     "7": "Dragonbone Twinblades II",
     "8": "Dragonbone Twinblades III",
@@ -650,8 +651,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Twinblades VI"
   },
   "101082315": {
-    "4": "Dragonbone Cannon I",
-    "5": "Dragonbone Cannon I",
+    "4": msg('Dragonbone Cannon I'),
+    "5": msg('Dragonbone Cannon I'),
     "6": "Dragonbone Cannon II",
     "7": "Dragonbone Cannon II",
     "8": "Dragonbone Cannon III",
@@ -663,8 +664,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Cannon VI"
   },
   "101082316": {
-    "4": "Dragonbone Lance I",
-    "5": "Dragonbone Lance I",
+    "4": msg('Dragonbone Lance I'),
+    "5": msg('Dragonbone Lance I'),
     "6": "Dragonbone Lance II",
     "7": "Dragonbone Lance II",
     "8": "Dragonbone Lance III",
@@ -689,10 +690,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Basher VI"
   },
   "101082511": {
-    "1": "Guild Crimson Crest Long Sword (Water) I",
-    "2": "Guild Crimson Crest Long Sword (Water) I",
-    "3": "Guild Crimson Crest Long Sword (Water) I",
-    "4": "Guild Crimson Crest Long Sword (Water) I",
+    "1": msg('Guild Crimson Crest Long Sword (Water) I'),
+    "2": msg('Guild Crimson Crest Long Sword (Water) I'),
+    "3": msg('Guild Crimson Crest Long Sword (Water) I'),
+    "4": msg('Guild Crimson Crest Long Sword (Water) I'),
     "5": "Guild Crimson Crest Long Sword (Water) II",
     "6": "Guild Crimson Crest Long Sword (Water) II",
     "7": "Guild Crimson Crest Long Sword (Water) III",
@@ -705,10 +706,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword (Water) VI"
   },
   "101082512": {
-    "1": "Guild Crimson Crest Bow (Water) I",
-    "2": "Guild Crimson Crest Bow (Water) I",
-    "3": "Guild Crimson Crest Bow (Water) I",
-    "4": "Guild Crimson Crest Bow (Water) I",
+    "1": msg('Guild Crimson Crest Bow (Water) I'),
+    "2": msg('Guild Crimson Crest Bow (Water) I'),
+    "3": msg('Guild Crimson Crest Bow (Water) I'),
+    "4": msg('Guild Crimson Crest Bow (Water) I'),
     "5": "Guild Crimson Crest Bow (Water) II",
     "6": "Guild Crimson Crest Bow (Water) II",
     "7": "Guild Crimson Crest Bow (Water) III",
@@ -721,10 +722,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow (Water) VI"
   },
   "101082513": {
-    "1": "Guild Crimson Crest Great Sword (Water) I",
-    "2": "Guild Crimson Crest Great Sword (Water) I",
-    "3": "Guild Crimson Crest Great Sword (Water) I",
-    "4": "Guild Crimson Crest Great Sword (Water) I",
+    "1": msg('Guild Crimson Crest Great Sword (Water) I'),
+    "2": msg('Guild Crimson Crest Great Sword (Water) I'),
+    "3": msg('Guild Crimson Crest Great Sword (Water) I'),
+    "4": msg('Guild Crimson Crest Great Sword (Water) I'),
     "5": "Guild Crimson Crest Great Sword (Water) II",
     "6": "Guild Crimson Crest Great Sword (Water) II",
     "7": "Guild Crimson Crest Great Sword (Water) III",
@@ -737,10 +738,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword (Water) VI"
   },
   "101082514": {
-    "1": "Guild Crimson Crest Dual Blades (Water) I",
-    "2": "Guild Crimson Crest Dual Blades (Water) I",
-    "3": "Guild Crimson Crest Dual Blades (Water) I",
-    "4": "Guild Crimson Crest Dual Blades (Water) I",
+    "1": msg('Guild Crimson Crest Dual Blades (Water) I'),
+    "2": msg('Guild Crimson Crest Dual Blades (Water) I'),
+    "3": msg('Guild Crimson Crest Dual Blades (Water) I'),
+    "4": msg('Guild Crimson Crest Dual Blades (Water) I'),
     "5": "Guild Crimson Crest Dual Blades (Water) II",
     "6": "Guild Crimson Crest Dual Blades (Water) II",
     "7": "Guild Crimson Crest Dual Blades (Water) III",
@@ -753,10 +754,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades (Water) VI"
   },
   "101082515": {
-    "1": "Guild Crimson Crest Heavy Bowgun (Water) I",
-    "2": "Guild Crimson Crest Heavy Bowgun (Water) I",
-    "3": "Guild Crimson Crest Heavy Bowgun (Water) I",
-    "4": "Guild Crimson Crest Heavy Bowgun (Water) I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun (Water) I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun (Water) I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun (Water) I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun (Water) I'),
     "5": "Guild Crimson Crest Heavy Bowgun (Water) II",
     "6": "Guild Crimson Crest Heavy Bowgun (Water) II",
     "7": "Guild Crimson Crest Heavy Bowgun (Water) III",
@@ -769,10 +770,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun (Water) VI"
   },
   "101082516": {
-    "1": "Guild Crimson Crest Lance (Water) I",
-    "2": "Guild Crimson Crest Lance (Water) I",
-    "3": "Guild Crimson Crest Lance (Water) I",
-    "4": "Guild Crimson Crest Lance (Water) I",
+    "1": msg('Guild Crimson Crest Lance (Water) I'),
+    "2": msg('Guild Crimson Crest Lance (Water) I'),
+    "3": msg('Guild Crimson Crest Lance (Water) I'),
+    "4": msg('Guild Crimson Crest Lance (Water) I'),
     "5": "Guild Crimson Crest Lance (Water) II",
     "6": "Guild Crimson Crest Lance (Water) II",
     "7": "Guild Crimson Crest Lance (Water) III",
@@ -785,10 +786,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance (Water) VI"
   },
   "101082520": {
-    "1": "Guild Crimson Crest Hammer (Water) I",
-    "2": "Guild Crimson Crest Hammer (Water) I",
-    "3": "Guild Crimson Crest Hammer (Water) I",
-    "4": "Guild Crimson Crest Hammer (Water) I",
+    "1": msg('Guild Crimson Crest Hammer (Water) I'),
+    "2": msg('Guild Crimson Crest Hammer (Water) I'),
+    "3": msg('Guild Crimson Crest Hammer (Water) I'),
+    "4": msg('Guild Crimson Crest Hammer (Water) I'),
     "5": "Guild Crimson Crest Hammer (Water) II",
     "6": "Guild Crimson Crest Hammer (Water) II",
     "7": "Guild Crimson Crest Hammer (Water) III",
@@ -801,10 +802,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer (Water) VI"
   },
   "101082611": {
-    "1": "Guild Crimson Crest Long Sword (Fire) I",
-    "2": "Guild Crimson Crest Long Sword (Fire) I",
-    "3": "Guild Crimson Crest Long Sword (Fire) I",
-    "4": "Guild Crimson Crest Long Sword (Fire) I",
+    "1": msg('Guild Crimson Crest Long Sword (Fire) I'),
+    "2": msg('Guild Crimson Crest Long Sword (Fire) I'),
+    "3": msg('Guild Crimson Crest Long Sword (Fire) I'),
+    "4": msg('Guild Crimson Crest Long Sword (Fire) I'),
     "5": "Guild Crimson Crest Long Sword (Fire) II",
     "6": "Guild Crimson Crest Long Sword (Fire) II",
     "7": "Guild Crimson Crest Long Sword (Fire) III",
@@ -817,10 +818,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword (Fire) VI"
   },
   "101082612": {
-    "1": "Guild Crimson Crest Bow (Fire) I",
-    "2": "Guild Crimson Crest Bow (Fire) I",
-    "3": "Guild Crimson Crest Bow (Fire) I",
-    "4": "Guild Crimson Crest Bow (Fire) I",
+    "1": msg('Guild Crimson Crest Bow (Fire) I'),
+    "2": msg('Guild Crimson Crest Bow (Fire) I'),
+    "3": msg('Guild Crimson Crest Bow (Fire) I'),
+    "4": msg('Guild Crimson Crest Bow (Fire) I'),
     "5": "Guild Crimson Crest Bow (Fire) II",
     "6": "Guild Crimson Crest Bow (Fire) II",
     "7": "Guild Crimson Crest Bow (Fire) III",
@@ -833,10 +834,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow (Fire) VI"
   },
   "101082613": {
-    "1": "Guild Crimson Crest Great Sword (Fire) I",
-    "2": "Guild Crimson Crest Great Sword (Fire) I",
-    "3": "Guild Crimson Crest Great Sword (Fire) I",
-    "4": "Guild Crimson Crest Great Sword (Fire) I",
+    "1": msg('Guild Crimson Crest Great Sword (Fire) I'),
+    "2": msg('Guild Crimson Crest Great Sword (Fire) I'),
+    "3": msg('Guild Crimson Crest Great Sword (Fire) I'),
+    "4": msg('Guild Crimson Crest Great Sword (Fire) I'),
     "5": "Guild Crimson Crest Great Sword (Fire) II",
     "6": "Guild Crimson Crest Great Sword (Fire) II",
     "7": "Guild Crimson Crest Great Sword (Fire) III",
@@ -849,10 +850,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword (Fire) VI"
   },
   "101082614": {
-    "1": "Guild Crimson Crest Dual Blades (Fire) I",
-    "2": "Guild Crimson Crest Dual Blades (Fire) I",
-    "3": "Guild Crimson Crest Dual Blades (Fire) I",
-    "4": "Guild Crimson Crest Dual Blades (Fire) I",
+    "1": msg('Guild Crimson Crest Dual Blades (Fire) I'),
+    "2": msg('Guild Crimson Crest Dual Blades (Fire) I'),
+    "3": msg('Guild Crimson Crest Dual Blades (Fire) I'),
+    "4": msg('Guild Crimson Crest Dual Blades (Fire) I'),
     "5": "Guild Crimson Crest Dual Blades (Fire) II",
     "6": "Guild Crimson Crest Dual Blades (Fire) II",
     "7": "Guild Crimson Crest Dual Blades (Fire) III",
@@ -865,10 +866,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades (Fire) VI"
   },
   "101082615": {
-    "1": "Guild Crimson Crest Heavy Bowgun (Fire) I",
-    "2": "Guild Crimson Crest Heavy Bowgun (Fire) I",
-    "3": "Guild Crimson Crest Heavy Bowgun (Fire) I",
-    "4": "Guild Crimson Crest Heavy Bowgun (Fire) I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun (Fire) I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun (Fire) I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun (Fire) I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun (Fire) I'),
     "5": "Guild Crimson Crest Heavy Bowgun (Fire) II",
     "6": "Guild Crimson Crest Heavy Bowgun (Fire) II",
     "7": "Guild Crimson Crest Heavy Bowgun (Fire) III",
@@ -881,10 +882,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun (Fire) VI"
   },
   "101082616": {
-    "1": "Guild Crimson Crest Lance (Fire) I",
-    "2": "Guild Crimson Crest Lance (Fire) I",
-    "3": "Guild Crimson Crest Lance (Fire) I",
-    "4": "Guild Crimson Crest Lance (Fire) I",
+    "1": msg('Guild Crimson Crest Lance (Fire) I'),
+    "2": msg('Guild Crimson Crest Lance (Fire) I'),
+    "3": msg('Guild Crimson Crest Lance (Fire) I'),
+    "4": msg('Guild Crimson Crest Lance (Fire) I'),
     "5": "Guild Crimson Crest Lance (Fire) II",
     "6": "Guild Crimson Crest Lance (Fire) II",
     "7": "Guild Crimson Crest Lance (Fire) III",
@@ -897,10 +898,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance (Fire) VI"
   },
   "101082620": {
-    "1": "Guild Crimson Crest Hammer (Fire) I",
-    "2": "Guild Crimson Crest Hammer (Fire) I",
-    "3": "Guild Crimson Crest Hammer (Fire) I",
-    "4": "Guild Crimson Crest Hammer (Fire) I",
+    "1": msg('Guild Crimson Crest Hammer (Fire) I'),
+    "2": msg('Guild Crimson Crest Hammer (Fire) I'),
+    "3": msg('Guild Crimson Crest Hammer (Fire) I'),
+    "4": msg('Guild Crimson Crest Hammer (Fire) I'),
     "5": "Guild Crimson Crest Hammer (Fire) II",
     "6": "Guild Crimson Crest Hammer (Fire) II",
     "7": "Guild Crimson Crest Hammer (Fire) III",
@@ -913,10 +914,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer (Fire) VI"
   },
   "101082711": {
-    "1": "Guild Crimson Crest Long Sword (Ice) I",
-    "2": "Guild Crimson Crest Long Sword (Ice) I",
-    "3": "Guild Crimson Crest Long Sword (Ice) I",
-    "4": "Guild Crimson Crest Long Sword (Ice) I",
+    "1": msg('Guild Crimson Crest Long Sword (Ice) I'),
+    "2": msg('Guild Crimson Crest Long Sword (Ice) I'),
+    "3": msg('Guild Crimson Crest Long Sword (Ice) I'),
+    "4": msg('Guild Crimson Crest Long Sword (Ice) I'),
     "5": "Guild Crimson Crest Long Sword (Ice) II",
     "6": "Guild Crimson Crest Long Sword (Ice) II",
     "7": "Guild Crimson Crest Long Sword (Ice) III",
@@ -929,10 +930,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword (Ice) VI"
   },
   "101082712": {
-    "1": "Guild Crimson Crest Bow (Ice) I",
-    "2": "Guild Crimson Crest Bow (Ice) I",
-    "3": "Guild Crimson Crest Bow (Ice) I",
-    "4": "Guild Crimson Crest Bow (Ice) I",
+    "1": msg('Guild Crimson Crest Bow (Ice) I'),
+    "2": msg('Guild Crimson Crest Bow (Ice) I'),
+    "3": msg('Guild Crimson Crest Bow (Ice) I'),
+    "4": msg('Guild Crimson Crest Bow (Ice) I'),
     "5": "Guild Crimson Crest Bow (Ice) II",
     "6": "Guild Crimson Crest Bow (Ice) II",
     "7": "Guild Crimson Crest Bow (Ice) III",
@@ -945,10 +946,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow (Ice) VI"
   },
   "101082713": {
-    "1": "Guild Crimson Crest Great Sword (Ice) I",
-    "2": "Guild Crimson Crest Great Sword (Ice) I",
-    "3": "Guild Crimson Crest Great Sword (Ice) I",
-    "4": "Guild Crimson Crest Great Sword (Ice) I",
+    "1": msg('Guild Crimson Crest Great Sword (Ice) I'),
+    "2": msg('Guild Crimson Crest Great Sword (Ice) I'),
+    "3": msg('Guild Crimson Crest Great Sword (Ice) I'),
+    "4": msg('Guild Crimson Crest Great Sword (Ice) I'),
     "5": "Guild Crimson Crest Great Sword (Ice) II",
     "6": "Guild Crimson Crest Great Sword (Ice) II",
     "7": "Guild Crimson Crest Great Sword (Ice) III",
@@ -961,10 +962,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword (Ice) VI"
   },
   "101082714": {
-    "1": "Guild Crimson Crest Dual Blades (Ice) I",
-    "2": "Guild Crimson Crest Dual Blades (Ice) I",
-    "3": "Guild Crimson Crest Dual Blades (Ice) I",
-    "4": "Guild Crimson Crest Dual Blades (Ice) I",
+    "1": msg('Guild Crimson Crest Dual Blades (Ice) I'),
+    "2": msg('Guild Crimson Crest Dual Blades (Ice) I'),
+    "3": msg('Guild Crimson Crest Dual Blades (Ice) I'),
+    "4": msg('Guild Crimson Crest Dual Blades (Ice) I'),
     "5": "Guild Crimson Crest Dual Blades (Ice) II",
     "6": "Guild Crimson Crest Dual Blades (Ice) II",
     "7": "Guild Crimson Crest Dual Blades (Ice) III",
@@ -977,10 +978,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades (Ice) VI"
   },
   "101082715": {
-    "1": "Guild Crimson Crest Heavy Bowgun (Ice) I",
-    "2": "Guild Crimson Crest Heavy Bowgun (Ice) I",
-    "3": "Guild Crimson Crest Heavy Bowgun (Ice) I",
-    "4": "Guild Crimson Crest Heavy Bowgun (Ice) I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun (Ice) I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun (Ice) I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun (Ice) I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun (Ice) I'),
     "5": "Guild Crimson Crest Heavy Bowgun (Ice) II",
     "6": "Guild Crimson Crest Heavy Bowgun (Ice) II",
     "7": "Guild Crimson Crest Heavy Bowgun (Ice) III",
@@ -993,10 +994,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun (Ice) VI"
   },
   "101082716": {
-    "1": "Guild Crimson Crest Lance (Ice) I",
-    "2": "Guild Crimson Crest Lance (Ice) I",
-    "3": "Guild Crimson Crest Lance (Ice) I",
-    "4": "Guild Crimson Crest Lance (Ice) I",
+    "1": msg('Guild Crimson Crest Lance (Ice) I'),
+    "2": msg('Guild Crimson Crest Lance (Ice) I'),
+    "3": msg('Guild Crimson Crest Lance (Ice) I'),
+    "4": msg('Guild Crimson Crest Lance (Ice) I'),
     "5": "Guild Crimson Crest Lance (Ice) II",
     "6": "Guild Crimson Crest Lance (Ice) II",
     "7": "Guild Crimson Crest Lance (Ice) III",
@@ -1009,10 +1010,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance (Ice) VI"
   },
   "101082720": {
-    "1": "Guild Crimson Crest Hammer (Ice) I",
-    "2": "Guild Crimson Crest Hammer (Ice) I",
-    "3": "Guild Crimson Crest Hammer (Ice) I",
-    "4": "Guild Crimson Crest Hammer (Ice) I",
+    "1": msg('Guild Crimson Crest Hammer (Ice) I'),
+    "2": msg('Guild Crimson Crest Hammer (Ice) I'),
+    "3": msg('Guild Crimson Crest Hammer (Ice) I'),
+    "4": msg('Guild Crimson Crest Hammer (Ice) I'),
     "5": "Guild Crimson Crest Hammer (Ice) II",
     "6": "Guild Crimson Crest Hammer (Ice) II",
     "7": "Guild Crimson Crest Hammer (Ice) III",
@@ -1025,10 +1026,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer (Ice) VI"
   },
   "101082811": {
-    "1": "Guild Crimson Crest Long Sword (Thunder) I",
-    "2": "Guild Crimson Crest Long Sword (Thunder) I",
-    "3": "Guild Crimson Crest Long Sword (Thunder) I",
-    "4": "Guild Crimson Crest Long Sword (Thunder) I",
+    "1": msg('Guild Crimson Crest Long Sword (Thunder) I'),
+    "2": msg('Guild Crimson Crest Long Sword (Thunder) I'),
+    "3": msg('Guild Crimson Crest Long Sword (Thunder) I'),
+    "4": msg('Guild Crimson Crest Long Sword (Thunder) I'),
     "5": "Guild Crimson Crest Long Sword (Thunder) II",
     "6": "Guild Crimson Crest Long Sword (Thunder) II",
     "7": "Guild Crimson Crest Long Sword (Thunder) III",
@@ -1041,10 +1042,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword (Thunder) VI"
   },
   "101082812": {
-    "1": "Guild Crimson Crest Bow (Thunder) I",
-    "2": "Guild Crimson Crest Bow (Thunder) I",
-    "3": "Guild Crimson Crest Bow (Thunder) I",
-    "4": "Guild Crimson Crest Bow (Thunder) I",
+    "1": msg('Guild Crimson Crest Bow (Thunder) I'),
+    "2": msg('Guild Crimson Crest Bow (Thunder) I'),
+    "3": msg('Guild Crimson Crest Bow (Thunder) I'),
+    "4": msg('Guild Crimson Crest Bow (Thunder) I'),
     "5": "Guild Crimson Crest Bow (Thunder) II",
     "6": "Guild Crimson Crest Bow (Thunder) II",
     "7": "Guild Crimson Crest Bow (Thunder) III",
@@ -1057,10 +1058,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow (Thunder) VI"
   },
   "101082813": {
-    "1": "Guild Crimson Crest Great Sword (Thunder) I",
-    "2": "Guild Crimson Crest Great Sword (Thunder) I",
-    "3": "Guild Crimson Crest Great Sword (Thunder) I",
-    "4": "Guild Crimson Crest Great Sword (Thunder) I",
+    "1": msg('Guild Crimson Crest Great Sword (Thunder) I'),
+    "2": msg('Guild Crimson Crest Great Sword (Thunder) I'),
+    "3": msg('Guild Crimson Crest Great Sword (Thunder) I'),
+    "4": msg('Guild Crimson Crest Great Sword (Thunder) I'),
     "5": "Guild Crimson Crest Great Sword (Thunder) II",
     "6": "Guild Crimson Crest Great Sword (Thunder) II",
     "7": "Guild Crimson Crest Great Sword (Thunder) III",
@@ -1073,10 +1074,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword (Thunder) VI"
   },
   "101082814": {
-    "1": "Guild Crimson Crest Dual Blades (Thunder) I",
-    "2": "Guild Crimson Crest Dual Blades (Thunder) I",
-    "3": "Guild Crimson Crest Dual Blades (Thunder) I",
-    "4": "Guild Crimson Crest Dual Blades (Thunder) I",
+    "1": msg('Guild Crimson Crest Dual Blades (Thunder) I'),
+    "2": msg('Guild Crimson Crest Dual Blades (Thunder) I'),
+    "3": msg('Guild Crimson Crest Dual Blades (Thunder) I'),
+    "4": msg('Guild Crimson Crest Dual Blades (Thunder) I'),
     "5": "Guild Crimson Crest Dual Blades (Thunder) II",
     "6": "Guild Crimson Crest Dual Blades (Thunder) II",
     "7": "Guild Crimson Crest Dual Blades (Thunder) III",
@@ -1089,10 +1090,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades (Thunder) VI"
   },
   "101082815": {
-    "1": "Guild Crimson Crest Heavy Bowgun (Thunder) I",
-    "2": "Guild Crimson Crest Heavy Bowgun (Thunder) I",
-    "3": "Guild Crimson Crest Heavy Bowgun (Thunder) I",
-    "4": "Guild Crimson Crest Heavy Bowgun (Thunder) I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun (Thunder) I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun (Thunder) I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun (Thunder) I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun (Thunder) I'),
     "5": "Guild Crimson Crest Heavy Bowgun (Thunder) II",
     "6": "Guild Crimson Crest Heavy Bowgun (Thunder) II",
     "7": "Guild Crimson Crest Heavy Bowgun (Thunder) III",
@@ -1105,10 +1106,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun (Thunder) VI"
   },
   "101082816": {
-    "1": "Guild Crimson Crest Lance (Thunder) I",
-    "2": "Guild Crimson Crest Lance (Thunder) I",
-    "3": "Guild Crimson Crest Lance (Thunder) I",
-    "4": "Guild Crimson Crest Lance (Thunder) I",
+    "1": msg('Guild Crimson Crest Lance (Thunder) I'),
+    "2": msg('Guild Crimson Crest Lance (Thunder) I'),
+    "3": msg('Guild Crimson Crest Lance (Thunder) I'),
+    "4": msg('Guild Crimson Crest Lance (Thunder) I'),
     "5": "Guild Crimson Crest Lance (Thunder) II",
     "6": "Guild Crimson Crest Lance (Thunder) II",
     "7": "Guild Crimson Crest Lance (Thunder) III",
@@ -1121,10 +1122,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance (Thunder) VI"
   },
   "101082820": {
-    "1": "Guild Crimson Crest Hammer (Thunder) I",
-    "2": "Guild Crimson Crest Hammer (Thunder) I",
-    "3": "Guild Crimson Crest Hammer (Thunder) I",
-    "4": "Guild Crimson Crest Hammer (Thunder) I",
+    "1": msg('Guild Crimson Crest Hammer (Thunder) I'),
+    "2": msg('Guild Crimson Crest Hammer (Thunder) I'),
+    "3": msg('Guild Crimson Crest Hammer (Thunder) I'),
+    "4": msg('Guild Crimson Crest Hammer (Thunder) I'),
     "5": "Guild Crimson Crest Hammer (Thunder) II",
     "6": "Guild Crimson Crest Hammer (Thunder) II",
     "7": "Guild Crimson Crest Hammer (Thunder) III",
@@ -1137,10 +1138,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer (Thunder) VI"
   },
   "101082911": {
-    "1": "Guild Crimson Crest Long Sword (Dragon) I",
-    "2": "Guild Crimson Crest Long Sword (Dragon) I",
-    "3": "Guild Crimson Crest Long Sword (Dragon) I",
-    "4": "Guild Crimson Crest Long Sword (Dragon) I",
+    "1": msg('Guild Crimson Crest Long Sword (Dragon) I'),
+    "2": msg('Guild Crimson Crest Long Sword (Dragon) I'),
+    "3": msg('Guild Crimson Crest Long Sword (Dragon) I'),
+    "4": msg('Guild Crimson Crest Long Sword (Dragon) I'),
     "5": "Guild Crimson Crest Long Sword (Dragon) II",
     "6": "Guild Crimson Crest Long Sword (Dragon) II",
     "7": "Guild Crimson Crest Long Sword (Dragon) III",
@@ -1153,10 +1154,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Long Sword (Dragon) VI"
   },
   "101082912": {
-    "1": "Guild Crimson Crest Bow (Dragon) I",
-    "2": "Guild Crimson Crest Bow (Dragon) I",
-    "3": "Guild Crimson Crest Bow (Dragon) I",
-    "4": "Guild Crimson Crest Bow (Dragon) I",
+    "1": msg('Guild Crimson Crest Bow (Dragon) I'),
+    "2": msg('Guild Crimson Crest Bow (Dragon) I'),
+    "3": msg('Guild Crimson Crest Bow (Dragon) I'),
+    "4": msg('Guild Crimson Crest Bow (Dragon) I'),
     "5": "Guild Crimson Crest Bow (Dragon) II",
     "6": "Guild Crimson Crest Bow (Dragon) II",
     "7": "Guild Crimson Crest Bow (Dragon) III",
@@ -1169,10 +1170,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Bow (Dragon) VI"
   },
   "101082913": {
-    "1": "Guild Crimson Crest Great Sword (Dragon) I",
-    "2": "Guild Crimson Crest Great Sword (Dragon) I",
-    "3": "Guild Crimson Crest Great Sword (Dragon) I",
-    "4": "Guild Crimson Crest Great Sword (Dragon) I",
+    "1": msg('Guild Crimson Crest Great Sword (Dragon) I'),
+    "2": msg('Guild Crimson Crest Great Sword (Dragon) I'),
+    "3": msg('Guild Crimson Crest Great Sword (Dragon) I'),
+    "4": msg('Guild Crimson Crest Great Sword (Dragon) I'),
     "5": "Guild Crimson Crest Great Sword (Dragon) II",
     "6": "Guild Crimson Crest Great Sword (Dragon) II",
     "7": "Guild Crimson Crest Great Sword (Dragon) III",
@@ -1185,10 +1186,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Great Sword (Dragon) VI"
   },
   "101082914": {
-    "1": "Guild Crimson Crest Dual Blades (Dragon) I",
-    "2": "Guild Crimson Crest Dual Blades (Dragon) I",
-    "3": "Guild Crimson Crest Dual Blades (Dragon) I",
-    "4": "Guild Crimson Crest Dual Blades (Dragon) I",
+    "1": msg('Guild Crimson Crest Dual Blades (Dragon) I'),
+    "2": msg('Guild Crimson Crest Dual Blades (Dragon) I'),
+    "3": msg('Guild Crimson Crest Dual Blades (Dragon) I'),
+    "4": msg('Guild Crimson Crest Dual Blades (Dragon) I'),
     "5": "Guild Crimson Crest Dual Blades (Dragon) II",
     "6": "Guild Crimson Crest Dual Blades (Dragon) II",
     "7": "Guild Crimson Crest Dual Blades (Dragon) III",
@@ -1201,10 +1202,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Dual Blades (Dragon) VI"
   },
   "101082915": {
-    "1": "Guild Crimson Crest Heavy Bowgun (Dragon) I",
-    "2": "Guild Crimson Crest Heavy Bowgun (Dragon) I",
-    "3": "Guild Crimson Crest Heavy Bowgun (Dragon) I",
-    "4": "Guild Crimson Crest Heavy Bowgun (Dragon) I",
+    "1": msg('Guild Crimson Crest Heavy Bowgun (Dragon) I'),
+    "2": msg('Guild Crimson Crest Heavy Bowgun (Dragon) I'),
+    "3": msg('Guild Crimson Crest Heavy Bowgun (Dragon) I'),
+    "4": msg('Guild Crimson Crest Heavy Bowgun (Dragon) I'),
     "5": "Guild Crimson Crest Heavy Bowgun (Dragon) II",
     "6": "Guild Crimson Crest Heavy Bowgun (Dragon) II",
     "7": "Guild Crimson Crest Heavy Bowgun (Dragon) III",
@@ -1217,10 +1218,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Heavy Bowgun (Dragon) VI"
   },
   "101082916": {
-    "1": "Guild Crimson Crest Lance (Dragon) I",
-    "2": "Guild Crimson Crest Lance (Dragon) I",
-    "3": "Guild Crimson Crest Lance (Dragon) I",
-    "4": "Guild Crimson Crest Lance (Dragon) I",
+    "1": msg('Guild Crimson Crest Lance (Dragon) I'),
+    "2": msg('Guild Crimson Crest Lance (Dragon) I'),
+    "3": msg('Guild Crimson Crest Lance (Dragon) I'),
+    "4": msg('Guild Crimson Crest Lance (Dragon) I'),
     "5": "Guild Crimson Crest Lance (Dragon) II",
     "6": "Guild Crimson Crest Lance (Dragon) II",
     "7": "Guild Crimson Crest Lance (Dragon) III",
@@ -1233,10 +1234,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Lance (Dragon) VI"
   },
   "101082920": {
-    "1": "Guild Crimson Crest Hammer (Dragon) I",
-    "2": "Guild Crimson Crest Hammer (Dragon) I",
-    "3": "Guild Crimson Crest Hammer (Dragon) I",
-    "4": "Guild Crimson Crest Hammer (Dragon) I",
+    "1": msg('Guild Crimson Crest Hammer (Dragon) I'),
+    "2": msg('Guild Crimson Crest Hammer (Dragon) I'),
+    "3": msg('Guild Crimson Crest Hammer (Dragon) I'),
+    "4": msg('Guild Crimson Crest Hammer (Dragon) I'),
     "5": "Guild Crimson Crest Hammer (Dragon) II",
     "6": "Guild Crimson Crest Hammer (Dragon) II",
     "7": "Guild Crimson Crest Hammer (Dragon) III",
@@ -1249,9 +1250,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Hammer (Dragon) VI"
   },
   "102000413": {
-    "2": "Carapace Buster I",
-    "3": "Carapace Buster I",
-    "4": "Carapace Buster I",
+    "2": msg('Carapace Buster I'),
+    "3": msg('Carapace Buster I'),
+    "4": msg('Carapace Buster I'),
     "5": "Carapace Buster II",
     "6": "Carapace Buster II",
     "7": "Barroth Shredder III",
@@ -1264,9 +1265,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Barroth Shredder VI"
   },
   "102000416": {
-    "2": "Carapace Lance I",
-    "3": "Carapace Lance I",
-    "4": "Carapace Lance I",
+    "2": msg('Carapace Lance I'),
+    "3": msg('Carapace Lance I'),
+    "4": msg('Carapace Lance I'),
     "5": "Carapace Lance II",
     "6": "Carapace Lance II",
     "7": "Barroth Stinger III",
@@ -1279,9 +1280,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Barroth Stinger VI"
   },
   "102000420": {
-    "2": "Carapace Sledge I",
-    "3": "Carapace Sledge I",
-    "4": "Carapace Sledge I",
+    "2": msg('Carapace Sledge I'),
+    "3": msg('Carapace Sledge I'),
+    "4": msg('Carapace Sledge I'),
     "5": "Carapace Sledge II",
     "6": "Carapace Sledge II",
     "7": "Barroth Breaker III",
@@ -1294,9 +1295,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Barroth Breaker VI"
   },
   "102000511": {
-    "2": "Jyura Shotel I",
-    "3": "Jyura Shotel I",
-    "4": "Jyura Shotel I",
+    "2": msg('Jyura Shotel I'),
+    "3": msg('Jyura Shotel I'),
+    "4": msg('Jyura Shotel I'),
     "5": "Jyura Shotel II",
     "6": "Jyura Shotel II",
     "7": "Dipterus III",
@@ -1309,9 +1310,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dipterus VI"
   },
   "102000512": {
-    "2": "Aqua Arrow I",
-    "3": "Aqua Arrow I",
-    "4": "Aqua Arrow I",
+    "2": msg('Aqua Arrow I'),
+    "3": msg('Aqua Arrow I'),
+    "4": msg('Aqua Arrow I'),
     "5": "Aqua Arrow II",
     "6": "Aqua Arrow II",
     "7": "Water Shot III",
@@ -1324,9 +1325,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Water Shot VI"
   },
   "102000513": {
-    "2": "Aqua Slasher I",
-    "3": "Aqua Slasher I",
-    "4": "Aqua Slasher I",
+    "2": msg('Aqua Slasher I'),
+    "3": msg('Aqua Slasher I'),
+    "4": msg('Aqua Slasher I'),
     "5": "Aqua Slasher II",
     "6": "Aqua Slasher II",
     "7": "Water Golem III",
@@ -1339,9 +1340,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Water Golem VI"
   },
   "102000514": {
-    "2": "Madness Pangas I",
-    "3": "Madness Pangas I",
-    "4": "Madness Pangas I",
+    "2": msg('Madness Pangas I'),
+    "3": msg('Madness Pangas I'),
+    "4": msg('Madness Pangas I'),
     "5": "Madness Pangas II",
     "6": "Madness Pangas II",
     "7": "Jyura Hatchets III",
@@ -1354,9 +1355,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Jyura Hatchets VI"
   },
   "102000515": {
-    "2": "Aqua Assault I",
-    "3": "Aqua Assault I",
-    "4": "Aqua Assault I",
+    "2": msg('Aqua Assault I'),
+    "3": msg('Aqua Assault I'),
+    "4": msg('Aqua Assault I'),
     "5": "Aqua Assault II",
     "6": "Aqua Assault II",
     "7": "Water Cannon III",
@@ -1369,9 +1370,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Water Cannon VI"
   },
   "102000516": {
-    "2": "Aqua Horn I",
-    "3": "Aqua Horn I",
-    "4": "Aqua Horn I",
+    "2": msg('Aqua Horn I'),
+    "3": msg('Aqua Horn I'),
+    "4": msg('Aqua Horn I'),
     "5": "Aqua Horn II",
     "6": "Aqua Horn II",
     "7": "Water Spike III",
@@ -1384,9 +1385,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Water Spike VI"
   },
   "102000520": {
-    "2": "Aqua Hammer I",
-    "3": "Aqua Hammer I",
-    "4": "Aqua Hammer I",
+    "2": msg('Aqua Hammer I'),
+    "3": msg('Aqua Hammer I'),
+    "4": msg('Aqua Hammer I'),
     "5": "Aqua Hammer II",
     "6": "Aqua Hammer II",
     "7": "Water Basher III",
@@ -1399,9 +1400,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Water Basher VI"
   },
   "103000711": {
-    "3": "Blazing Shotel I",
-    "4": "Blazing Shotel I",
-    "5": "Blazing Shotel I",
+    "3": msg('Blazing Shotel I'),
+    "4": msg('Blazing Shotel I'),
+    "5": msg('Blazing Shotel I'),
     "6": "Blazing Shotel II",
     "7": "Blazing Shotel II",
     "8": "Anja Scimitar III",
@@ -1413,9 +1414,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Anja Scimitar VI"
   },
   "103000712": {
-    "3": "Blazing Bow I",
-    "4": "Blazing Bow I",
-    "5": "Blazing Bow I",
+    "3": msg('Blazing Bow I'),
+    "4": msg('Blazing Bow I'),
+    "5": msg('Blazing Bow I'),
     "6": "Blazing Bow II",
     "7": "Blazing Bow II",
     "8": "Anja Arch III",
@@ -1427,9 +1428,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Anja Arch VI"
   },
   "103000713": {
-    "3": "Flammenzahn I",
-    "4": "Flammenzahn I",
-    "5": "Flammenzahn I",
+    "3": msg('Flammenzahn I'),
+    "4": msg('Flammenzahn I'),
+    "5": msg('Flammenzahn I'),
     "6": "Flammenzahn II",
     "7": "Flammenzahn II",
     "8": "Flammenzahn+ III",
@@ -1441,9 +1442,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Flammenzahn+ VI"
   },
   "103000714": {
-    "3": "Blazing Hatchets I",
-    "4": "Blazing Hatchets I",
-    "5": "Blazing Hatchets I",
+    "3": msg('Blazing Hatchets I'),
+    "4": msg('Blazing Hatchets I'),
+    "5": msg('Blazing Hatchets I'),
     "6": "Blazing Hatchets II",
     "7": "Blazing Hatchets II",
     "8": "Anja Cyclone III",
@@ -1455,9 +1456,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Anja Cyclone VI"
   },
   "103000715": {
-    "3": "Blazing Assault I",
-    "4": "Blazing Assault I",
-    "5": "Blazing Assault I",
+    "3": msg('Blazing Assault I'),
+    "4": msg('Blazing Assault I'),
+    "5": msg('Blazing Assault I'),
     "6": "Blazing Assault II",
     "7": "Blazing Assault II",
     "8": "Flammenkanone III",
@@ -1469,9 +1470,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Flammenkanone VI"
   },
   "103000720": {
-    "3": "Blazing Hammer I",
-    "4": "Blazing Hammer I",
-    "5": "Blazing Hammer I",
+    "3": msg('Blazing Hammer I'),
+    "4": msg('Blazing Hammer I'),
+    "5": msg('Blazing Hammer I'),
     "6": "Blazing Hammer II",
     "7": "Blazing Hammer II",
     "8": "Anja Striker III",
@@ -1483,7 +1484,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Anja Striker VI"
   },
   "103010113": {
-    "4": "Radiant Jagras Blade I",
+    "4": msg('Radiant Jagras Blade I'),
     "5": "Radiant Jagras Blade II",
     "6": "Radiant Jagras Blade II",
     "7": "Radiant Jagras Hacker III",
@@ -1496,7 +1497,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Jagras Hacker VI"
   },
   "103010115": {
-    "4": "Radiant Jagras Assault I",
+    "4": msg('Radiant Jagras Assault I'),
     "5": "Radiant Jagras Assault II",
     "6": "Radiant Jagras Assault II",
     "7": "Radiant Jagras Cannon III",
@@ -1509,7 +1510,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Jagras Cannon VI"
   },
   "103010312": {
-    "4": "Radiant Blooming Arch I",
+    "4": msg('Radiant Blooming Arch I'),
     "5": "Radiant Blooming Arch II",
     "6": "Radiant Blooming Arch II",
     "7": "Radiant Datura String III",
@@ -1522,7 +1523,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Datura String VI"
   },
   "103010315": {
-    "4": "Radiant Blooming Shooter I",
+    "4": msg('Radiant Blooming Shooter I'),
     "5": "Radiant Blooming Shooter II",
     "6": "Radiant Blooming Shooter II",
     "7": "Radiant Datura Blaster III",
@@ -1535,9 +1536,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Datura Blaster VI"
   },
   "103010812": {
-    "3": "Radiant Princess Arrow I",
-    "4": "Radiant Princess Arrow I",
-    "5": "Radiant Princess Arrow I",
+    "3": msg('Radiant Princess Arrow I'),
+    "4": msg('Radiant Princess Arrow I'),
+    "5": msg('Radiant Princess Arrow I'),
     "6": "Radiant Princess Arrow II",
     "7": "Radiant Princess Arrow II",
     "8": "Radiant Princess Arrow III",
@@ -1546,7 +1547,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "11": "Radiant Princess Arrow IV",
     "12": "Radiant Princess Arrow V",
     "13": "Radiant Princess Arrow V",
-    "14": "Radiant Princess Arrow VI"
+    "14": msg('Radiant Princess Arrow VI')
   },
   "104000611": {
     "5": "Pulsar Shotel II",
@@ -1605,8 +1606,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "10": "Kadachi Lion IV",
     "11": "Kadachi Lion V",
     "12": "Kadachi Lion V",
-    "13": "Kadachi Lion VI",
-    "14": "Kadachi Lion VI"
+    "13": msg('Kadachi Lion VI'),
+    "14": msg('Kadachi Lion VI')
   },
   "104000616": {
     "5": "Thunder Lance II",
@@ -1670,7 +1671,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "11": "Radiant Kadachi Claws IV",
     "12": "Radiant Kadachi Claws V",
     "13": "Radiant Kadachi Claws V",
-    "14": "Radiant Kadachi Claws VI"
+    "14": msg('Radiant Kadachi Claws VI')
   },
   "104010615": {
     "7": "Radiant Kadachi Lion III",
@@ -1775,8 +1776,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Anja Striker VI"
   },
   "105010211": {
-    "5": "Radiant First Dance II",
-    "6": "Radiant First Dance II",
+    "5": msg('Radiant First Dance II'),
+    "6": msg('Radiant First Dance II'),
     "7": "Radiant Last Dance III",
     "8": "Radiant Last Dance III",
     "9": "Radiant Last Dance IV",
@@ -1787,20 +1788,20 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Last Dance VI"
   },
   "105010212": {
-    "5": "Radiant Kulu Arrow II",
-    "6": "Radiant Kulu Arrow II",
+    "5": msg('Radiant Kulu Arrow II'),
+    "6": msg('Radiant Kulu Arrow II'),
     "7": "Radiant Archer's Dance III",
     "8": "Radiant Archer's Dance III",
     "9": "Radiant Archer's Dance IV",
     "10": "Radiant Archer's Dance IV",
     "11": "Radiant Archer's Dance V",
     "12": "Radiant Archer's Dance V",
-    "13": "Radiant Archer's Dance VI",
-    "14": "Radiant Archer's Dance VI"
+    "13": msg('Radiant Archer\'s Dance VI'),
+    "14": msg('Radiant Archer\'s Dance VI')
   },
   "105010214": {
-    "5": "Radiant Rending Beaks II",
-    "6": "Radiant Rending Beaks II",
+    "5": msg('Radiant Rending Beaks II'),
+    "6": msg('Radiant Rending Beaks II'),
     "7": "Radiant Arcanaria III",
     "8": "Radiant Arcanaria III",
     "9": "Radiant Arcanaria IV",
@@ -1811,8 +1812,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Arcanaria VI"
   },
   "105010216": {
-    "5": "Radiant Kulu Lance II",
-    "6": "Radiant Kulu Lance II",
+    "5": msg('Radiant Kulu Lance II'),
+    "6": msg('Radiant Kulu Lance II'),
     "7": "Radiant Kulu Hasta III",
     "8": "Radiant Kulu Hasta III",
     "9": "Radiant Kulu Hasta IV",
@@ -1823,9 +1824,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Kulu Hasta VI"
   },
   "106010413": {
-    "5": "Radiant Carapace Buster II",
-    "6": "Radiant Carapace Buster II",
-    "7": "Radiant Carapace Buster II",
+    "5": msg('Radiant Carapace Buster II'),
+    "6": msg('Radiant Carapace Buster II'),
+    "7": msg('Radiant Carapace Buster II'),
     "8": "Radiant Barroth Shredder III",
     "9": "Radiant Barroth Shredder III",
     "10": "Radiant Barroth Shredder IV",
@@ -1835,9 +1836,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Barroth Shredder VI"
   },
   "106010416": {
-    "5": "Radiant Carapace Lance II",
-    "6": "Radiant Carapace Lance II",
-    "7": "Radiant Carapace Lance II",
+    "5": msg('Radiant Carapace Lance II'),
+    "6": msg('Radiant Carapace Lance II'),
+    "7": msg('Radiant Carapace Lance II'),
     "8": "Radiant Barroth Stinger III",
     "9": "Radiant Barroth Stinger III",
     "10": "Radiant Barroth Stinger IV",
@@ -1847,9 +1848,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Barroth Stinger VI"
   },
   "106010420": {
-    "5": "Radiant Carapace Sledge II",
-    "6": "Radiant Carapace Sledge II",
-    "7": "Radiant Carapace Sledge II",
+    "5": msg('Radiant Carapace Sledge II'),
+    "6": msg('Radiant Carapace Sledge II'),
+    "7": msg('Radiant Carapace Sledge II'),
     "8": "Radiant Barroth Breaker III",
     "9": "Radiant Barroth Breaker III",
     "10": "Radiant Barroth Breaker IV",
@@ -1859,8 +1860,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Barroth Breaker VI"
   },
   "106010511": {
-    "6": "Radiant Jyura Shotel II",
-    "7": "Radiant Jyura Shotel II",
+    "6": msg('Radiant Jyura Shotel II'),
+    "7": msg('Radiant Jyura Shotel II'),
     "8": "Radiant Dipterus III",
     "9": "Radiant Dipterus III",
     "10": "Radiant Dipterus IV",
@@ -1870,8 +1871,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Dipterus VI"
   },
   "106010512": {
-    "6": "Radiant Aqua Arrow II",
-    "7": "Radiant Aqua Arrow II",
+    "6": msg('Radiant Aqua Arrow II'),
+    "7": msg('Radiant Aqua Arrow II'),
     "8": "Radiant Water Shot III",
     "9": "Radiant Water Shot III",
     "10": "Radiant Water Shot IV",
@@ -1881,8 +1882,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Water Shot VI"
   },
   "106010513": {
-    "6": "Radiant Aqua Slasher II",
-    "7": "Radiant Aqua Slasher II",
+    "6": msg('Radiant Aqua Slasher II'),
+    "7": msg('Radiant Aqua Slasher II'),
     "8": "Radiant Water Golem III",
     "9": "Radiant Water Golem III",
     "10": "Radiant Water Golem IV",
@@ -1892,8 +1893,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Water Golem VI"
   },
   "106010514": {
-    "6": "Radiant Madness Pangas II",
-    "7": "Radiant Madness Pangas II",
+    "6": msg('Radiant Madness Pangas II'),
+    "7": msg('Radiant Madness Pangas II'),
     "8": "Radiant Jyura Hatchets III",
     "9": "Radiant Jyura Hatchets III",
     "10": "Radiant Jyura Hatchets IV",
@@ -1903,8 +1904,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Jyura Hatchets VI"
   },
   "106010515": {
-    "6": "Radiant Aqua Assault II",
-    "7": "Radiant Aqua Assault II",
+    "6": msg('Radiant Aqua Assault II'),
+    "7": msg('Radiant Aqua Assault II'),
     "8": "Radiant Water Cannon III",
     "9": "Radiant Water Cannon III",
     "10": "Radiant Water Cannon IV",
@@ -1914,8 +1915,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Water Cannon VI"
   },
   "106010516": {
-    "6": "Radiant Aqua Horn II",
-    "7": "Radiant Aqua Horn II",
+    "6": msg('Radiant Aqua Horn II'),
+    "7": msg('Radiant Aqua Horn II'),
     "8": "Radiant Water Spike III",
     "9": "Radiant Water Spike III",
     "10": "Radiant Water Spike IV",
@@ -1925,8 +1926,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Water Spike VI"
   },
   "106010520": {
-    "6": "Radiant Aqua Hammer II",
-    "7": "Radiant Aqua Hammer II",
+    "6": msg('Radiant Aqua Hammer II'),
+    "7": msg('Radiant Aqua Hammer II'),
     "8": "Radiant Water Basher III",
     "9": "Radiant Water Basher III",
     "10": "Radiant Water Basher IV",
@@ -1936,8 +1937,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Water Basher VI"
   },
   "107000812": {
-    "6": "Princess Arrow II",
-    "7": "Princess Arrow II",
+    "6": msg('Princess Arrow II'),
+    "7": msg('Princess Arrow II'),
     "8": "Princess Arrow III",
     "9": "Princess Arrow III",
     "10": "Princess Arrow IV",
@@ -1947,8 +1948,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Princess Arrow VI"
   },
   "108001511": {
-    "6": "Wyvern Blade \"Fall\" II",
-    "7": "Wyvern Blade \"Fall\" II",
+    "6": msg('Wyvern Blade "Fall" II'),
+    "7": msg('Wyvern Blade "Fall" II'),
     "8": "Wyvern Blade \"Blood\" III",
     "9": "Wyvern Blade \"Blood\" III",
     "10": "Wyvern Blade \"Blood\" IV",
@@ -1958,8 +1959,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Wyvern Blade \"Blood\" VI"
   },
   "108001512": {
-    "6": "Rathslinger II",
-    "7": "Rathslinger II",
+    "6": msg('Rathslinger II'),
+    "7": msg('Rathslinger II'),
     "8": "Rathslinger III",
     "9": "Rathslinger III",
     "10": "Rathslinger IV",
@@ -1969,8 +1970,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Rathslinger VI"
   },
   "108001513": {
-    "6": "Flame Blade II",
-    "7": "Flame Blade II",
+    "6": msg('Flame Blade II'),
+    "7": msg('Flame Blade II'),
     "8": "Red Wing III",
     "9": "Red Wing III",
     "10": "Red Wing IV",
@@ -1980,15 +1981,15 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Red Wing VI"
   },
   "108001516": {
-    "6": "Flame Lance II",
-    "7": "Flame Lance II",
+    "6": msg('Flame Lance II'),
+    "7": msg('Flame Lance II'),
     "8": "Red Tail III",
     "9": "Red Tail III",
     "10": "Red Tail IV",
     "11": "Red Tail IV",
     "12": "Red Tail V",
     "13": "Red Tail V",
-    "14": "Red Tail VI"
+    "14": msg('Red Tail VI')
   },
   "108001612": {
     "7": "Diablos Coilbender III",
@@ -2031,7 +2032,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Diablos Sledge VI"
   },
   "109000911": {
-    "8": "Flickering Glow III",
+    "8": msg('Flickering Glow III'),
     "9": "Dazzling Flash IV",
     "10": "Dazzling Flash IV",
     "11": "Dazzling Flash V",
@@ -2040,7 +2041,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dazzling Flash VI"
   },
   "109000914": {
-    "8": "Luminous Daggers III",
+    "8": msg('Luminous Daggers III'),
     "9": "Dual Destroyers IV",
     "10": "Dual Destroyers IV",
     "11": "Dual Destroyers V",
@@ -2049,7 +2050,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dual Destroyers VI"
   },
   "109000915": {
-    "8": "Luminous Assault III",
+    "8": msg('Luminous Assault III'),
     "9": "Arma Destroyer IV",
     "10": "Arma Destroyer IV",
     "11": "Arma Destroyer V",
@@ -2079,9 +2080,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Arma Destroyer VI"
   },
   "110001215": {
-    "7": "Baan Roar III",
-    "8": "Baan Roar III",
-    "9": "Baan Roar III",
+    "7": msg('Baan Roar III'),
+    "8": msg('Baan Roar III'),
+    "9": msg('Baan Roar III'),
     "10": "Baan Roar IV",
     "11": "Baan Roar IV",
     "12": "Baan Roar V",
@@ -2178,9 +2179,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Legiana Halberd VI"
   },
   "111001414": {
-    "7": "Blood-drinker Chainblade III",
-    "8": "Blood-drinker Chainblade III",
-    "9": "Blood-drinker Chainblade III",
+    "7": msg('Blood-drinker Chainblade III'),
+    "8": msg('Blood-drinker Chainblade III'),
+    "9": msg('Blood-drinker Chainblade III'),
     "10": "Blood-drinker Chainblade IV",
     "11": "Blood-drinker Chainblade IV",
     "12": "Blood-drinker Chainblade V",
@@ -2188,9 +2189,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blood-drinker Chainblade VI"
   },
   "111001416": {
-    "7": "Garon Dhara III",
-    "8": "Garon Dhara III",
-    "9": "Garon Dhara III",
+    "7": msg('Garon Dhara III'),
+    "8": msg('Garon Dhara III'),
+    "9": msg('Garon Dhara III'),
     "10": "Garon Dhara IV",
     "11": "Garon Dhara IV",
     "12": "Garon Dhara V",
@@ -2274,10 +2275,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Griffon Blazooka VI"
   },
   "101000117": {
-    "1": "Jagras Strongarm I",
-    "2": "Jagras Strongarm I",
-    "3": "Jagras Strongarm I",
-    "4": "Jagras Strongarm I",
+    "1": msg('Jagras Strongarm I'),
+    "2": msg('Jagras Strongarm I'),
+    "3": msg('Jagras Strongarm I'),
+    "4": msg('Jagras Strongarm I'),
     "5": "Jagras Strongarm II",
     "6": "Jagras Strongarm II",
     "7": "Jagras Escudo III",
@@ -2290,10 +2291,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Jagras Escudo VI"
   },
   "101000313": {
-    "1": "Blooming Glaive I",
-    "2": "Blooming Glaive I",
-    "3": "Blooming Glaive I",
-    "4": "Blooming Glaive I",
+    "1": msg('Blooming Glaive I'),
+    "2": msg('Blooming Glaive I'),
+    "3": msg('Blooming Glaive I'),
+    "4": msg('Blooming Glaive I'),
     "5": "Blooming Glaive II",
     "6": "Blooming Glaive II",
     "7": "Datura Blaze III",
@@ -2306,10 +2307,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Datura Blaze VI"
   },
   "101000316": {
-    "1": "Blooming Lance I",
-    "2": "Blooming Lance I",
-    "3": "Blooming Lance I",
-    "4": "Blooming Lance I",
+    "1": msg('Blooming Lance I'),
+    "2": msg('Blooming Lance I'),
+    "3": msg('Blooming Lance I'),
+    "4": msg('Blooming Lance I'),
     "5": "Blooming Lance II",
     "6": "Blooming Lance II",
     "7": "Datura Pike III",
@@ -2322,10 +2323,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Datura Pike VI"
   },
   "101000320": {
-    "1": "Blooming Hammer I",
-    "2": "Blooming Hammer I",
-    "3": "Blooming Hammer I",
-    "4": "Blooming Hammer I",
+    "1": msg('Blooming Hammer I'),
+    "2": msg('Blooming Hammer I'),
+    "3": msg('Blooming Hammer I'),
+    "4": msg('Blooming Hammer I'),
     "5": "Blooming Hammer II",
     "6": "Blooming Hammer II",
     "7": "Buon Fiore III",
@@ -2338,9 +2339,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Buon Fiore VI"
   },
   "101001113": {
-    "2": "Girros Blade I",
-    "3": "Girros Blade I",
-    "4": "Girros Blade I",
+    "2": msg('Girros Blade I'),
+    "3": msg('Girros Blade I'),
+    "4": msg('Girros Blade I'),
     "5": "Girros Blade II",
     "6": "Girros Blade II",
     "7": "Malady's Kiss III",
@@ -2349,13 +2350,13 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "10": "Malady's Kiss IV",
     "11": "Malady's Kiss V",
     "12": "Malady's Kiss V",
-    "13": "Malady's Kiss VI",
-    "14": "Malady's Kiss VI"
+    "13": msg('Malady\'s Kiss VI'),
+    "14": msg('Malady\'s Kiss VI')
   },
   "101001120": {
-    "2": "Girros Hammer I",
-    "3": "Girros Hammer I",
-    "4": "Girros Hammer I",
+    "2": msg('Girros Hammer I'),
+    "3": msg('Girros Hammer I'),
+    "4": msg('Girros Hammer I'),
     "5": "Girros Hammer II",
     "6": "Girros Hammer II",
     "7": "Malady's Fist III",
@@ -2368,9 +2369,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Malady's Fist VI"
   },
   "101001117": {
-    "2": "Girros Strongarm I",
-    "3": "Girros Strongarm I",
-    "4": "Girros Strongarm I",
+    "2": msg('Girros Strongarm I'),
+    "3": msg('Girros Strongarm I'),
+    "4": msg('Girros Strongarm I'),
     "5": "Girros Strongarm II",
     "6": "Girros Strongarm II",
     "7": "Girros Nadja III",
@@ -2383,9 +2384,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Girros Nadja VI"
   },
   "102000517": {
-    "2": "Mudslide Blade I",
-    "3": "Mudslide Blade I",
-    "4": "Mudslide Blade I",
+    "2": msg('Mudslide Blade I'),
+    "3": msg('Mudslide Blade I'),
+    "4": msg('Mudslide Blade I'),
     "5": "Mudslide Blade II",
     "6": "Mudslide Blade II",
     "7": "Jyura Depth III",
@@ -2398,9 +2399,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Jyura Depth VI"
   },
   "103010811": {
-    "3": "Radiant Wyvern Blade \"Leaf\" I",
-    "4": "Radiant Wyvern Blade \"Leaf\" I",
-    "5": "Radiant Wyvern Blade \"Leaf\" I",
+    "3": msg('Radiant Wyvern Blade "Leaf" I'),
+    "4": msg('Radiant Wyvern Blade "Leaf" I'),
+    "5": msg('Radiant Wyvern Blade "Leaf" I'),
     "6": "Radiant Wyvern Blade \"Leaf\" II",
     "7": "Radiant Wyvern Blade \"Leaf\" II",
     "8": "Radiant Wyvern Blade \"Verde\" III",
@@ -2409,12 +2410,12 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "11": "Radiant Wyvern Blade \"Verde\" IV",
     "12": "Radiant Wyvern Blade \"Verde\" V",
     "13": "Radiant Wyvern Blade \"Verde\" V",
-    "14": "Radiant Wyvern Blade \"Verde\" VI"
+    "14": msg('Radiant Wyvern Blade "Verde" VI')
   },
   "103010817": {
-    "3": "Radiant Dear Lutemis I",
-    "4": "Radiant Dear Lutemis I",
-    "5": "Radiant Dear Lutemis I",
+    "3": msg('Radiant Dear Lutemis I'),
+    "4": msg('Radiant Dear Lutemis I'),
+    "5": msg('Radiant Dear Lutemis I'),
     "6": "Radiant Dear Lutemis II",
     "7": "Radiant Dear Lutemis II",
     "8": "Radiant Dear Lutemia III",
@@ -2426,7 +2427,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Dear Lutemia VI"
   },
   "103010117": {
-    "4": "Radiant Jagras Strongarm I",
+    "4": msg('Radiant Jagras Strongarm I'),
     "5": "Radiant Jagras Strongarm II",
     "6": "Radiant Jagras Strongarm II",
     "7": "Radiant Jagras Escudo III",
@@ -2439,7 +2440,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Jagras Escudo VI"
   },
   "103010313": {
-    "4": "Radiant Blooming Glaive I",
+    "4": msg('Radiant Blooming Glaive I'),
     "5": "Radiant Blooming Glaive II",
     "6": "Radiant Blooming Glaive II",
     "7": "Radiant Datura Blaze III",
@@ -2452,7 +2453,7 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Datura Blaze VI"
   },
   "103010316": {
-    "4": "Radiant Blooming Lance I",
+    "4": msg('Radiant Blooming Lance I'),
     "5": "Radiant Blooming Lance II",
     "6": "Radiant Blooming Lance II",
     "7": "Radiant Datura Pike III",
@@ -2490,8 +2491,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Kadachi Kaina VI"
   },
   "106010517": {
-    "6": "Radiant Mudslide Blade II",
-    "7": "Radiant Mudslide Blade II",
+    "6": msg('Radiant Mudslide Blade II'),
+    "7": msg('Radiant Mudslide Blade II'),
     "8": "Radiant Jyura Depth III",
     "9": "Radiant Jyura Depth III",
     "10": "Radiant Jyura Depth IV",
@@ -2501,8 +2502,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Jyura Depth VI"
   },
   "107000811": {
-    "6": "Wyvern Blade \"Leaf\" II",
-    "7": "Wyvern Blade \"Leaf\" II",
+    "6": msg('Wyvern Blade "Leaf" II'),
+    "7": msg('Wyvern Blade "Leaf" II'),
     "8": "Wyvern Blade \"Verde\" III",
     "9": "Wyvern Blade \"Verde\" III",
     "10": "Wyvern Blade \"Verde\" IV",
@@ -2512,8 +2513,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Wyvern Blade \"Verde\" VI"
   },
   "107000817": {
-    "6": "Dear Lutemis II",
-    "7": "Dear Lutemis II",
+    "6": msg('Dear Lutemis II'),
+    "7": msg('Dear Lutemis II'),
     "8": "Dear Lutemia III",
     "9": "Dear Lutemia III",
     "10": "Dear Lutemia IV",
@@ -2534,15 +2535,15 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Twin Flames VI"
   },
   "108001517": {
-    "6": "Rathsblade II",
-    "7": "Rathsblade II",
+    "6": msg('Rathsblade II'),
+    "7": msg('Rathsblade II'),
     "8": "Axelion Blade III",
     "9": "Axelion Blade III",
     "10": "Axelion Blade IV",
     "11": "Axelion Blade IV",
     "12": "Axelion Blade V",
     "13": "Axelion Blade V",
-    "14": "Axelion Blade VI"
+    "14": msg('Axelion Blade VI')
   },
   "108001617": {
     "7": "Diablos Wall III",
@@ -2734,10 +2735,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Diablos Tyrannis VI"
   },
   "101082017": {
-    "1": "Guild Crimson Crest Charge Blade I",
-    "2": "Guild Crimson Crest Charge Blade I",
-    "3": "Guild Crimson Crest Charge Blade I",
-    "4": "Guild Crimson Crest Charge Blade I",
+    "1": msg('Guild Crimson Crest Charge Blade I'),
+    "2": msg('Guild Crimson Crest Charge Blade I'),
+    "3": msg('Guild Crimson Crest Charge Blade I'),
+    "4": msg('Guild Crimson Crest Charge Blade I'),
     "5": "Guild Crimson Crest Charge Blade II",
     "6": "Guild Crimson Crest Charge Blade II",
     "7": "Guild Crimson Crest Charge Blade III",
@@ -2750,10 +2751,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade VI"
   },
   "101082517": {
-    "1": "Guild Crimson Crest Charge Blade (Water) I",
-    "2": "Guild Crimson Crest Charge Blade (Water) I",
-    "3": "Guild Crimson Crest Charge Blade (Water) I",
-    "4": "Guild Crimson Crest Charge Blade (Water) I",
+    "1": msg('Guild Crimson Crest Charge Blade (Water) I'),
+    "2": msg('Guild Crimson Crest Charge Blade (Water) I'),
+    "3": msg('Guild Crimson Crest Charge Blade (Water) I'),
+    "4": msg('Guild Crimson Crest Charge Blade (Water) I'),
     "5": "Guild Crimson Crest Charge Blade (Water) II",
     "6": "Guild Crimson Crest Charge Blade (Water) II",
     "7": "Guild Crimson Crest Charge Blade (Water) III",
@@ -2766,10 +2767,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade (Water) VI"
   },
   "101082617": {
-    "1": "Guild Crimson Crest Charge Blade (Fire) I",
-    "2": "Guild Crimson Crest Charge Blade (Fire) I",
-    "3": "Guild Crimson Crest Charge Blade (Fire) I",
-    "4": "Guild Crimson Crest Charge Blade (Fire) I",
+    "1": msg('Guild Crimson Crest Charge Blade (Fire) I'),
+    "2": msg('Guild Crimson Crest Charge Blade (Fire) I'),
+    "3": msg('Guild Crimson Crest Charge Blade (Fire) I'),
+    "4": msg('Guild Crimson Crest Charge Blade (Fire) I'),
     "5": "Guild Crimson Crest Charge Blade (Fire) II",
     "6": "Guild Crimson Crest Charge Blade (Fire) II",
     "7": "Guild Crimson Crest Charge Blade (Fire) III",
@@ -2782,10 +2783,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade (Fire) VI"
   },
   "101082717": {
-    "1": "Guild Crimson Crest Charge Blade (Ice) I",
-    "2": "Guild Crimson Crest Charge Blade (Ice) I",
-    "3": "Guild Crimson Crest Charge Blade (Ice) I",
-    "4": "Guild Crimson Crest Charge Blade (Ice) I",
+    "1": msg('Guild Crimson Crest Charge Blade (Ice) I'),
+    "2": msg('Guild Crimson Crest Charge Blade (Ice) I'),
+    "3": msg('Guild Crimson Crest Charge Blade (Ice) I'),
+    "4": msg('Guild Crimson Crest Charge Blade (Ice) I'),
     "5": "Guild Crimson Crest Charge Blade (Ice) II",
     "6": "Guild Crimson Crest Charge Blade (Ice) II",
     "7": "Guild Crimson Crest Charge Blade (Ice) III",
@@ -2798,10 +2799,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade (Ice) VI"
   },
   "101082817": {
-    "1": "Guild Crimson Crest Charge Blade (Thunder) I",
-    "2": "Guild Crimson Crest Charge Blade (Thunder) I",
-    "3": "Guild Crimson Crest Charge Blade (Thunder) I",
-    "4": "Guild Crimson Crest Charge Blade (Thunder) I",
+    "1": msg('Guild Crimson Crest Charge Blade (Thunder) I'),
+    "2": msg('Guild Crimson Crest Charge Blade (Thunder) I'),
+    "3": msg('Guild Crimson Crest Charge Blade (Thunder) I'),
+    "4": msg('Guild Crimson Crest Charge Blade (Thunder) I'),
     "5": "Guild Crimson Crest Charge Blade (Thunder) II",
     "6": "Guild Crimson Crest Charge Blade (Thunder) II",
     "7": "Guild Crimson Crest Charge Blade (Thunder) III",
@@ -2814,10 +2815,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade (Thunder) VI"
   },
   "101082917": {
-    "1": "Guild Crimson Crest Charge Blade (Dragon) I",
-    "2": "Guild Crimson Crest Charge Blade (Dragon) I",
-    "3": "Guild Crimson Crest Charge Blade (Dragon) I",
-    "4": "Guild Crimson Crest Charge Blade (Dragon) I",
+    "1": msg('Guild Crimson Crest Charge Blade (Dragon) I'),
+    "2": msg('Guild Crimson Crest Charge Blade (Dragon) I'),
+    "3": msg('Guild Crimson Crest Charge Blade (Dragon) I'),
+    "4": msg('Guild Crimson Crest Charge Blade (Dragon) I'),
     "5": "Guild Crimson Crest Charge Blade (Dragon) II",
     "6": "Guild Crimson Crest Charge Blade (Dragon) II",
     "7": "Guild Crimson Crest Charge Blade (Dragon) III",
@@ -2830,10 +2831,10 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Guild Crimson Crest Charge Blade (Dragon) VI"
   },
   "101080617": {
-    "1": "Proto Charge Blade I",
-    "2": "Proto Charge Blade I",
-    "3": "Proto Charge Blade I",
-    "4": "Proto Charge Blade I",
+    "1": msg('Proto Charge Blade I'),
+    "2": msg('Proto Charge Blade I'),
+    "3": msg('Proto Charge Blade I'),
+    "4": msg('Proto Charge Blade I'),
     "5": "Proto Charge Blade II",
     "6": "Proto Charge Blade II",
     "7": "Chrome Guardian III",
@@ -2846,9 +2847,9 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Chrome Guardian VI"
   },
   "101082117": {
-    "3": "Bone Strongarm I",
-    "4": "Bone Strongarm I",
-    "5": "Bone Strongarm I",
+    "3": msg('Bone Strongarm I'),
+    "4": msg('Bone Strongarm I'),
+    "5": msg('Bone Strongarm I'),
     "6": "Bone Strongarm II",
     "7": "Bone Strongarm II",
     "8": "Hard Bone Strongarm III",
@@ -2860,8 +2861,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Hard Bone Strongarm VI"
   },
   "101082217": {
-    "6": "Blacksteel Charger II",
-    "7": "Blacksteel Charger II",
+    "6": msg('Blacksteel Charger II'),
+    "7": msg('Blacksteel Charger II'),
     "8": "Blacksteel Charger III",
     "9": "Blacksteel Charger III",
     "10": "Blacksteel Charger IV",
@@ -2871,8 +2872,8 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Blacksteel Charger VI"
   },
   "101082317": {
-    "4": "Dragonbone Cutter I",
-    "5": "Dragonbone Cutter I",
+    "4": msg('Dragonbone Cutter I'),
+    "5": msg('Dragonbone Cutter I'),
     "6": "Dragonbone Cutter II",
     "7": "Dragonbone Cutter II",
     "8": "Dragonbone Cutter III",
@@ -2884,388 +2885,388 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Dragonbone Cutter VI"
   },
   "101090711": {
-    "9": "Dawnlit Joyeuse",
-    "10": "Dawnlit Joyeuse",
-    "11": "Dawnlit Joyeuse",
-    "12": "Dawnlit Joyeuse",
-    "13": "Dawnlit Joyeuse",
-    "14": "Dawnlit Joyeuse"
+    "9": msg('Dawnlit Joyeuse'),
+    "10": msg('Dawnlit Joyeuse'),
+    "11": msg('Dawnlit Joyeuse'),
+    "12": msg('Dawnlit Joyeuse'),
+    "13": msg('Dawnlit Joyeuse'),
+    "14": msg('Dawnlit Joyeuse')
   },
   "101090712": {
-    "9": "Brilliant Hippogriff",
-    "10": "Brilliant Hippogriff",
-    "11": "Brilliant Hippogriff",
-    "12": "Brilliant Hippogriff",
-    "13": "Brilliant Hippogriff",
-    "14": "Brilliant Hippogriff"
+    "9": msg('Brilliant Hippogriff'),
+    "10": msg('Brilliant Hippogriff'),
+    "11": msg('Brilliant Hippogriff'),
+    "12": msg('Brilliant Hippogriff'),
+    "13": msg('Brilliant Hippogriff'),
+    "14": msg('Brilliant Hippogriff')
   },
   "101090713": {
-    "9": "Luminous Durandal",
-    "10": "Luminous Durandal",
-    "11": "Luminous Durandal",
-    "12": "Luminous Durandal",
-    "13": "Luminous Durandal",
-    "14": "Luminous Durandal"
+    "9": msg('Luminous Durandal'),
+    "10": msg('Luminous Durandal'),
+    "11": msg('Luminous Durandal'),
+    "12": msg('Luminous Durandal'),
+    "13": msg('Luminous Durandal'),
+    "14": msg('Luminous Durandal')
   },
   "101090714": {
-    "9": "Lucent Hauteclaire",
-    "10": "Lucent Hauteclaire",
-    "11": "Lucent Hauteclaire",
-    "12": "Lucent Hauteclaire",
-    "13": "Lucent Hauteclaire",
-    "14": "Lucent Hauteclaire"
+    "9": msg('Lucent Hauteclaire'),
+    "10": msg('Lucent Hauteclaire'),
+    "11": msg('Lucent Hauteclaire'),
+    "12": msg('Lucent Hauteclaire'),
+    "13": msg('Lucent Hauteclaire'),
+    "14": msg('Lucent Hauteclaire')
   },
   "101090715": {
-    "9": "Scintillant Bayard",
-    "10": "Scintillant Bayard",
-    "11": "Scintillant Bayard",
-    "12": "Scintillant Bayard",
-    "13": "Scintillant Bayard",
-    "14": "Scintillant Bayard"
+    "9": msg('Scintillant Bayard'),
+    "10": msg('Scintillant Bayard'),
+    "11": msg('Scintillant Bayard'),
+    "12": msg('Scintillant Bayard'),
+    "13": msg('Scintillant Bayard'),
+    "14": msg('Scintillant Bayard')
   },
   "101090716": {
-    "9": "Gleaming Curtana",
-    "10": "Gleaming Curtana",
-    "11": "Gleaming Curtana",
-    "12": "Gleaming Curtana",
-    "13": "Gleaming Curtana",
-    "14": "Gleaming Curtana"
+    "9": msg('Gleaming Curtana'),
+    "10": msg('Gleaming Curtana'),
+    "11": msg('Gleaming Curtana'),
+    "12": msg('Gleaming Curtana'),
+    "13": msg('Gleaming Curtana'),
+    "14": msg('Gleaming Curtana')
   },
   "101090720": {
-    "9": "Sonorous Olifant",
-    "10": "Sonorous Olifant",
-    "11": "Sonorous Olifant",
-    "12": "Sonorous Olifant",
-    "13": "Sonorous Olifant",
-    "14": "Sonorous Olifant"
+    "9": msg('Sonorous Olifant'),
+    "10": msg('Sonorous Olifant'),
+    "11": msg('Sonorous Olifant'),
+    "12": msg('Sonorous Olifant'),
+    "13": msg('Sonorous Olifant'),
+    "14": msg('Sonorous Olifant')
   },
   "101090717": {
-    "9": "Resplendent Montauban",
-    "10": "Resplendent Montauban",
-    "11": "Resplendent Montauban",
-    "12": "Resplendent Montauban",
-    "13": "Resplendent Montauban",
-    "14": "Resplendent Montauban"
+    "9": msg('Resplendent Montauban'),
+    "10": msg('Resplendent Montauban'),
+    "11": msg('Resplendent Montauban'),
+    "12": msg('Resplendent Montauban'),
+    "13": msg('Resplendent Montauban'),
+    "14": msg('Resplendent Montauban')
   },
   "101090811": {
-    "9": "Dawnlit Joyeuse (Water)",
-    "10": "Dawnlit Joyeuse (Water)",
-    "11": "Dawnlit Joyeuse (Water)",
-    "12": "Dawnlit Joyeuse (Water)",
-    "13": "Dawnlit Joyeuse (Water)",
-    "14": "Dawnlit Joyeuse (Water)"
+    "9": msg('Dawnlit Joyeuse (Water)'),
+    "10": msg('Dawnlit Joyeuse (Water)'),
+    "11": msg('Dawnlit Joyeuse (Water)'),
+    "12": msg('Dawnlit Joyeuse (Water)'),
+    "13": msg('Dawnlit Joyeuse (Water)'),
+    "14": msg('Dawnlit Joyeuse (Water)')
   },
   "101090812": {
-    "9": "Brilliant Hippogriff (Water)",
-    "10": "Brilliant Hippogriff (Water)",
-    "11": "Brilliant Hippogriff (Water)",
-    "12": "Brilliant Hippogriff (Water)",
-    "13": "Brilliant Hippogriff (Water)",
-    "14": "Brilliant Hippogriff (Water)"
+    "9": msg('Brilliant Hippogriff (Water)'),
+    "10": msg('Brilliant Hippogriff (Water)'),
+    "11": msg('Brilliant Hippogriff (Water)'),
+    "12": msg('Brilliant Hippogriff (Water)'),
+    "13": msg('Brilliant Hippogriff (Water)'),
+    "14": msg('Brilliant Hippogriff (Water)')
   },
   "101090813": {
-    "9": "Luminous Durandal (Water)",
-    "10": "Luminous Durandal (Water)",
-    "11": "Luminous Durandal (Water)",
-    "12": "Luminous Durandal (Water)",
-    "13": "Luminous Durandal (Water)",
-    "14": "Luminous Durandal (Water)"
+    "9": msg('Luminous Durandal (Water)'),
+    "10": msg('Luminous Durandal (Water)'),
+    "11": msg('Luminous Durandal (Water)'),
+    "12": msg('Luminous Durandal (Water)'),
+    "13": msg('Luminous Durandal (Water)'),
+    "14": msg('Luminous Durandal (Water)')
   },
   "101090814": {
-    "9": "Lucent Hauteclaire (Water)",
-    "10": "Lucent Hauteclaire (Water)",
-    "11": "Lucent Hauteclaire (Water)",
-    "12": "Lucent Hauteclaire (Water)",
-    "13": "Lucent Hauteclaire (Water)",
-    "14": "Lucent Hauteclaire (Water)"
+    "9": msg('Lucent Hauteclaire (Water)'),
+    "10": msg('Lucent Hauteclaire (Water)'),
+    "11": msg('Lucent Hauteclaire (Water)'),
+    "12": msg('Lucent Hauteclaire (Water)'),
+    "13": msg('Lucent Hauteclaire (Water)'),
+    "14": msg('Lucent Hauteclaire (Water)')
   },
   "101090815": {
-    "9": "Scintillant Bayard (Water)",
-    "10": "Scintillant Bayard (Water)",
-    "11": "Scintillant Bayard (Water)",
-    "12": "Scintillant Bayard (Water)",
-    "13": "Scintillant Bayard (Water)",
-    "14": "Scintillant Bayard (Water)"
+    "9": msg('Scintillant Bayard (Water)'),
+    "10": msg('Scintillant Bayard (Water)'),
+    "11": msg('Scintillant Bayard (Water)'),
+    "12": msg('Scintillant Bayard (Water)'),
+    "13": msg('Scintillant Bayard (Water)'),
+    "14": msg('Scintillant Bayard (Water)')
   },
   "101090816": {
-    "9": "Gleaming Curtana (Water)",
-    "10": "Gleaming Curtana (Water)",
-    "11": "Gleaming Curtana (Water)",
-    "12": "Gleaming Curtana (Water)",
-    "13": "Gleaming Curtana (Water)",
-    "14": "Gleaming Curtana (Water)"
+    "9": msg('Gleaming Curtana (Water)'),
+    "10": msg('Gleaming Curtana (Water)'),
+    "11": msg('Gleaming Curtana (Water)'),
+    "12": msg('Gleaming Curtana (Water)'),
+    "13": msg('Gleaming Curtana (Water)'),
+    "14": msg('Gleaming Curtana (Water)')
   },
   "101090820": {
-    "9": "Sonorous Olifant (Water)",
-    "10": "Sonorous Olifant (Water)",
-    "11": "Sonorous Olifant (Water)",
-    "12": "Sonorous Olifant (Water)",
-    "13": "Sonorous Olifant (Water)",
-    "14": "Sonorous Olifant (Water)"
+    "9": msg('Sonorous Olifant (Water)'),
+    "10": msg('Sonorous Olifant (Water)'),
+    "11": msg('Sonorous Olifant (Water)'),
+    "12": msg('Sonorous Olifant (Water)'),
+    "13": msg('Sonorous Olifant (Water)'),
+    "14": msg('Sonorous Olifant (Water)')
   },
   "101090817": {
-    "9": "Resplendent Montauban (Water)",
-    "10": "Resplendent Montauban (Water)",
-    "11": "Resplendent Montauban (Water)",
-    "12": "Resplendent Montauban (Water)",
-    "13": "Resplendent Montauban (Water)",
-    "14": "Resplendent Montauban (Water)"
+    "9": msg('Resplendent Montauban (Water)'),
+    "10": msg('Resplendent Montauban (Water)'),
+    "11": msg('Resplendent Montauban (Water)'),
+    "12": msg('Resplendent Montauban (Water)'),
+    "13": msg('Resplendent Montauban (Water)'),
+    "14": msg('Resplendent Montauban (Water)')
   },
   "101090911": {
-    "9": "Dawnlit Joyeuse (Fire)",
-    "10": "Dawnlit Joyeuse (Fire)",
-    "11": "Dawnlit Joyeuse (Fire)",
-    "12": "Dawnlit Joyeuse (Fire)",
-    "13": "Dawnlit Joyeuse (Fire)",
-    "14": "Dawnlit Joyeuse (Fire)"
+    "9": msg('Dawnlit Joyeuse (Fire)'),
+    "10": msg('Dawnlit Joyeuse (Fire)'),
+    "11": msg('Dawnlit Joyeuse (Fire)'),
+    "12": msg('Dawnlit Joyeuse (Fire)'),
+    "13": msg('Dawnlit Joyeuse (Fire)'),
+    "14": msg('Dawnlit Joyeuse (Fire)')
   },
   "101090912": {
-    "9": "Brilliant Hippogriff (Fire)",
-    "10": "Brilliant Hippogriff (Fire)",
-    "11": "Brilliant Hippogriff (Fire)",
-    "12": "Brilliant Hippogriff (Fire)",
-    "13": "Brilliant Hippogriff (Fire)",
-    "14": "Brilliant Hippogriff (Fire)"
+    "9": msg('Brilliant Hippogriff (Fire)'),
+    "10": msg('Brilliant Hippogriff (Fire)'),
+    "11": msg('Brilliant Hippogriff (Fire)'),
+    "12": msg('Brilliant Hippogriff (Fire)'),
+    "13": msg('Brilliant Hippogriff (Fire)'),
+    "14": msg('Brilliant Hippogriff (Fire)')
   },
   "101090913": {
-    "9": "Luminous Durandal (Fire)",
-    "10": "Luminous Durandal (Fire)",
-    "11": "Luminous Durandal (Fire)",
-    "12": "Luminous Durandal (Fire)",
-    "13": "Luminous Durandal (Fire)",
-    "14": "Luminous Durandal (Fire)"
+    "9": msg('Luminous Durandal (Fire)'),
+    "10": msg('Luminous Durandal (Fire)'),
+    "11": msg('Luminous Durandal (Fire)'),
+    "12": msg('Luminous Durandal (Fire)'),
+    "13": msg('Luminous Durandal (Fire)'),
+    "14": msg('Luminous Durandal (Fire)')
   },
   "101090914": {
-    "9": "Lucent Hauteclaire (Fire)",
-    "10": "Lucent Hauteclaire (Fire)",
-    "11": "Lucent Hauteclaire (Fire)",
-    "12": "Lucent Hauteclaire (Fire)",
-    "13": "Lucent Hauteclaire (Fire)",
-    "14": "Lucent Hauteclaire (Fire)"
+    "9": msg('Lucent Hauteclaire (Fire)'),
+    "10": msg('Lucent Hauteclaire (Fire)'),
+    "11": msg('Lucent Hauteclaire (Fire)'),
+    "12": msg('Lucent Hauteclaire (Fire)'),
+    "13": msg('Lucent Hauteclaire (Fire)'),
+    "14": msg('Lucent Hauteclaire (Fire)')
   },
   "101090915": {
-    "9": "Scintillant Bayard (Fire)",
-    "10": "Scintillant Bayard (Fire)",
-    "11": "Scintillant Bayard (Fire)",
-    "12": "Scintillant Bayard (Fire)",
-    "13": "Scintillant Bayard (Fire)",
-    "14": "Scintillant Bayard (Fire)"
+    "9": msg('Scintillant Bayard (Fire)'),
+    "10": msg('Scintillant Bayard (Fire)'),
+    "11": msg('Scintillant Bayard (Fire)'),
+    "12": msg('Scintillant Bayard (Fire)'),
+    "13": msg('Scintillant Bayard (Fire)'),
+    "14": msg('Scintillant Bayard (Fire)')
   },
   "101090916": {
-    "9": "Gleaming Curtana (Fire)",
-    "10": "Gleaming Curtana (Fire)",
-    "11": "Gleaming Curtana (Fire)",
-    "12": "Gleaming Curtana (Fire)",
-    "13": "Gleaming Curtana (Fire)",
-    "14": "Gleaming Curtana (Fire)"
+    "9": msg('Gleaming Curtana (Fire)'),
+    "10": msg('Gleaming Curtana (Fire)'),
+    "11": msg('Gleaming Curtana (Fire)'),
+    "12": msg('Gleaming Curtana (Fire)'),
+    "13": msg('Gleaming Curtana (Fire)'),
+    "14": msg('Gleaming Curtana (Fire)')
   },
   "101090920": {
-    "9": "Sonorous Olifant (Fire)",
-    "10": "Sonorous Olifant (Fire)",
-    "11": "Sonorous Olifant (Fire)",
-    "12": "Sonorous Olifant (Fire)",
-    "13": "Sonorous Olifant (Fire)",
-    "14": "Sonorous Olifant (Fire)"
+    "9": msg('Sonorous Olifant (Fire)'),
+    "10": msg('Sonorous Olifant (Fire)'),
+    "11": msg('Sonorous Olifant (Fire)'),
+    "12": msg('Sonorous Olifant (Fire)'),
+    "13": msg('Sonorous Olifant (Fire)'),
+    "14": msg('Sonorous Olifant (Fire)')
   },
   "101090917": {
-    "9": "Resplendent Montauban (Fire)",
-    "10": "Resplendent Montauban (Fire)",
-    "11": "Resplendent Montauban (Fire)",
-    "12": "Resplendent Montauban (Fire)",
-    "13": "Resplendent Montauban (Fire)",
-    "14": "Resplendent Montauban (Fire)"
+    "9": msg('Resplendent Montauban (Fire)'),
+    "10": msg('Resplendent Montauban (Fire)'),
+    "11": msg('Resplendent Montauban (Fire)'),
+    "12": msg('Resplendent Montauban (Fire)'),
+    "13": msg('Resplendent Montauban (Fire)'),
+    "14": msg('Resplendent Montauban (Fire)')
   },
   "101091011": {
-    "9": "Dawnlit Joyeuse (Ice)",
-    "10": "Dawnlit Joyeuse (Ice)",
-    "11": "Dawnlit Joyeuse (Ice)",
-    "12": "Dawnlit Joyeuse (Ice)",
-    "13": "Dawnlit Joyeuse (Ice)",
-    "14": "Dawnlit Joyeuse (Ice)"
+    "9": msg('Dawnlit Joyeuse (Ice)'),
+    "10": msg('Dawnlit Joyeuse (Ice)'),
+    "11": msg('Dawnlit Joyeuse (Ice)'),
+    "12": msg('Dawnlit Joyeuse (Ice)'),
+    "13": msg('Dawnlit Joyeuse (Ice)'),
+    "14": msg('Dawnlit Joyeuse (Ice)')
   },
   "101091012": {
-    "9": "Brilliant Hippogriff (Ice)",
-    "10": "Brilliant Hippogriff (Ice)",
-    "11": "Brilliant Hippogriff (Ice)",
-    "12": "Brilliant Hippogriff (Ice)",
-    "13": "Brilliant Hippogriff (Ice)",
-    "14": "Brilliant Hippogriff (Ice)"
+    "9": msg('Brilliant Hippogriff (Ice)'),
+    "10": msg('Brilliant Hippogriff (Ice)'),
+    "11": msg('Brilliant Hippogriff (Ice)'),
+    "12": msg('Brilliant Hippogriff (Ice)'),
+    "13": msg('Brilliant Hippogriff (Ice)'),
+    "14": msg('Brilliant Hippogriff (Ice)')
   },
   "101091013": {
-    "9": "Luminous Durandal (Ice)",
-    "10": "Luminous Durandal (Ice)",
-    "11": "Luminous Durandal (Ice)",
-    "12": "Luminous Durandal (Ice)",
-    "13": "Luminous Durandal (Ice)",
-    "14": "Luminous Durandal (Ice)"
+    "9": msg('Luminous Durandal (Ice)'),
+    "10": msg('Luminous Durandal (Ice)'),
+    "11": msg('Luminous Durandal (Ice)'),
+    "12": msg('Luminous Durandal (Ice)'),
+    "13": msg('Luminous Durandal (Ice)'),
+    "14": msg('Luminous Durandal (Ice)')
   },
   "101091014": {
-    "9": "Lucent Hauteclaire (Ice)",
-    "10": "Lucent Hauteclaire (Ice)",
-    "11": "Lucent Hauteclaire (Ice)",
-    "12": "Lucent Hauteclaire (Ice)",
-    "13": "Lucent Hauteclaire (Ice)",
-    "14": "Lucent Hauteclaire (Ice)"
+    "9": msg('Lucent Hauteclaire (Ice)'),
+    "10": msg('Lucent Hauteclaire (Ice)'),
+    "11": msg('Lucent Hauteclaire (Ice)'),
+    "12": msg('Lucent Hauteclaire (Ice)'),
+    "13": msg('Lucent Hauteclaire (Ice)'),
+    "14": msg('Lucent Hauteclaire (Ice)')
   },
   "101091015": {
-    "9": "Scintillant Bayard (Ice)",
-    "10": "Scintillant Bayard (Ice)",
-    "11": "Scintillant Bayard (Ice)",
-    "12": "Scintillant Bayard (Ice)",
-    "13": "Scintillant Bayard (Ice)",
-    "14": "Scintillant Bayard (Ice)"
+    "9": msg('Scintillant Bayard (Ice)'),
+    "10": msg('Scintillant Bayard (Ice)'),
+    "11": msg('Scintillant Bayard (Ice)'),
+    "12": msg('Scintillant Bayard (Ice)'),
+    "13": msg('Scintillant Bayard (Ice)'),
+    "14": msg('Scintillant Bayard (Ice)')
   },
   "101091016": {
-    "9": "Gleaming Curtana (Ice)",
-    "10": "Gleaming Curtana (Ice)",
-    "11": "Gleaming Curtana (Ice)",
-    "12": "Gleaming Curtana (Ice)",
-    "13": "Gleaming Curtana (Ice)",
-    "14": "Gleaming Curtana (Ice)"
+    "9": msg('Gleaming Curtana (Ice)'),
+    "10": msg('Gleaming Curtana (Ice)'),
+    "11": msg('Gleaming Curtana (Ice)'),
+    "12": msg('Gleaming Curtana (Ice)'),
+    "13": msg('Gleaming Curtana (Ice)'),
+    "14": msg('Gleaming Curtana (Ice)')
   },
   "101091020": {
-    "9": "Sonorous Olifant (Ice)",
-    "10": "Sonorous Olifant (Ice)",
-    "11": "Sonorous Olifant (Ice)",
-    "12": "Sonorous Olifant (Ice)",
-    "13": "Sonorous Olifant (Ice)",
-    "14": "Sonorous Olifant (Ice)"
+    "9": msg('Sonorous Olifant (Ice)'),
+    "10": msg('Sonorous Olifant (Ice)'),
+    "11": msg('Sonorous Olifant (Ice)'),
+    "12": msg('Sonorous Olifant (Ice)'),
+    "13": msg('Sonorous Olifant (Ice)'),
+    "14": msg('Sonorous Olifant (Ice)')
   },
   "101091017": {
-    "9": "Resplendent Montauban (Ice)",
-    "10": "Resplendent Montauban (Ice)",
-    "11": "Resplendent Montauban (Ice)",
-    "12": "Resplendent Montauban (Ice)",
-    "13": "Resplendent Montauban (Ice)",
-    "14": "Resplendent Montauban (Ice)"
+    "9": msg('Resplendent Montauban (Ice)'),
+    "10": msg('Resplendent Montauban (Ice)'),
+    "11": msg('Resplendent Montauban (Ice)'),
+    "12": msg('Resplendent Montauban (Ice)'),
+    "13": msg('Resplendent Montauban (Ice)'),
+    "14": msg('Resplendent Montauban (Ice)')
   },
   "101091111": {
-    "9": "Dawnlit Joyeuse (Thunder)",
-    "10": "Dawnlit Joyeuse (Thunder)",
-    "11": "Dawnlit Joyeuse (Thunder)",
-    "12": "Dawnlit Joyeuse (Thunder)",
-    "13": "Dawnlit Joyeuse (Thunder)",
-    "14": "Dawnlit Joyeuse (Thunder)"
+    "9": msg('Dawnlit Joyeuse (Thunder)'),
+    "10": msg('Dawnlit Joyeuse (Thunder)'),
+    "11": msg('Dawnlit Joyeuse (Thunder)'),
+    "12": msg('Dawnlit Joyeuse (Thunder)'),
+    "13": msg('Dawnlit Joyeuse (Thunder)'),
+    "14": msg('Dawnlit Joyeuse (Thunder)')
   },
   "101091112": {
-    "9": "Brilliant Hippogriff (Thunder)",
-    "10": "Brilliant Hippogriff (Thunder)",
-    "11": "Brilliant Hippogriff (Thunder)",
-    "12": "Brilliant Hippogriff (Thunder)",
-    "13": "Brilliant Hippogriff (Thunder)",
-    "14": "Brilliant Hippogriff (Thunder)"
+    "9": msg('Brilliant Hippogriff (Thunder)'),
+    "10": msg('Brilliant Hippogriff (Thunder)'),
+    "11": msg('Brilliant Hippogriff (Thunder)'),
+    "12": msg('Brilliant Hippogriff (Thunder)'),
+    "13": msg('Brilliant Hippogriff (Thunder)'),
+    "14": msg('Brilliant Hippogriff (Thunder)')
   },
   "101091113": {
-    "9": "Luminous Durandal (Thunder)",
-    "10": "Luminous Durandal (Thunder)",
-    "11": "Luminous Durandal (Thunder)",
-    "12": "Luminous Durandal (Thunder)",
-    "13": "Luminous Durandal (Thunder)",
-    "14": "Luminous Durandal (Thunder)"
+    "9": msg('Luminous Durandal (Thunder)'),
+    "10": msg('Luminous Durandal (Thunder)'),
+    "11": msg('Luminous Durandal (Thunder)'),
+    "12": msg('Luminous Durandal (Thunder)'),
+    "13": msg('Luminous Durandal (Thunder)'),
+    "14": msg('Luminous Durandal (Thunder)')
   },
   "101091114": {
-    "9": "Lucent Hauteclaire (Thunder)",
-    "10": "Lucent Hauteclaire (Thunder)",
-    "11": "Lucent Hauteclaire (Thunder)",
-    "12": "Lucent Hauteclaire (Thunder)",
-    "13": "Lucent Hauteclaire (Thunder)",
-    "14": "Lucent Hauteclaire (Thunder)"
+    "9": msg('Lucent Hauteclaire (Thunder)'),
+    "10": msg('Lucent Hauteclaire (Thunder)'),
+    "11": msg('Lucent Hauteclaire (Thunder)'),
+    "12": msg('Lucent Hauteclaire (Thunder)'),
+    "13": msg('Lucent Hauteclaire (Thunder)'),
+    "14": msg('Lucent Hauteclaire (Thunder)')
   },
   "101091115": {
-    "9": "Scintillant Bayard (Thunder)",
-    "10": "Scintillant Bayard (Thunder)",
-    "11": "Scintillant Bayard (Thunder)",
-    "12": "Scintillant Bayard (Thunder)",
-    "13": "Scintillant Bayard (Thunder)",
-    "14": "Scintillant Bayard (Thunder)"
+    "9": msg('Scintillant Bayard (Thunder)'),
+    "10": msg('Scintillant Bayard (Thunder)'),
+    "11": msg('Scintillant Bayard (Thunder)'),
+    "12": msg('Scintillant Bayard (Thunder)'),
+    "13": msg('Scintillant Bayard (Thunder)'),
+    "14": msg('Scintillant Bayard (Thunder)')
   },
   "101091116": {
-    "9": "Gleaming Curtana (Thunder)",
-    "10": "Gleaming Curtana (Thunder)",
-    "11": "Gleaming Curtana (Thunder)",
-    "12": "Gleaming Curtana (Thunder)",
-    "13": "Gleaming Curtana (Thunder)",
-    "14": "Gleaming Curtana (Thunder)"
+    "9": msg('Gleaming Curtana (Thunder)'),
+    "10": msg('Gleaming Curtana (Thunder)'),
+    "11": msg('Gleaming Curtana (Thunder)'),
+    "12": msg('Gleaming Curtana (Thunder)'),
+    "13": msg('Gleaming Curtana (Thunder)'),
+    "14": msg('Gleaming Curtana (Thunder)')
   },
   "101091120": {
-    "9": "Sonorous Olifant (Thunder)",
-    "10": "Sonorous Olifant (Thunder)",
-    "11": "Sonorous Olifant (Thunder)",
-    "12": "Sonorous Olifant (Thunder)",
-    "13": "Sonorous Olifant (Thunder)",
-    "14": "Sonorous Olifant (Thunder)"
+    "9": msg('Sonorous Olifant (Thunder)'),
+    "10": msg('Sonorous Olifant (Thunder)'),
+    "11": msg('Sonorous Olifant (Thunder)'),
+    "12": msg('Sonorous Olifant (Thunder)'),
+    "13": msg('Sonorous Olifant (Thunder)'),
+    "14": msg('Sonorous Olifant (Thunder)')
   },
   "101091117": {
-    "9": "Resplendent Montauban (Thunder)",
-    "10": "Resplendent Montauban (Thunder)",
-    "11": "Resplendent Montauban (Thunder)",
-    "12": "Resplendent Montauban (Thunder)",
-    "13": "Resplendent Montauban (Thunder)",
-    "14": "Resplendent Montauban (Thunder)"
+    "9": msg('Resplendent Montauban (Thunder)'),
+    "10": msg('Resplendent Montauban (Thunder)'),
+    "11": msg('Resplendent Montauban (Thunder)'),
+    "12": msg('Resplendent Montauban (Thunder)'),
+    "13": msg('Resplendent Montauban (Thunder)'),
+    "14": msg('Resplendent Montauban (Thunder)')
   },
   "101091211": {
-    "9": "Dawnlit Joyeuse (Dragon)",
-    "10": "Dawnlit Joyeuse (Dragon)",
-    "11": "Dawnlit Joyeuse (Dragon)",
-    "12": "Dawnlit Joyeuse (Dragon)",
-    "13": "Dawnlit Joyeuse (Dragon)",
-    "14": "Dawnlit Joyeuse (Dragon)"
+    "9": msg('Dawnlit Joyeuse (Dragon)'),
+    "10": msg('Dawnlit Joyeuse (Dragon)'),
+    "11": msg('Dawnlit Joyeuse (Dragon)'),
+    "12": msg('Dawnlit Joyeuse (Dragon)'),
+    "13": msg('Dawnlit Joyeuse (Dragon)'),
+    "14": msg('Dawnlit Joyeuse (Dragon)')
   },
   "101091212": {
-    "9": "Brilliant Hippogriff (Dragon)",
-    "10": "Brilliant Hippogriff (Dragon)",
-    "11": "Brilliant Hippogriff (Dragon)",
-    "12": "Brilliant Hippogriff (Dragon)",
-    "13": "Brilliant Hippogriff (Dragon)",
-    "14": "Brilliant Hippogriff (Dragon)"
+    "9": msg('Brilliant Hippogriff (Dragon)'),
+    "10": msg('Brilliant Hippogriff (Dragon)'),
+    "11": msg('Brilliant Hippogriff (Dragon)'),
+    "12": msg('Brilliant Hippogriff (Dragon)'),
+    "13": msg('Brilliant Hippogriff (Dragon)'),
+    "14": msg('Brilliant Hippogriff (Dragon)')
   },
   "101091213": {
-    "9": "Luminous Durandal (Dragon)",
-    "10": "Luminous Durandal (Dragon)",
-    "11": "Luminous Durandal (Dragon)",
-    "12": "Luminous Durandal (Dragon)",
-    "13": "Luminous Durandal (Dragon)",
-    "14": "Luminous Durandal (Dragon)"
+    "9": msg('Luminous Durandal (Dragon)'),
+    "10": msg('Luminous Durandal (Dragon)'),
+    "11": msg('Luminous Durandal (Dragon)'),
+    "12": msg('Luminous Durandal (Dragon)'),
+    "13": msg('Luminous Durandal (Dragon)'),
+    "14": msg('Luminous Durandal (Dragon)')
   },
   "101091214": {
-    "9": "Lucent Hauteclaire (Dragon)",
-    "10": "Lucent Hauteclaire (Dragon)",
-    "11": "Lucent Hauteclaire (Dragon)",
-    "12": "Lucent Hauteclaire (Dragon)",
-    "13": "Lucent Hauteclaire (Dragon)",
-    "14": "Lucent Hauteclaire (Dragon)"
+    "9": msg('Lucent Hauteclaire (Dragon)'),
+    "10": msg('Lucent Hauteclaire (Dragon)'),
+    "11": msg('Lucent Hauteclaire (Dragon)'),
+    "12": msg('Lucent Hauteclaire (Dragon)'),
+    "13": msg('Lucent Hauteclaire (Dragon)'),
+    "14": msg('Lucent Hauteclaire (Dragon)')
   },
   "101091215": {
-    "9": "Scintillant Bayard (Dragon)",
-    "10": "Scintillant Bayard (Dragon)",
-    "11": "Scintillant Bayard (Dragon)",
-    "12": "Scintillant Bayard (Dragon)",
-    "13": "Scintillant Bayard (Dragon)",
-    "14": "Scintillant Bayard (Dragon)"
+    "9": msg('Scintillant Bayard (Dragon)'),
+    "10": msg('Scintillant Bayard (Dragon)'),
+    "11": msg('Scintillant Bayard (Dragon)'),
+    "12": msg('Scintillant Bayard (Dragon)'),
+    "13": msg('Scintillant Bayard (Dragon)'),
+    "14": msg('Scintillant Bayard (Dragon)')
   },
   "101091216": {
-    "9": "Gleaming Curtana (Dragon)",
-    "10": "Gleaming Curtana (Dragon)",
-    "11": "Gleaming Curtana (Dragon)",
-    "12": "Gleaming Curtana (Dragon)",
-    "13": "Gleaming Curtana (Dragon)",
-    "14": "Gleaming Curtana (Dragon)"
+    "9": msg('Gleaming Curtana (Dragon)'),
+    "10": msg('Gleaming Curtana (Dragon)'),
+    "11": msg('Gleaming Curtana (Dragon)'),
+    "12": msg('Gleaming Curtana (Dragon)'),
+    "13": msg('Gleaming Curtana (Dragon)'),
+    "14": msg('Gleaming Curtana (Dragon)')
   },
   "101091220": {
-    "9": "Sonorous Olifant (Dragon)",
-    "10": "Sonorous Olifant (Dragon)",
-    "11": "Sonorous Olifant (Dragon)",
-    "12": "Sonorous Olifant (Dragon)",
-    "13": "Sonorous Olifant (Dragon)",
-    "14": "Sonorous Olifant (Dragon)"
+    "9": msg('Sonorous Olifant (Dragon)'),
+    "10": msg('Sonorous Olifant (Dragon)'),
+    "11": msg('Sonorous Olifant (Dragon)'),
+    "12": msg('Sonorous Olifant (Dragon)'),
+    "13": msg('Sonorous Olifant (Dragon)'),
+    "14": msg('Sonorous Olifant (Dragon)')
   },
   "101091217": {
-    "9": "Resplendent Montauban (Dragon)",
-    "10": "Resplendent Montauban (Dragon)",
-    "11": "Resplendent Montauban (Dragon)",
-    "12": "Resplendent Montauban (Dragon)",
-    "13": "Resplendent Montauban (Dragon)",
-    "14": "Resplendent Montauban (Dragon)"
+    "9": msg('Resplendent Montauban (Dragon)'),
+    "10": msg('Resplendent Montauban (Dragon)'),
+    "11": msg('Resplendent Montauban (Dragon)'),
+    "12": msg('Resplendent Montauban (Dragon)'),
+    "13": msg('Resplendent Montauban (Dragon)'),
+    "14": msg('Resplendent Montauban (Dragon)')
   },
   "108001520": {
     "6": "Red Bludgeon II",
@@ -3285,166 +3286,166 @@ export const WEAPON_RARITY_NAMES: Record<string, Record<number, string>> = {
     "14": "Radiant Huracan Hammer VI"
   },
   "100000011": {
-    "1": "Iron Katana I",
-    "2": "Iron Katana I",
-    "3": "Iron Katana I",
-    "4": "Iron Katana I",
-    "5": "Iron Katana I",
-    "6": "Iron Katana I",
-    "7": "Iron Katana I",
-    "8": "Iron Katana I",
-    "9": "Iron Katana I",
-    "10": "Iron Katana I",
-    "11": "Iron Katana I",
-    "12": "Iron Katana I",
-    "13": "Iron Katana I",
-    "14": "Iron Katana I",
-    "15": "Iron Katana I",
-    "16": "Iron Katana I"
+    "1": msg('Iron Katana I'),
+    "2": msg('Iron Katana I'),
+    "3": msg('Iron Katana I'),
+    "4": msg('Iron Katana I'),
+    "5": msg('Iron Katana I'),
+    "6": msg('Iron Katana I'),
+    "7": msg('Iron Katana I'),
+    "8": msg('Iron Katana I'),
+    "9": msg('Iron Katana I'),
+    "10": msg('Iron Katana I'),
+    "11": msg('Iron Katana I'),
+    "12": msg('Iron Katana I'),
+    "13": msg('Iron Katana I'),
+    "14": msg('Iron Katana I'),
+    "15": msg('Iron Katana I'),
+    "16": msg('Iron Katana I')
   },
   "10001": {
-    "1": "Damaged Long Sword",
-    "2": "Damaged Long Sword",
-    "3": "Damaged Long Sword",
-    "4": "Damaged Long Sword",
-    "5": "Damaged Long Sword",
-    "6": "Damaged Long Sword",
-    "7": "Damaged Long Sword",
-    "8": "Damaged Long Sword",
-    "9": "Damaged Long Sword",
-    "10": "Damaged Long Sword",
-    "11": "Damaged Long Sword",
-    "12": "Damaged Long Sword",
-    "13": "Damaged Long Sword",
-    "14": "Damaged Long Sword",
-    "15": "Damaged Long Sword",
-    "16": "Damaged Long Sword"
+    "1": msg('Damaged Long Sword'),
+    "2": msg('Damaged Long Sword'),
+    "3": msg('Damaged Long Sword'),
+    "4": msg('Damaged Long Sword'),
+    "5": msg('Damaged Long Sword'),
+    "6": msg('Damaged Long Sword'),
+    "7": msg('Damaged Long Sword'),
+    "8": msg('Damaged Long Sword'),
+    "9": msg('Damaged Long Sword'),
+    "10": msg('Damaged Long Sword'),
+    "11": msg('Damaged Long Sword'),
+    "12": msg('Damaged Long Sword'),
+    "13": msg('Damaged Long Sword'),
+    "14": msg('Damaged Long Sword'),
+    "15": msg('Damaged Long Sword'),
+    "16": msg('Damaged Long Sword')
   },
   "101090111": {
-    "10": "Crimson Crest Long Sword - Whitestorm"
+    "10": msg('Crimson Crest Long Sword - Whitestorm')
   },
   "101090112": {
-    "10": "Crimson Crest Bow - Whitestorm"
+    "10": msg('Crimson Crest Bow - Whitestorm')
   },
   "101090113": {
-    "10": "Crimson Crest Great Sword - Whitestorm"
+    "10": msg('Crimson Crest Great Sword - Whitestorm')
   },
   "101090114": {
-    "10": "Crimson Crest Dual Blades - Whitestorm"
+    "10": msg('Crimson Crest Dual Blades - Whitestorm')
   },
   "101090115": {
-    "10": "Crimson Crest Heavy Bowgun - Whitestorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Whitestorm')
   },
   "101090116": {
-    "10": "Crimson Crest Lance - Whitestorm"
+    "10": msg('Crimson Crest Lance - Whitestorm')
   },
   "101090120": {
-    "10": "Crimson Crest Hammer - Whitestorm"
+    "10": msg('Crimson Crest Hammer - Whitestorm')
   },
   "101090211": {
-    "10": "Crimson Crest Long Sword - Azurestorm"
+    "10": msg('Crimson Crest Long Sword - Azurestorm')
   },
   "101090212": {
-    "10": "Crimson Crest Bow - Azurestorm"
+    "10": msg('Crimson Crest Bow - Azurestorm')
   },
   "101090213": {
-    "10": "Crimson Crest Great Sword - Azurestorm"
+    "10": msg('Crimson Crest Great Sword - Azurestorm')
   },
   "101090214": {
-    "10": "Crimson Crest Dual Blades - Azurestorm"
+    "10": msg('Crimson Crest Dual Blades - Azurestorm')
   },
   "101090215": {
-    "10": "Crimson Crest Heavy Bowgun - Azurestorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Azurestorm')
   },
   "101090216": {
-    "10": "Crimson Crest Lance - Azurestorm"
+    "10": msg('Crimson Crest Lance - Azurestorm')
   },
   "101090220": {
-    "10": "Crimson Crest Hammer - Azurestorm"
+    "10": msg('Crimson Crest Hammer - Azurestorm')
   },
   "101090311": {
-    "10": "Crimson Crest Long Sword - Blazestorm"
+    "10": msg('Crimson Crest Long Sword - Blazestorm')
   },
   "101090312": {
-    "10": "Crimson Crest Bow - Blazestorm"
+    "10": msg('Crimson Crest Bow - Blazestorm')
   },
   "101090313": {
-    "10": "Crimson Crest Great Sword - Blazestorm"
+    "10": msg('Crimson Crest Great Sword - Blazestorm')
   },
   "101090314": {
-    "10": "Crimson Crest Dual Blades - Blazestorm"
+    "10": msg('Crimson Crest Dual Blades - Blazestorm')
   },
   "101090315": {
-    "10": "Crimson Crest Heavy Bowgun - Blazestorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Blazestorm')
   },
   "101090316": {
-    "10": "Crimson Crest Lance - Blazestorm"
+    "10": msg('Crimson Crest Lance - Blazestorm')
   },
   "101090320": {
-    "10": "Crimson Crest Hammer - Blazestorm"
+    "10": msg('Crimson Crest Hammer - Blazestorm')
   },
   "101090411": {
-    "10": "Crimson Crest Long Sword - Frigidstorm"
+    "10": msg('Crimson Crest Long Sword - Frigidstorm')
   },
   "101090412": {
-    "10": "Crimson Crest Bow - Frigidstorm"
+    "10": msg('Crimson Crest Bow - Frigidstorm')
   },
   "101090413": {
-    "10": "Crimson Crest Great Sword - Frigidstorm"
+    "10": msg('Crimson Crest Great Sword - Frigidstorm')
   },
   "101090414": {
-    "10": "Crimson Crest Dual Blades - Frigidstorm"
+    "10": msg('Crimson Crest Dual Blades - Frigidstorm')
   },
   "101090415": {
-    "10": "Crimson Crest Heavy Bowgun - Frigidstorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Frigidstorm')
   },
   "101090416": {
-    "10": "Crimson Crest Lance - Frigidstorm"
+    "10": msg('Crimson Crest Lance - Frigidstorm')
   },
   "101090420": {
-    "10": "Crimson Crest Hammer - Frigidstorm"
+    "10": msg('Crimson Crest Hammer - Frigidstorm')
   },
   "101090511": {
-    "10": "Crimson Crest Long Sword - Thunderstorm"
+    "10": msg('Crimson Crest Long Sword - Thunderstorm')
   },
   "101090512": {
-    "10": "Crimson Crest Bow - Thunderstorm"
+    "10": msg('Crimson Crest Bow - Thunderstorm')
   },
   "101090513": {
-    "10": "Crimson Crest Great Sword - Thunderstorm"
+    "10": msg('Crimson Crest Great Sword - Thunderstorm')
   },
   "101090514": {
-    "10": "Crimson Crest Dual Blades - Thunderstorm"
+    "10": msg('Crimson Crest Dual Blades - Thunderstorm')
   },
   "101090515": {
-    "10": "Crimson Crest Heavy Bowgun - Thunderstorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Thunderstorm')
   },
   "101090516": {
-    "10": "Crimson Crest Lance - Thunderstorm"
+    "10": msg('Crimson Crest Lance - Thunderstorm')
   },
   "101090520": {
-    "10": "Crimson Crest Hammer - Thunderstorm"
+    "10": msg('Crimson Crest Hammer - Thunderstorm')
   },
   "101090611": {
-    "10": "Crimson Crest Long Sword - Scarletstorm"
+    "10": msg('Crimson Crest Long Sword - Scarletstorm')
   },
   "101090612": {
-    "10": "Crimson Crest Bow - Scarletstorm"
+    "10": msg('Crimson Crest Bow - Scarletstorm')
   },
   "101090613": {
-    "10": "Crimson Crest Great Sword - Scarletstorm"
+    "10": msg('Crimson Crest Great Sword - Scarletstorm')
   },
   "101090614": {
-    "10": "Crimson Crest Dual Blades - Scarletstorm"
+    "10": msg('Crimson Crest Dual Blades - Scarletstorm')
   },
   "101090615": {
-    "10": "Crimson Crest Heavy Bowgun - Scarletstorm"
+    "10": msg('Crimson Crest Heavy Bowgun - Scarletstorm')
   },
   "101090616": {
-    "10": "Crimson Crest Lance - Scarletstorm"
+    "10": msg('Crimson Crest Lance - Scarletstorm')
   },
   "101090620": {
-    "10": "Crimson Crest Hammer - Scarletstorm"
+    "10": msg('Crimson Crest Hammer - Scarletstorm')
   }
 };
 
@@ -3455,7 +3456,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "101000212": "Archer's Dance VI",
   "101000214": "Arcanaria VI",
   "101000216": "Kulu Hasta VI",
-  "101000220": "Crushing Beak VI",
+  "101000220": msg('Crushing Beak VI'),
   "101000312": "Datura String VI",
   "101000315": "Datura Blaster VI",
   "101010220": "Radiant Crushing Beak VI",
@@ -3465,7 +3466,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "101080614": "Chrome Slicers VI",
   "101080615": "Chrome Assault VI",
   "101080616": "Chrome Lance VI",
-  "101080620": "Iron Archdemon VI",
+  "101080620": msg('Iron Archdemon VI'),
   "101080911": "Dark Scimitar VI",
   "101080914": "Dark Ripper VI",
   "101080916": "Dark Stinger VI",
@@ -3479,7 +3480,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "101082111": "Bone Reaper VI",
   "101082112": "Hunter's Proudbow VI",
   "101082113": "Giant Jawblade VI",
-  "101082114": "Strong Hatchets VI",
+  "101082114": msg('Strong Hatchets VI'),
   "101082115": "Power Shooter VI",
   "101082116": "Heavy Bone Lance VI",
   "101082120": "Grandrock VI",
@@ -3552,18 +3553,18 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "103010115": "Radiant Jagras Cannon VI",
   "103010312": "Radiant Datura String VI",
   "103010315": "Radiant Datura Blaster VI",
-  "103010812": "Radiant Princess Arrow VI",
+  "103010812": msg('Radiant Princess Arrow VI'),
   "104000611": "Kadachi Fang VI",
   "104000612": "Kadachi Strikebow VI",
   "104000613": "Lightning Punisher VI",
   "104000614": "Kadachi Claws VI",
-  "104000615": "Kadachi Lion VI",
+  "104000615": msg('Kadachi Lion VI'),
   "104000616": "Lightning Spire VI",
   "104000620": "Lightning Bash VI",
   "104010611": "Radiant Kadachi Fang VI",
   "104010612": "Radiant Kadachi Strikebow VI",
   "104010613": "Radiant Lightning Punisher VI",
-  "104010614": "Radiant Kadachi Claws VI",
+  "104010614": msg('Radiant Kadachi Claws VI'),
   "104010615": "Radiant Kadachi Lion VI",
   "104010616": "Radiant Lightning Spire VI",
   "104010620": "Radiant Lightning Bash VI",
@@ -3574,7 +3575,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "104010715": "Radiant Flammenkanone VI",
   "104010720": "Radiant Anja Striker VI",
   "105010211": "Radiant Last Dance VI",
-  "105010212": "Radiant Archer's Dance VI",
+  "105010212": msg('Radiant Archer\'s Dance VI'),
   "105010214": "Radiant Arcanaria VI",
   "105010216": "Radiant Kulu Hasta VI",
   "106010413": "Radiant Barroth Shredder VI",
@@ -3591,7 +3592,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "108001511": "Wyvern Blade \"Blood\" VI",
   "108001512": "Rathslinger VI",
   "108001513": "Red Wing VI",
-  "108001516": "Red Tail VI",
+  "108001516": msg('Red Tail VI'),
   "108001612": "Diablos Coilbender VI",
   "108001614": "Diablos Hatchets VI",
   "108001615": "Dual Threat VI",
@@ -3636,11 +3637,11 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "101000313": "Datura Blaze VI",
   "101000316": "Datura Pike VI",
   "101000320": "Buon Fiore VI",
-  "101001113": "Malady's Kiss VI",
+  "101001113": msg('Malady\'s Kiss VI'),
   "101001120": "Malady's Fist VI",
   "101001117": "Girros Nadja VI",
   "102000517": "Jyura Depth VI",
-  "103010811": "Radiant Wyvern Blade \"Verde\" VI",
+  "103010811": msg('Radiant Wyvern Blade "Verde" VI'),
   "103010817": "Radiant Dear Lutemia VI",
   "103010117": "Radiant Jagras Escudo VI",
   "103010313": "Radiant Datura Blaze VI",
@@ -3651,7 +3652,7 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "107000811": "Wyvern Blade \"Verde\" VI",
   "107000817": "Dear Lutemia VI",
   "108001514": "Twin Flames VI",
-  "108001517": "Axelion Blade VI",
+  "108001517": msg('Axelion Blade VI'),
   "108001617": "Diablos Wall VI",
   "101011113": "Radiant Malady's Kiss VI",
   "101011120": "Radiant Malady's Fist VI",
@@ -3690,98 +3691,98 @@ export const WEAPON_MAX_NAMES: Record<string, string> = {
   "101082117": "Hard Bone Strongarm VI",
   "101082217": "Blacksteel Charger VI",
   "101082317": "Dragonbone Cutter VI",
-  "101090711": "Dawnlit Joyeuse",
-  "101090712": "Brilliant Hippogriff",
-  "101090713": "Luminous Durandal",
-  "101090714": "Lucent Hauteclaire",
-  "101090715": "Scintillant Bayard",
-  "101090716": "Gleaming Curtana",
-  "101090720": "Sonorous Olifant",
-  "101090717": "Resplendent Montauban",
-  "101090811": "Dawnlit Joyeuse (Water)",
-  "101090812": "Brilliant Hippogriff (Water)",
-  "101090813": "Luminous Durandal (Water)",
-  "101090814": "Lucent Hauteclaire (Water)",
-  "101090815": "Scintillant Bayard (Water)",
-  "101090816": "Gleaming Curtana (Water)",
-  "101090820": "Sonorous Olifant (Water)",
-  "101090817": "Resplendent Montauban (Water)",
-  "101090911": "Dawnlit Joyeuse (Fire)",
-  "101090912": "Brilliant Hippogriff (Fire)",
-  "101090913": "Luminous Durandal (Fire)",
-  "101090914": "Lucent Hauteclaire (Fire)",
-  "101090915": "Scintillant Bayard (Fire)",
-  "101090916": "Gleaming Curtana (Fire)",
-  "101090920": "Sonorous Olifant (Fire)",
-  "101090917": "Resplendent Montauban (Fire)",
-  "101091011": "Dawnlit Joyeuse (Ice)",
-  "101091012": "Brilliant Hippogriff (Ice)",
-  "101091013": "Luminous Durandal (Ice)",
-  "101091014": "Lucent Hauteclaire (Ice)",
-  "101091015": "Scintillant Bayard (Ice)",
-  "101091016": "Gleaming Curtana (Ice)",
-  "101091020": "Sonorous Olifant (Ice)",
-  "101091017": "Resplendent Montauban (Ice)",
-  "101091111": "Dawnlit Joyeuse (Thunder)",
-  "101091112": "Brilliant Hippogriff (Thunder)",
-  "101091113": "Luminous Durandal (Thunder)",
-  "101091114": "Lucent Hauteclaire (Thunder)",
-  "101091115": "Scintillant Bayard (Thunder)",
-  "101091116": "Gleaming Curtana (Thunder)",
-  "101091120": "Sonorous Olifant (Thunder)",
-  "101091117": "Resplendent Montauban (Thunder)",
-  "101091211": "Dawnlit Joyeuse (Dragon)",
-  "101091212": "Brilliant Hippogriff (Dragon)",
-  "101091213": "Luminous Durandal (Dragon)",
-  "101091214": "Lucent Hauteclaire (Dragon)",
-  "101091215": "Scintillant Bayard (Dragon)",
-  "101091216": "Gleaming Curtana (Dragon)",
-  "101091220": "Sonorous Olifant (Dragon)",
-  "101091217": "Resplendent Montauban (Dragon)",
+  "101090711": msg('Dawnlit Joyeuse'),
+  "101090712": msg('Brilliant Hippogriff'),
+  "101090713": msg('Luminous Durandal'),
+  "101090714": msg('Lucent Hauteclaire'),
+  "101090715": msg('Scintillant Bayard'),
+  "101090716": msg('Gleaming Curtana'),
+  "101090720": msg('Sonorous Olifant'),
+  "101090717": msg('Resplendent Montauban'),
+  "101090811": msg('Dawnlit Joyeuse (Water)'),
+  "101090812": msg('Brilliant Hippogriff (Water)'),
+  "101090813": msg('Luminous Durandal (Water)'),
+  "101090814": msg('Lucent Hauteclaire (Water)'),
+  "101090815": msg('Scintillant Bayard (Water)'),
+  "101090816": msg('Gleaming Curtana (Water)'),
+  "101090820": msg('Sonorous Olifant (Water)'),
+  "101090817": msg('Resplendent Montauban (Water)'),
+  "101090911": msg('Dawnlit Joyeuse (Fire)'),
+  "101090912": msg('Brilliant Hippogriff (Fire)'),
+  "101090913": msg('Luminous Durandal (Fire)'),
+  "101090914": msg('Lucent Hauteclaire (Fire)'),
+  "101090915": msg('Scintillant Bayard (Fire)'),
+  "101090916": msg('Gleaming Curtana (Fire)'),
+  "101090920": msg('Sonorous Olifant (Fire)'),
+  "101090917": msg('Resplendent Montauban (Fire)'),
+  "101091011": msg('Dawnlit Joyeuse (Ice)'),
+  "101091012": msg('Brilliant Hippogriff (Ice)'),
+  "101091013": msg('Luminous Durandal (Ice)'),
+  "101091014": msg('Lucent Hauteclaire (Ice)'),
+  "101091015": msg('Scintillant Bayard (Ice)'),
+  "101091016": msg('Gleaming Curtana (Ice)'),
+  "101091020": msg('Sonorous Olifant (Ice)'),
+  "101091017": msg('Resplendent Montauban (Ice)'),
+  "101091111": msg('Dawnlit Joyeuse (Thunder)'),
+  "101091112": msg('Brilliant Hippogriff (Thunder)'),
+  "101091113": msg('Luminous Durandal (Thunder)'),
+  "101091114": msg('Lucent Hauteclaire (Thunder)'),
+  "101091115": msg('Scintillant Bayard (Thunder)'),
+  "101091116": msg('Gleaming Curtana (Thunder)'),
+  "101091120": msg('Sonorous Olifant (Thunder)'),
+  "101091117": msg('Resplendent Montauban (Thunder)'),
+  "101091211": msg('Dawnlit Joyeuse (Dragon)'),
+  "101091212": msg('Brilliant Hippogriff (Dragon)'),
+  "101091213": msg('Luminous Durandal (Dragon)'),
+  "101091214": msg('Lucent Hauteclaire (Dragon)'),
+  "101091215": msg('Scintillant Bayard (Dragon)'),
+  "101091216": msg('Gleaming Curtana (Dragon)'),
+  "101091220": msg('Sonorous Olifant (Dragon)'),
+  "101091217": msg('Resplendent Montauban (Dragon)'),
   "108001520": "Huracan Hammer VI",
   "112011520": "Radiant Huracan Hammer VI",
-  "100000011": "Iron Katana I",
-  "10001": "Damaged Long Sword",
-  "101090111": "Crimson Crest Long Sword - Whitestorm",
-  "101090112": "Crimson Crest Bow - Whitestorm",
-  "101090113": "Crimson Crest Great Sword - Whitestorm",
-  "101090114": "Crimson Crest Dual Blades - Whitestorm",
-  "101090115": "Crimson Crest Heavy Bowgun - Whitestorm",
-  "101090116": "Crimson Crest Lance - Whitestorm",
-  "101090120": "Crimson Crest Hammer - Whitestorm",
-  "101090211": "Crimson Crest Long Sword - Azurestorm",
-  "101090212": "Crimson Crest Bow - Azurestorm",
-  "101090213": "Crimson Crest Great Sword - Azurestorm",
-  "101090214": "Crimson Crest Dual Blades - Azurestorm",
-  "101090215": "Crimson Crest Heavy Bowgun - Azurestorm",
-  "101090216": "Crimson Crest Lance - Azurestorm",
-  "101090220": "Crimson Crest Hammer - Azurestorm",
-  "101090311": "Crimson Crest Long Sword - Blazestorm",
-  "101090312": "Crimson Crest Bow - Blazestorm",
-  "101090313": "Crimson Crest Great Sword - Blazestorm",
-  "101090314": "Crimson Crest Dual Blades - Blazestorm",
-  "101090315": "Crimson Crest Heavy Bowgun - Blazestorm",
-  "101090316": "Crimson Crest Lance - Blazestorm",
-  "101090320": "Crimson Crest Hammer - Blazestorm",
-  "101090411": "Crimson Crest Long Sword - Frigidstorm",
-  "101090412": "Crimson Crest Bow - Frigidstorm",
-  "101090413": "Crimson Crest Great Sword - Frigidstorm",
-  "101090414": "Crimson Crest Dual Blades - Frigidstorm",
-  "101090415": "Crimson Crest Heavy Bowgun - Frigidstorm",
-  "101090416": "Crimson Crest Lance - Frigidstorm",
-  "101090420": "Crimson Crest Hammer - Frigidstorm",
-  "101090511": "Crimson Crest Long Sword - Thunderstorm",
-  "101090512": "Crimson Crest Bow - Thunderstorm",
-  "101090513": "Crimson Crest Great Sword - Thunderstorm",
-  "101090514": "Crimson Crest Dual Blades - Thunderstorm",
-  "101090515": "Crimson Crest Heavy Bowgun - Thunderstorm",
-  "101090516": "Crimson Crest Lance - Thunderstorm",
-  "101090520": "Crimson Crest Hammer - Thunderstorm",
-  "101090611": "Crimson Crest Long Sword - Scarletstorm",
-  "101090612": "Crimson Crest Bow - Scarletstorm",
-  "101090613": "Crimson Crest Great Sword - Scarletstorm",
-  "101090614": "Crimson Crest Dual Blades - Scarletstorm",
-  "101090615": "Crimson Crest Heavy Bowgun - Scarletstorm",
-  "101090616": "Crimson Crest Lance - Scarletstorm",
-  "101090620": "Crimson Crest Hammer - Scarletstorm"
+  "100000011": msg('Iron Katana I'),
+  "10001": msg('Damaged Long Sword'),
+  "101090111": msg('Crimson Crest Long Sword - Whitestorm'),
+  "101090112": msg('Crimson Crest Bow - Whitestorm'),
+  "101090113": msg('Crimson Crest Great Sword - Whitestorm'),
+  "101090114": msg('Crimson Crest Dual Blades - Whitestorm'),
+  "101090115": msg('Crimson Crest Heavy Bowgun - Whitestorm'),
+  "101090116": msg('Crimson Crest Lance - Whitestorm'),
+  "101090120": msg('Crimson Crest Hammer - Whitestorm'),
+  "101090211": msg('Crimson Crest Long Sword - Azurestorm'),
+  "101090212": msg('Crimson Crest Bow - Azurestorm'),
+  "101090213": msg('Crimson Crest Great Sword - Azurestorm'),
+  "101090214": msg('Crimson Crest Dual Blades - Azurestorm'),
+  "101090215": msg('Crimson Crest Heavy Bowgun - Azurestorm'),
+  "101090216": msg('Crimson Crest Lance - Azurestorm'),
+  "101090220": msg('Crimson Crest Hammer - Azurestorm'),
+  "101090311": msg('Crimson Crest Long Sword - Blazestorm'),
+  "101090312": msg('Crimson Crest Bow - Blazestorm'),
+  "101090313": msg('Crimson Crest Great Sword - Blazestorm'),
+  "101090314": msg('Crimson Crest Dual Blades - Blazestorm'),
+  "101090315": msg('Crimson Crest Heavy Bowgun - Blazestorm'),
+  "101090316": msg('Crimson Crest Lance - Blazestorm'),
+  "101090320": msg('Crimson Crest Hammer - Blazestorm'),
+  "101090411": msg('Crimson Crest Long Sword - Frigidstorm'),
+  "101090412": msg('Crimson Crest Bow - Frigidstorm'),
+  "101090413": msg('Crimson Crest Great Sword - Frigidstorm'),
+  "101090414": msg('Crimson Crest Dual Blades - Frigidstorm'),
+  "101090415": msg('Crimson Crest Heavy Bowgun - Frigidstorm'),
+  "101090416": msg('Crimson Crest Lance - Frigidstorm'),
+  "101090420": msg('Crimson Crest Hammer - Frigidstorm'),
+  "101090511": msg('Crimson Crest Long Sword - Thunderstorm'),
+  "101090512": msg('Crimson Crest Bow - Thunderstorm'),
+  "101090513": msg('Crimson Crest Great Sword - Thunderstorm'),
+  "101090514": msg('Crimson Crest Dual Blades - Thunderstorm'),
+  "101090515": msg('Crimson Crest Heavy Bowgun - Thunderstorm'),
+  "101090516": msg('Crimson Crest Lance - Thunderstorm'),
+  "101090520": msg('Crimson Crest Hammer - Thunderstorm'),
+  "101090611": msg('Crimson Crest Long Sword - Scarletstorm'),
+  "101090612": msg('Crimson Crest Bow - Scarletstorm'),
+  "101090613": msg('Crimson Crest Great Sword - Scarletstorm'),
+  "101090614": msg('Crimson Crest Dual Blades - Scarletstorm'),
+  "101090615": msg('Crimson Crest Heavy Bowgun - Scarletstorm'),
+  "101090616": msg('Crimson Crest Lance - Scarletstorm'),
+  "101090620": msg('Crimson Crest Hammer - Scarletstorm')
 };

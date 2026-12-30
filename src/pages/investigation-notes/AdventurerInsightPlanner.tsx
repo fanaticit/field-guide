@@ -53,16 +53,17 @@ function readPicks(key: string): string[] {
 
 /** Game text with its highlights. `dark` = dark ink for the parchment cards. */
 function Markup({ text, dark = false }: { text: string; dark?: boolean }) {
+  const tx = useT();
   return (
     <>
       {parseInsightMarkup(text).map((p, i) =>
         p.tag === 'orange' ? (
           <span key={i} className={cn('font-semibold', dark ? 'text-[#9a3d0b]' : 'text-amber-300')}>
-            {p.text}
+            {tx(p.text)}
           </span>
         ) : p.tag === 'uncommon' ? (
           <span key={i} className={cn('font-semibold', dark ? 'text-[#1f6b3a]' : 'text-emerald-300')}>
-            {p.text}
+            {tx(p.text)}
           </span>
         ) : p.tag === 'term' ? (
           <span
@@ -72,10 +73,10 @@ function Markup({ text, dark = false }: { text: string; dark?: boolean }) {
               dark ? 'decoration-[#7a6040] text-[#2e2010]' : 'decoration-mh-slate-500 text-mh-slate-100',
             )}
           >
-            {p.text}
+            {tx(p.text)}
           </span>
         ) : (
-          <span key={i}>{p.text}</span>
+          <span key={i}>{tx(p.text)}</span>
         ),
       )}
     </>
@@ -207,7 +208,7 @@ export default function AdventurerInsightPlanner({
     const cost = insightCost(i, level);
     const free = cost === 0 && i.cost > 0;
     const t = i.type ? typeIcon.get(i.type) : undefined;
-    const text = i.description_markup || i.description || '';
+    const text = tx(i.description_markup || i.description || '');
     return (
       <button
         key={i.id}
@@ -244,12 +245,12 @@ export default function AdventurerInsightPlanner({
         {/* Header: name + type, cost */}
         <span className="relative flex items-start gap-2.5">
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="font-display text-[15px] font-bold leading-tight text-[#2e2010]">{i.name}</span>
+            <span className="font-display text-[15px] font-bold leading-tight text-[#2e2010]">{tx(i.name)}</span>
             <span className="flex flex-wrap items-center gap-1">
               {t && (
                 <span className="inline-flex items-center gap-1 rounded bg-[#3b2a17]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#4a3520]">
                   {t.icon && <img src={t.icon} alt="" className="h-3.5 w-3.5 object-contain" />}
-                  {t.name}
+                  {tx(t.name)}
                 </span>
               )}
               {!i.is_live && (
@@ -325,15 +326,15 @@ export default function AdventurerInsightPlanner({
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {set.item_icon && (
-              <img src={set.item_icon} alt="" className="h-10 w-10 shrink-0 object-contain" title={set.item_description ?? ''} />
+              <img src={set.item_icon} alt="" className="h-10 w-10 shrink-0 object-contain" title={tx(set.item_description ?? '')} />
             )}
             <div className="min-w-0">
               <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-gold-300">
                 <Sparkles size={13} />{' '}{tx('Insights')}
               </h4>
               {set.item_name && (
-                <p className="truncate text-[11px] text-mh-slate-400" title={set.item_description ?? ''}>
-                  {tx('Points from')}{' '}<span className="text-mh-slate-200">{set.item_name}</span>
+                <p className="truncate text-[11px] text-mh-slate-400" title={tx(set.item_description ?? '')}>
+                  {tx('Points from')}{' '}<span className="text-mh-slate-200">{tx(set.item_name)}</span>
                 </p>
               )}
               <SpoilerIndicator shown={unreleasedCount} hidden={unreleasedCount} noun="unreleased insights" className="mt-1.5" />
@@ -364,7 +365,7 @@ export default function AdventurerInsightPlanner({
                     : 'border-mh-slate-700 bg-mh-slate-900/80 text-mh-slate-300 hover:text-white',
                 )}
               >
-                {s.weapon}
+                {tx(s.weapon)}
                 {!isReleasedSet(s) && <span className="ml-1 text-[9px] font-black uppercase opacity-80">{tx('· soon')}</span>}
               </button>
             ))}
@@ -404,7 +405,7 @@ export default function AdventurerInsightPlanner({
                     <img src={nodeIcon(lvl, reached)} alt="" className="h-full w-full object-contain" />
                   </span>
                   <span className={cn('font-display text-[11px] font-bold', reached ? 'text-mh-gold-300' : 'text-mh-slate-500')}>
-                    {ROMAN[idx]}
+                    {tx(ROMAN[idx])}
                   </span>
                   <span className={cn('font-mono text-[9px]', reached ? 'text-mh-slate-300' : 'text-mh-slate-600')}>{pts}{' '}{tx('pts')}</span>
                 </button>
@@ -417,8 +418,8 @@ export default function AdventurerInsightPlanner({
                 <li key={i.id} className="flex gap-2 text-[11px] leading-snug text-mh-slate-300">
                   <Check size={12} className="mt-0.5 shrink-0 text-mh-gold-400" strokeWidth={3} />
                   <span className="whitespace-pre-line">
-                    <span className="font-semibold text-white">{i.name}: </span>
-                    <Markup text={i.description_markup || i.description || ''} />
+                    <span className="font-semibold text-white">{tx(i.name)}: </span>
+                    <Markup text={tx(i.description_markup || i.description || '')} />
                   </span>
                 </li>
               ))}
@@ -519,7 +520,7 @@ export default function AdventurerInsightPlanner({
                 type="button"
                 onClick={() => applyLoadout(l.cards)}
                 className="flex items-center gap-1 rounded-lg border border-mh-gold-500/40 bg-mh-gold-500/10 px-2 py-1 text-[11px] font-semibold text-mh-gold-300 hover:bg-mh-gold-500/20"
-                title={l.cards.join(', ')}
+                title={tx(l.cards.join(', '))}
               >
                 <Wand2 size={11} />{' '}{tx('Recommended')}{' '}{l.loadout}
               </button>

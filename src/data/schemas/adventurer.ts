@@ -74,7 +74,7 @@ export const ADVENTURER_RARITY_CONFIG: Record<
 > = {
   superior: { label: msg('SSR (Gold)'),  short: 'SSR',  color: 'var(--rarity-superior)', bg: 'var(--bg-superior)' },
   epic:     { label: msg('SR (Purple)'), short: 'SR',   color: 'var(--rarity-epic)',     bg: 'var(--bg-epic)' },
-  rare:     { label: msg('Rare (Blue)'), short: 'Rare', color: 'var(--rarity-rare)',     bg: 'var(--bg-rare)' },
+  rare:     { label: msg('Rare (Blue)'), short: msg('Rare'), color: 'var(--rarity-rare)',     bg: 'var(--bg-rare)' },
 };
 
 /** Insight levels run 1-7; the top level is shown as "Max". */

@@ -55,8 +55,8 @@ export const PATCH_1_1_7_2: PatchNotes = {
         { name: 'Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth.png', to: '/monsters/lavasioth/', detail: msg('Piscine Wyvern · Fire. Weak to Water') },
         { name: 'Uragaan', icon: '/images/monsters/MonsterIcon_Uragaan.png', to: '/monsters/uragaan/', detail: msg('Brute Wyvern · Fire and Sleep. Weak to Water') },
         { name: 'Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos.png', to: '/monsters/azure-rathalos/', detail: msg('Flying Wyvern · Fire and Poison. Weak to Dragon') },
-        { name: 'Zinogre', icon: '/images/monsters/MonsterIcon_Zinogre.png', to: '/monsters/zinogre/', detail: msg('Fanged Wyvern · Thunder. Weak to Ice') },
-        { name: 'Deviljho', icon: '/images/monsters/MonsterIcon_Deviljho.png', to: '/monsters/deviljho/', detail: msg('Brute Wyvern · Dragon. Weak to Thunder and Dragon') },
+        { name: msg('Zinogre'), icon: '/images/monsters/MonsterIcon_Zinogre.png', to: '/monsters/zinogre/', detail: msg('Fanged Wyvern · Thunder. Weak to Ice') },
+        { name: msg('Deviljho'), icon: '/images/monsters/MonsterIcon_Deviljho.png', to: '/monsters/deviljho/', detail: msg('Brute Wyvern · Dragon. Weak to Thunder and Dragon') },
         { name: 'Umbral Ruger Aidal', icon: '/images/monsters/MonsterIcon_PrismireMadking.png', to: '/monsters/umbral-ruger-aidal/', detail: msg('Elder Dragon. Weak to Ice and Dragon') },
       ],
       links: [
@@ -115,7 +115,7 @@ export const PATCH_1_1_7_2: PatchNotes = {
           ],
         },
         {
-          title: 'Zinogre',
+          title: msg('Zinogre'),
           to: '/monsters/zinogre/',
           note: msg('Thunder weapons'),
           items: [
@@ -130,7 +130,7 @@ export const PATCH_1_1_7_2: PatchNotes = {
           ],
         },
         {
-          title: 'Deviljho',
+          title: msg('Deviljho'),
           to: '/monsters/deviljho/',
           note: msg('Dragon weapons'),
           items: [

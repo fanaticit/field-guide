@@ -68,8 +68,8 @@ export default function ElementIcon({
   return (
     <img
       src={src}
-      alt={alt ?? t('{label} Element', { label })}
-      title={label}
+      alt={t(alt ?? t('{label} Element', { label }))}
+      title={t(label)}
       style={dimensionStyle}
       className={cn('inline-block shrink-0 object-contain', className)}
       loading="lazy"

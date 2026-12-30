@@ -18,6 +18,7 @@ import {
   type ResketchDataset,
   type VisageCalcEngine,
 } from '../lib/visageCalc';
+import { msg } from '../i18n/translate';
 
 export const VISAGE_BASE_EFFECTS_QUERY_KEY = 'visage-base-effects';
 export const VISAGE_RESKETCH_SLOTS_QUERY_KEY = 'visage-resketch-slots';
@@ -115,7 +116,7 @@ export function useVisageCalculatorEngine() {
 
   const formattedResketchDataset: ResketchDataset = useMemo(() => {
     const dataset: ResketchDataset = {};
-    const qualities = ['Rare', 'Epic', 'Superior'] as const;
+    const qualities = [msg('Rare'), msg('Epic'), msg('Superior')] as const;
 
     for (const q of qualities) {
       const slots = resketchSlots

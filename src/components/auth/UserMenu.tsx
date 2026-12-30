@@ -63,7 +63,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
       <button
         onClick={() => setMenuOpen((v) => !v)}
         aria-expanded={menuOpen}
-        title={displayName}
+        title={t(displayName)}
         className={cn(
           'group relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2',
           'text-left transition-all duration-200 hover:bg-mh-slate-800',
@@ -75,7 +75,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
           {avatarUrl ? (
             <img
               src={avatarUrl}
-              alt={displayName}
+              alt={t(displayName)}
               className={cn(
                 'h-8 w-8 rounded-full object-cover',
                 isAdmin ? 'ring-2 ring-mh-gold-400' : 'ring-1 ring-mh-slate-700',
@@ -111,7 +111,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
           <>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <p className="truncate text-sm font-semibold text-mh-slate-200">{displayName}</p>
+                <p className="truncate text-sm font-semibold text-mh-slate-200">{t(displayName)}</p>
                 {roleLabel && (
                   <span className={cn(
                     'shrink-0 rounded px-1 py-px text-[9px] font-bold uppercase tracking-wider',
@@ -119,7 +119,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
                       ? 'bg-mh-gold-500/20 text-mh-gold-400'
                       : 'bg-mh-slate-700 text-mh-slate-400',
                   )}>
-                    {roleLabel}
+                    {t(roleLabel)}
                   </span>
                 )}
               </div>
@@ -138,7 +138,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
         {/* Collapsed tooltip */}
         {collapsed && (
           <div className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md border border-mh-slate-700 bg-mh-slate-800 px-2.5 py-1.5 text-xs font-semibold text-mh-slate-200 opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 z-50">
-            {displayName}{roleLabel ? ` · ${roleLabel}` : ''}
+            {t(displayName)}{roleLabel ? ` · ${roleLabel}` : ''}
           </div>
         )}
       </button>
@@ -148,13 +148,13 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
         <div className="mt-1 overflow-hidden rounded-lg border border-mh-slate-700 bg-mh-slate-900 shadow-xl">
           <div className="border-b border-mh-slate-800 px-3 py-2.5">
             <div className="flex items-center gap-1.5">
-              <p className="text-xs font-semibold text-mh-slate-200">{displayName}</p>
+              <p className="text-xs font-semibold text-mh-slate-200">{t(displayName)}</p>
               {roleLabel && (
                 <span className={cn(
                   'rounded px-1 py-px text-[9px] font-bold uppercase tracking-wider',
                   isAdmin ? 'bg-mh-gold-500/20 text-mh-gold-400' : 'bg-mh-slate-700 text-mh-slate-400',
                 )}>
-                  {roleLabel}
+                  {t(roleLabel)}
                 </span>
               )}
             </div>

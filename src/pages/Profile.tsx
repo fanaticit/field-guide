@@ -75,22 +75,22 @@ interface LandingPageOption {
 }
 
 const LANDING_PAGE_OPTIONS: LandingPageOption[] = [
-  { id: 'field-guide', title: 'Home', desc: 'Overview of the Field Guide', icon: BookOpen },
-  { id: 'updates', title: msg('Game Updates'), desc: 'Patch notes and game update summaries', icon: ScrollText },
-  { id: 'armory', title: msg('Community Builds'), desc: 'Browse and upvote builds shared by the community', icon: LayoutGrid },
-  { id: 'armour', title: 'Armour', desc: 'Every armour set with its skills and set bonuses', icon: Shield },
-  { id: 'build-planner', title: msg('Build Planner'), desc: 'Plan weapons, armour, visage cards and skills', icon: Sword },
-  { id: 'gallery', title: msg('Visage Sets'), desc: 'Community Visage sets you can build with your cards', icon: Sparkles },
-  { id: 'visage-check', title: msg('Check my Card'), desc: 'Rate Visage Card base tiers, resketch rolls and upgrade odds', icon: ScanSearch },
-  { id: 'visage-set', title: msg('Build Set'), desc: 'Create and configure 5-card Visage sets', icon: Layers },
-  { id: 'visage-my-cards', title: msg('My Cards'), desc: 'Manage the Visage Cards you own', icon: WalletCards },
-  { id: 'challenges', title: msg('My Challenges'), desc: 'Your hunting targets and personal goals', icon: Target },
-  { id: 'adventurers', title: 'Adventurers', desc: 'Browse and track your adventurers', icon: UserCheck },
-  { id: 'buddies', title: 'Buddies', desc: 'Track which buddies you have collected', icon: Cat },
-  { id: 'monsters', title: 'Monsters', desc: 'Monster weaknesses, hitzones and study progress', icon: Footprints },
-  { id: 'weapons', title: 'Weapons', desc: 'Weapons collection and crafting progress', icon: Sword },
-  { id: 'meals', title: 'Meals', desc: 'Track unlocked canteen meals and buff upgrade ladders', icon: UtensilsCrossed },
-  { id: 'objectives', title: 'Objectives', desc: 'Seasonal Anonymous Requests: plan hunts and track daily rewards', icon: ListChecks },
+  { id: 'field-guide', title: 'Home', desc: msg('Overview of the Field Guide'), icon: BookOpen },
+  { id: 'updates', title: msg('Game Updates'), desc: msg('Patch notes and game update summaries'), icon: ScrollText },
+  { id: 'armory', title: msg('Community Builds'), desc: msg('Browse and upvote builds shared by the community'), icon: LayoutGrid },
+  { id: 'armour', title: 'Armour', desc: msg('Every armour set with its skills and set bonuses'), icon: Shield },
+  { id: 'build-planner', title: msg('Build Planner'), desc: msg('Plan weapons, armour, visage cards and skills'), icon: Sword },
+  { id: 'gallery', title: msg('Visage Sets'), desc: msg('Community Visage sets you can build with your cards'), icon: Sparkles },
+  { id: 'visage-check', title: msg('Check my Card'), desc: msg('Rate Visage Card base tiers, resketch rolls and upgrade odds'), icon: ScanSearch },
+  { id: 'visage-set', title: msg('Build Set'), desc: msg('Create and configure 5-card Visage sets'), icon: Layers },
+  { id: 'visage-my-cards', title: msg('My Cards'), desc: msg('Manage the Visage Cards you own'), icon: WalletCards },
+  { id: 'challenges', title: msg('My Challenges'), desc: msg('Your hunting targets and personal goals'), icon: Target },
+  { id: 'adventurers', title: 'Adventurers', desc: msg('Browse and track your adventurers'), icon: UserCheck },
+  { id: 'buddies', title: 'Buddies', desc: msg('Track which buddies you have collected'), icon: Cat },
+  { id: 'monsters', title: 'Monsters', desc: msg('Monster weaknesses, hitzones and study progress'), icon: Footprints },
+  { id: 'weapons', title: 'Weapons', desc: msg('Weapons collection and crafting progress'), icon: Sword },
+  { id: 'meals', title: 'Meals', desc: msg('Track unlocked canteen meals and buff upgrade ladders'), icon: UtensilsCrossed },
+  { id: 'objectives', title: 'Objectives', desc: msg('Seasonal Anonymous Requests: plan hunts and track daily rewards'), icon: ListChecks },
   {
     id: 'admin',
     title: msg('Admin Panel'),
@@ -291,14 +291,14 @@ export default function ProfilePage() {
       {successMessage && (
         <div className="flex items-center gap-3 rounded-xl border border-green-500/40 bg-green-500/10 p-4 text-green-400">
           <CheckCircle2 size={18} className="shrink-0" />
-          <p className="text-sm font-medium">{successMessage}</p>
+          <p className="text-sm font-medium">{t(successMessage)}</p>
         </div>
       )}
 
       {authError && (
         <div className="flex items-center gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-400">
           <AlertCircle size={18} className="shrink-0" />
-          <p className="text-sm font-medium">{authError}</p>
+          <p className="text-sm font-medium">{t(authError)}</p>
         </div>
       )}
 
@@ -333,7 +333,7 @@ export default function ProfilePage() {
                 ) : (
                   <Shield size={13} />
                 )}
-                {profile?.role ?? 'Member'}
+                {t(profile?.role ?? 'Member')}
               </span>
             )}
           </div>
@@ -353,7 +353,7 @@ export default function ProfilePage() {
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
-                      alt={displayName || t('Hunter avatar')}
+                      alt={t(displayName || t('Hunter avatar'))}
                       className="h-full w-full object-cover"
                       onError={() => setAvatarUrl('')}
                     />
@@ -412,8 +412,8 @@ export default function ProfilePage() {
                   role={usernameError ? 'alert' : undefined}
                   className={cn('text-[11px] mt-1', usernameError ? 'text-red-400' : 'text-mh-slate-500')}
                 >
-                  {usernameError ??
-                    (isLoggedIn ? t('Shown on builds and sets you share, including ones already shared. {USERNAME_HINT}', { USERNAME_HINT }) : t('Sign in to choose a username.'))}
+                  {t(usernameError ??
+                    (isLoggedIn ? t('Shown on builds and sets you share, including ones already shared. {USERNAME_HINT}', { USERNAME_HINT }) : t('Sign in to choose a username.')))}
                 </p>
               </div>
 
@@ -480,7 +480,7 @@ export default function ProfilePage() {
                           : 'border-mh-slate-700 bg-mh-slate-900 text-mh-slate-500',
                       )}
                     >
-                      {showSpoilers ? 'On' : 'Off'}
+                      {showSpoilers ? 'On' : t('Off')}
                     </span>
                   </button>
                   <p className="text-[11px] text-mh-slate-500 mt-1.5">
@@ -580,7 +580,7 @@ export default function ProfilePage() {
                     </div>
                     <span className="font-bold text-sm text-mh-slate-100">{t(page.title)}</span>
                   </div>
-                  <p className="text-mh-slate-400 leading-relaxed">{page.desc}</p>
+                  <p className="text-mh-slate-400 leading-relaxed">{t(page.desc)}</p>
                 </button>
               );
             })}
@@ -651,7 +651,7 @@ export default function ProfilePage() {
                     <p className="text-[11px] text-[#A3A3A3] leading-relaxed mb-1">
                       {t(sec.description)}
                     </p>
-                    <span className="text-[10px] font-mono text-[#A3A3A3]/60">{sec.path}</span>
+                    <span className="text-[10px] font-mono text-[#A3A3A3]/60">{t(sec.path)}</span>
                   </div>
 
                   {/* Theme selector pills */}
@@ -686,7 +686,7 @@ export default function ProfilePage() {
                             className="w-1.5 h-1.5 rounded-full shrink-0"
                             style={{ backgroundColor: thMeta.colorHex }}
                           />
-                          <span>{thMeta.label.split(' ')[0]}</span>
+                          <span>{t(thMeta.label.split(' ')[0])}</span>
                         </button>
                       );
                     })}
@@ -727,8 +727,8 @@ export default function ProfilePage() {
                 )}
               >
                 <div>
-                  <p className="font-bold text-sm text-mh-slate-100">{l.label}</p>
-                  <p className="text-xs text-mh-slate-400">{LANGUAGE_NOTE[l.code]}</p>
+                  <p className="font-bold text-sm text-mh-slate-100">{t(l.label)}</p>
+                  <p className="text-xs text-mh-slate-400">{t(LANGUAGE_NOTE[l.code])}</p>
                 </div>
                 {locale === l.code && <CheckCircle2 size={16} className="text-mh-gold-400" />}
               </button>

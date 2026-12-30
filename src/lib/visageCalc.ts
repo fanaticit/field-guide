@@ -1,3 +1,4 @@
+import { msg } from '../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Visage Calculator — Monster Hunter Outlanders (game version 1.0.9+)
 // Calculates exact resketch probabilities, slot scores, and base effect rolls.
@@ -124,9 +125,9 @@ export type RollRarity = 'Superior' | 'Epic' | 'Rare';
  * Best tier (or a fixed single-tier roll) = Superior, one below = Epic, anything lower = Rare.
  */
 export function baseTierRarity(tier: number, maxTier: number): RollRarity {
-  if (maxTier <= 1 || tier >= maxTier) return 'Superior';
-  if (tier === maxTier - 1) return 'Epic';
-  return 'Rare';
+  if (maxTier <= 1 || tier >= maxTier) return msg('Superior');
+  if (tier === maxTier - 1) return msg('Epic');
+  return msg('Rare');
 }
 
 export interface Outcome {

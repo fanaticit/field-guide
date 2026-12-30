@@ -24,8 +24,8 @@ export const PAIRING_RATINGS: {
   hint: string;
   open: boolean;
 }[] = [
-  { rating: 'best', label: 'Best', theme: 'superior', hint: msg('Triggers the Core Passive with 2+ skills and the element boost applies.'), open: true },
-  { rating: 'good', label: 'Good', theme: 'epic', hint: msg('Triggers the Core Passive with 1 skill and the element boost applies.'), open: true },
+  { rating: 'best', label: msg('Best'), theme: 'superior', hint: msg('Triggers the Core Passive with 2+ skills and the element boost applies.'), open: true },
+  { rating: 'good', label: msg('Good'), theme: 'epic', hint: msg('Triggers the Core Passive with 1 skill and the element boost applies.'), open: true },
   { rating: 'general', label: 'General', theme: 'rare', hint: msg('Squad-wide boost that suits this adventurer.'), open: false },
   { rating: 'trigger_only', label: msg('Trigger only'), theme: 'fine', hint: msg('Triggers the Core Passive, but the adventurer deals a different element so the boost is wasted.'), open: false },
 ];
@@ -58,6 +58,7 @@ export function resolvePairings(pairings: BuddyPairing[], adventurers: DBAdventu
 
 /** Round portrait with the weapon icon in the corner. */
 export function PairingAvatar({ pairing, size = 'md' }: { pairing: ResolvedPairing; size?: 'sm' | 'md' }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   const box = size === 'sm' ? 'h-6 w-6' : 'h-10 w-10';
   const weaponIcon = pairing.weapon_type ? WEAPON_ICON_MAP[pairing.weapon_type] : null;
@@ -65,7 +66,7 @@ export function PairingAvatar({ pairing, size = 'md' }: { pairing: ResolvedPairi
     <span className={cn('relative inline-flex shrink-0', box)}>
       <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[var(--border-rarity-current)] bg-[var(--bg-rarity-current)]">
         {pairing.image && !failed ? (
-          <img src={pairing.image} alt={pairing.name} loading="lazy" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-cover" />
+          <img src={pairing.image} alt={t(pairing.name)} loading="lazy" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-cover" />
         ) : (
           <User size={size === 'sm' ? 12 : 18} className="text-[var(--rarity-current)]" />
         )}
@@ -73,8 +74,8 @@ export function PairingAvatar({ pairing, size = 'md' }: { pairing: ResolvedPairi
       {weaponIcon && size === 'md' && (
         <img
           src={weaponIcon}
-          alt={weaponLabel(pairing.weapon_type)}
-          title={weaponLabel(pairing.weapon_type)}
+          alt={t(weaponLabel(pairing.weapon_type))}
+          title={t(weaponLabel(pairing.weapon_type))}
           draggable={false}
           className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-mh-slate-950 object-contain p-px ring-1 ring-mh-slate-700"
         />
@@ -90,12 +91,12 @@ function PairingRow({ p }: { p: ResolvedPairing }) {
       <PairingAvatar pairing={p} />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="font-semibold text-[var(--rarity-current)]">{p.kind === 'fated' ? p.style_name : p.name}</span>
+          <span className="font-semibold text-[var(--rarity-current)]">{p.kind === 'fated' ? t(p.style_name) : t(p.name)}</span>
           {p.adventurer_element && <ElementIcon element={p.adventurer_element} size={14} />}
-          <span className="text-[10px] text-mh-slate-500">{weaponLabel(p.weapon_type)}</span>
+          <span className="text-[10px] text-mh-slate-500">{t(weaponLabel(p.weapon_type))}</span>
           {p.trigger_type && (
             <span className="rounded border border-mh-slate-700 bg-mh-slate-950/70 px-1.5 py-px text-[10px] font-bold uppercase tracking-wider text-mh-slate-300">
-              {p.trigger_type}
+              {t(p.trigger_type)}
             </span>
           )}
           {p.element_match === false && (
@@ -106,14 +107,14 @@ function PairingRow({ p }: { p: ResolvedPairing }) {
           <div className="flex flex-wrap gap-1">
             {p.trigger_skills.map((s) => (
               <span key={s} className="rounded bg-mh-slate-800/80 px-1.5 py-px text-[10px] text-mh-slate-300">
-                {s}
+                {t(s)}
               </span>
             ))}
           </div>
         )}
-        {p.reason && <p className="text-xs leading-relaxed text-mh-slate-400">{p.reason}</p>}
+        {p.reason && <p className="text-xs leading-relaxed text-mh-slate-400">{t(p.reason)}</p>}
         {p.bonus_links.length > 0 && (
-          <p className="text-[10px] text-mh-gold-400/90">{t('Bonus:')}{' '}{p.bonus_links.join(' · ')}</p>
+          <p className="text-[10px] text-mh-gold-400/90">{t('Bonus:')}{' '}{t(p.bonus_links.join(' · '))}</p>
         )}
       </div>
     </li>
@@ -177,9 +178,9 @@ export default function BuddyPairings({ buddyId, open }: { buddyId: string; open
           <details key={`${rating}-${kind}`} open={defaultOpen} className={cn(`rarity-theme-${theme}`, 'group rounded-lg border border-mh-slate-800 bg-mh-slate-950/40')}>
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 [&::-webkit-details-marker]:hidden">
               <ChevronDown size={13} className="shrink-0 text-mh-slate-500 transition-transform group-open:rotate-0 -rotate-90" />
-              <span className="text-xs font-bold text-[var(--rarity-current)]">{label}</span>
+              <span className="text-xs font-bold text-[var(--rarity-current)]">{t(label)}</span>
               <span className="rounded-full bg-[var(--bg-rarity-current)] px-1.5 text-[10px] font-bold text-[var(--rarity-current)]">{list.length}</span>
-              <span className="hidden sm:inline truncate text-[10px] text-mh-slate-500">{hint}</span>
+              <span className="hidden sm:inline truncate text-[10px] text-mh-slate-500">{t(hint)}</span>
               {/* Collapsed preview */}
               <span className="ml-auto flex -space-x-1.5 group-open:hidden">
                 {list.slice(0, 6).map((p) => (
@@ -188,7 +189,7 @@ export default function BuddyPairings({ buddyId, open }: { buddyId: string; open
               </span>
             </summary>
             <div className="border-t border-mh-slate-800 px-3">
-              <p className="pt-2 text-[10px] text-mh-slate-500 sm:hidden">{hint}</p>
+              <p className="pt-2 text-[10px] text-mh-slate-500 sm:hidden">{t(hint)}</p>
               <ul className="divide-y divide-mh-slate-800/80">
                 {groupByReason(list).map((group) =>
                   group.length === 1 ? (
@@ -199,11 +200,11 @@ export default function BuddyPairings({ buddyId, open }: { buddyId: string; open
                         {group.map((p) => (
                           <span key={p.style_id} className="inline-flex items-center gap-1 rounded-full border border-mh-slate-800 bg-mh-slate-900/80 py-0.5 pl-0.5 pr-2 text-[11px] text-[var(--rarity-current)]">
                             <PairingAvatar pairing={p} size="sm" />
-                            {p.name}
+                            {t(p.name)}
                           </span>
                         ))}
                       </div>
-                      {group[0].reason && <p className="text-xs leading-relaxed text-mh-slate-400">{group[0].reason}</p>}
+                      {group[0].reason && <p className="text-xs leading-relaxed text-mh-slate-400">{t(group[0].reason)}</p>}
                     </li>
                   ),
                 )}
@@ -218,11 +219,12 @@ export default function BuddyPairings({ buddyId, open }: { buddyId: string; open
 
 /** Small weapon-icon badge used on cards for a Fated Adventurer style. */
 function FatedWeaponBadge({ pairing }: { pairing: ResolvedPairing }) {
+  const t = useT();
   const icon = pairing.weapon_type ? WEAPON_ICON_MAP[pairing.weapon_type] : null;
   return (
     <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-rarity-current)] bg-[var(--bg-rarity-current)] p-0.5">
       {icon ? (
-        <img src={icon} alt={pairing.style_name} draggable={false} className="h-full w-full object-contain" />
+        <img src={icon} alt={t(pairing.style_name)} draggable={false} className="h-full w-full object-contain" />
       ) : (
         <User size={12} className="text-[var(--rarity-current)]" />
       )}
@@ -251,14 +253,14 @@ export function BestPairingIcons({
   return (
     <div
       className={cn(rating === 'best' ? 'rarity-theme-superior' : 'rarity-theme-epic', 'flex items-center gap-1.5 min-w-0', className)}
-      aria-label={t('{value} adventurer pairings', { value: rating === 'best' ? 'Best' : 'Good' })}
+      aria-label={t('{value} adventurer pairings', { value: rating === 'best' ? msg('Best') : msg('Good') })}
     >
       <span className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500 shrink-0">
         {rating === 'best' ? t('Best with') : t('Good with')}
       </span>
       <span className="flex flex-wrap items-center gap-1">
         {pairings.slice(0, max).map((p) => (
-          <span key={p.style_id} title={p.kind === 'fated' ? p.style_name : p.name}>
+          <span key={p.style_id} title={p.kind === 'fated' ? t(p.style_name) : t(p.name)}>
             {p.kind === 'fated' ? <FatedWeaponBadge pairing={p} /> : <PairingAvatar pairing={p} size="sm" />}
           </span>
         ))}

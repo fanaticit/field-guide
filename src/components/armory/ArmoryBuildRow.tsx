@@ -126,7 +126,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             {adventurer?.image ? (
               <img
                 src={adventurer.image}
-                alt={adventurer?.name || 'Adventurer'}
+                alt={t(adventurer?.name || 'Adventurer')}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -142,7 +142,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             {build.buddy?.image ? (
               <img
                 src={build.buddy.image}
-                alt={build.buddy?.name || 'Buddy'}
+                alt={t(build.buddy?.name || 'Buddy')}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -158,7 +158,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             {build.weapon_type?.icon ? (
               <img
                 src={build.weapon_type.icon}
-                alt={build.weapon_type.name}
+                alt={t(build.weapon_type.name)}
                 className="w-full h-full object-contain filter drop-shadow"
               />
             ) : (
@@ -215,7 +215,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
         <div className="flex items-center gap-1 shrink-0">
           {/* Weapon Slot */}
           <div
-            title={weaponTitle}
+            title={t(weaponTitle)}
             className={`w-6 h-6 sm:w-7 sm:h-7 landscape:w-7 landscape:h-7 rounded flex items-center justify-center p-0.5 relative border transition-all shrink-0 ${
               weaponIcon
                 ? 'bg-mh-slate-800/80 border-mh-slate-700/80'
@@ -225,7 +225,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             {weaponIcon ? (
               <img
                 src={weaponIcon}
-                alt={weaponName || 'Weapon'}
+                alt={t(weaponName || 'Weapon')}
                 className="w-full h-full object-contain filter drop-shadow"
               />
             ) : (
@@ -246,7 +246,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             return (
               <div
                 key={slot.slotKey}
-                title={slotTitle}
+                title={t(slotTitle)}
                 className={`w-6 h-6 sm:w-7 sm:h-7 landscape:w-7 landscape:h-7 rounded flex items-center justify-center p-0.5 relative border transition-all shrink-0 ${
                   m?.icon
                     ? 'bg-mh-slate-800/80 border-mh-slate-700/80'
@@ -256,13 +256,13 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
                 {m?.icon ? (
                   <img
                     src={m.icon}
-                    alt={m.name}
+                    alt={t(m.name)}
                     className="w-full h-full object-contain filter drop-shadow"
                   />
                 ) : (
                   <img
                     src={slot.placeholder}
-                    alt={slot.name}
+                    alt={t(slot.name)}
                     className="w-3 h-3 object-contain opacity-20 filter grayscale"
                   />
                 )}
@@ -332,7 +332,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
             <span>↑</span> {build.upvotes}
           </span>
           <span className="text-[10px] text-mh-slate-500">
-            {new Date(build.created_at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}
+            {t(new Date(build.created_at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' }))}
           </span>
           <span className="text-rarity-5/80 font-bold group-hover:text-rarity-5 transition-transform group-hover:translate-x-0.5 text-xs">
             →
@@ -341,7 +341,7 @@ export function ArmoryBuildRow({ build, monsterMap }: ArmoryBuildRowProps) {
 
         {/* Mobile Portrait Date */}
         <span className="sm:hidden landscape:hidden text-[9px] text-mh-slate-500">
-          {new Date(build.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+          {t(new Date(build.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}
         </span>
       </div>
     </Link>

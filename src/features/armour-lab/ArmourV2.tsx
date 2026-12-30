@@ -126,7 +126,7 @@ export default function ArmourV2() {
             {store.targets.length === 0 && (
               <p className="text-xs text-mh-slate-500">
                 {tx('Sets that give these skills move to the top and the skills are highlighted on every piece. Add skills in the order that matters most to you, then press')}{' '}<b className="text-mh-slate-300">{tx('Auto Build')}</b>.
-                {weaponFocus && auto.canRun && <>{' '}{tx('Or press it now to build for your')}{' '}{weaponFocus.name}{' '}{tx('focus.')}</>}
+                {weaponFocus && auto.canRun && <>{' '}{tx('Or press it now to build for your')}{' '}{tx(weaponFocus.name)}{' '}{tx('focus.')}</>}
               </p>
             )}
             {store.targets.length > 1 && !auto.run && (
@@ -158,7 +158,7 @@ export default function ArmourV2() {
             )}
             {focusSlot && (
               <span className="flex h-9 items-center gap-1.5 rounded-xl border border-sky-400/60 bg-sky-500/10 pl-3 pr-1.5 text-xs font-bold text-sky-200">
-                {tx('Best')}{' '}{slotLabel(focusSlot)}{' '}{tx('first')}
+                {tx('Best')}{' '}{tx(slotLabel(focusSlot))}{' '}{tx('first')}
                 <button type="button" onClick={() => setFocusSlot(null)} className="rounded p-0.5 hover:bg-sky-500/20" aria-label={tx('Stop focusing')}>
                   <X size={13} />
                 </button>
@@ -387,7 +387,7 @@ function SetList({ data, lab, onlyMine, focusSlot, allMet, search, limit, onMore
                     focusSlot === id ? 'bg-sky-500/15 text-sky-200' : 'text-mh-gold-400 hover:text-white',
                   )}
                 >
-                  {label}
+                  {tx(label)}
                 </button>
               ))}
             </div>
@@ -454,8 +454,8 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
             {above && <img src={LOCK_ICON} alt={tx('Above your rarity')} className="absolute -bottom-1.5 -right-1.5 h-5 w-5 drop-shadow" />}
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-bold leading-tight text-white">{set.name}</p>
-            {set.hasMonster && <p className="truncate text-[11px] text-mh-slate-400">{set.monsterName}</p>}
+            <p className="text-sm font-bold leading-tight text-white">{tx(set.name)}</p>
+            {set.hasMonster && <p className="truncate text-[11px] text-mh-slate-400">{tx(set.monsterName)}</p>}
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-mh-slate-500">
               <RarityBadge rarity={r} />
               {above ? <span className="font-semibold text-rose-300">{tx('needs R')}{set.rarity}</span> : <span>{tx('max R')}{set.maxRarity}</span>}
@@ -464,7 +464,7 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
         </div>
         {set.setBonus && (
           <p className={cn('mt-1.5 flex items-center gap-1 rounded px-1 text-[11px]', bonusTone ? cn(bonusTone.pill, 'font-bold') : 'text-orange-300/90')}>
-            <Flame size={11} className="shrink-0" /> {set.setBonus.pieces}{tx('pc: +')}{set.setBonus.level} {bonusSkill?.name}
+            <Flame size={11} className="shrink-0" /> {set.setBonus.pieces}{tx('pc: +')}{set.setBonus.level} {tx(bonusSkill?.name)}
           </p>
         )}
         <button type="button" onClick={equipSet} className="mt-1.5 text-[11px] font-semibold text-mh-gold-300 underline-offset-2 hover:underline">
@@ -533,7 +533,7 @@ function SetRow({ data, lab, set, tones, focusSlot, showExtras }: {
               <p className="mt-1 text-[10px] font-semibold leading-tight">
                 {delta.map((s) => (
                   <span key={s.name} className={cn('mr-1 inline-block', s.d > 0 ? 'text-emerald-300' : 'text-rose-300')}>
-                    {s.d > 0 ? '▲' : '▼'} {s.name} {s.d > 0 ? `+${s.d}` : s.d}
+                    {s.d > 0 ? '▲' : '▼'} {tx(s.name)} {s.d > 0 ? `+${s.d}` : s.d}
                   </span>
                 ))}
               </p>

@@ -103,7 +103,7 @@ export default function RollChallengeMatchPrompt({
       title={project ? t('Open the project “{name}”', { name: project.name }) : t('Open it in Challenges')}
     >
       <ExternalLink size={compact ? 11 : 12} />
-      <span className={cn(compact && 'hidden md:inline')}>{project ? project.name : 'Challenges'}</span>
+      <span className={cn(compact && 'hidden md:inline')}>{project ? t(project.name) : 'Challenges'}</span>
     </Link>
   );
 
@@ -117,7 +117,7 @@ export default function RollChallengeMatchPrompt({
         )}
       >
         <Check size={compact ? 12 : 14} className="shrink-0 text-emerald-400" />
-        <span className="min-w-0 truncate">{t('Challenge closed:')}{' '}{name}</span>
+        <span className="min-w-0 truncate">{t('Challenge closed:')}{' '}{t(name)}</span>
         {linkEl}
         <button type="button" onClick={() => setClosed(null)} className="ml-auto shrink-0 text-emerald-400 hover:text-white" title={t('Hide')}>
           <X size={12} />
@@ -143,7 +143,7 @@ export default function RollChallengeMatchPrompt({
       />
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{t('Did that close this challenge?')}</p>
-        {!compact && <p className="truncate text-[10px] text-amber-200/80" title={name}>{name}</p>}
+        {!compact && <p className="truncate text-[10px] text-amber-200/80" title={t(name)}>{t(name)}</p>}
       </div>
       {linkEl}
       <button

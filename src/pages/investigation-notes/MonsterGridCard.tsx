@@ -246,7 +246,7 @@ export default function MonsterGridCard({
         {monster.icon ? (
           <img
             src={monster.icon}
-            alt={monster.name}
+            alt={tx(monster.name)}
             className="h-full w-full object-contain filter drop-shadow transition-transform duration-150 group-hover:scale-108"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -481,13 +481,13 @@ export default function MonsterGridCard({
 
       {/* ── Monster Name Underneath ── */}
       <span className="mt-1 text-[10px] sm:text-[11px] font-bold leading-tight text-mh-slate-200 group-hover:text-mh-gold-300 transition-colors line-clamp-2 max-w-full">
-        {monster.name}
+        {tx(monster.name)}
       </span>
 
       {(monster.is_spoiler || monster.status === 'not_in_game') && (
         <span
           className="mt-0.5 rounded bg-amber-500/20 border border-amber-500/40 px-1 py-px text-[7px] font-bold uppercase tracking-wider text-amber-300"
-          title={monster.status_reason || tx('***Spoiler***')}
+          title={tx(monster.status_reason || tx('***Spoiler***'))}
         >
           {tx('Coming')}
         </span>
@@ -527,6 +527,7 @@ function TaskRow({
   /** Shown at the end of the row, outside the toggle (e.g. a "How to unlock" link) */
   trailing?: React.ReactNode;
 }) {
+  const tx = useT();
   if (trailing) {
     return (
       <div className="flex items-center gap-1">
@@ -579,7 +580,7 @@ function TaskRow({
         ) : null}
 
         {/* Task Label */}
-        <span className="truncate text-[11px]">{label}</span>
+        <span className="truncate text-[11px]">{tx(label)}</span>
       </div>
     </button>
   );

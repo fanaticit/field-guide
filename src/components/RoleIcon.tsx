@@ -42,7 +42,7 @@ export default function RoleIcon({
   return (
     <img
       src={src}
-      alt={alt || t('{value} Icon', { value: role || 'Class' })}
+      alt={t(alt || t('{value} Icon', { value: role || 'Class' }))}
       width={typeof size === 'number' ? size : undefined}
       height={typeof size === 'number' ? size : undefined}
       className={cn('inline-block object-contain shrink-0 drop-shadow-xs', className)}

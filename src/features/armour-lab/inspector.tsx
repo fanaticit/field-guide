@@ -78,18 +78,18 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
           </div>
           <div className="w-full min-w-0 flex-1 space-y-3">
             <div className="pr-8">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{slotLabel(piece.slot)}</p>
-              <h2 className="font-display text-lg font-bold leading-tight text-white">{piece.setName}</h2>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-mh-gold-400">{tx(slotLabel(piece.slot))}</p>
+              <h2 className="font-display text-lg font-bold leading-tight text-white">{tx(piece.setName)}</h2>
               {piece.hasMonster && (
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-mh-slate-300">
                   {piece.monsterIcon && <img src={piece.monsterIcon} alt="" className="h-5 w-5 object-contain" />}
-                  {tx('from')}{' '}{piece.monsterName}
+                  {tx('from')}{' '}{tx(piece.monsterName)}
                 </p>
               )}
               <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-mh-slate-400">
                 <RarityBadge rarity={piece.rarity} /> → <RarityBadge rarity={piece.maxRarity} />
                 <span>{tx('· showing R')}{r}</span>
-                {piece.decoSlots.length > 0 && <span>{tx('· Deco slots')}{' '}{piece.decoSlots.join(' · ')}</span>}
+                {piece.decoSlots.length > 0 && <span>{tx('· Deco slots')}{' '}{tx(piece.decoSlots.join(' · '))}</span>}
                 {piece.comingSoon && (
                   <span className="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 font-bold text-amber-300">{tx('Coming')}{piece.statusReason ? ` — ${piece.statusReason}` : ''}</span>
                 )}
@@ -118,8 +118,8 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
             <section key={key} className={cn('rounded-2xl border p-3', tones.get(key)?.chip ?? 'border-mh-slate-800 bg-mh-slate-950/50')}>
               <header className="flex flex-wrap items-center gap-2">
                 <span className={cn('h-2.5 w-2.5 rounded-full', tones.get(key)?.dot ?? tone.dot)} />
-                <h3 className="font-bold text-white">{s?.name ?? key}</h3>
-                <span className={cn('rounded border px-1.5 text-[10px] font-bold uppercase tracking-wide', tone.chip)}>{s?.category}</span>
+                <h3 className="font-bold text-white">{tx(s?.name ?? key)}</h3>
+                <span className={cn('rounded border px-1.5 text-[10px] font-bold uppercase tracking-wide', tone.chip)}>{tx(s?.category)}</span>
                 <span className="ml-auto flex items-center gap-2 text-xs">
                   {lv > 0 ? (
                     <span className="font-bold text-mh-slate-100">{tx('Lv')}{lv}{' '}{tx('now')}</span>
@@ -135,7 +135,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
               {/* Skill Type Description on top */}
               {s?.skill_description && (
                 <p className="mt-2 text-xs leading-relaxed text-mh-slate-300">
-                  {s.skill_description}
+                  {tx(s.skill_description)}
                 </p>
               )}
 
@@ -151,13 +151,13 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                           : 'bg-amber-500/10 text-amber-400 border-amber-500/20',
                       )}
                     >
-                      {s.active}
+                      {tx(s.active)}
                     </span>
                   )}
                   {s.trigger && (
                     <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 px-2 py-0.5 font-medium text-purple-300 border border-purple-500/20">
                       <img src="/img/ui/trigger.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                      <span>{tx('Trigger:')}{' '}{s.trigger}</span>
+                      <span>{tx('Trigger:')}{' '}{tx(s.trigger)}</span>
                     </span>
                   )}
                   {s.duration_s != null && (
@@ -169,14 +169,14 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                   {s.conditions && (
                     <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-300 border border-emerald-500/20">
                       <img src="/images/comsume/ItemIcon_TalismanInfusion_Green.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                      <span>{tx('Condition:')}{' '}{s.conditions}</span>
+                      <span>{tx('Condition:')}{' '}{tx(s.conditions)}</span>
                     </span>
                   )}
                 </div>
               )}
               {s?.trigger_note && (
                 <p className="mt-1 text-[10px] text-mh-slate-500 italic">
-                  {s.trigger_note}
+                  {tx(s.trigger_note)}
                 </p>
               )}
 
@@ -195,7 +195,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                       <RarityBadge rarity={t.rarity} className={cn(!reached && 'opacity-70')} />
                       <span className={cn('w-8 font-mono font-bold', reached ? 'text-mh-slate-100' : 'text-amber-300')}>{tx('Lv')}{t.level}</span>
                       <span className={cn('leading-snug', reached ? 'text-mh-slate-300' : 'text-mh-slate-500')}>
-                        {s?.descByLevel[t.level] ?? '—'}
+                        {tx(s?.descByLevel[t.level] ?? '—')}
                         {!reached && <Lock size={10} className="ml-1 inline text-amber-400" />}
                       </span>
                     </li>
@@ -210,14 +210,14 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
         {bonus && (
           <section className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-3 text-xs">
             <p className="flex items-center gap-1.5 font-bold text-orange-300">
-              <Flame size={13} />{' '}{tx('Set bonus · wear')}{' '}{bonus.pieces}{' '}{tx('pieces of')}{' '}{piece.setName}
+              <Flame size={13} />{' '}{tx('Set bonus · wear')}{' '}{bonus.pieces}{' '}{tx('pieces of')}{' '}{tx(piece.setName)}
             </p>
             <p className="mt-1 text-mh-slate-200">
-              +{bonus.level} {bonusSkill?.name ?? bonus.skillKey}
+              +{bonus.level} {tx(bonusSkill?.name ?? bonus.skillKey)}
             </p>
             {bonusSkill?.skill_description && (
               <p className="mt-1.5 text-xs text-mh-slate-300 leading-relaxed">
-                {bonusSkill.skill_description}
+                {tx(bonusSkill.skill_description)}
               </p>
             )}
             {(bonusSkill?.trigger || bonusSkill?.duration_s != null) && (
@@ -225,7 +225,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                 {bonusSkill.trigger && (
                   <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 px-2 py-0.5 text-purple-300 border border-purple-500/20">
                     <img src="/img/ui/trigger.png" alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                    <span>{tx('Trigger:')}{' '}{bonusSkill.trigger}</span>
+                    <span>{tx('Trigger:')}{' '}{tx(bonusSkill.trigger)}</span>
                   </span>
                 )}
                 {bonusSkill.duration_s != null && (
@@ -236,14 +236,14 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                 )}
               </div>
             )}
-            {bonusSkill?.descByLevel[bonus.level] && <p className="mt-1 text-mh-slate-400">{bonusSkill.descByLevel[bonus.level]}</p>}
+            {bonusSkill?.descByLevel[bonus.level] && <p className="mt-1 text-mh-slate-400">{tx(bonusSkill.descByLevel[bonus.level])}</p>}
           </section>
         )}
 
         {/* The rest of the set, in the usual order */}
         {set && (
           <section>
-            <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{set.name}</h3>
+            <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-mh-slate-400">{tx(set.name)}</h3>
             <div className="grid grid-cols-5 gap-1.5">
               {LAB_SLOTS.map(({ id, label }) => {
                 const p = set.pieces[id];
@@ -259,7 +259,7 @@ export function PieceInspector({ data, pieceId, myRarity, targets, onClose, acti
                     )}
                   >
                     <PieceIcon piece={p} slot={id} size={36} className="border-0 bg-transparent" />
-                    {label}
+                    {tx(label)}
                   </button>
                 );
               })}
@@ -323,7 +323,7 @@ export function PieceActions({ piece, data, myRarity, tracker }: {
         trackedLabel="Tracked"
         className="justify-center rounded-xl px-3 py-2 text-xs"
       />
-      {tracker.error && <p className="w-full text-[11px] text-rose-400">{tracker.error}</p>}
+      {tracker.error && <p className="w-full text-[11px] text-rose-400">{tx(tracker.error)}</p>}
     </>
   );
 }

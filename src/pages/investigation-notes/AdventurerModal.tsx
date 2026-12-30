@@ -183,7 +183,7 @@ export default function AdventurerModal({
                     <User size={16} className="text-mh-slate-400" />
                   </span>
                 )}
-                <span className="font-display text-base font-bold text-mh-slate-100">{adventurer.name}</span>
+                <span className="font-display text-base font-bold text-mh-slate-100">{tx(adventurer.name)}</span>
               </span>
             )}
             {adventurer.is_default && (
@@ -278,7 +278,7 @@ export default function AdventurerModal({
               {adventurer.image && !imageError ? (
                 <img
                   src={adventurer.image}
-                  alt={adventurer.name}
+                  alt={tx(adventurer.name)}
                   onError={() => setImageError(true)}
                   className="h-full w-full object-contain drop-shadow-2xl"
                 />
@@ -290,11 +290,11 @@ export default function AdventurerModal({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-2xl font-bold text-mh-slate-100">
-                  {adventurer.name}
+                  {tx(adventurer.name)}
                 </h2>
                 {adventurer.name_ja && (
                   <span className="text-sm text-mh-slate-400 font-medium">
-                    ({adventurer.name_ja})
+                    ({tx(adventurer.name_ja)})
                   </span>
                 )}
               </div>
@@ -306,13 +306,13 @@ export default function AdventurerModal({
               </p>
               {(adventurer.gender || adventurer.height || adventurer.default_buddy) && (
                 <p className="text-xs text-mh-slate-400 mt-1">
-                  {[
+                  {tx([
                     adventurer.gender && adventurer.gender.charAt(0).toUpperCase() + adventurer.gender.slice(1),
                     adventurer.height,
                     adventurer.default_buddy && `Default buddy: ${adventurer.default_buddy}`,
                   ]
                     .filter(Boolean)
-                    .join(' • ')}
+                    .join(' • '))}
                 </p>
               )}
 
@@ -338,7 +338,7 @@ export default function AdventurerModal({
                   </p>
                   {isAdmin && adventurer.status_reason && (
                     <p className="mt-1 text-[10px] text-mh-slate-400">
-                      <span className="font-semibold text-mh-slate-300">{tx('Admin note:')}</span> {adventurer.status_reason}
+                      <span className="font-semibold text-mh-slate-300">{tx('Admin note:')}</span> {tx(adventurer.status_reason)}
                     </p>
                   )}
                 </div>
@@ -462,7 +462,7 @@ export default function AdventurerModal({
                         <span className="ml-1.5 font-bold text-amber-300">· {communityStat.maxed}{' '}{tx('at max')}</span>
                       )}
                     </span>
-                    <span className="font-display font-black text-white">{communityStat.avgInsight.toFixed(1)}</span>
+                    <span className="font-display font-black text-white">{tx(communityStat.avgInsight.toFixed(1))}</span>
                   </div>
                   <div className="relative mt-1 h-2.5 rounded-full border border-amber-400/30 bg-black/50">
                     <div
@@ -515,7 +515,7 @@ export default function AdventurerModal({
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white truncate">
-                  {tx('Community Builds for')}{' '}{adventurer.name}
+                  {tx('Community Builds for')}{' '}{tx(adventurer.name)}
                 </p>
                 <p className="text-[11px] text-mh-slate-400">
                   {tx('Discover weapons, armour, and visage loadouts created for this adventurer')}
@@ -581,7 +581,7 @@ export default function AdventurerModal({
                             : 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-300 hover:border-mh-gold-500/40 hover:text-white',
                         )}
                       >
-                        <span className="truncate">{w.name}</span>
+                        <span className="truncate">{tx(w.name)}</span>
                       </button>
                     );
                   })}
@@ -591,7 +591,7 @@ export default function AdventurerModal({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-mh-slate-200 font-bold">
-                    {tx('Primary:')}{' '}{activeWeaponObj?.name || adventurer.weapon_type || 'Unspecified'}
+                    {tx('Primary:')}{' '}{tx(activeWeaponObj?.name || adventurer.weapon_type || 'Unspecified')}
                   </span>
                   <span className="rounded bg-mh-slate-800 px-2 py-0.5 text-[10px] font-semibold text-mh-slate-400 border border-mh-slate-700">
                     {tx('Discipline')}
@@ -606,7 +606,7 @@ export default function AdventurerModal({
                           key={wt}
                           className="rounded-md bg-mh-slate-800/90 border border-mh-slate-700 px-2 py-0.5 text-[11px] font-medium text-mh-slate-300"
                         >
-                          {weaponObj?.name || wt}
+                          {tx(weaponObj?.name || wt)}
                         </span>
                       );
                     })}
@@ -636,7 +636,7 @@ export default function AdventurerModal({
                 <Swords size={13} />
                 <span>{tx('Playstyle')}</span>
               </div>
-              <p className="text-xs text-mh-slate-300 leading-relaxed whitespace-pre-line">{adventurer.playstyle}</p>
+              <p className="text-xs text-mh-slate-300 leading-relaxed whitespace-pre-line">{tx(adventurer.playstyle)}</p>
             </div>
           )}
 
@@ -650,7 +650,7 @@ export default function AdventurerModal({
               <ul className="space-y-2">
                 {adventurer.traits.map((t) => (
                   <li key={t.name} className="text-xs leading-relaxed">
-                    <span className="font-bold text-mh-gold-300">{t.name}</span>
+                    <span className="font-bold text-mh-gold-300">{tx(t.name)}</span>
                     <span className="text-mh-slate-300 whitespace-pre-line">{t.description && `: ${t.description}`}</span>
                   </li>
                 ))}
@@ -669,8 +669,8 @@ export default function AdventurerModal({
                 {skills.map((sk) => (
                   <li key={sk.id} className="py-1.5 text-xs">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="font-semibold text-mh-slate-200">{sk.name}</span>
-                      {sk.skill_type && <span className="text-[10px] text-mh-slate-500 shrink-0">{sk.skill_type}</span>}
+                      <span className="font-semibold text-mh-slate-200">{tx(sk.name)}</span>
+                      {sk.skill_type && <span className="text-[10px] text-mh-slate-500 shrink-0">{tx(sk.skill_type)}</span>}
                     </div>
                     {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{tx(sk.description)}</p>}
                   </li>
@@ -695,7 +695,7 @@ export default function AdventurerModal({
                       </span>
                     </h4>
                     <p className="text-[11px] text-mh-slate-400 mt-0.5">
-                      {tx('Overview and guide on how to play')}{' '}{adventurer.name}.
+                      {tx('Overview and guide on how to play')}{' '}{tx(adventurer.name)}.
                     </p>
                   </div>
                 </div>
@@ -749,7 +749,7 @@ export default function AdventurerModal({
                 <span>{tx('Field Guide Notes')}</span>
               </div>
               <p className="text-xs text-mh-slate-400 leading-relaxed">
-                {adventurer.notes}
+                {tx(adventurer.notes)}
               </p>
             </div>
           )}

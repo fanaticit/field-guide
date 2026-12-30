@@ -19,7 +19,7 @@ export default function BaseVerdictBanner({ verdict, className }: { verdict: Bas
       )}
       <div className="text-xs space-y-0.5">
         <p className="font-bold">{t(verdict.title)}</p>
-        <p className="text-[11px] opacity-90 leading-relaxed">{verdict.body}</p>
+        <p className="text-[11px] opacity-90 leading-relaxed">{t(verdict.body)}</p>
       </div>
     </div>
   );

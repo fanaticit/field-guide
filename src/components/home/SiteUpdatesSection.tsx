@@ -65,7 +65,7 @@ export default function SiteUpdatesSection() {
                   {t('What\'s New On Field Guide')}
                 </h2>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--bg-rarity-current)] text-[var(--rarity-current)] border border-[var(--border-rarity-current)]">
-                  v{currentRelease.version}
+                  v{t(currentRelease.version)}
                 </span>
               </div>
               <div className="flex items-center gap-2.5 flex-wrap mt-0.5">
@@ -109,7 +109,7 @@ export default function SiteUpdatesSection() {
                           : 'text-mh-slate-400 hover:text-white hover:bg-white/5',
                       )}
                     >
-                      v{rel.version}
+                      v{t(rel.version)}
                       {idx === 0 && (
                         <span className="ml-1 text-[9px] opacity-75 font-normal hidden md:inline">
                           {t('(Latest)')}
@@ -124,7 +124,7 @@ export default function SiteUpdatesSection() {
             {formattedDate && (
               <div className="inline-flex items-center gap-1.5 text-xs text-mh-slate-400">
                 <Calendar size={13} className="text-[var(--rarity-current)]" />
-                <span>{formattedDate}</span>
+                <span>{t(formattedDate)}</span>
               </div>
             )}
           </div>
@@ -232,7 +232,7 @@ function ChangeCard({ item }: { item: SiteChangeItem }) {
             to={item.page_url}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--rarity-current)] hover:text-white group/link transition-colors"
           >
-            <span>{item.page_label || t('View Page')}</span>
+            <span>{t(item.page_label || t('View Page'))}</span>
             <ArrowRight size={13} className="transition-transform group-hover/link:translate-x-1" />
           </Link>
         </div>

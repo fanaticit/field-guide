@@ -32,8 +32,8 @@ const NEW_MONSTERS: MonsterChip[] = [
   { id: '103601', name: 'Lavasioth', icon: '/images/monsters/MonsterIcon_Lavasioth.png', note: msg('24 Dec') },
   { id: '104501', name: 'Uragaan', icon: '/images/monsters/MonsterIcon_Uragaan.png', note: msg('24 Dec') },
   { id: '100202', name: 'Azure Rathalos', icon: '/images/monsters/MonsterIcon_AzureRathalos.png', note: msg('24 Dec') },
-  { id: '105701', name: 'Zinogre', icon: '/images/monsters/MonsterIcon_Zinogre.png', note: msg('24 Dec') },
-  { id: '104301', name: 'Deviljho', icon: '/images/monsters/MonsterIcon_Deviljho.png', note: msg('24 Dec') },
+  { id: '105701', name: msg('Zinogre'), icon: '/images/monsters/MonsterIcon_Zinogre.png', note: msg('24 Dec') },
+  { id: '104301', name: msg('Deviljho'), icon: '/images/monsters/MonsterIcon_Deviljho.png', note: msg('24 Dec') },
   { id: '140005', name: 'Ice/Dragon Elder (140005)', icon: '/images/monsters/MonsterIcon_PrismireMadking.png', note: msg('24 Dec · Mad King') },
   { id: '102701', name: 'Teostra', icon: '/images/monsters/MonsterIcon_Teostra.png', note: msg('21 Jan') },
 ];
@@ -53,11 +53,12 @@ const KEY_GALLERY = [
 ];
 
 function Block({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  const t = useT();
   return (
     <section className="rounded-xl border border-white/10 bg-black/40 p-5 space-y-3">
       <div className="flex items-center gap-2.5 pb-2 border-b border-white/5 text-mh-gold-400">
         {icon}
-        <h3 className="font-display text-sm sm:text-base font-bold text-white">{title}</h3>
+        <h3 className="font-display text-sm sm:text-base font-bold text-white">{t(title)}</h3>
       </div>
       {children}
     </section>
@@ -115,12 +116,12 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
               >
                 <img
                   src={img.src}
-                  alt={img.alt}
+                  alt={t(img.alt)}
                   loading="lazy"
                   className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 py-1.5 text-left text-[10px] font-semibold text-mh-slate-200 truncate">
-                  {img.alt.split(' — ')[1]}
+                  {t(img.alt.split(' — ')[1])}
                 </span>
               </button>
             ))}
@@ -150,13 +151,13 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                     >
                       <img
                         src={m.icon}
-                        alt={m.name}
+                        alt={t(m.name)}
                         loading="lazy"
                         className="h-10 w-10 shrink-0 object-contain group-hover:scale-110 transition-transform"
                       />
                       <div className="min-w-0">
                         <span className="block text-xs font-bold text-white group-hover:text-orange-300 truncate">
-                          {m.name}
+                          {t(m.name)}
                         </span>
                         {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{t(m.note)}</span>}
                       </div>
@@ -178,13 +179,13 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                     >
                       <img
                         src={m.icon}
-                        alt={m.name}
+                        alt={t(m.name)}
                         loading="lazy"
                         className="h-9 w-9 shrink-0 object-contain group-hover:scale-110 transition-transform"
                       />
                       <div className="min-w-0">
                         <span className="block text-xs font-bold text-white group-hover:text-amber-300 truncate">
-                          {m.name}
+                          {t(m.name)}
                         </span>
                         {m.note && <span className="block text-[10px] text-mh-slate-400 truncate">{t(m.note)}</span>}
                       </div>
@@ -208,7 +209,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                   key={area}
                   className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-200"
                 >
-                  {area}
+                  {t(area)}
                 </span>
               ))}
             </div>
@@ -225,12 +226,12 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                 >
                   <img
                     src={img.src}
-                    alt={img.alt}
+                    alt={t(img.alt)}
                     loading="lazy"
                     className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-between p-3">
-                    <span className="text-xs font-semibold text-white drop-shadow">{img.alt.split(' — ')[1]}</span>
+                    <span className="text-xs font-semibold text-white drop-shadow">{t(img.alt.split(' — ')[1])}</span>
                     <Maximize2 size={14} className="text-white/80 drop-shadow" />
                   </span>
                 </button>
@@ -331,7 +332,7 @@ export default function Season1Spoilers({ onImageClick }: { onImageClick: (img: 
                       >
                         <img
                           src={img.src}
-                          alt={img.alt}
+                          alt={t(img.alt)}
                           loading="lazy"
                           className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                         />

@@ -147,7 +147,7 @@ export default function VisageAlbumReward({
             ) : claimed ? (
               <div className="space-y-3">
                 <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-                  {t('You confirmed level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('on')}{' '}<strong>{claimedDate}</strong>{' '}{t('and a Superior copy of every card was added then. Change any single card from its rarity menu.')}
+                  {t('You confirmed level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('on')}{' '}<strong>{t(claimedDate)}</strong>{' '}{t('and a Superior copy of every card was added then. Change any single card from its rarity menu.')}
                 </p>
                 <button type="button" onClick={close} className="btn-mho-panel w-full !py-2 !text-xs font-bold">{t('Close')}</button>
               </div>
@@ -169,7 +169,7 @@ export default function VisageAlbumReward({
                   />
                   <span>{t('I have reached level')}{' '}{VISAGE_ALBUM_REWARD_LEVEL}{' '}{t('in the Visage Album Collection.')}</span>
                 </label>
-                {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{error}</p>}
+                {error && <p className="rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-200">{t(error)}</p>}
                 <div className="flex gap-2">
                   <button type="button" onClick={close} disabled={busy} className="btn-mho-panel flex-1 !py-2 !text-xs font-bold">{t('Cancel')}</button>
                   <button

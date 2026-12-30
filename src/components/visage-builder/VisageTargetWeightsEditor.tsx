@@ -139,7 +139,7 @@ export default function VisageTargetWeightsEditor({
               title={t('Reset both Base and Resketch weights to automatic defaults for this set\'s target element')}
             >
               <RotateCcw size={11} />
-              <span>{t('Reset Default (')}{targetPowerEl ? targetPowerEl : 'Physical'})</span>
+              <span>{t('Reset Default (')}{targetPowerEl ? t(targetPowerEl) : 'Physical'})</span>
             </button>
           )}
           {collapsibleSliders && (
@@ -238,9 +238,9 @@ export default function VisageTargetWeightsEditor({
                           'truncate text-[11px]',
                           current > 0 ? 'text-white font-semibold' : 'text-mh-slate-400',
                         )}
-                        title={eff}
+                        title={t(eff)}
                       >
-                        {eff}
+                        {t(eff)}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -353,8 +353,8 @@ export default function VisageTargetWeightsEditor({
                     : 'bg-white/5 border-white/10 text-mh-slate-300 hover:text-white hover:border-white/25',
                 )}
               >
-                <img src={ELEMENT_ICON_SRC[el.toLowerCase()]} alt={el} className="h-3.5 w-3.5 object-contain" />
-                <span>{el}</span>
+                <img src={ELEMENT_ICON_SRC[el.toLowerCase()]} alt={t(el)} className="h-3.5 w-3.5 object-contain" />
+                <span>{t(el)}</span>
               </button>
             );
           })}
@@ -362,7 +362,7 @@ export default function VisageTargetWeightsEditor({
 
         {activePresetElement && (
           <p className="text-[10px] text-amber-200/85 leading-snug">
-            {activePresetElement}{' '}{t('preset:')}{' '}{activePresetElement}{' '}{t('Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%.')}
+            {t(activePresetElement)}{' '}{t('preset:')}{' '}{t(activePresetElement)}{' '}{t('Attack 85%, Damage 5%, Defense 5%, Physical Attack 5%.')}
           </p>
         )}
 
@@ -400,9 +400,9 @@ export default function VisageTargetWeightsEditor({
                             'truncate text-[11px]',
                             current > 0 ? 'text-white font-semibold' : 'text-mh-slate-400',
                           )}
-                          title={eff}
+                          title={t(eff)}
                         >
-                          {eff}
+                          {t(eff)}
                         </span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">

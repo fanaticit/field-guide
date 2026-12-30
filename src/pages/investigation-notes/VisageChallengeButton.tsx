@@ -8,12 +8,13 @@ import {
   SendToChallengesButton,
   type ChallengeGoalOption,
 } from '../../components/challenges/SendToChallengesButton';
+import { msg } from '../../i18n/translate';
 
 const GOALS: ChallengeGoalOption[] = [
   { value: 1, label: 'Fine', badge: 'Green' },
-  { value: 2, label: 'Rare', badge: 'Blue' },
-  { value: 3, label: 'Epic', badge: 'Purple' },
-  { value: 4, label: 'Superior', badge: 'Gold' },
+  { value: 2, label: msg('Rare'), badge: 'Blue' },
+  { value: 3, label: msg('Epic'), badge: 'Purple' },
+  { value: 4, label: msg('Superior'), badge: 'Gold' },
 ];
 
 export function VisageChallengeButton({

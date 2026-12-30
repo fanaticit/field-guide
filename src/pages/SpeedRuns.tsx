@@ -25,11 +25,13 @@ import { useUIStore } from '../store/uiStore';
 import { boardOfType, boardPeriod, firstBoard, formatTime, isHunt, isLive, MODE_IDS, MODES, periodsOf, rankRuns, typesOf, type Run, type RunBoard, type RunMode } from '../lib/runs';
 import { cn } from '../lib/utils';
 import { useT } from '../i18n/useT';
+import { msg } from '../i18n/translate';
 
 const INTRO_HIDDEN_KEY = 'speed-runs-intro-hidden';
 const SELECT = 'min-w-0 flex-1 rounded-lg sm:flex-none border border-white/10 bg-mh-slate-800 px-3 py-2 text-sm font-semibold text-white focus:border-[var(--theme-accent)] focus:outline-none';
 
 function Targets({ board }: { board: RunBoard }) {
+  const t = useT();
   const ranks = [
     ['S', board.s_ms, 'text-rarity-superior'],
     ['A', board.a_ms, 'text-rarity-epic'],
@@ -41,8 +43,8 @@ function Targets({ board }: { board: RunBoard }) {
     <dl className="flex gap-4 sm:gap-6">
       {targets.map(([name, ms, colour]) => (
         <div key={name}>
-          <dt className={cn('font-display text-xs font-bold', colour)}>{name}</dt>
-          <dd className="font-display text-base font-bold tabular-nums text-white">{formatTime(ms)}</dd>
+          <dt className={cn('font-display text-xs font-bold', colour)}>{t(name)}</dt>
+          <dd className="font-display text-base font-bold tabular-nums text-white">{t(formatTime(ms))}</dd>
         </div>
       ))}
     </dl>
@@ -55,7 +57,7 @@ type FormState = { run?: Run } | null;
 /** Changes the address; anything not named is dropped, except the board and co-op. */
 type Go = (next: { board?: string; coop?: boolean; adventurer?: string | null; run?: string | null }) => void;
 
-const HUNTERS = [{ id: 'solo', label: 'Solo' }, { id: 'coop', label: 'Co-op' }];
+const HUNTERS = [{ id: 'solo', label: msg('Solo') }, { id: 'coop', label: 'Co-op' }];
 const HuntersChoice = ({ coOp, go }: { coOp: boolean; go: Go }) => {
   const t = useT();
   return (
@@ -112,7 +114,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
         {(types.length > 1 || mode.coOp) && (
           <div className="flex flex-wrap items-center gap-2">
             {board.mode === 'monster' && <span className="text-sm font-semibold text-mh-slate-200">{t('Master')}</span>}
-            {isHunt(board.mode) && <span className="text-sm font-semibold text-mh-slate-200">{boardPeriod(board)}</span>}
+            {isHunt(board.mode) && <span className="text-sm font-semibold text-mh-slate-200">{t(boardPeriod(board))}</span>}
             {types.length > 1 && (
               <Choice label={mode.typeLabel} options={types} value={board.variant} onChange={(v) => go({ board: boardOfType(boards, board, v).id })} />
             )}
@@ -124,7 +126,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
             <span className="text-xs text-mh-slate-400">{t('Bonus coins')}</span>
             {board.adventurer_ids.map((id) => (
               <span key={id} className="inline-flex items-center gap-2">
-                <AdventurerIcon adventurer={adventurers.get(id)} size={28} /> {adventurers.get(id)?.name}
+                <AdventurerIcon adventurer={adventurers.get(id)} size={28} /> {t(adventurers.get(id)?.name)}
               </span>
             ))}
           </div>
@@ -143,14 +145,14 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
                 )}
               >
                 {id && <AdventurerIcon adventurer={adventurers.get(id)} size={26} />}
-                {id ? adventurers.get(id)?.name : 'Everyone'}
+                {id ? t(adventurers.get(id)?.name) : 'Everyone'}
               </button>
             ))}
           </div>
         )}
         {(board.note || ended) && (
           <p className="text-xs text-mh-slate-300">
-            {[board.note?.replace(/\.?$/, '.'), board.mode === 'radiant' && !ended ? 'Trial times count too.' : null, ended ? `This ${mode.period} is over. You can still add a run you did in it.` : null].filter(Boolean).join(' ')}
+            {t([board.note?.replace(/\.?$/, '.'), board.mode === 'radiant' && !ended ? 'Trial times count too.' : null, ended ? `This ${mode.period} is over. You can still add a run you did in it.` : null].filter(Boolean).join(' '))}
           </p>
         )}
       </section>
@@ -300,7 +302,7 @@ export default function SpeedRuns() {
               mode={mode}
               periods={periodsOf(data.open, mode)}
               board={board ?? null}
-              emptyLabel={isHunt(mode) ? 'All hunts' : undefined}
+              emptyLabel={isHunt(mode) ? msg('All hunts') : undefined}
               onChange={(to) => go({ board: to ? boardOfType(data.open, to, board?.variant ?? to.variant).id : 'extreme' })}
               className={SELECT}
             />

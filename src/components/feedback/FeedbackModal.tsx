@@ -341,7 +341,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 {errorMsg && (
                   <div className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
                     <AlertCircle size={16} className="shrink-0 mt-0.5 text-red-400" />
-                    <span>{errorMsg}</span>
+                    <span>{tx(errorMsg)}</span>
                   </div>
                 )}
 
@@ -448,7 +448,7 @@ export default function FeedbackModal({ open, onClose, defaultType }: FeedbackMo
                 <div className="flex items-center gap-2 rounded-lg bg-mh-slate-950/60 border border-mh-slate-800 px-3 py-2 text-[11px] text-mh-slate-400">
                   <Monitor size={14} className="shrink-0 text-mh-slate-400" />
                   <span className="truncate">
-                    {tx('Auto-attaching current page:')}{' '}<code className="text-mh-gold-400">{pathname}</code> ({defaultGame.toUpperCase()})
+                    {tx('Auto-attaching current page:')}{' '}<code className="text-mh-gold-400">{tx(pathname)}</code> ({tx(defaultGame.toUpperCase())})
                   </span>
                 </div>
 
@@ -579,7 +579,7 @@ function UserReportCard({
 
             {/* Submission Date */}
             <span className="text-[10px] text-mh-slate-500">
-              {new Date(report.created_at).toLocaleDateString()}
+              {tx(new Date(report.created_at).toLocaleDateString())}
             </span>
 
             {/* Admin Reply notification pill */}
@@ -626,12 +626,12 @@ function UserReportCard({
                 </span>
                 {report.admin_reply_at && (
                   <span className="text-[10px] text-mh-slate-400">
-                    {new Date(report.admin_reply_at).toLocaleString()}
+                    {tx(new Date(report.admin_reply_at).toLocaleString())}
                   </span>
                 )}
               </div>
               <p className="text-xs text-mh-slate-100 whitespace-pre-wrap leading-relaxed font-sans">
-                {report.admin_reply}
+                {tx(report.admin_reply)}
               </p>
             </div>
           ) : isResolved ? (

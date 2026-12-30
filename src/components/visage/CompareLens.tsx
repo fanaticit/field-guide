@@ -23,6 +23,7 @@ const STAT_OPTIONS: Array<{ presetId: string; label: string; icon: string }> = [
 ];
 
 function Portrait({ adv, size = 32 }: { adv: DBAdventurer | null; size?: number }) {
+  const t = useT();
   return (
     <span
       className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-mh-slate-950"
@@ -33,7 +34,7 @@ function Portrait({ adv, size = 32 }: { adv: DBAdventurer | null; size?: number 
       ) : adv.image ? (
         <img src={adv.image} alt="" className="h-full w-full object-cover" />
       ) : (
-        <span className="text-[10px] font-bold text-mh-slate-400">{adv.name.slice(0, 3)}</span>
+        <span className="text-[10px] font-bold text-mh-slate-400">{t(adv.name.slice(0, 3))}</span>
       )}
     </span>
   );
@@ -97,7 +98,7 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
             type="button"
             onClick={() => pickWearer(adv.id)}
             title={adv.is_default ? t('Your Hunter (Fated Adventurer)') : `${adv.name}${el ? ` · ${el}` : ''}`}
-            aria-label={adv.is_default ? t('Your Hunter') : adv.name}
+            aria-label={adv.is_default ? t('Your Hunter') : t(adv.name)}
             aria-pressed={selected}
             className={cn(
               'relative rounded-lg border p-0.5 transition-colors',
@@ -125,7 +126,7 @@ export default function CompareLens({ api, className }: { api: CompareLensApi; c
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          title={wearerTitle}
+          title={t(wearerTitle)}
           aria-label={t('Adventurer who wears the card: {wearerTitle}', { wearerTitle })}
           aria-expanded={open}
           className={cn(

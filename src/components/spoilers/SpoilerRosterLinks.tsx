@@ -113,7 +113,7 @@ export default function SpoilerRosterLinks() {
                     {adv.image && !failedImages[imgKey] ? (
                       <img
                         src={adv.image}
-                        alt={adv.name}
+                        alt={t(adv.name)}
                         loading="lazy"
                         onError={() => setFailedImages((prev) => ({ ...prev, [imgKey]: true }))}
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform"
@@ -125,18 +125,18 @@ export default function SpoilerRosterLinks() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-display font-bold text-white group-hover:text-mh-gold-300 transition-colors truncate">
-                        {adv.name}
+                        {t(adv.name)}
                       </span>
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
                         {adv.rarity === 'superior' ? 'SSR' : 'SR'}
                       </span>
                     </div>
                     <p className="text-xs text-mh-slate-300 mt-0.5 truncate">
-                      {[weapon, element, role].filter(Boolean).join(' · ')}
+                      {t([weapon, element, role].filter(Boolean).join(' · '))}
                     </p>
                     {detail && (
                       <p className="text-[11px] text-mh-slate-500 mt-0.5">
-                        {detail}
+                        {t(detail)}
                       </p>
                     )}
                   </div>
@@ -177,7 +177,7 @@ export default function SpoilerRosterLinks() {
                     {buddy.image && !failedImages[imgKey] ? (
                       <img
                         src={buddy.image}
-                        alt={displayName}
+                        alt={t(displayName)}
                         loading="lazy"
                         onError={() => setFailedImages((prev) => ({ ...prev, [imgKey]: true }))}
                         className="h-full w-full object-contain p-1 group-hover:scale-105 transition-transform"
@@ -189,7 +189,7 @@ export default function SpoilerRosterLinks() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-display font-bold text-sm text-white group-hover:text-emerald-300 transition-colors truncate">
-                        {displayName}
+                        {t(displayName)}
                       </span>
                       <span
                         className={cn(
@@ -203,11 +203,11 @@ export default function SpoilerRosterLinks() {
                       </span>
                     </div>
                     <p className="text-xs text-mh-slate-300 mt-0.5 truncate">
-                      {[buddy.species, buddy.role].filter(Boolean).join(' · ')}
+                      {t([buddy.species, buddy.role].filter(Boolean).join(' · '))}
                     </p>
                     {detail && (
                       <p className="text-[11px] text-mh-slate-500 mt-0.5 truncate">
-                        {detail}
+                        {t(detail)}
                       </p>
                     )}
                   </div>

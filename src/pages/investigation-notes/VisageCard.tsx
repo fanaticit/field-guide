@@ -209,7 +209,7 @@ export default function VisageCard({
       onClick={onClick}
       role="button"
       tabIndex={0}
-      title={cardTitle}
+      title={t(cardTitle)}
       data-visage-card={card.id}
       data-ink={currentInk || undefined}
       data-rarity={isOwned && currentRarity ? currentRarity : 'none'}
@@ -252,10 +252,10 @@ export default function VisageCard({
               flagCfg.dotClass,
             )}
             style={{ boxShadow: `0 0 8px 2px ${flagCfg.glowColor}, 0 2px 4px rgba(0,0,0,0.8)` }}
-            title={[
+            title={t([
               searchOpen ? `In Challenges: search for ${nextRarityName}` : null,
               rollChallenge ? `In Challenges: roll ${describeRollEffects(rollChallenge.roll_effects)}` : null,
-            ].filter(Boolean).join('\n')}
+            ].filter(Boolean).join('\n'))}
           >
             <img
               src="/img/ui/Challenge%20Icon.png"
@@ -274,7 +274,7 @@ export default function VisageCard({
               isInBuild ? 'top-6 left-1' : 'top-1 left-1',
               'border-amber-500/60 bg-amber-500/30 text-amber-300 backdrop-blur-xs',
             )}
-            title={card.status_reason || t('Coming — Not in game yet')}
+            title={t(card.status_reason || t('Coming — Not in game yet'))}
           >
             {t('Coming')}
           </div>
@@ -394,7 +394,7 @@ export default function VisageCard({
               >
                 {isOwned && currentRarity ? (
                   <span className="text-[8px] font-extrabold leading-none">
-                    {currentRarity[0].toUpperCase()}
+                    {t(currentRarity[0].toUpperCase())}
                   </span>
                 ) : (
                   <Plus size={9} />
@@ -432,7 +432,7 @@ export default function VisageCard({
                 )}
               >
                 <span className="text-[8px] font-extrabold leading-none">
-                  {currentRarity[0].toUpperCase()}
+                  {t(currentRarity[0].toUpperCase())}
                 </span>
               </span>
               <span
@@ -482,10 +482,10 @@ export default function VisageCard({
                     >
                       <div className="flex items-center gap-1.5">
                         <span className={cn('h-2.5 w-2.5 rounded-full shadow-sm', cfg.dotClass)} />
-                        <span>{cfg.name}</span>
+                        <span>{t(cfg.name)}</span>
                       </div>
                       <span className="text-[9px] text-mh-slate-500 font-normal">
-                        ({cfg.colorName})
+                        ({t(cfg.colorName)})
                       </span>
                     </button>
                   );
@@ -589,7 +589,7 @@ export default function VisageCard({
 
       {/* Monster Name Tooltip on hover */}
       <div className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-mh-slate-950/95 px-2 py-0.5 text-[10px] font-bold text-mh-gold-300 opacity-0 shadow-lg ring-1 ring-mh-gold-500/30 transition-opacity group-hover:opacity-100 z-30">
-        {card.name}
+        {t(card.name)}
       </div>
     </div>
   );

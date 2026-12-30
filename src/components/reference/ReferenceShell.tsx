@@ -50,7 +50,7 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
         {image && (
           <img
             src={image}
-            alt={title}
+            alt={t(title)}
             width={72}
             height={72}
             loading="eager"
@@ -58,7 +58,7 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
           />
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-xl font-bold tracking-wide text-white sm:text-2xl">{title}</h1>
+          <h1 className="font-display text-xl font-bold tracking-wide text-white sm:text-2xl">{t(title)}</h1>
           {subtitle && <div className="mt-1 text-xs text-mh-slate-400 sm:text-sm">{subtitle}</div>}
         </div>
         {tool && (
@@ -77,7 +77,7 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
       {updatedAt && (
         <p className="text-[11px] text-mh-slate-600">
           {t('Data last updated')}{' '}
-          <time dateTime={updatedAt}>{new Date(updatedAt).toISOString().slice(0, 10)}</time>{t('. Unofficial fan reference for Monster Hunter Outlanders.')}
+          <time dateTime={updatedAt}>{t(new Date(updatedAt).toISOString().slice(0, 10))}</time>{t('. Unofficial fan reference for Monster Hunter Outlanders.')}
         </p>
       )}
     </article>
@@ -85,22 +85,24 @@ export default function ReferenceShell({ crumbs, title, subtitle, image, tool, u
 }
 
 export function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
+  const t = useT();
   return (
     <section id={id} className="mho-panel px-4 py-4 shadow-lg">
-      <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-mh-gold-400">{title}</h2>
+      <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-mh-gold-400">{t(title)}</h2>
       {children}
     </section>
   );
 }
 
 export function FactList({ facts }: { facts: [string, ReactNode][] }) {
+  const t = useT();
   const shown = facts.filter(([, v]) => v !== null && v !== undefined && v !== '' && v !== false);
   if (!shown.length) return null;
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
       {shown.map(([k, v]) => (
         <div key={k} className="flex gap-2 border-b border-white/5 pb-1">
-          <dt className="w-36 shrink-0 text-mh-slate-500">{k}</dt>
+          <dt className="w-36 shrink-0 text-mh-slate-500">{t(k)}</dt>
           <dd className="text-mh-slate-200">{v}</dd>
         </div>
       ))}
@@ -117,16 +119,17 @@ export function DataTable({
   headers: string[];
   rows: (string | number | null)[][];
 }) {
+  const t = useT();
   if (!rows.length) return null;
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[480px] border-collapse text-left text-xs">
-        <caption className="sr-only">{caption}</caption>
+        <caption className="sr-only">{t(caption)}</caption>
         <thead>
           <tr className="border-b border-white/10 text-mh-slate-400">
             {headers.map((h) => (
               <th key={h} scope="col" className="px-2 py-1.5 font-semibold">
-                {h}
+                {t(h)}
               </th>
             ))}
           </tr>
@@ -154,6 +157,7 @@ export function DataTable({
 }
 
 export function LinkChips({ base, items }: { base: string; items: { name: string; slug: string }[] }) {
+  const t = useT();
   if (!items.length) return null;
   return (
     <ul className="flex flex-wrap gap-2 text-xs">
@@ -163,7 +167,7 @@ export function LinkChips({ base, items }: { base: string; items: { name: string
             to={`/${base}/${i.slug}/`}
             className="inline-block rounded-full border border-white/15 px-3 py-1 text-mh-slate-200 hover:border-mh-gold-400 hover:text-mh-gold-400"
           >
-            {i.name}
+            {t(i.name)}
           </Link>
         </li>
       ))}

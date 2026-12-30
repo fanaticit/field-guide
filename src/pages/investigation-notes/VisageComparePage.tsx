@@ -469,8 +469,8 @@ export default function VisageComparePage() {
                             <div className="flex items-start gap-2">
                               {a.visage && <VisageIcon visage={a.visage} rarity={rar} className="h-10 w-10 shrink-0" />}
                               <div className="min-w-0 space-y-0.5">
-                                <p className="truncate text-xs font-bold text-white" title={a.visage?.name}>
-                                  {a.visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card')}
+                                <p className="truncate text-xs font-bold text-white" title={t(a.visage?.name)}>
+                                  {t(a.visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card'))}
                                 </p>
                                 <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
                                   <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{st.level}</span>
@@ -486,7 +486,7 @@ export default function VisageComparePage() {
                             <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[9px] font-black uppercase">
                               {isBest && (
                                 <span className="inline-flex items-center gap-0.5 rounded bg-amber-400 px-1.5 py-px text-slate-950">
-                                  <Crown size={9} /> {bestLabel}
+                                  <Crown size={9} /> {t(bestLabel)}
                                 </span>
                               )}
                               {entry.savedId && (
@@ -524,7 +524,7 @@ export default function VisageComparePage() {
                                 {b ? (
                                   <div className="space-y-0.5">
                                     <div className="flex items-center justify-between gap-1.5">
-                                      <span className="truncate text-mh-slate-200">{shortEffect(b.effect)}</span>
+                                      <span className="truncate text-mh-slate-200">{t(shortEffect(b.effect))}</span>
                                       <span className={cn('shrink-0 rounded border px-1 text-[10px] font-bold', rarityBadge(a.base[bi]?.rarity ?? null))}>
                                         {b.tier === null ? 'T?' : `T${b.tier}${a.base[bi]?.maxTier ? `/${a.base[bi].maxTier}` : ''}`}
                                       </span>
@@ -552,9 +552,9 @@ export default function VisageComparePage() {
                             <td key={entry.id} className="rounded-lg bg-black/20 px-2 py-1" data-compare-slot={sl ? `${sl.effect}|${sl.value}` : ''}>
                               {sl && !locked ? (
                                 <div className="flex items-center justify-between gap-1.5">
-                                  <span className="truncate text-mh-slate-200">{shortEffect(sl.effect)}</span>
+                                  <span className="truncate text-mh-slate-200">{t(shortEffect(sl.effect))}</span>
                                   <span className={cn('shrink-0 rounded border px-1 font-mono text-[10px] font-bold', rarityBadge(a.slots[si]))}>
-                                    {slotValueText(sl.effect, sl.value)}
+                                    {t(slotValueText(sl.effect, sl.value))}
                                   </span>
                                 </div>
                               ) : locked ? (
@@ -577,7 +577,7 @@ export default function VisageComparePage() {
                         <td key={entry.id} className="px-1 pt-2">
                           {a.verdict ? (
                             <span className={cn('inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold', a.verdict.badgeStyle)} title={t(a.verdict.title)}>
-                              {a.verdict.shortLabel}
+                              {t(a.verdict.shortLabel)}
                             </span>
                           ) : (
                             <span className="text-[10px] text-mh-slate-500">{t('Needs both tiers')}</span>
@@ -595,7 +595,7 @@ export default function VisageComparePage() {
                             <span className="text-[10px] text-mh-slate-500">{a.unlocked === 0 ? t('No slots yet') : '—'}</span>
                           ) : (
                             <div className="leading-tight">
-                              <span className="font-mono text-sm font-black text-white">{a.slotScore.toFixed(1)}</span>
+                              <span className="font-mono text-sm font-black text-white">{t(a.slotScore.toFixed(1))}</span>
                               <span className="text-[10px] text-mh-slate-400"> / 100</span>
                               {a.beats !== null && (
                                 <p className="text-[10px] text-mh-slate-400">
@@ -633,10 +633,10 @@ export default function VisageComparePage() {
                               <div className="space-y-1 leading-tight">
                                 <span className={cn('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-black uppercase', CLEANUP_STYLE[adv.action])}>
                                   <ArrowRight size={10} strokeWidth={3} aria-hidden="true" />
-                                  {cleanupLabel(adv.action, row ? row.is_locked : null)}
+                                  {t(cleanupLabel(adv.action, row ? row.is_locked : null))}
                                 </span>
-                                <p className="text-[10px] text-mh-slate-400">{adv.reason}</p>
-                                {adv.warning && <p className="text-[10px] text-amber-300">{adv.warning}</p>}
+                                <p className="text-[10px] text-mh-slate-400">{t(adv.reason)}</p>
+                                {adv.warning && <p className="text-[10px] text-amber-300">{t(adv.warning)}</p>}
                                 {adv.action === 'lock' && row && !row.is_locked && (
                                   <button
                                     type="button"
@@ -702,12 +702,12 @@ export default function VisageComparePage() {
               {scanView ? (
               <p className="px-1 text-[10px] text-mh-slate-500">
                 {t('The cards from your last group of screenshots, cards to lock first, then to assign, then to meld. Copies of one card, or cards of one ink and cost, are compared on the other tabs. Power is for')}{' '}
-                <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
+                <span className="text-mh-slate-300">{t(lensApi.wearerLabel)}</span>.
               </p>
               ) : (
               <p className="px-1 text-[10px] text-mh-slate-500">
-                {t('Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then the slot score for')}{' '}<span className="text-mh-slate-300">{lensApi.statsLabel}</span>{t(', then the level. Power is for')}{' '}
-                <span className="text-mh-slate-300">{lensApi.wearerLabel}</span>.
+                {t('Sorted best first: base effects count most (they can never be resketched, and a matching pair ranks highest), then the slot score for')}{' '}<span className="text-mh-slate-300">{t(lensApi.statsLabel)}</span>{t(', then the level. Power is for')}{' '}
+                <span className="text-mh-slate-300">{t(lensApi.wearerLabel)}</span>.
                 {mode === 'ink' && t(' Different monsters give different base effects: check which suit the adventurer.')}{' '}{t('Suggested action:')}{' '}
                 <span className="text-mh-slate-300">{t('Lock')}</span>{' '}{t('the cards worth levelling,')}{' '}
                 <span className="text-mh-slate-300">{t('assign')}</span>{' '}{t('the ones your sets use and leave them at Lv 1, and Visage Meld’s Quick Add takes the rest.')}
@@ -763,7 +763,7 @@ export default function VisageComparePage() {
             >
               {message.tone === 'ok' ? <Check size={14} className="mt-0.5 shrink-0" /> : <AlertTriangle size={14} className="mt-0.5 shrink-0" />}
               <span className="flex-1">
-                {message.text}
+                {t(message.text)}
                 {message.tone === 'ok' && (
                   <>
                     {' '}
@@ -827,8 +827,8 @@ function BaseValue({ now, lv10, level }: { now: string | null; lv10: string | nu
   if (!now) return null;
   return (
     <div className="flex items-baseline justify-between gap-1.5 font-mono text-[11px]" data-compare-base-value={now}>
-      <span className="font-bold text-white">+{now}</span>
-      {level < 10 && lv10 && <span className="text-[10px] text-mh-slate-400">{t('Lv 10: +')}{lv10}</span>}
+      <span className="font-bold text-white">+{t(now)}</span>
+      {level < 10 && lv10 && <span className="text-[10px] text-mh-slate-400">{t('Lv 10: +')}{t(lv10)}</span>}
     </div>
   );
 }
@@ -867,14 +867,14 @@ function LooseCard({
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-bold">{visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card (couldn’t read it)')}</p>
+        <p className="truncate text-xs font-bold">{t(visage?.name.replace(/^Visage:\s*/, '') ?? t('Unknown card (couldn’t read it)'))}</p>
         {st && (
           <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
             <span className="rounded border border-white/15 bg-white/5 px-1 text-mh-slate-200">{t('Lv')}{' '}{st.level}</span>
             {ink && (
               <span className={cn('inline-flex items-center gap-0.5 rounded border px-1', ink.bg, ink.border, ink.text)}>
                 <InkIconComponent iconName={ink.iconName} size={9} />
-                {ink.shortName} · {visage?.points}{t('pt')}
+                {t(ink.shortName)} · {visage?.points}{t('pt')}
               </span>
             )}
             {entry.savedId && (
@@ -886,10 +886,10 @@ function LooseCard({
             {advice && (
               <span
                 className={cn('rounded border px-1', CLEANUP_STYLE[advice.action])}
-                title={[advice.reason, advice.warning].filter(Boolean).join(' · ')}
+                title={t([advice.reason, advice.warning].filter(Boolean).join(' · '))}
                 data-cleanup-action={advice.action}
               >
-                {cleanupLabel(advice.action, null)}
+                {t(cleanupLabel(advice.action, null))}
               </span>
             )}
           </div>

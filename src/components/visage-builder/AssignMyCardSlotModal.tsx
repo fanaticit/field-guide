@@ -122,7 +122,7 @@ export default function AssignMyCardSlotModal({
             </div>
             <div className="min-w-0">
               <h3 className="font-display text-sm sm:text-base font-bold text-white truncate">
-                {t('Assign')}{' '}{card.name}{' '}{t('to Slot')}
+                {t('Assign')}{' '}{t(card.name)}{' '}{t('to Slot')}
               </h3>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <span
@@ -134,7 +134,7 @@ export default function AssignMyCardSlotModal({
                   )}
                 >
                   <InkIconComponent iconName={cardInkCfg.iconName} size={10} />
-                  {cardInkCfg.shortName}
+                  {t(cardInkCfg.shortName)}
                 </span>
                 <span className="text-[11px] font-mono text-amber-300 font-bold">
                   {card.points}{' '}{t('pt')}{card.points === 1 ? '' : 's'}
@@ -226,7 +226,7 @@ export default function AssignMyCardSlotModal({
                       </div>
                       {assignedSlot && (
                         <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 text-[9px] font-bold text-emerald-300">
-                          {t('In')}{' '}{slotLabel(assignedSlot)}
+                          {t('In')}{' '}{t(slotLabel(assignedSlot))}
                         </span>
                       )}
                     </div>
@@ -239,7 +239,7 @@ export default function AssignMyCardSlotModal({
                           >
                             <VisageStatIcon effect={b.effect} size={13} box={10} />
                             <span>
-                              {shortEffect(b.effect)}
+                              {t(shortEffect(b.effect))}
                               {b.tier ? ` T${b.tier}` : ''}
                             </span>
                           </span>
@@ -251,7 +251,7 @@ export default function AssignMyCardSlotModal({
                           >
                             <VisageStatIcon effect={r.effect} size={13} box={10} />
                             <span>
-                              {shortEffect(r.effect)} +{r.value}
+                              {t(shortEffect(r.effect))} +{r.value}
                               {/Damage$/i.test(r.effect) ? '%' : ''}
                             </span>
                           </span>
@@ -348,26 +348,26 @@ export default function AssignMyCardSlotModal({
                           isCore ? 'bg-amber-400 text-black' : 'bg-white/10 text-mh-slate-300',
                         )}
                       >
-                        {slotLabel(slot)}
+                        {t(slotLabel(slot))}
                       </span>
                       <span className="text-xs font-bold text-white truncate">
-                        {bpVisage ? bpVisage.name : bpFilled && bpInkCfg ? t('Any {bpPts}pt {shortName} card', { bpPts, shortName: bpInkCfg.shortName }) : t('Empty blueprint slot')}
+                        {bpVisage ? t(bpVisage.name) : bpFilled && bpInkCfg ? t('Any {bpPts}pt {shortName} card', { bpPts, shortName: bpInkCfg.shortName }) : t('Empty blueprint slot')}
                       </span>
                       {bpInkCfg && (
                         <span className={cn('inline-flex items-center gap-0.5 text-[10px] font-semibold', bpInkCfg.text)}>
                           <InkIconComponent iconName={bpInkCfg.iconName} size={10} />
-                          <span>{bpInkCfg.shortName}</span>
+                          <span>{t(bpInkCfg.shortName)}</span>
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className={cn('rounded border px-1.5 py-0.2 text-[9px] font-bold', statusClass)}>
-                        {statusText}
+                        {t(statusText)}
                       </span>
                       {curAssignedVisage && curAssignedRow && (
                         <span className="text-[10px] text-mh-slate-400 truncate">
-                          {t('Currently:')}{' '}<strong className="text-mh-slate-200">{curAssignedVisage.name}</strong>{' '}{t('(Lv.')}
+                          {t('Currently:')}{' '}<strong className="text-mh-slate-200">{t(curAssignedVisage.name)}</strong>{' '}{t('(Lv.')}
                           {curAssignedRow.level})
                         </span>
                       )}

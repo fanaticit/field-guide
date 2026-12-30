@@ -58,6 +58,7 @@ import { SendToChallengesButton, type ItemChallengeActions } from '../../compone
 import { cn } from '../../lib/utils';
 import ElementIcon from '../../components/ElementIcon';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 type ChallengeFilter = 'all' | 'tracked' | 'crafting' | 'upgrading' | 'mastered';
 type OwnershipFilter = 'all' | 'crafted' | 'missing';
@@ -685,9 +686,9 @@ export default function WeaponGuide() {
           </div>
 
           {[
-            { label: 'Tracked', value: stats.tracked, color: 'var(--theme-accent)' },
-            { label: 'Crafting', value: stats.crafting, color: 'var(--rarity-superior)' },
-            { label: 'Upgrading', value: stats.upgrading, color: 'var(--rarity-rare)' },
+            { label: msg('Tracked'), value: stats.tracked, color: 'var(--theme-accent)' },
+            { label: msg('Crafting'), value: stats.crafting, color: 'var(--rarity-superior)' },
+            { label: msg('Upgrading'), value: stats.upgrading, color: 'var(--rarity-rare)' },
           ].map((cell) => (
             <div key={cell.label} className="px-2 py-0.5 text-center">
               <span className="block text-[9px] font-bold" style={{ color: cell.color }}>{t(cell.label)}</span>
@@ -776,7 +777,7 @@ export default function WeaponGuide() {
               [
                 { id: 'all', label: 'All' },
                 { id: 'crafted', label: `Crafted (${craftedCount})` },
-                { id: 'missing', label: 'Uncrafted' },
+                { id: 'missing', label: msg('Uncrafted') },
               ] as const
             ).map((opt) => (
               <button
@@ -790,7 +791,7 @@ export default function WeaponGuide() {
                     : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                {opt.label}
+                {t(opt.label)}
               </button>
             ))}
           </div>
@@ -800,9 +801,9 @@ export default function WeaponGuide() {
             {(
               [
                 { id: 'all', label: 'All' },
-                { id: 'tracked', label: 'Tracked' },
-                { id: 'crafting', label: 'Craft Goals' },
-                { id: 'upgrading', label: 'Upgrading' },
+                { id: 'tracked', label: msg('Tracked') },
+                { id: 'crafting', label: msg('Craft Goals') },
+                { id: 'upgrading', label: msg('Upgrading') },
                 { id: 'mastered', label: 'Mastered' },
               ] as const
             ).map((opt) => (
@@ -839,7 +840,7 @@ export default function WeaponGuide() {
                 <div className="flex h-4 w-4 shrink-0 items-center justify-center">
                   <img
                     src={getWeaponTypeIcon(selectedWeaponTypeObj.id)}
-                    alt={selectedWeaponTypeObj.name}
+                    alt={t(selectedWeaponTypeObj.name)}
                     className="h-4 w-4 object-contain filter brightness-110 drop-shadow"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
@@ -849,7 +850,7 @@ export default function WeaponGuide() {
               ) : (
                 <Sword size={13} className="text-mh-gold-400 shrink-0" />
               )}
-              <span>{selectedWeaponTypeObj ? selectedWeaponTypeObj.name : t('All Weapon Types')}</span>
+              <span>{selectedWeaponTypeObj ? t(selectedWeaponTypeObj.name) : t('All Weapon Types')}</span>
               <ChevronDown size={13} className={cn('text-mh-slate-400 transition-transform duration-200 shrink-0', weaponTypeOpen && 'rotate-180')} />
             </button>
 
@@ -899,14 +900,14 @@ export default function WeaponGuide() {
                           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-mh-slate-800 border border-mh-slate-755 p-0.5">
                             <img
                               src={getWeaponTypeIcon(wt.id)}
-                              alt={wt.name}
+                              alt={t(wt.name)}
                               className="h-full w-full object-contain filter brightness-110"
                               onError={(e) => {
                                 (e.target as HTMLElement).style.display = 'none';
                               }}
                             />
                           </div>
-                          <span className="truncate">{wt.name}</span>
+                          <span className="truncate">{t(wt.name)}</span>
                         </div>
                         {isSelected && <Check size={13} className="text-mh-gold-400 shrink-0" />}
                       </button>
@@ -1203,7 +1204,7 @@ export default function WeaponGuide() {
                     onClick={() => toggleColumnSort('rarity-desc', 'rarity-asc')}
                     className="inline-flex items-center justify-center gap-1 uppercase hover:text-mh-gold-300 transition-colors"
                   >
-                    <span>{statsMode === 'max' ? 'Grade' : 'Rarity'}</span>
+                    <span>{statsMode === 'max' ? t('Grade') : 'Rarity'}</span>
                     {sortOrder === 'rarity-desc' ? (
                       <ArrowDown size={12} className="text-mh-gold-400" />
                     ) : sortOrder === 'rarity-asc' ? (
@@ -1261,7 +1262,7 @@ export default function WeaponGuide() {
                           {weapon.image ? (
                             <img
                               src={weapon.image}
-                              alt={displayName}
+                              alt={t(displayName)}
                               className="h-full w-full object-contain filter drop-shadow"
                             />
                           ) : (
@@ -1269,15 +1270,15 @@ export default function WeaponGuide() {
                           )}
                         </div>
                         <div className="min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px]">
-                          <p className="font-bold text-mh-slate-100 break-words leading-tight text-xs">{displayName}</p>
+                          <p className="font-bold text-mh-slate-100 break-words leading-tight text-xs">{t(displayName)}</p>
                           {displayName !== weapon.name && (
-                            <p className="text-[10px] text-mh-slate-400 break-words">{t('Base:')}{' '}{weapon.name}</p>
+                            <p className="text-[10px] text-mh-slate-400 break-words">{t('Base:')}{' '}{t(weapon.name)}</p>
                           )}
                           {weapon.series && (
-                            <p className="hidden sm:block text-[10px] text-mh-slate-500 break-words">{weapon.series}</p>
+                            <p className="hidden sm:block text-[10px] text-mh-slate-500 break-words">{t(weapon.series)}</p>
                           )}
                           {weapon.name_ja && (
-                            <p className="hidden sm:block text-[10px] text-mh-slate-500 break-words">{weapon.name_ja}</p>
+                            <p className="hidden sm:block text-[10px] text-mh-slate-500 break-words">{t(weapon.name_ja)}</p>
                           )}
                         </div>
                       </div>
@@ -1285,12 +1286,12 @@ export default function WeaponGuide() {
 
                     {/* 2. Type (just the icon on mobile) */}
                     <td className="px-1.5 sm:px-2.5 py-2.5 sm:py-3 text-center sm:text-left">
-                      <div className="flex items-center justify-center sm:justify-start gap-1.5" title={wt?.name || weapon.weapon_type_id}>
+                      <div className="flex items-center justify-center sm:justify-start gap-1.5" title={t(wt?.name || weapon.weapon_type_id)}>
                         {wt ? (
                           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-mh-slate-800/80 border border-mh-slate-700/60 p-0.5">
                             <img
                               src={getWeaponTypeIcon(wt.id)}
-                              alt={wt.name}
+                              alt={t(wt.name)}
                               className="h-full w-full object-contain filter brightness-110"
                               onError={(e) => {
                                 (e.target as HTMLElement).style.display = 'none';
@@ -1299,7 +1300,7 @@ export default function WeaponGuide() {
                           </div>
                         ) : null}
                         <span className="hidden md:inline font-semibold text-mh-slate-300">
-                          {wt?.name || weapon.weapon_type_id}
+                          {t(wt?.name || weapon.weapon_type_id)}
                         </span>
                       </div>
                     </td>
@@ -1317,7 +1318,7 @@ export default function WeaponGuide() {
                       )}
                       title={affinityLabel ? t('Affinity: {affinityLabel}', { affinityLabel }) : t('Affinity: 0%')}
                     >
-                      {affinityLabel ?? '—'}
+                      {t(affinityLabel ?? '—')}
                     </td>
 
                     {/* 5. Element / Status & Damage */}
@@ -1355,7 +1356,7 @@ export default function WeaponGuide() {
                       {resolved.sharpness && WEAPON_SHARPNESS_ICONS[resolved.sharpness] ? (
                         <img
                           src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]}
-                          alt={resolved.sharpness}
+                          alt={t(resolved.sharpness)}
                           title={t('{sharpness} sharpness', { sharpness: resolved.sharpness })}
                           className="h-3 w-auto mx-auto"
                         />
@@ -1454,7 +1455,7 @@ export default function WeaponGuide() {
                     {/* Extra: Origin */}
                     <td className="hidden xl:table-cell px-2 py-3 whitespace-nowrap">
                       {monster ? (
-                        <span className="text-orange-400 font-bold">{monster.name}</span>
+                        <span className="text-orange-400 font-bold">{t(monster.name)}</span>
                       ) : (
                         <span
                           className={cn(
@@ -1471,7 +1472,7 @@ export default function WeaponGuide() {
 
                     {/* Extra: Apex effect */}
                     <td className="hidden 2xl:table-cell px-2 py-3 font-semibold text-mh-gold-400 max-w-[160px] break-words">
-                      {weapon.apex_effect?.name || '—'}
+                      {t(weapon.apex_effect?.name || '—')}
                     </td>
 
                     {/* 4. Select to Compare & Action */}
@@ -1490,7 +1491,7 @@ export default function WeaponGuide() {
                           aria-label={isSelected ? t('De-select weapon from comparison') : t('Select weapon to compare')}
                         >
                           <ArrowLeftRight size={13} className={isSelected ? 'text-slate-950 stroke-[2.5]' : 'text-amber-400'} />
-                          <span className="hidden xl:inline">{isSelected ? 'Comparing' : 'Compare'}</span>
+                          <span className="hidden xl:inline">{isSelected ? 'Comparing' : t('Compare')}</span>
                         </button>
                         <button
                           type="button"
@@ -1518,7 +1519,7 @@ export default function WeaponGuide() {
               {selectedForCompare.image ? (
                 <img
                   src={selectedForCompare.image}
-                  alt={selectedForCompare.name}
+                  alt={t(selectedForCompare.name)}
                   className="h-full w-full object-contain filter drop-shadow"
                 />
               ) : (
@@ -1527,7 +1528,7 @@ export default function WeaponGuide() {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-white flex items-center gap-1.5 truncate">
-                <span className="truncate">{selectedForCompare.name}</span>
+                <span className="truncate">{t(selectedForCompare.name)}</span>
                 <span className="font-mono text-[10px] text-amber-400">
                   ({t(getRarityBadgeStyle(selectedForCompare.rarity || 1).label)})
                 </span>

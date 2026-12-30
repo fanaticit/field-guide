@@ -175,17 +175,17 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
 
           {/* Title */}
           <h2 id="login-title" className="mb-1 text-center font-display text-xl font-bold text-mh-slate-100">
-            {titles[mode]}
+            {t(titles[mode])}
           </h2>
           <p className="mb-6 text-center text-sm text-mh-slate-500">
-            {subtitles[mode]}
+            {t(subtitles[mode])}
           </p>
 
           {/* Error banner */}
           {(authError || localError) && (
             <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400" />
-              <p className="text-xs text-red-300">{localError ?? authError}</p>
+              <p className="text-xs text-red-300">{t(localError ?? authError)}</p>
             </div>
           )}
 
@@ -193,7 +193,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
           {successMessage && (
             <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2.5">
               <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-green-400" />
-              <p className="text-xs text-green-300">{successMessage}</p>
+              <p className="text-xs text-green-300">{t(successMessage)}</p>
             </div>
           )}
 
@@ -341,7 +341,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   )}
                 />
                 <p id="signup-username-help" className="mt-1 text-[10px] text-mh-slate-500">
-                  {t('Shown on builds you share.')}{' '}{USERNAME_HINT}{' '}{t('You can change it later.')}
+                  {t('Shown on builds you share.')}{' '}{t(USERNAME_HINT)}{' '}{t('You can change it later.')}
                 </p>
               </div>
 

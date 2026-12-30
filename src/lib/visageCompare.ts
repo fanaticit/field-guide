@@ -13,6 +13,7 @@ import { baseTierRarity, type RollRarity, type VisageCalcEngine, type ResketchDa
 import { getBaseVerdict, BRUSH_NAMES, type BaseVerdict, type BaseVerdictKind } from './visageBaseVerdict';
 import { visagePower, type WearerElement } from './visagePower';
 import { shareToScoreWeights, statMaxFor, unlockedSlotsAt } from './visageWeights';
+import { msg } from '../i18n/translate';
 
 export type CardQuality = 'Rare' | 'Epic' | 'Superior';
 
@@ -21,7 +22,7 @@ export type CardQuality = 'Rare' | 'Epic' | 'Superior';
  * Superior+ isn't in the game yet). Lower rarities are still read by the scan window and can
  * fill the checker, but never go into the compare list or My Cards.
  */
-export const COMPARE_QUALITY: CardQuality = 'Superior';
+export const COMPARE_QUALITY: CardQuality = msg('Superior');
 
 /** One copy of a card: everything needed to rate it. */
 export interface CardStats {
@@ -278,7 +279,7 @@ export function buildGroups(entries: CompareEntry[], visages: DBVisage[], mode: 
 export const shortEffect = (effect: string) =>
   effect
     .replace('Ultimate Charge Rate', 'Ult. Charge')
-    .replace('Elemental Critical Damage', 'Elem. Crit Dmg')
+    .replace(msg('Elemental Critical Damage'), 'Elem. Crit Dmg')
     .replace('Elemental damage', 'Element Dmg');
 
 /** "+120" / "+2.03%" as shown in game */

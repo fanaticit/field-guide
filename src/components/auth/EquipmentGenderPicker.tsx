@@ -5,10 +5,11 @@
 import type { EquipmentGender } from '../../store/authStore';
 import { cn } from '../../lib/utils';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const OPTIONS: { id: EquipmentGender; label: string }[] = [
-  { id: 'male', label: 'Male' },
-  { id: 'female', label: 'Female' },
+  { id: 'male', label: msg('Male') },
+  { id: 'female', label: msg('Female') },
 ];
 
 interface EquipmentGenderPickerProps {

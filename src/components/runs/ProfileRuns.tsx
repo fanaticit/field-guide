@@ -41,7 +41,7 @@ export function RunMedals({ list }: { list: ProfileRun[] }) {
           <li key={i} className="flex items-center gap-1.5 text-sm font-bold text-white" title={t('{value} place on {n} {value2}', { value: ordinal(i + 1), n, value2: n === 1 ? 'board' : 'boards' })}>
             <Place place={i + 1} size={26} />
             <span aria-hidden="true">×{n}</span>
-            <span className="sr-only">{ordinal(i + 1)}{' '}{t('place on')}{' '}{n} {n === 1 ? 'board' : 'boards'}</span>
+            <span className="sr-only">{t(ordinal(i + 1))}{' '}{t('place on')}{' '}{n} {n === 1 ? 'board' : 'boards'}</span>
           </li>
         ) : null
       )}
@@ -60,18 +60,18 @@ export default function ProfileRuns({ list }: { list: ProfileRun[] }) {
             <Place place={rank.place} size={40} />
             {board.monster?.icon && <img src={board.monster.icon} alt="" loading="lazy" className="h-11 w-11 shrink-0 object-contain" />}
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-white">{boardMonsters(board)}</span>
+              <span className="block truncate text-sm font-semibold text-white">{t(boardMonsters(board))}</span>
               <span className="block truncate text-xs text-mh-slate-300">
-                {boardLabel(board)}{run.co_op ? t(', co-op') : ''}
+                {t(boardLabel(board))}{run.co_op ? t(', co-op') : ''}
               </span>
               <span className="block truncate text-xs text-mh-slate-400">
-                {boardPeriod(board)} · {ordinal(rank.place)}{' '}{t('of')}{' '}{rank.hunters}
+                {t(boardPeriod(board))} · {t(ordinal(rank.place))}{' '}{t('of')}{' '}{rank.hunters}
               </span>
             </span>
             {runSquads(run).map((s, i) => (
               <AdventurerIcon key={i} adventurer={adventurers.get(s.members[0].adventurerId)} size={30} />
             ))}
-            <span className="font-display text-lg font-bold tabular-nums text-white">{formatTime(run.time_ms)}</span>
+            <span className="font-display text-lg font-bold tabular-nums text-white">{t(formatTime(run.time_ms))}</span>
             <ResultBadge board={board} run={run} />
           </Link>
         </li>

@@ -116,7 +116,7 @@ export default function BuddyModal({
                 tierCfg.badgeBorder,
               )}
             >
-              {buddy.tier}{' '}{t('Companion')}
+              {t(buddy.tier)}{' '}{t('Companion')}
             </span>
 
             {/* Role Badge */}
@@ -129,7 +129,7 @@ export default function BuddyModal({
               )}
             >
               <RoleIcon size={26} />
-              <span>{buddy.role}{' '}{t('Role')}</span>
+              <span>{t(buddy.role)}{' '}{t('Role')}</span>
             </span>
 
             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
@@ -158,7 +158,7 @@ export default function BuddyModal({
               {buddy.image && !imageError ? (
                 <img
                   src={buddy.image}
-                  alt={buddy.name}
+                  alt={t(buddy.name)}
                   onError={() => setImageError(true)}
                   className="h-full w-full object-contain drop-shadow-2xl"
                 />
@@ -170,11 +170,11 @@ export default function BuddyModal({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-display text-2xl font-bold text-mh-slate-100">
-                  {buddy.name}
+                  {t(buddy.name)}
                 </h2>
                 {buddy.name_ja && (
                   <span className="text-sm text-mh-slate-400 font-medium">
-                    ({buddy.name_ja})
+                    ({t(buddy.name_ja)})
                   </span>
                 )}
                 {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
@@ -190,7 +190,7 @@ export default function BuddyModal({
                 {buddy.species ? t('{species} Companion', { species: buddy.species }) : t('Aesoland Companion')}{' '}{t('• Monster Hunter Outlanders')}
               </p>
               {defaultOf && (
-                <p className="text-xs text-mh-slate-400 mt-1">{t('Default buddy of')}{' '}{defaultOf.name}</p>
+                <p className="text-xs text-mh-slate-400 mt-1">{t('Default buddy of')}{' '}{t(defaultOf.name)}</p>
               )}
 
               {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
@@ -204,7 +204,7 @@ export default function BuddyModal({
                   </p>
                   {isAdmin && buddy.status_reason && (
                     <p className="mt-1 text-[10px] text-mh-slate-400">
-                      <span className="font-semibold text-mh-slate-300">{t('Admin note:')}</span> {buddy.status_reason}
+                      <span className="font-semibold text-mh-slate-300">{t('Admin note:')}</span> {t(buddy.status_reason)}
                     </p>
                   )}
                 </div>
@@ -290,10 +290,10 @@ export default function BuddyModal({
           <div className="rounded-xl border border-mh-slate-800 bg-mh-slate-900/60 p-4 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-mh-slate-300">
               <RoleIcon size={28} />
-              <span>{t('Combat Role:')}{' '}{buddy.role}</span>
+              <span>{t('Combat Role:')}{' '}{t(buddy.role)}</span>
             </div>
             <p className="text-xs text-mh-slate-400 leading-relaxed">
-              {ROLE_DESCRIPTIONS[buddy.role]}
+              {t(ROLE_DESCRIPTIONS[buddy.role])}
             </p>
           </div>
 
@@ -305,7 +305,7 @@ export default function BuddyModal({
             </div>
             <div className="rounded-lg bg-black/40 p-3 border border-mh-slate-800">
               <p className="text-sm text-mh-slate-100 leading-relaxed font-medium">
-                {buddy.core_passive || t('No passive skill documented for this companion.')}
+                {t(buddy.core_passive || t('No passive skill documented for this companion.'))}
               </p>
             </div>
           </div>
@@ -326,12 +326,12 @@ export default function BuddyModal({
               <div key={kind} className="rounded-xl border border-mh-slate-800 bg-mh-slate-900/60 p-4 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-300">
                   <Zap size={13} className="text-mh-gold-400" />
-                  <span>{title}</span>
+                  <span>{t(title)}</span>
                 </div>
                 <ul className="divide-y divide-mh-slate-800/80">
                   {list.map((sk) => (
                     <li key={sk.id} className="py-1.5 text-xs">
-                      <span className="font-semibold text-mh-slate-200">{sk.name}</span>
+                      <span className="font-semibold text-mh-slate-200">{t(sk.name)}</span>
                       {sk.description && <p className="text-mh-slate-400 leading-relaxed mt-0.5">{t(sk.description)}</p>}
                     </li>
                   ))}
@@ -348,7 +348,7 @@ export default function BuddyModal({
                 <span>{t('Notes & Lore')}</span>
               </div>
               <p className="text-xs text-mh-slate-400 leading-relaxed">
-                {buddy.notes}
+                {t(buddy.notes)}
               </p>
             </div>
           )}

@@ -16,25 +16,28 @@ import {
   VISAGE_FAQ,
 } from './visageGuideData';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 function Panel({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+  const tx = useT();
   return (
     <section id={id} className="mho-panel px-4 py-4 sm:px-5 shadow-lg space-y-3">
-      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{title}</h2>
+      <h2 className="font-display text-base font-bold uppercase tracking-wide text-mh-gold-400">{tx(title)}</h2>
       {children}
     </section>
   );
 }
 
 function Table({ caption, headers, rows }: { caption: string; headers: string[]; rows: ReactNode[][] }) {
+  const tx = useT();
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left text-xs">
-        <caption className="sr-only">{caption}</caption>
+        <caption className="sr-only">{tx(caption)}</caption>
         <thead>
           <tr className="border-b border-white/10 text-mh-slate-400">
             {headers.map((h) => (
-              <th key={h} scope="col" className="px-2 py-1.5 font-semibold">{h}</th>
+              <th key={h} scope="col" className="px-2 py-1.5 font-semibold">{tx(h)}</th>
             ))}
           </tr>
         </thead>
@@ -86,9 +89,9 @@ export default function VisageCardGuide() {
 
         <Panel title={tx('Resketch slots (rerollable)')} id="resketch-slots">
           <p className={p}>
-            {tx('Rare, Epic and Superior cards unlock a resketch slot at levels')}{' '}{SLOT_UNLOCK_LEVELS.join(', ')}{tx('. Each slot rolls one of 9 effects with an equal chance –')}{' '}{RESKETCH_EFFECTS.join(', ')}{' '}{tx('– and a roll quality:')}
+            {tx('Rare, Epic and Superior cards unlock a resketch slot at levels')}{' '}{tx(SLOT_UNLOCK_LEVELS.join(', '))}{tx('. Each slot rolls one of 9 effects with an equal chance –')}{' '}{tx(RESKETCH_EFFECTS.join(', '))}{' '}{tx('– and a roll quality:')}
           </p>
-          <Table caption="Resketch roll quality chances" headers={['Roll quality', 'Chance per slot']} rows={ROLL_QUALITY_ODDS.map((r) => [r.quality, r.chance])} />
+          <Table caption="Resketch roll quality chances" headers={[msg('Roll quality'), msg('Chance per slot')]} rows={ROLL_QUALITY_ODDS.map((r) => [r.quality, r.chance])} />
           <p className="text-xs text-mh-slate-400">{tx('A resketch rerolls every unlocked slot at once, so you can lose good rolls as well as gain them.')}</p>
         </Panel>
       </div>
@@ -99,7 +102,7 @@ export default function VisageCardGuide() {
         </p>
         <Table
           caption="Resketch value ranges by effect, card quality and roll quality"
-          headers={['Effect', 'Card', 'Rare roll', 'Epic roll', 'Superior roll']}
+          headers={['Effect', 'Card', msg('Rare roll'), msg('Epic roll'), msg('Superior roll')]}
           rows={RESKETCH_RANGES.map((r) => [r.effect, r.card, ...r.ranges])}
         />
       </Panel>
@@ -108,7 +111,7 @@ export default function VisageCardGuide() {
         <Panel title={tx('Resketch cost')} id="resketch-cost">
           <Table
             caption="Resketch cost per unlocked slot"
-            headers={['Card', 'Per slot', 'All 5 slots']}
+            headers={['Card', msg('Per slot'), msg('All 5 slots')]}
             rows={RESKETCH_COSTS.map((c) => [
               c.card,
               `${c.perSlot} ${c.brush}es + ${c.zennyPerSlot.toLocaleString('en-GB')} Zenny`,
@@ -119,7 +122,7 @@ export default function VisageCardGuide() {
 
         <Panel title={tx('When to keep a card')} id="keep-or-reroll">
           <p className={p}>{tx('The checker scores your slots against every possible set and gives the chance one more resketch beats it:')}</p>
-          <Table caption="Resketch verdicts" headers={['Chance a resketch beats it', 'Verdict']} rows={VERDICT_BANDS.map((v) => [v.band, v.verdict])} />
+          <Table caption="Resketch verdicts" headers={[msg('Chance a resketch beats it'), msg('Verdict')]} rows={VERDICT_BANDS.map((v) => [v.band, v.verdict])} />
         </Panel>
       </div>
 
@@ -127,8 +130,8 @@ export default function VisageCardGuide() {
         <div className="space-y-4">
           {VISAGE_FAQ.map((f) => (
             <div key={f.q}>
-              <h3 className="text-sm font-bold text-white">{f.q}</h3>
-              <p className={`${p} mt-1`}>{f.a}</p>
+              <h3 className="text-sm font-bold text-white">{tx(f.q)}</h3>
+              <p className={`${p} mt-1`}>{tx(f.a)}</p>
             </div>
           ))}
         </div>

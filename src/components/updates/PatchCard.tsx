@@ -35,7 +35,7 @@ function ReleaseChip({ at, now }: { at: string; now: number }) {
         out ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-orange-500/40 bg-orange-500/15 text-orange-200',
       )}
     >
-      {out ? t('Out now') : <>{t('Coming')}{' '}<time dateTime={at}>{releaseDateLabel(at)}</time></>}
+      {out ? t('Out now') : <>{t('Coming')}{' '}<time dateTime={at}>{t(releaseDateLabel(at))}</time></>}
     </span>
   );
 }
@@ -46,7 +46,7 @@ function Tile({ item, chip }: { item: PatchCardItem; chip?: ReactNode }) {
     <>
       <img src={item.icon} alt="" width={56} height={56} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />
       <span className="min-w-0 flex-1 space-y-1">
-        <span className={cn('block text-sm font-bold text-white', item.to && 'group-hover:text-mh-gold-300')}>{item.name}</span>
+        <span className={cn('block text-sm font-bold text-white', item.to && 'group-hover:text-mh-gold-300')}>{t(item.name)}</span>
         {chip}
         {item.detail && <span className="block text-[11px] leading-snug text-mh-slate-400">{t(item.detail)}</span>}
       </span>
@@ -136,7 +136,7 @@ function Section({ s, now }: { s: PatchSection; now: number }) {
           {s.bullets.map((b) => (
             <li key={b} className="flex items-start gap-2.5">
               <span className={cn('h-1.5 w-1.5 rounded-full mt-2 shrink-0', dot)} aria-hidden="true" />
-              <span>{b}</span>
+              <span>{t(b)}</span>
             </li>
           ))}
         </ul>
@@ -148,7 +148,7 @@ function Section({ s, now }: { s: PatchSection; now: number }) {
             <thead>
               <tr className="border-b border-white/10 text-mh-slate-400">
                 {s.table.headers.map((h) => (
-                  <th key={h} scope="col" className="px-2 py-1.5 font-semibold">{h}</th>
+                  <th key={h} scope="col" className="px-2 py-1.5 font-semibold">{t(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -157,9 +157,9 @@ function Section({ s, now }: { s: PatchSection; now: number }) {
                 <tr key={i} className="border-b border-white/5 odd:bg-white/[0.02] text-mh-slate-200">
                   {r.map((c, j) =>
                     j === 0 ? (
-                      <th key={j} scope="row" className="px-2 py-1.5 font-medium text-white">{c}</th>
+                      <th key={j} scope="row" className="px-2 py-1.5 font-medium text-white">{typeof c === 'string' ? t(c) : c}</th>
                     ) : (
-                      <td key={j} className={cn('px-2 py-1.5 tabular-nums', typeof c === 'string' && c.startsWith('-') && c.endsWith('%') && 'text-emerald-300 font-semibold')}>{c}</td>
+                      <td key={j} className={cn('px-2 py-1.5 tabular-nums', typeof c === 'string' && c.startsWith('-') && c.endsWith('%') && 'text-emerald-300 font-semibold')}>{typeof c === 'string' ? t(c) : c}</td>
                     ),
                   )}
                 </tr>
@@ -201,11 +201,11 @@ export default function PatchCard({ patch, current }: { patch: PatchNotes; curre
         <div className="flex items-center gap-3">
           {current && <span className="flex h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 animate-pulse" aria-hidden="true" />}
           <div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">{t('Patch')}{' '}{patch.version}</h2>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">{t('Patch')}{' '}{t(patch.version)}</h2>
             {patch.title && <p className="mt-0.5 text-sm font-semibold text-mh-slate-200">{t(patch.title)}</p>}
             <div className="flex items-center gap-2 text-xs text-mh-gold-400 font-medium mt-0.5">
               <Clock size={13} aria-hidden="true" />
-              <time dateTime={patch.date}>{patchDateLabel(patch.date)}</time>
+              <time dateTime={patch.date}>{t(patchDateLabel(patch.date))}</time>
             </div>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function PatchCard({ patch, current }: { patch: PatchNotes; curre
           {patch.headlines.map((h) => (
             <li key={h} className="flex items-start gap-2.5">
               <span className="h-1.5 w-1.5 rounded-full bg-mh-gold-400 mt-2 shrink-0" aria-hidden="true" />
-              <span>{h}</span>
+              <span>{t(h)}</span>
             </li>
           ))}
         </ul>
@@ -240,7 +240,7 @@ export default function PatchCard({ patch, current }: { patch: PatchNotes; curre
       {patch.spoilerNotice && (
         <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-100/90">
           <Eye size={18} className="shrink-0 text-amber-400" aria-hidden="true" />
-          <p className="flex-1 min-w-[220px]">{patch.spoilerNotice}</p>
+          <p className="flex-1 min-w-[220px]">{t(patch.spoilerNotice)}</p>
           <Link to="/spoilers" className="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25">
             {t('View spoilers')}
           </Link>
@@ -256,7 +256,7 @@ export default function PatchCard({ patch, current }: { patch: PatchNotes; curre
       {patch.disclaimer && (
         <p className="mt-6 flex items-start gap-2 text-[11px] text-mh-slate-500">
           <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-          {patch.disclaimer}
+          {t(patch.disclaimer)}
         </p>
       )}
     </article>

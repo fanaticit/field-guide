@@ -194,14 +194,14 @@ export function SkillSummaryPanel() {
         <div className="flex flex-col gap-2">
           {buddy && (
             <div className="flex flex-col gap-1 p-2.5 rounded-lg border border-orange-500/30 bg-orange-500/10">
-              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">{t('Buddy Core Passive —')}{' '}{buddy.name}</span>
-              <p className="text-xs text-mh-slate-200 leading-snug">{buddy.core_passive || t('No core passive listed.')}</p>
+              <span className="text-[10px] font-bold text-orange-400 uppercase tracking-wider">{t('Buddy Core Passive —')}{' '}{t(buddy.name)}</span>
+              <p className="text-xs text-mh-slate-200 leading-snug">{t(buddy.core_passive || t('No core passive listed.'))}</p>
             </div>
           )}
           {coreVisage && (
             <div className="flex flex-col gap-1 p-2.5 rounded-lg border border-rarity-5/40 bg-rarity-5/5">
-              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">{t('Visage Core Effect —')}{' '}{coreVisage.name}</span>
-              <p className="text-xs text-mh-slate-200 leading-snug">{coreVisage.core_effect || t('No core effect listed.')}</p>
+              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">{t('Visage Core Effect —')}{' '}{t(coreVisage.name)}</span>
+              <p className="text-xs text-mh-slate-200 leading-snug">{t(coreVisage.core_effect || t('No core effect listed.'))}</p>
             </div>
           )}
         </div>
@@ -236,7 +236,7 @@ export function SkillSummaryPanel() {
                   <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-72 p-3 bg-mh-slate-900 border border-mh-slate-700 rounded-lg shadow-xl z-50 pointer-events-none flex flex-col gap-2">
                     {skillDef?.skill_description && (
                       <p className="text-[11px] text-mh-slate-400 leading-tight">
-                        {skillDef.skill_description}
+                        {t(skillDef.skill_description)}
                       </p>
                     )}
 
@@ -245,7 +245,7 @@ export function SkillSummaryPanel() {
                         {t('Level')}{' '}{level}{' '}{t('Effect')}
                       </div>
                       <span className="text-xs text-mh-slate-200 leading-snug">
-                        {levelDescription || t('No description available for this skill.')}
+                        {t(levelDescription || t('No description available for this skill.'))}
                       </span>
                     </div>
 
@@ -257,7 +257,7 @@ export function SkillSummaryPanel() {
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                               : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                           }`}>
-                            {skillDef.active}
+                            {t(skillDef.active)}
                           </span>
                         )}
                         {skillDef?.duration_s != null && (
@@ -266,15 +266,15 @@ export function SkillSummaryPanel() {
                           </span>
                         )}
                         {skillDef?.trigger && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20" title={skillDef.trigger}>
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20" title={t(skillDef.trigger)}>
                             <img src="/img/ui/trigger.png" alt="" className="h-3 w-3 object-contain shrink-0" />
-                            <span>{skillDef.trigger}</span>
+                            <span>{t(skillDef.trigger)}</span>
                           </span>
                         )}
                         {skillDef?.conditions && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20" title={skillDef.conditions}>
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20" title={t(skillDef.conditions)}>
                             <img src="/images/comsume/ItemIcon_TalismanInfusion_Green.png" alt="" className="h-3 w-3 object-contain shrink-0" />
-                            <span>{skillDef.conditions}</span>
+                            <span>{t(skillDef.conditions)}</span>
                           </span>
                         )}
                       </div>
@@ -282,7 +282,7 @@ export function SkillSummaryPanel() {
 
                     {skillDef?.trigger_note && (
                       <p className="text-[10px] text-mh-slate-500 italic">
-                        {skillDef.trigger_note}
+                        {t(skillDef.trigger_note)}
                       </p>
                     )}
                   </div>
@@ -292,7 +292,7 @@ export function SkillSummaryPanel() {
                     <Icon size={12} strokeWidth={2.5} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-mh-slate-100">{skillDef?.name || skill.id}</span>
+                    <span className="text-xs font-bold text-mh-slate-100">{t(skillDef?.name || skill.id)}</span>
                   </div>
                 </div>
                 <div className={`font-display font-black text-sm px-2 ${cfg.color}`}>

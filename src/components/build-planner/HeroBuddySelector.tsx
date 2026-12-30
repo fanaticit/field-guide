@@ -251,7 +251,7 @@ export function HeroBuddySelector() {
           {/* Avatar */}
           <div className="w-9 h-9 rounded-lg overflow-hidden bg-mh-slate-900 border border-mh-slate-700/80 flex items-center justify-center shrink-0 group-hover:border-rarity-3/60 transition-colors">
             {adventurer?.image ? (
-              <img src={adventurer.image} alt={adventurer.name} className="w-full h-full object-cover" />
+              <img src={adventurer.image} alt={t(adventurer.name)} className="w-full h-full object-cover" />
             ) : (
               <User size={18} className="text-mh-slate-500" />
             )}
@@ -266,7 +266,7 @@ export function HeroBuddySelector() {
               </span>
             </div>
             <div className="text-xs sm:text-sm font-bold text-white truncate leading-tight mt-0.5">
-              {adventurer ? adventurer.name : t('Select Hunter')}
+              {adventurer ? t(adventurer.name) : t('Select Hunter')}
             </div>
             <div className="text-[10px] text-mh-slate-400 truncate leading-tight">
               {adventurer ? (adventurer.is_default ? t('Default Archetype') : 'Character') : t('No hunter active')}
@@ -289,7 +289,7 @@ export function HeroBuddySelector() {
                   <button
                     key={adv.id}
                     type="button"
-                    title={adv.name}
+                    title={t(adv.name)}
                     onClick={() => handleSelectAdventurer(adv)}
                     className={`relative flex flex-col items-center p-1.5 rounded-lg border transition-all ${
                       isSelected
@@ -299,13 +299,13 @@ export function HeroBuddySelector() {
                   >
                     <div className="w-11 h-11 rounded-md overflow-hidden bg-mh-slate-900 border border-mh-slate-700/80 flex items-center justify-center">
                       {adv.image ? (
-                        <img src={adv.image} alt={adv.name} className="w-full h-full object-cover" />
+                        <img src={adv.image} alt={t(adv.name)} className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-[10px] font-bold text-mh-slate-400">{adv.name.substring(0, 3)}</span>
+                        <span className="text-[10px] font-bold text-mh-slate-400">{t(adv.name.substring(0, 3))}</span>
                       )}
                     </div>
                     <span className="text-[10px] text-mh-slate-300 truncate w-full text-center mt-1">
-                      {adv.name}
+                      {t(adv.name)}
                     </span>
                     {isSelected && (
                       <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-rarity-3 flex items-center justify-center text-white">
@@ -441,7 +441,7 @@ export function HeroBuddySelector() {
           {activeWeaponType?.icon ? (
             <img
               src={activeWeaponType.icon}
-              alt={activeWeaponType.name}
+              alt={t(activeWeaponType.name)}
               className="w-7 h-7 object-contain transition-transform group-hover:scale-110"
             />
           ) : (
@@ -493,12 +493,12 @@ export function HeroBuddySelector() {
                   >
                     <div className="w-7 h-7 rounded bg-mh-slate-900/90 border border-mh-slate-750 flex items-center justify-center shrink-0">
                       {wt.icon ? (
-                        <img src={wt.icon} alt={wt.name} className="w-5 h-5 object-contain" />
+                        <img src={wt.icon} alt={t(wt.name)} className="w-5 h-5 object-contain" />
                       ) : (
                         <Swords size={12} className="text-mh-slate-400" />
                       )}
                     </div>
-                    <span className="text-xs font-semibold truncate flex-1">{wt.name}</span>
+                    <span className="text-xs font-semibold truncate flex-1">{t(wt.name)}</span>
                     {isSelected && <Check size={12} className="text-rarity-3 shrink-0" />}
                   </button>
                 );
@@ -542,7 +542,7 @@ export function HeroBuddySelector() {
             buddy?.tier ? `${getBuddyTheme(buddy.tier).border} group-hover:border-rarity-5/60` : 'border-mh-slate-700/80 group-hover:border-rarity-5/60'
           }`}>
             {buddy?.image ? (
-              <img src={buddy.image} alt={buddy.name} className="w-full h-full object-cover" />
+              <img src={buddy.image} alt={t(buddy.name)} className="w-full h-full object-cover" />
             ) : (
               <PawPrint size={18} className="text-mh-slate-500" />
             )}
@@ -563,13 +563,13 @@ export function HeroBuddySelector() {
             <div className={`text-xs sm:text-sm font-bold truncate leading-tight mt-0.5 ${
               buddy?.tier ? getBuddyTheme(buddy.tier).nameText : 'text-white'
             }`}>
-              {buddy ? buddy.name : t('Select Buddy')}
+              {buddy ? t(buddy.name) : t('Select Buddy')}
             </div>
             <div
               className="text-[10px] text-mh-slate-400 truncate leading-tight"
-              title={buddy?.core_passive || undefined}
+              title={t(buddy?.core_passive || undefined)}
             >
-              {buddy ? (buddy.core_passive || t('No passive effect')) : t('No companion equipped')}
+              {buddy ? (t(buddy.core_passive || t('No passive effect'))) : t('No companion equipped')}
             </div>
           </div>
         </button>
@@ -640,7 +640,7 @@ export function HeroBuddySelector() {
                       {b.image ? (
                         <img
                           src={b.image}
-                          alt={b.name}
+                          alt={t(b.name)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
                       ) : (
@@ -649,7 +649,7 @@ export function HeroBuddySelector() {
 
                       {/* Tier badge in top-left */}
                       <span className={`absolute top-1 left-1 px-1 py-0.2 rounded text-[9px] font-black uppercase tracking-wider backdrop-blur-sm border shadow-sm ${theme.tagBg} ${theme.tagBorder}`}>
-                        {b.tier || 'R'}
+                        {t(b.tier || 'R')}
                       </span>
 
                       {isSelected ? (
@@ -665,7 +665,7 @@ export function HeroBuddySelector() {
                     </div>
                     <div className={`py-1 px-1 w-full bg-mh-slate-900/90 border-t ${theme.border} text-center transition-colors`}>
                       <span className={`text-[11px] font-semibold ${theme.nameText} ${theme.nameHover} truncate block w-full leading-tight`}>
-                        {b.name}
+                        {t(b.name)}
                       </span>
                     </div>
                   </button>
@@ -673,7 +673,7 @@ export function HeroBuddySelector() {
               })}
               {filteredBuddies.length === 0 && (
                 <div className="col-span-3 sm:col-span-4 py-8 text-center text-xs text-mh-slate-500">
-                  {t('No companions matched "')}{buddySearch}"
+                  {t('No companions matched "')}{t(buddySearch)}"
                 </div>
               )}
             </div>

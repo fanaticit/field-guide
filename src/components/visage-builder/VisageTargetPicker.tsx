@@ -126,7 +126,7 @@ export default function VisageTargetPicker({
           {selectedAdv ? (
             <div className="w-5 h-5 rounded overflow-hidden bg-mh-slate-950 border border-amber-500/40 flex items-center justify-center shrink-0">
               {selectedAdv.image ? (
-                <img src={selectedAdv.image} alt={selectedAdv.name} className="w-full h-full object-cover" />
+                <img src={selectedAdv.image} alt={t(selectedAdv.name)} className="w-full h-full object-cover" />
               ) : (
                 <User size={11} className="text-amber-300" />
               )}
@@ -135,7 +135,7 @@ export default function VisageTargetPicker({
             <User size={13} className="text-mh-slate-400 shrink-0" />
           )}
           <span className="truncate max-w-[90px] font-semibold">
-            {selectedAdv ? selectedAdv.name : 'Adventurer'}
+            {selectedAdv ? t(selectedAdv.name) : 'Adventurer'}
           </span>
           <ChevronDown
             size={11}
@@ -205,9 +205,9 @@ export default function VisageTargetPicker({
                         >
                           <div className="w-10 h-10 rounded-lg overflow-hidden bg-mh-slate-950 border border-white/10 flex items-center justify-center">
                             {adv.image ? (
-                              <img src={adv.image} alt={adv.name} className="w-full h-full object-cover" />
+                              <img src={adv.image} alt={t(adv.name)} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="text-[10px] font-bold text-mh-slate-400">{adv.name.slice(0, 3)}</span>
+                              <span className="text-[10px] font-bold text-mh-slate-400">{t(adv.name.slice(0, 3))}</span>
                             )}
                           </div>
                           {active && (
@@ -245,9 +245,9 @@ export default function VisageTargetPicker({
                         >
                           <div className="w-10 h-10 rounded-lg overflow-hidden bg-mh-slate-950 border border-white/10 flex items-center justify-center">
                             {adv.image ? (
-                              <img src={adv.image} alt={adv.name} className="w-full h-full object-cover" />
+                              <img src={adv.image} alt={t(adv.name)} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="text-[10px] font-bold text-mh-slate-400">{adv.name.slice(0, 3)}</span>
+                              <span className="text-[10px] font-bold text-mh-slate-400">{t(adv.name.slice(0, 3))}</span>
                             )}
                           </div>
                           {active && (
@@ -293,7 +293,7 @@ export default function VisageTargetPicker({
             <Sparkles size={13} className="text-mh-slate-400 shrink-0" />
           )}
           <span className="font-semibold whitespace-nowrap">
-            {normElem ? (ELEMENT_LABELS[normElem] ?? normElem) : 'Element'}
+            {normElem ? (t(ELEMENT_LABELS[normElem] ?? normElem)) : 'Element'}
           </span>
           <ChevronDown
             size={11}
@@ -356,7 +356,7 @@ export default function VisageTargetPicker({
                   )}
                 >
                   <ElementIcon element={el} size={16} />
-                  <span className="flex-1 text-left">{ELEMENT_LABELS[el]}</span>
+                  <span className="flex-1 text-left">{t(ELEMENT_LABELS[el])}</span>
                   {active && <Check size={12} className="text-amber-400" />}
                 </button>
               );

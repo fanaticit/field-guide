@@ -56,7 +56,7 @@ export default function VisageInkSummaryIcon({ activeBonuses, className }: Props
 
     return (
       <div
-        title={titleText}
+        title={t(titleText)}
         className={cn(
           'w-7 h-7 sm:w-8 sm:h-8 rounded-md relative overflow-hidden border border-mh-slate-700/90 shadow-sm shrink-0',
           className,
@@ -81,7 +81,7 @@ export default function VisageInkSummaryIcon({ activeBonuses, className }: Props
 
   return (
     <div
-      title={titleText}
+      title={t(titleText)}
       className={cn(
         'w-7 h-7 sm:w-8 sm:h-8 rounded-md flex items-center justify-center border relative shadow-sm shrink-0',
         cfg.bg,

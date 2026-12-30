@@ -728,7 +728,7 @@ export default function MonsterGuide() {
                       >
                         <div className="flex items-center gap-2">
                           <ElementIcon element={el} size={15} />
-                          <span>{ELEMENT_LABELS[el] ?? el}</span>
+                          <span>{tx(ELEMENT_LABELS[el] ?? el)}</span>
                         </div>
                         {isSelected && <Check size={13} className="text-mh-gold-400" />}
                       </button>
@@ -888,7 +888,7 @@ export default function MonsterGuide() {
                           {monster.icon ? (
                             <img
                               src={monster.icon}
-                              alt={monster.name}
+                              alt={tx(monster.name)}
                               className="h-full w-full object-contain filter drop-shadow transition-transform duration-200 group-hover:scale-105"
                               onError={(e) => {
                                 (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -914,11 +914,11 @@ export default function MonsterGuide() {
                             )}
                           </div>
                           <p className="font-display font-bold text-xs sm:text-sm text-mh-slate-100 group-hover:text-mh-gold-300 transition-colors truncate">
-                            {monster.name}
+                            {tx(monster.name)}
                           </p>
                           {monster.name_ja && (
                             <p className="text-[10px] text-mh-slate-500 truncate leading-none mt-0.5">
-                              {monster.name_ja}
+                              {tx(monster.name_ja)}
                             </p>
                           )}
                         </div>
@@ -928,7 +928,7 @@ export default function MonsterGuide() {
                     {/* Species */}
                     <td className="px-2 sm:px-3 py-2.5 sm:py-3.5">
                       <span className="inline-block rounded-md border border-mh-slate-750 bg-mh-slate-800/80 px-2 py-0.5 text-[11px] font-semibold text-mh-slate-300">
-                        {speciesLabel}
+                        {tx(speciesLabel)}
                       </span>
                     </td>
 
@@ -945,7 +945,7 @@ export default function MonsterGuide() {
                               )}
                             >
                               <ElementIcon element={el} size={11} />
-                              <span>{ELEMENT_LABELS[el] ?? el}</span>
+                              <span>{tx(ELEMENT_LABELS[el] ?? el)}</span>
                             </span>
                           ))}
                         </div>
@@ -967,7 +967,7 @@ export default function MonsterGuide() {
                               )}
                             >
                               <ElementIcon element={el} size={11} />
-                              <span>{ELEMENT_LABELS[el] ?? el}</span>
+                              <span>{tx(ELEMENT_LABELS[el] ?? el)}</span>
                             </span>
                           ))}
                         </div>

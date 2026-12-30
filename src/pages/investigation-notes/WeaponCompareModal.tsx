@@ -187,7 +187,7 @@ export default function WeaponCompareModal({
                 {weapon1.image ? (
                   <img
                     src={weapon1.image}
-                    alt={weapon1.name}
+                    alt={t(weapon1.name)}
                     className="h-full w-full object-contain filter drop-shadow"
                   />
                 ) : (
@@ -197,18 +197,18 @@ export default function WeaponCompareModal({
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="rounded bg-mh-slate-800 border border-mh-slate-750 px-1.5 py-0.5 text-[9px] font-bold text-mh-slate-300">
-                    {wt1?.name || weapon1.weapon_type_id}
+                    {t(wt1?.name || weapon1.weapon_type_id)}
                   </span>
                   <span className="font-mono text-[9px] font-bold text-mh-gold-400">
                     R{weapon1.rarity || 1}{' '}{t('→ R')}{weapon1.max_rarity || 14}
                   </span>
                 </div>
                 <h3 className="font-display text-xs sm:text-sm font-bold text-white truncate mt-0.5">
-                  {weapon1.name}
+                  {t(weapon1.name)}
                 </h3>
                 <div className="flex items-center gap-1.5 text-[10px] text-mh-slate-400 truncate mt-0.5">
                   {monster1 ? (
-                    <span className="text-orange-400 font-semibold truncate">{monster1.name}</span>
+                    <span className="text-orange-400 font-semibold truncate">{t(monster1.name)}</span>
                   ) : (
                     <span className={cn('truncate', src1.text)}>{t(src1.label)}</span>
                   )}
@@ -236,11 +236,11 @@ export default function WeaponCompareModal({
                     R{weapon2.rarity || 1}{' '}{t('→ R')}{weapon2.max_rarity || 14}
                   </span>
                   <span className="rounded bg-mh-slate-800 border border-mh-slate-750 px-1.5 py-0.5 text-[9px] font-bold text-mh-slate-300">
-                    {wt2?.name || weapon2.weapon_type_id}
+                    {t(wt2?.name || weapon2.weapon_type_id)}
                   </span>
                 </div>
                 <h3 className="font-display text-xs sm:text-sm font-bold text-white truncate mt-0.5">
-                  {weapon2.name}
+                  {t(weapon2.name)}
                 </h3>
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-mh-slate-400 truncate mt-0.5">
                   <span className={cn('inline-flex items-center gap-1', elemCfg2.text)}>
@@ -249,7 +249,7 @@ export default function WeaponCompareModal({
                   </span>
                   <span>{t('•')}</span>
                   {monster2 ? (
-                    <span className="text-orange-400 font-semibold truncate">{monster2.name}</span>
+                    <span className="text-orange-400 font-semibold truncate">{t(monster2.name)}</span>
                   ) : (
                     <span className={cn('truncate', src2.text)}>{t(src2.label)}</span>
                   )}
@@ -259,7 +259,7 @@ export default function WeaponCompareModal({
                 {weapon2.image ? (
                   <img
                     src={weapon2.image}
-                    alt={weapon2.name}
+                    alt={t(weapon2.name)}
                     className="h-full w-full object-contain filter drop-shadow"
                   />
                 ) : (
@@ -327,7 +327,7 @@ export default function WeaponCompareModal({
                           {weapon1.image ? (
                             <img
                               src={weapon1.image}
-                              alt={name1AtRarity}
+                              alt={t(name1AtRarity)}
                               className="h-full w-full object-contain filter drop-shadow"
                             />
                           ) : (
@@ -337,8 +337,8 @@ export default function WeaponCompareModal({
 
                         {/* Stats Stack */}
                         <div className="min-w-0 flex-1 space-y-1">
-                          <p className="text-[11px] font-semibold text-mh-slate-200 truncate" title={name1AtRarity}>
-                            {name1AtRarity}
+                          <p className="text-[11px] font-semibold text-mh-slate-200 truncate" title={t(name1AtRarity)}>
+                            {t(name1AtRarity)}
                           </p>
                           {/* Attack & Advantage */}
                           <div className="flex items-center gap-1.5 flex-wrap">
@@ -383,7 +383,7 @@ export default function WeaponCompareModal({
                             {sharp1 && WEAPON_SHARPNESS_ICONS[sharp1] && (
                               <img
                                 src={WEAPON_SHARPNESS_ICONS[sharp1]}
-                                alt={sharp1}
+                                alt={t(sharp1)}
                                 title={t('{sharp1} Sharpness', { sharp1 })}
                                 className="h-3 w-auto"
                               />
@@ -484,8 +484,8 @@ export default function WeaponCompareModal({
                       <div className="flex items-center justify-end gap-2.5 sm:gap-3 text-right">
                         {/* Stats Stack */}
                         <div className="min-w-0 flex-1 space-y-1">
-                          <p className="text-[11px] font-semibold text-mh-slate-200 truncate" title={name2AtRarity}>
-                            {name2AtRarity}
+                          <p className="text-[11px] font-semibold text-mh-slate-200 truncate" title={t(name2AtRarity)}>
+                            {t(name2AtRarity)}
                           </p>
                           {/* Attack & Advantage */}
                           <div className="flex items-center justify-end gap-1.5 flex-wrap">
@@ -523,7 +523,7 @@ export default function WeaponCompareModal({
                             {sharp2 && WEAPON_SHARPNESS_ICONS[sharp2] && (
                               <img
                                 src={WEAPON_SHARPNESS_ICONS[sharp2]}
-                                alt={sharp2}
+                                alt={t(sharp2)}
                                 title={t('{sharp2} Sharpness', { sharp2 })}
                                 className="h-3 w-auto"
                               />
@@ -550,7 +550,7 @@ export default function WeaponCompareModal({
                           {weapon2.image ? (
                             <img
                               src={weapon2.image}
-                              alt={name2AtRarity}
+                              alt={t(name2AtRarity)}
                               className="h-full w-full object-contain filter drop-shadow"
                             />
                           ) : (
@@ -579,7 +579,7 @@ export default function WeaponCompareModal({
         {/* ── Footer ── */}
         <div className="border-t border-mh-slate-800 bg-mh-slate-950/90 px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
           <p className="text-[11px] text-mh-slate-400 truncate">
-            {t('Exiting leaves')}{' '}<span className="text-mh-gold-300 font-bold">{weapon1.name}</span>{' '}{t('selected at the top.')}
+            {t('Exiting leaves')}{' '}<span className="text-mh-gold-300 font-bold">{t(weapon1.name)}</span>{' '}{t('selected at the top.')}
           </p>
 
           <div className="flex items-center gap-2">

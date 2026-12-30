@@ -64,7 +64,7 @@ export default function GameUpdates() {
 
           <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 text-xs text-mh-slate-300">
             <History size={15} className="text-mh-gold-400" />
-            <span>{t('Latest:')}{' '}<strong>{t('Patch')}{' '}{LATEST_PATCH_VERSION}</strong></span>
+            <span>{t('Latest:')}{' '}<strong>{t('Patch')}{' '}{t(LATEST_PATCH_VERSION)}</strong></span>
           </div>
         </div>
       </div>

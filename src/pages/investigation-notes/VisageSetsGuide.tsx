@@ -579,7 +579,7 @@ export default function VisageSetsGuide() {
                       filterMode === m ? ACTIVE_PILL : INACTIVE_PILL,
                     )}
                   >
-                    {m === 'all' ? t('All ({count})', { count: sets.length }) : m}
+                    {m === 'all' ? t('All ({count})', { count: sets.length }) : t(m)}
                   </button>
                 ))}
               </div>
@@ -618,7 +618,7 @@ export default function VisageSetsGuide() {
                     </div>
 
                     <span className={cn('text-xs font-bold whitespace-nowrap', isSelected ? 'text-[#FFD700]' : 'text-mh-slate-200')}>
-                      {s.shortName || s.name}
+                      {t(s.shortName || s.name)}
                     </span>
 
                     <span
@@ -742,7 +742,7 @@ export default function VisageSetsGuide() {
                               isSelected ? 'text-white' : 'text-mh-slate-200 group-hover:text-white',
                             )}
                           >
-                            {s.shortName || s.name}
+                            {t(s.shortName || s.name)}
                           </span>
                           <span className="text-[10px] text-mh-slate-400 block -mt-0.5">
                             {s.cards.length}{' '}{t('Visages')}
@@ -800,7 +800,7 @@ export default function VisageSetsGuide() {
                         </div>
                         <div className="flex items-center gap-2.5">
                           <h1 className="font-display text-xl sm:text-2xl font-bold text-white tracking-wide uppercase">
-                            {activeSet.name}
+                            {t(activeSet.name)}
                           </h1>
                           <span className="font-mono text-xs font-bold text-green-400 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded-md">
                             {activeSet.collectedCards}/{activeSet.totalCards}
@@ -953,7 +953,7 @@ export default function VisageSetsGuide() {
                         <div className={cn('flex h-5 w-5 items-center justify-center rounded', activeInkCfg.text)}>
                           <InkIconComponent iconName={activeSet.iconName || activeInkCfg.iconName} size={15} />
                         </div>
-                        <span>{activeSet.name}</span>
+                        <span>{t(activeSet.name)}</span>
                       </div>
 
                       <div className="space-y-2 pl-1">
@@ -965,7 +965,7 @@ export default function VisageSetsGuide() {
                                 [ {tier.pieces}{t('-Piece Set ]')}
                               </span>
                               <span className="text-mh-slate-100">
-                                {tier.description}
+                                {t(tier.description)}
                               </span>
                             </div>
                           </div>
@@ -985,7 +985,7 @@ export default function VisageSetsGuide() {
                         { key: 'fine' as const, label: msg('Any card'), done: total - rarityFilterCounts.fine, bar: 'bg-emerald-400' },
                         { key: 'rare' as const, label: msg('Rare+'), done: total - rarityFilterCounts.rare, bar: 'bg-sky-400' },
                         { key: 'epic' as const, label: msg('Epic+'), done: total - rarityFilterCounts.epic, bar: 'bg-purple-400' },
-                        { key: 'superior' as const, label: 'Superior', done: total - rarityFilterCounts.superior, bar: 'bg-amber-400' },
+                        { key: 'superior' as const, label: msg('Superior'), done: total - rarityFilterCounts.superior, bar: 'bg-amber-400' },
                       ];
                       const superiorDone = steps[3].done;
                       const complete = total > 0 && superiorDone === total;
@@ -1190,7 +1190,7 @@ export default function VisageSetsGuide() {
                                           {monster.monster_icon ? (
                                             <img
                                               src={monster.monster_icon}
-                                              alt={monster.name}
+                                              alt={t(monster.name)}
                                               className="w-10 h-10 object-contain drop-shadow group-hover/icon:brightness-110 transition-all"
                                               loading="lazy"
                                             />
@@ -1206,9 +1206,9 @@ export default function VisageSetsGuide() {
                                       </div>
                                       <span
                                         className="font-display text-[11px] sm:text-xs font-bold text-white tracking-wide truncate w-full"
-                                        title={monster.name}
+                                        title={t(monster.name)}
                                       >
-                                        {monster.name}
+                                        {t(monster.name)}
                                       </span>
                                       <span className="text-[10px] text-mh-slate-400 font-mono">
                                         {monster.points}{' '}{t('Pts')}
@@ -1221,7 +1221,7 @@ export default function VisageSetsGuide() {
                                       <div className="flex flex-col items-center gap-1 w-full">
                                         <div className="flex items-center gap-1 text-[10px] font-bold text-mh-slate-300">
                                           <InkIconComponent iconName={ink1Cfg.iconName} size={11} />
-                                          <span className="truncate max-w-[85px]">{ink1Cfg.shortName}</span>
+                                          <span className="truncate max-w-[85px]">{t(ink1Cfg.shortName)}</span>
                                         </div>
                                         <VisageCard
                                           card={monster}
@@ -1243,7 +1243,7 @@ export default function VisageSetsGuide() {
                                         <div className="flex flex-col items-center gap-1 w-full pt-2 border-t border-white/5">
                                           <div className="flex items-center gap-1 text-[10px] font-bold text-mh-slate-300">
                                             <InkIconComponent iconName={ink2Cfg.iconName} size={11} />
-                                            <span className="truncate max-w-[85px]">{ink2Cfg.shortName}</span>
+                                            <span className="truncate max-w-[85px]">{t(ink2Cfg.shortName)}</span>
                                           </div>
                                           <VisageCard
                                             card={monster}
@@ -1311,7 +1311,7 @@ export default function VisageSetsGuide() {
                                           {monster.monster_icon ? (
                                             <img
                                               src={monster.monster_icon}
-                                              alt={monster.name}
+                                              alt={t(monster.name)}
                                               className="w-10 h-10 object-contain drop-shadow group-hover/icon:brightness-110 transition-all"
                                               loading="lazy"
                                             />
@@ -1327,9 +1327,9 @@ export default function VisageSetsGuide() {
                                       </div>
                                       <span
                                         className="font-display text-[11px] sm:text-xs font-bold text-white tracking-wide truncate w-full"
-                                        title={monster.name}
+                                        title={t(monster.name)}
                                       >
-                                        {monster.name}
+                                        {t(monster.name)}
                                       </span>
                                       <span className="text-[10px] text-mh-slate-400 font-mono">
                                         {monster.points}{' '}{t('Pt')}
@@ -1342,7 +1342,7 @@ export default function VisageSetsGuide() {
                                       <div className="flex flex-col items-center gap-1 w-full">
                                         <div className="flex items-center gap-1 text-[10px] font-bold text-mh-slate-300">
                                           <InkIconComponent iconName={ink1Cfg.iconName} size={11} />
-                                          <span className="truncate max-w-[85px]">{ink1Cfg.shortName}</span>
+                                          <span className="truncate max-w-[85px]">{t(ink1Cfg.shortName)}</span>
                                         </div>
                                         <VisageCard
                                           card={monster}
@@ -1364,7 +1364,7 @@ export default function VisageSetsGuide() {
                                         <div className="flex flex-col items-center gap-1 w-full pt-2 border-t border-white/5">
                                           <div className="flex items-center gap-1 text-[10px] font-bold text-mh-slate-300">
                                             <InkIconComponent iconName={ink2Cfg.iconName} size={11} />
-                                            <span className="truncate max-w-[85px]">{ink2Cfg.shortName}</span>
+                                            <span className="truncate max-w-[85px]">{t(ink2Cfg.shortName)}</span>
                                           </div>
                                           <VisageCard
                                             card={monster}

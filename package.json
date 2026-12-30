@@ -17,7 +17,8 @@
     "test:collections": "TEST_TARGET=dev playwright test --project=collections",
     "test:user": "node scripts/test-user.mjs",
     "test:langs": "npm run build && TEST_LANGS=all playwright test tests/11-languages.spec.ts tests/3-sitemap.spec.ts",
-    "i18n:report": "node scripts/i18n/report.mjs"
+    "i18n:report": "node scripts/i18n/report.mjs",
+    "i18n:leftover": "node scripts/i18n/leftover.mjs"
   },
   "dependencies": {
     "@react-router/node": "^8.5.2",

@@ -221,7 +221,7 @@ export function ExportVisageCardModal({
           )}
         </div>
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-red-400">{t(error)}</p>}
 
         {/* Actions (Copy Image + Download PNG — no link share) */}
         <div className="flex flex-wrap items-center justify-end gap-2">

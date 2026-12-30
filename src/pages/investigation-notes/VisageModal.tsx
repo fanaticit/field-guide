@@ -101,15 +101,15 @@ export default function VisageModal({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-display text-base font-bold text-mh-slate-100">
-                  {t('Visage:')}{' '}{card.name}
+                  {t('Visage:')}{' '}{t(card.name)}
                 </h3>
                 {card.name_ja && (
-                  <span className="text-xs text-mh-slate-400">({card.name_ja})</span>
+                  <span className="text-xs text-mh-slate-400">({t(card.name_ja)})</span>
                 )}
                 {(card.status === 'not_in_game' || card.is_spoiler) && (
                   <span
                     className="rounded-lg px-2 py-0.5 text-[10px] font-bold border border-amber-500/50 bg-amber-500/20 text-amber-300"
-                    title={card.status_reason ?? t('Coming — Not in game yet')}
+                    title={t(card.status_reason ?? t('Coming — Not in game yet'))}
                   >
                     {t('Coming')}{card.status_reason ? ` — ${card.status_reason}` : ''}
                   </span>
@@ -163,7 +163,7 @@ export default function VisageModal({
                   </span>
                 </div>
                 <span className="rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-200">
-                  {card.monster_type}
+                  {t(card.monster_type)}
                 </span>
               </div>
             </div>
@@ -187,9 +187,9 @@ export default function VisageModal({
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold text-mh-slate-300">
                     {card.max_levels.length === 0 && <span>—</span>}
                     {card.max_levels.map((level, i) => (
-                      <span key={i} title={VISAGE_MAX_LEVEL_LABELS[i]} className="inline-flex items-center gap-0.5">
+                      <span key={i} title={t(VISAGE_MAX_LEVEL_LABELS[i])} className="inline-flex items-center gap-0.5">
                         <span className="text-[9px] uppercase text-mh-slate-500">
-                          {VISAGE_MAX_LEVEL_LABELS[i]}
+                          {t(VISAGE_MAX_LEVEL_LABELS[i])}
                         </span>
                         <span className="text-mh-gold-400">{level}</span>
                       </span>
@@ -220,7 +220,7 @@ export default function VisageModal({
                         )}
                       >
                         <InkIconComponent iconName={cfg.iconName} size={11} />
-                        {cfg.name}
+                        {t(cfg.name)}
                       </span>
                     );
                   })}
@@ -236,7 +236,7 @@ export default function VisageModal({
               <span>{t('Core Inherent Effect')}</span>
             </div>
             <p className="text-sm text-mh-slate-200 leading-relaxed font-sans">
-              {card.core_effect || t('Increases hunter capabilities and boosts set resonance in Aesoland hunts.')}
+              {t(card.core_effect || t('Increases hunter capabilities and boosts set resonance in Aesoland hunts.'))}
             </p>
           </div>
 
@@ -248,7 +248,7 @@ export default function VisageModal({
               </span>
               {isOwned && rarityCfg ? (
                 <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-bold border', rarityCfg.badgeClass)}>
-                  {rarityCfg.name} ({currentQty >= 5 ? '5+' : `${currentQty}x`})
+                  {t(rarityCfg.name)} ({currentQty >= 5 ? '5+' : `${currentQty}x`})
                 </span>
               ) : !onSetRarity ? (
                 <span className="text-[11px] font-medium text-mh-slate-500">{t('Not in My Cards')}</span>
@@ -274,8 +274,8 @@ export default function VisageModal({
                       )}
                     >
                       <span className={cn('h-3.5 w-3.5 rounded-full shadow-sm mb-1', cfg.dotClass)} />
-                      <span className="text-xs font-bold text-mh-slate-200">{cfg.name}</span>
-                      <span className="text-[10px] text-mh-slate-500">({cfg.colorName})</span>
+                      <span className="text-xs font-bold text-mh-slate-200">{t(cfg.name)}</span>
+                      <span className="text-[10px] text-mh-slate-500">({t(cfg.colorName)})</span>
                     </button>
                   );
                 })}
@@ -349,23 +349,23 @@ export default function VisageModal({
             {challengeActions && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-mh-slate-400">{t('Hunt a base effect roll on any')}{' '}{inkCfg.shortName}{' '}{t('card')}</p>
+                  <p className="text-[10px] text-mh-slate-400">{t('Hunt a base effect roll on any')}{' '}{t(inkCfg.shortName)}{' '}{t('card')}</p>
                   <VisageInkRollButton
                     ink={primaryInk}
                     variant="standard"
                     onRequireLogin={challengeActions.onRequireLogin}
-                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('Whole')}{' '}{inkCfg.shortName}{' '}{t('set')}</strong></span>}
+                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('Whole')}{' '}{t(inkCfg.shortName)}{' '}{t('set')}</strong></span>}
                     className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-mh-slate-400">{t('…or only the')}{' '}{card.points}{t('-point')}{' '}{inkCfg.shortName}{' '}{t('cards')}</p>
+                  <p className="text-[10px] text-mh-slate-400">{t('…or only the')}{' '}{card.points}{t('-point')}{' '}{t(inkCfg.shortName)}{' '}{t('cards')}</p>
                   <VisageInkRollButton
                     ink={primaryInk}
                     points={card.points}
                     variant="standard"
                     onRequireLogin={challengeActions.onRequireLogin}
-                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('All')}{' '}{card.points}{t('-point')}{' '}{inkCfg.shortName}{' '}{t('cards')}</strong></span>}
+                    label={<span>{t('Hunt')}{' '}<strong className="font-extrabold text-white">{t('All')}{' '}{card.points}{t('-point')}{' '}{t(inkCfg.shortName)}{' '}{t('cards')}</strong></span>}
                     className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs"
                   />
                 </div>

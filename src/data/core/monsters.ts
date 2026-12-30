@@ -15,6 +15,7 @@
 //     event/collab monsters that have no species use 'unknown'
 // ─────────────────────────────────────────────────────────────
 import type { CoreMonster } from '../schemas/index.js';
+import { msg } from '../../i18n/translate';
 
 export const MONSTERS: CoreMonster[] = [
   // ── Low Tier ───────────────────────────────────────────────
@@ -285,7 +286,7 @@ export const MONSTERS: CoreMonster[] = [
   },
   {
     id: 'black_diablos',
-    name: 'Black Diablos',
+    name: msg('Black Diablos'),
     nameJa: 'ディアブロス亜種',
     species: 'flying_wyvern',
     tier: 'high',
@@ -296,7 +297,7 @@ export const MONSTERS: CoreMonster[] = [
   },
   {
     id: 'rathalos',
-    name: 'Rathalos',
+    name: msg('Rathalos'),
     nameJa: 'リオレウス',
     species: 'flying_wyvern',
     tier: 'high',
@@ -362,7 +363,7 @@ export const MONSTERS: CoreMonster[] = [
   },
   {
     id: 'zinogre',
-    name: 'Zinogre',
+    name: msg('Zinogre'),
     nameJa: 'ジンオウガ',
     species: 'fanged_wyvern',
     tier: 'high',
@@ -406,7 +407,7 @@ export const MONSTERS: CoreMonster[] = [
   },
   {
     id: 'deviljho',
-    name: 'Deviljho',
+    name: msg('Deviljho'),
     nameJa: 'ドドブランゴ',
     species: 'brute_wyvern',
     tier: 'high',

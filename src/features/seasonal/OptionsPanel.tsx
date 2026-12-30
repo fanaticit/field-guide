@@ -90,7 +90,7 @@ export default function OptionsPanel({ options, signedIn, onChange, onClose }: {
                     <span className="h-4 w-4 rounded-full bg-white shadow" />
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-mh-slate-400">{r.text}</span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-mh-slate-400">{t(r.text)}</span>
               </span>
             </button>
           );

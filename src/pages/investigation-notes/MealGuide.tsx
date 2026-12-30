@@ -50,7 +50,7 @@ const SKILL_FILTERS: { id: MealSkillLine | 'all'; label: string }[] = [
 const UNLOCK_FILTERS: { id: MealUnlockType | 'all'; label: string }[] = [
   { id: 'all', label: msg('Any unlock') },
   { id: 'start', label: msg('From start') },
-  { id: 'scroll', label: 'Scroll' },
+  { id: 'scroll', label: msg('Scroll') },
   { id: 'consume', label: msg('Eat ingredient') },
 ];
 const OWNERSHIP_FILTERS: { id: 'all' | 'unlocked' | 'locked'; label: string }[] = [
@@ -245,7 +245,7 @@ export default function MealGuide() {
   const SortHeader = ({ k, label, className }: { k: SortKey; label: string; className?: string }) => (
     <th scope="col" className={cn('px-2 py-2 font-semibold', className)}>
       <button type="button" onClick={() => setSortKey(k)} className="inline-flex items-center gap-1 hover:text-white">
-        {label}
+        {tx(label)}
         {sort.key === k ? (sort.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />) : <ArrowUpDown size={11} className="opacity-40" />}
       </button>
     </th>
@@ -397,25 +397,25 @@ export default function MealGuide() {
                       <div className="flex items-center gap-2">
                         <MealIcon src={m.icon} name={m.name} className="h-9 w-9 shrink-0" />
                         <div className="min-w-0">
-                          <div className="font-semibold text-white">{m.name}</div>
-                          {bestIds.has(m.id) && <div className="text-[10px] font-bold text-mh-gold-400">{tx('Best')}{' '}{SKILL_LINE_CONFIG[m.skill_line].label.toLowerCase()}{' '}{tx('meal')}</div>}
+                          <div className="font-semibold text-white">{tx(m.name)}</div>
+                          {bestIds.has(m.id) && <div className="text-[10px] font-bold text-mh-gold-400">{tx('Best')}{' '}{tx(SKILL_LINE_CONFIG[m.skill_line].label.toLowerCase())}{' '}{tx('meal')}</div>}
                         </div>
                       </div>
                     </td>
                     <td className="px-2 py-2">
                       {m.skill_line === 'none' ? <span className="text-mh-slate-500">–</span> : <MealSkillChip meal={m} />}
                       {m.skill_line === 'special' && m.skill_description && (
-                        <div className="mt-1 max-w-[16rem] text-[10px] leading-snug text-mh-slate-400">{m.skill_description}</div>
+                        <div className="mt-1 max-w-[16rem] text-[10px] leading-snug text-mh-slate-400">{tx(m.skill_description)}</div>
                       )}
                     </td>
                     <td className="px-2 py-2 text-right tabular-nums text-emerald-300">+{m.health ?? 0}</td>
                     <td className="px-2 py-2 text-right tabular-nums text-amber-300">+{m.stamina ?? 0}</td>
                     <td className="px-2 py-2 text-mh-slate-300">
-                      <div className="flex items-start gap-1.5" title={m.unlock_text ?? undefined}>
+                      <div className="flex items-start gap-1.5" title={tx(m.unlock_text ?? undefined)}>
                         <UnlockIcon size={12} className="mt-0.5 shrink-0 text-mh-gold-400" />
                         <div>
                           <div className="text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{tx(UNLOCK_TYPE_CONFIG[m.unlock_type].label)}</div>
-                          <div>{mealUnlockShort(m)}</div>
+                          <div>{mealUnlockShort(m, tx)}</div>
                         </div>
                       </div>
                     </td>

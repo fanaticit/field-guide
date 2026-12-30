@@ -138,7 +138,7 @@ export default function VisageBuildRow({
                 {targetAdventurer.image ? (
                   <img
                     src={targetAdventurer.image}
-                    alt={targetAdventurer.name}
+                    alt={t(targetAdventurer.name)}
                     className="w-full h-full object-cover"
                   />
                 ) : (

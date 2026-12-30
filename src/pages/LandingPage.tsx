@@ -90,8 +90,8 @@ export default function LandingPage({ rating = null }: { rating?: (SiteRatingSum
           {rating && (
             <p className="mt-2 text-xs sm:text-sm text-[#A3A3A3]">
               <span className="text-[#FFD700]" aria-hidden="true">★</span>{' '}
-              {t('Rated')}{' '}<strong className="text-white">{rating.value.toFixed(1)}</strong>{' '}{t('out of 5 by')}{' '}
-              {rating.count.toLocaleString('en-GB')}{' '}{t('hunters')}
+              {t('Rated')}{' '}<strong className="text-white">{t(rating.value.toFixed(1))}</strong>{' '}{t('out of 5 by')}{' '}
+              {t(rating.count.toLocaleString('en-GB'))}{' '}{t('hunters')}
             </p>
           )}
         </div>

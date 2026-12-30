@@ -49,9 +49,15 @@ export function messagesLoaded(locale: Locale): boolean {
 }
 
 // Filled like a template literal (`${v}`), so English reads exactly as before.
-function fill(text: string, vars?: Vars): string {
+// In the other languages a value that is a game or database text ("Great
+// Jagras", a skill name…) is shown in that language too.
+function fill(text: string, vars?: Vars, value?: (v: string) => string): string {
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
+  return text.replace(/\{(\w+)\}/g, (whole, key: string) => {
+    if (!(key in vars)) return whole;
+    const v = vars[key];
+    return value && typeof v === 'string' ? value(v) : String(v);
+  });
 }
 
 // Game names (see gameNames.ts) are used when the site's own dictionary has no
@@ -68,16 +74,33 @@ export function hasTranslation(locale: Locale, text: string): boolean {
   return locale === 'en' || Boolean(DICTIONARIES[locale]?.[text]);
 }
 
-export function translate(locale: Locale, text: string, vars?: Vars): string {
-  if (locale === 'en' || !text) return fill(text, vars);
-  const found = DICTIONARIES[locale]?.[text] || FALLBACK[locale]?.[text];
-  return fill(found || text, vars);
+function lookup(locale: Locale, text: string, page?: Messages): string | undefined {
+  return DICTIONARIES[locale]?.[text] || page?.[text] || FALLBACK[locale]?.[text] || (text !== text.trim() ? lookup(locale, text.trim(), page) : undefined);
 }
 
-export type TFunction = (text: string, vars?: Vars) => string;
+/**
+ * `page`: the game and database texts a pre-rendered page came with (see
+ * GameNamesProvider), so the page is translated before the full file arrives.
+ */
+export function translate(locale: Locale, text: string, vars?: Vars, page?: Messages): string {
+  if (locale === 'en' || !text) return fill(text, vars);
+  return fill(lookup(locale, text, page) || text, vars, (v) => lookup(locale, v, page) || v);
+}
 
-export function translator(locale: Locale): TFunction {
-  return (text, vars) => translate(locale, text, vars);
+/**
+ * t('Build Planner') — the site's own wording.
+ * t(monster.name)    — a text from the database: the game's own words in the
+ *                      page's language. null / undefined are returned as they are,
+ *                      and English is always returned unchanged.
+ */
+export interface TFunction {
+  (text: string, vars?: Vars): string;
+  <T extends string | null | undefined>(text: T, vars?: Vars): T;
+}
+
+export function translator(locale: Locale, page?: Messages): TFunction {
+  return ((text: string | null | undefined, vars?: Vars) =>
+    typeof text === 'string' ? translate(locale, text, vars, page) : text) as TFunction;
 }
 
 /**

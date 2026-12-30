@@ -429,7 +429,7 @@ export default function BuddyGuide() {
                     : 'text-mh-slate-400 hover:text-white',
                 )}
               >
-                {tier}
+                {t(tier)}
               </button>
             ))}
           </div>
@@ -461,7 +461,7 @@ export default function BuddyGuide() {
                   )}
                 >
                   <RoleIcon size={24} />
-                  <span>{role}</span>
+                  <span>{t(role)}</span>
                 </button>
               );
             })}
@@ -571,7 +571,7 @@ export default function BuddyGuide() {
                           {buddy.image && !failedImages[buddy.id] ? (
                             <img
                               src={buddy.image}
-                              alt={buddy.name}
+                              alt={t(buddy.name)}
                               onError={() => setFailedImages((prev) => ({ ...prev, [buddy.id]: true }))}
                               className="h-full w-full object-contain drop-shadow-md"
                             />
@@ -582,7 +582,7 @@ export default function BuddyGuide() {
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-mh-slate-100">
-                              {buddy.name}
+                              {t(buddy.name)}
                             </span>
                             {(buddy.status === 'not_in_game' || buddy.is_spoiler) && (
                               <span
@@ -595,7 +595,7 @@ export default function BuddyGuide() {
                           </div>
                           {buddy.name_ja && (
                             <span className="text-[11px] text-mh-slate-500">
-                              {buddy.name_ja}
+                              {t(buddy.name_ja)}
                             </span>
                           )}
                         </div>
@@ -611,7 +611,7 @@ export default function BuddyGuide() {
                           tierCfg.badgeBorder,
                         )}
                       >
-                        {buddy.tier}
+                        {t(buddy.tier)}
                       </span>
                     </td>
 
@@ -625,7 +625,7 @@ export default function BuddyGuide() {
                         )}
                       >
                         <RoleIcon size={24} />
-                        <span>{buddy.role}</span>
+                        <span>{t(buddy.role)}</span>
                       </span>
                     </td>
 
@@ -657,7 +657,7 @@ export default function BuddyGuide() {
 
                     <td className="px-5 py-3.5">
                       <span className="text-mh-slate-200 leading-relaxed font-medium">
-                        {buddy.core_passive || <span className="text-mh-slate-600 italic">—</span>}
+                        {t(buddy.core_passive) || <span className="text-mh-slate-600 italic">—</span>}
                       </span>
                     </td>
                   </tr>

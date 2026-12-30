@@ -331,7 +331,7 @@ export function SendToChallengesButton({
               {goalBusy === g.value ? <Loader2 size={9} className="animate-spin" /> : on && <Check size={9} strokeWidth={3} />}
               {tx(g.label)}
             </span>
-            {g.badge && <span className={cn('text-[9px] font-semibold', on ? 'text-mh-gold-300' : 'text-sky-500')}>{g.badge}</span>}
+            {g.badge && <span className={cn('text-[9px] font-semibold', on ? 'text-mh-gold-300' : 'text-sky-500')}>{tx(g.badge)}</span>}
           </button>
         );
       })}
@@ -435,9 +435,9 @@ export function SendToChallengesButton({
         )}
       >
         {tracked ? <Target size={11} className="text-yellow-400" /> : <Plus size={11} className="text-mh-gold-400" />}
-        <span>{tracked ? trackedLabel : label}</span>
+        <span>{tracked ? tx(trackedLabel) : tx(label)}</span>
         {tracked && memberOf.length > 0 && (
-          <span className="flex items-center gap-0.5 rounded bg-black/30 px-1 font-mono text-[9px] text-yellow-200" title={memberOf.map((p) => p.name).join(', ')}>
+          <span className="flex items-center gap-0.5 rounded bg-black/30 px-1 font-mono text-[9px] text-yellow-200" title={tx(memberOf.map((p) => p.name).join(', '))}>
             <FolderKanban size={9} />{memberOf.length}
           </span>
         )}
@@ -461,7 +461,7 @@ export function SendToChallengesButton({
             <div className="flex items-start gap-2 p-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300"><Check size={14} strokeWidth={3} /></span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-emerald-200">{message}</p>
+                <p className="text-xs font-bold text-emerald-200">{tx(message)}</p>
                 <Link to={addedHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
                   {tx('Open Challenges')}{' '}<ArrowRight size={10} />
                 </Link>
@@ -475,7 +475,7 @@ export function SendToChallengesButton({
                   <p className="text-xs font-bold text-white">
                     {phase === 'working' ? tx('Adding to Challenges…') : held ? tx('Add to Challenges') : tx('Adding to Challenges in {seconds}s', { seconds })}
                   </p>
-                  {itemName && <p className="truncate text-[10px] text-sky-400" title={itemName}>{itemName}</p>}
+                  {itemName && <p className="truncate text-[10px] text-sky-400" title={tx(itemName)}>{tx(itemName)}</p>}
                 </div>
                 <button type="button" onClick={close} disabled={phase === 'working'} className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-sky-400 hover:bg-white/10 hover:text-white disabled:opacity-40">
                   {tx('Cancel')}
@@ -509,14 +509,14 @@ export function SendToChallengesButton({
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
                   <p className="text-xs font-bold text-white">{tx('In your Challenges')}</p>
-                  {itemName && <p className="truncate text-[10px] text-sky-400" title={itemName}>{itemName}</p>}
+                  {itemName && <p className="truncate text-[10px] text-sky-400" title={tx(itemName)}>{tx(itemName)}</p>}
                   <Link to={manageHref} className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300 hover:text-white">
                     {tx('Open Challenges')}{' '}<ArrowRight size={10} />
                   </Link>
                 </div>
                 {onChangeGoal && goals?.length ? (
                   <div className="space-y-1">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-sky-500">{goalHeading}</p>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-sky-500">{tx(goalHeading)}</p>
                     {goalChips(activeGoal ?? challenge?.max_rarity ?? undefined, (v) => void changeGoal(v), goalBusy !== null || phase === 'working')}
                   </div>
                 ) : null}
@@ -560,17 +560,17 @@ export function SendToChallengesButton({
                               {busy ? <Loader2 size={11} className="animate-spin" /> : <ArrowRight size={11} />}
                             </span>
                           )}
-                          <span className="truncate">{p.name}</span>
+                          <span className="truncate">{tx(p.name)}</span>
                           {p.is_focus && <Star size={10} className="shrink-0 fill-yellow-400 text-yellow-400" aria-label={tx('Focus project')} />}
                           {inIt && copies.length > 1 && (
-                            <span className="shrink-0 rounded bg-amber-400/15 px-1 text-[9px] font-bold text-amber-200">{copyOrdinal(copyIn(p)?.copy_number ?? 1)}</span>
+                            <span className="shrink-0 rounded bg-amber-400/15 px-1 text-[9px] font-bold text-amber-200">{tx(copyOrdinal(copyIn(p)?.copy_number ?? 1))}</span>
                           )}
                           <span className="ml-auto shrink-0 font-mono text-[9px] text-sky-600">{p.items.length}</span>
                         </button>
                         {choosingFor === p.id && current && (
                           <div className="mx-1 mb-1 mt-0.5 space-y-1 rounded-md border border-amber-400/30 bg-amber-400/5 p-1.5">
                             <p className="text-[10px] text-amber-100">
-                              {tx('You already have this')}{copies.length > 1 ? tx(' ({count} copies)', { count: copies.length }) : ''}{tx('. For “')}{p.name}”:
+                              {tx('You already have this')}{copies.length > 1 ? tx(' ({count} copies)', { count: copies.length }) : ''}{tx('. For “')}{tx(p.name)}”:
                             </p>
                             <div className="flex gap-1">
                               <button
@@ -615,7 +615,7 @@ export function SendToChallengesButton({
             </div>
           )}
 
-          {error && <p className="mx-2 mb-2 rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[10px] text-red-200">{error}</p>}
+          {error && <p className="mx-2 mb-2 rounded-md border border-red-500/30 bg-red-500/10 px-2 py-1 text-[10px] text-red-200">{tx(error)}</p>}
 
           {tracked && onRemove && phase !== 'added' && (
             <div className="border-t border-white/10 p-2">

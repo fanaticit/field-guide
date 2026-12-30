@@ -25,12 +25,13 @@ function CoreMonsterBackdrop({
   className: string;
   alt?: string;
 }) {
+  const tx = useT();
   if (!src) return null;
   const isSketch = src.includes('sketch') || src.includes('Sketch');
   return (
     <img
       src={src}
-      alt={alt}
+      alt={tx(alt)}
       className={cn(
         'absolute pointer-events-none object-contain transition-all duration-300 filter',
         isSketch ? 'invert brightness-125 contrast-125' : 'drop-shadow-lg',
@@ -271,7 +272,7 @@ export function VisageSelector() {
       const support = supportOf(slot);
       return (
         <div key={slot} data-visage-slot={String(slot)} className="flex flex-col items-center relative w-full">
-          <label className="text-[9px] font-bold mb-1 uppercase tracking-wider text-mh-slate-500">{label}</label>
+          <label className="text-[9px] font-bold mb-1 uppercase tracking-wider text-mh-slate-500">{tx(label)}</label>
           <SupportSlotEditor
             slot={slot as SupportSlot}
             ink={support?.ink ?? null}
@@ -297,7 +298,7 @@ export function VisageSelector() {
     return (
       <div key={slot} data-visage-slot={slotKey} className="flex flex-col items-center relative w-full">
         <label className={`text-[9px] font-bold mb-1 uppercase tracking-wider ${core ? 'text-rarity-5' : 'text-mh-slate-500'}`}>
-          {label}
+          {tx(label)}
         </label>
 
         {/* Portrait button */}
@@ -332,7 +333,7 @@ export function VisageSelector() {
                   setOpenSlot(null);
                 }
               }}
-              title={chosenInk ? inkCfg.name : tx('No ink')}
+              title={chosenInk ? tx(inkCfg.name) : tx('No ink')}
               className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all ${
                 !chosenInk ? 'bg-mh-slate-700 ring-1 ring-black/40 text-white' : ''
               } ${hasMultipleInks ? 'cursor-pointer hover:scale-110' : 'cursor-default'}`}
@@ -355,7 +356,7 @@ export function VisageSelector() {
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center ${isActive ? 'bg-white/20' : c.dotColor} text-white shrink-0`}>
                         <InkIconComponent iconName={c.iconName} size={10} />
                       </div>
-                      {c.shortName}
+                      {tx(c.shortName)}
                     </button>
                   );
                 })}
@@ -390,7 +391,7 @@ export function VisageSelector() {
                     </span>
                     {filterInk && (
                       <div className="flex items-center gap-1 bg-mh-slate-800 px-1.5 py-0.5 rounded border border-mh-slate-700">
-                        <span className="text-[9px] font-bold text-mh-slate-400">{getInkConfig(filterInk).shortName}{' '}{tx('Only')}</span>
+                        <span className="text-[9px] font-bold text-mh-slate-400">{tx(getInkConfig(filterInk).shortName)}{' '}{tx('Only')}</span>
                         <button onClick={() => setFilterInk(null)} className="ml-0.5 text-mh-slate-500 hover:text-red-400 leading-none pb-0.5">{tx('×')}</button>
                       </div>
                     )}
@@ -538,7 +539,7 @@ export function VisageSelector() {
                                         className={`text-[9px] font-semibold px-1 rounded flex items-center gap-0.5 ${itConfig.bg} ${itConfig.text} border ${itConfig.border}`}
                                       >
                                         <InkIconComponent iconName={itConfig.iconName} size={8} />
-                                        <span className="hidden sm:inline">{itConfig.shortName}</span>
+                                        <span className="hidden sm:inline">{tx(itConfig.shortName)}</span>
                                       </span>
                                     );
                                   })}
@@ -728,14 +729,14 @@ export function VisageSelector() {
               >
                 <InkIconComponent iconName={coreInkCfg.iconName} size={12} />
                 <span className="text-left leading-tight">
-                  {tx('Auto-fill')}{' '}{coreInkCfg.shortName}
+                  {tx('Auto-fill')}{' '}{tx(coreInkCfg.shortName)}
                   <span className="block text-[8px] font-semibold normal-case opacity-80">
                     {useMine ? tx('from My Collection') : tx('from All Cards')}
                   </span>
                 </span>
               </button>
               {autoFillNote && (
-                <p className="text-[10px] text-amber-300/90 leading-snug max-w-[160px]">{autoFillNote}</p>
+                <p className="text-[10px] text-amber-300/90 leading-snug max-w-[160px]">{tx(autoFillNote)}</p>
               )}
             </div>
           )}
@@ -763,13 +764,13 @@ export function VisageSelector() {
                 title={tx('Core: {name} ({points} pts)', { name: coreVisage.name, points: coreVisage.points })}
               >
                 {coreVisage.monster_icon ? (
-                  <img src={coreVisage.monster_icon} alt={coreVisage.name} className="w-6 h-6 object-contain rounded" />
+                  <img src={coreVisage.monster_icon} alt={tx(coreVisage.name)} className="w-6 h-6 object-contain rounded" />
                 ) : (
                   <div className="w-6 h-6 rounded bg-mh-slate-700/50" />
                 )}
                 <div className="flex flex-col min-w-0">
                   <span className="text-[10px] font-bold leading-tight text-rarity-5">{tx('Core')}</span>
-                  <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">{coreVisage.name}</span>
+                  <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">{tx(coreVisage.name)}</span>
                 </div>
                 <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{coreVisage.points}{tx('pt')}</span>
               </button>
@@ -790,7 +791,7 @@ export function VisageSelector() {
                   <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-bold leading-tight text-mh-slate-400">{tx('Slot')}{' '}{slot}</span>
                     <span className="text-xs text-mh-slate-200 font-medium truncate max-w-[90px]">
-                      {e ? getInkConfig(e.ink).shortName : <span className="text-mh-slate-500 font-normal">{tx('Empty')}</span>}
+                      {e ? tx(getInkConfig(e.ink).shortName) : <span className="text-mh-slate-500 font-normal">{tx('Empty')}</span>}
                     </span>
                   </div>
                   {e && <span className="text-[10px] px-1 py-0.5 rounded bg-mh-slate-700 text-mh-slate-300 font-mono">{e.points}{tx('pt')}</span>}
@@ -868,7 +869,7 @@ export function VisageSelector() {
               {tx('Two-Set Bonus Restriction')}
             </span>
             <p className="text-amber-300/90">
-              {tx('Without Hunting Master I, you cannot activate both the 4-piece bonus of')}{' '}{coreInkConfig?.name || tx('your Core set')}{' '}{tx('and a second set\'s 2-piece bonus in 5 slots. Check')}{' '}<strong>{tx('Proof of Mastery — Hunting Master I')}</strong>{' '}{tx('above if you have it unlocked.')}
+              {tx('Without Hunting Master I, you cannot activate both the 4-piece bonus of')}{' '}{tx(coreInkConfig?.name || tx('your Core set'))}{' '}{tx('and a second set\'s 2-piece bonus in 5 slots. Check')}{' '}<strong>{tx('Proof of Mastery — Hunting Master I')}</strong>{' '}{tx('above if you have it unlocked.')}
             </p>
           </div>
         </div>
@@ -892,7 +893,7 @@ export function VisageSelector() {
                   <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${c.dotColor} text-white`}>
                     <InkIconComponent iconName={c.iconName} size={10} />
                   </div>
-                  <span className={`text-xs font-bold shrink-0 ${c.text}`}>{c.name}</span>
+                  <span className={`text-xs font-bold shrink-0 ${c.text}`}>{tx(c.name)}</span>
                   {isCoreInk && hasHuntingMaster && (
                     <span
                       title={tx('Proof of Mastery — Hunting Master I: Core card counts as 2')}
@@ -967,7 +968,7 @@ export function VisageSelector() {
                             {pieces}{tx('pc')}
                           </span>
                           <span className={achieved ? 'font-semibold' : 'opacity-40'}>
-                            {description || tx('No description available.')}
+                            {tx(description || tx('No description available.'))}
                           </span>
                           {achieved && <span className="ml-auto shrink-0 text-[9px] font-bold text-green-400">✓</span>}
                         </div>

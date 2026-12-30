@@ -65,7 +65,7 @@ function Notice({ collection, count, noun, className }: GuestSaveNoticeProps) {
           <CloudOff size={18} className="text-sky-300 shrink-0 mt-0.5 sm:mt-0" />
           <p className="text-xs leading-relaxed flex-1">
             <span className="font-bold">
-              {t('Your')}{' '}{count} {noun} {count === 1 ? 'is' : 'are'}{' '}{t('only saved in this browser.')}
+              {t('Your')}{' '}{count} {t(noun)} {count === 1 ? 'is' : 'are'}{' '}{t('only saved in this browser.')}
             </span>{' '}
             {t('Clearing browser data, private browsing or switching devices will lose them, and iPhone browsers can clear them after a week away. Log in to keep them safe and use them on any device.')}
           </p>

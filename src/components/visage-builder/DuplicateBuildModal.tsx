@@ -80,7 +80,7 @@ export default function DuplicateBuildModal({
               <div className="text-xs text-mh-slate-400">
                 {t('Created by')}{' '}
                 <span className="text-mh-slate-200 font-semibold">
-                  {duplicate.author?.username || 'Hunter'}
+                  {t(duplicate.author?.username || 'Hunter')}
                 </span>
               </div>
             </div>

@@ -153,7 +153,7 @@ const CHALLENGE_TYPE_META: Record<string, { label: string; cls: string }> = {
   meal:         { label: 'Meal', cls: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
 };
 
-const VISAGE_RARITY_NAMES = ['Unowned', 'Fine', 'Rare', 'Epic', 'Superior'];
+const VISAGE_RARITY_NAMES = ['Unowned', 'Fine', msg('Rare'), msg('Epic'), msg('Superior')];
 
 function formatChallengeTitle(c: HunterChallenge, fallbackMonsterName: string): string {
   const cap = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
@@ -576,7 +576,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                 {monster.icon ? (
                   <img
                     src={monster.icon}
-                    alt={monster.name}
+                    alt={tx(monster.name)}
                     className="h-full w-full object-contain filter drop-shadow"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -587,7 +587,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                 )}
               </div>
               <h2 className="font-display text-sm sm:text-base font-black text-white truncate">
-                {monster.name}
+                {tx(monster.name)}
               </h2>
             </div>
 
@@ -629,7 +629,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                   {monster.icon ? (
                     <img
                       src={monster.icon}
-                      alt={monster.name}
+                      alt={tx(monster.name)}
                       className="h-full w-full object-contain filter drop-shadow-xl"
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -645,7 +645,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                   <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                     <span className={`rarity-badge ${tierCfg.cls}`}>{tx(tierCfg.label)}</span>
                     <span className="rounded-md border border-mh-slate-750 bg-mh-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-mh-slate-300">
-                      {speciesLabel}
+                      {tx(speciesLabel)}
                     </span>
                     {monster.is_variant && (
                       <span className="rounded-md bg-purple-500/20 border border-purple-500/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300">
@@ -660,7 +660,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                     {(monster.is_spoiler || monster.status === 'not_in_game') && (
                       <span
                         className="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300"
-                        title={monster.status_reason || tx('***Spoiler***')}
+                        title={tx(monster.status_reason || tx('***Spoiler***'))}
                       >
                         {tx('Spoiler · Coming')}
                       </span>
@@ -668,11 +668,11 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                   </div>
 
                   <h2 className="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
-                    {monster.name}
+                    {tx(monster.name)}
                   </h2>
                   {monster.name_ja && (
                     <p className="text-xs font-medium text-mh-slate-400 mt-0.5">
-                      {monster.name_ja}
+                      {tx(monster.name_ja)}
                     </p>
                   )}
 
@@ -695,7 +695,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               )}
                             >
                               <ElementIcon element={el} size={13} />
-                              <span>{ELEMENT_LABELS[el] ?? el}</span>
+                              <span>{tx(ELEMENT_LABELS[el] ?? el)}</span>
                             </span>
                           ))}
                         </div>
@@ -721,7 +721,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               )}
                             >
                               <ElementIcon element={el} size={13} />
-                              <span>{ELEMENT_LABELS[el] ?? el}</span>
+                              <span>{tx(ELEMENT_LABELS[el] ?? el)}</span>
                             </span>
                           ))}
                         </div>
@@ -875,7 +875,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                         </span>
                       </h3>
                       <p className="text-[11px] text-mh-slate-400">
-                        {tx('Active armour, weapon, and Visage Card goals linked to')}{' '}{monster.name}
+                        {tx('Active armour, weapon, and Visage Card goals linked to')}{' '}{tx(monster.name)}
                       </p>
                     </div>
                   </div>
@@ -895,7 +895,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                 {!user ? (
                   <div className="rounded-xl border border-dashed border-mh-slate-800 bg-mh-slate-900/40 p-5 text-center space-y-2">
                     <p className="text-xs text-mh-slate-400">
-                      {tx('Sign in to see your active Hunter\'s Challenges linked to')}{' '}{monster.name}.
+                      {tx('Sign in to see your active Hunter\'s Challenges linked to')}{' '}{tx(monster.name)}.
                     </p>
                     <button
                       type="button"
@@ -907,7 +907,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                   </div>
                 ) : linkedChallenges.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-mh-slate-800 bg-mh-slate-900/40 p-5 text-center text-xs text-mh-slate-400">
-                    {tx('No active armour, weapon, or Visage Card challenges are linked to')}{' '}{monster.name}{' '}{tx('right now.')}
+                    {tx('No active armour, weapon, or Visage Card challenges are linked to')}{' '}{tx(monster.name)}{' '}{tx('right now.')}
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -923,7 +923,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                         c.status === 'upgrading'
                           ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
                           : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-                      const statusLabel = c.status === 'upgrading' ? 'Upgrading' : 'Crafting';
+                      const statusLabel = c.status === 'upgrading' ? msg('Upgrading') : msg('Crafting');
                       const showNotes = Boolean(c.notes && c.notes.trim() && c.notes.trim() !== title);
 
                       return (
@@ -935,7 +935,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                             {thumb ? (
                               <img
                                 src={thumb}
-                                alt={title}
+                                alt={tx(title)}
                                 className="h-full w-full object-contain"
                                 onError={(e) => {
                                   (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -951,26 +951,26 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                                 {tx(typeMeta.label)}
                               </span>
                               <span className={cn('rounded border px-1.5 py-px text-[9px] font-bold uppercase tracking-wider', statusCls)}>
-                                {statusLabel}
+                                {tx(statusLabel)}
                               </span>
                               {progress && (
                                 <span className="rounded border border-mh-slate-750 bg-mh-slate-950 px-1.5 py-px text-[9px] font-mono font-bold text-mh-gold-300">
-                                  {progress}
+                                  {tx(progress)}
                                 </span>
                               )}
                             </div>
                             <p className="text-xs font-bold text-mh-slate-100 leading-snug break-words">
-                              {title}
+                              {tx(title)}
                             </p>
                             {c.missing_material && (
                               <p className="text-[10px] text-rose-300/90 leading-snug">
-                                {tx('Needs:')}{' '}<span className="font-semibold">{c.missing_material}</span>
+                                {tx('Needs:')}{' '}<span className="font-semibold">{tx(c.missing_material)}</span>
                                 {c.missing_material_activity ? ` (${c.missing_material_activity})` : ''}
                               </p>
                             )}
                             {showNotes && (
                               <p className="text-[10px] text-mh-slate-400 leading-snug line-clamp-2">
-                                {c.notes}
+                                {tx(c.notes)}
                               </p>
                             )}
                           </div>
@@ -1144,12 +1144,12 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                                     : 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
                                 )}
                               >
-                                {task.badge}
+                                {tx(task.badge)}
                               </span>
                             )}
                           </div>
                           <p className="text-[10px] text-mh-slate-400 leading-normal mt-0.5">
-                            {task.desc}
+                            {tx(task.desc)}
                           </p>
                         </div>
                       </button>
@@ -1369,10 +1369,10 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               )}
                             >
                               <td className="py-2 px-3 font-sans font-semibold text-mh-slate-100 whitespace-nowrap">
-                                {hz.part}
+                                {tx(hz.part)}
                                 {hz.state && (
                                   <span className="ml-1.5 rounded bg-mh-slate-800 border border-mh-slate-700 px-1.5 py-0.5 text-[9px] font-sans font-normal text-mh-slate-400">
-                                    {hz.state}
+                                    {tx(hz.state)}
                                   </span>
                                 )}
                               </td>
@@ -1403,7 +1403,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               <td className="py-2 px-3 text-center whitespace-nowrap">
                                 {hz.weak_point_stars > 0 ? (
                                   <span className="text-amber-400 text-[11px] font-sans font-bold">
-                                    {'★'.repeat(hz.weak_point_stars)}
+                                    {tx('★'.repeat(hz.weak_point_stars))}
                                   </span>
                                 ) : (
                                   <span className="text-mh-slate-600 font-sans text-[11px]">—</span>
@@ -1469,7 +1469,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               : 'text-mh-slate-400 hover:text-white',
                           )}
                         >
-                          {c}
+                          {tx(c)}
                         </button>
                       ))}
                     </div>
@@ -1509,7 +1509,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                                   ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                                   : 'bg-mh-slate-800 text-mh-slate-300 border border-mh-slate-700',
                               )}>
-                                {lvl.content}
+                                {tx(lvl.content)}
                               </span>
                             </td>
                             <td className="py-2.5 px-3 text-center font-sans">
@@ -1529,13 +1529,13 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                               )}
                             </td>
                             <td className="py-2.5 px-3 text-right font-bold text-sky-400">
-                              {lvl.suggested_hunt_power !== null ? lvl.suggested_hunt_power.toLocaleString() : '—'}
+                              {lvl.suggested_hunt_power !== null ? tx(lvl.suggested_hunt_power.toLocaleString()) : '—'}
                             </td>
                             <td className="py-2.5 px-3 text-right font-bold text-emerald-400">
-                              {lvl.health.toLocaleString()}
+                              {tx(lvl.health.toLocaleString())}
                             </td>
                             <td className="py-2.5 px-3 text-right font-bold text-amber-400">
-                              {lvl.attack.toLocaleString()}
+                              {tx(lvl.attack.toLocaleString())}
                             </td>
                           </tr>
                         ))}
@@ -1582,7 +1582,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                         {w.image ? (
                           <img
                             src={w.image}
-                            alt={w.name}
+                            alt={tx(w.name)}
                             className="h-full w-full object-contain filter drop-shadow group-hover:scale-105 transition-transform"
                           />
                         ) : (
@@ -1591,10 +1591,10 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-white group-hover:text-mh-gold-300 transition-colors truncate">
-                          {w.name}
+                          {tx(w.name)}
                         </p>
                         <p className="text-[10px] text-mh-slate-400 truncate mt-0.5">
-                          {tx('Rarity')}{' '}{w.rarity || 1} · {w.weapon_type_id}
+                          {tx('Rarity')}{' '}{w.rarity || 1} · {tx(w.weapon_type_id)}
                         </p>
                       </div>
                     </div>
@@ -1643,7 +1643,7 @@ export default function MonsterModal({ monster, open, onClose, initialTab, onOpe
                           )}
                         >
                           <InkIconComponent iconName={inkCfg.iconName} size={11} />
-                          <span className="truncate max-w-[85px]">{inkCfg.shortName}</span>
+                          <span className="truncate max-w-[85px]">{tx(inkCfg.shortName)}</span>
                         </div>
                         <VisageCard
                           card={card}

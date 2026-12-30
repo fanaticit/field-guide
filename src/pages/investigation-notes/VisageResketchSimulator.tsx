@@ -40,6 +40,7 @@ import {
 } from '../../lib/visageSimulator';
 import { BRUSH_CONFIG, ZENNY_ICON, getRarityTheme } from './VisageCardChecker';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 const MAX_AUTO_ROLLS = 50;
 const MAX_HISTORY_ENTRIES = 25;
@@ -373,7 +374,7 @@ export default function VisageResketchSimulator({
       superiorCount: sup,
       epicCount: epi,
       summary: pending.slots
-        .map((s) => `${s.effect.replace(' Attack', ' Atk').replace('Elemental Critical Damage', 'Elem Crit')} +${formatResketchValue(s.effect, s.value)}`)
+        .map((s) => `${s.effect.replace(' Attack', ' Atk').replace(msg('Elemental Critical Damage'), 'Elem Crit')} +${formatResketchValue(s.effect, s.value)}`)
         .join(', '),
     });
   };
@@ -473,7 +474,7 @@ export default function VisageResketchSimulator({
         if (rolled.rollQuality === 'Superior') sup += 1;
         else if (rolled.rollQuality === 'Epic') epi += 1;
         rolledSummary.push(
-          `#${i + 1} ${rolled.effect.replace(' Attack', ' Atk').replace('Elemental Critical Damage', 'Elem Crit')} +${formatResketchValue(rolled.effect, rolled.value)}`,
+          `#${i + 1} ${rolled.effect.replace(' Attack', ' Atk').replace(msg('Elemental Critical Damage'), 'Elem Crit')} +${formatResketchValue(rolled.effect, rolled.value)}`,
         );
       }
     }
@@ -643,7 +644,7 @@ export default function VisageResketchSimulator({
       superiorCount: sup,
       epicCount: epi,
       summary: pendingRoll.slots
-        .map((s) => `${s.effect.replace(' Attack', ' Atk').replace('Elemental Critical Damage', 'Elem Crit')} +${formatResketchValue(s.effect, s.value)}`)
+        .map((s) => `${s.effect.replace(' Attack', ' Atk').replace(msg('Elemental Critical Damage'), 'Elem Crit')} +${formatResketchValue(s.effect, s.value)}`)
         .join(', '),
     });
 
@@ -800,7 +801,7 @@ export default function VisageResketchSimulator({
             )}
             {peakScore !== null && (
               <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
-                {t('Best Seen:')}{' '}{fmtScore(peakScore)}
+                {t('Best Seen:')}{' '}{t(fmtScore(peakScore))}
               </span>
             )}
             {!hasSimulated && (
@@ -813,11 +814,11 @@ export default function VisageResketchSimulator({
           {/* Brushes Spent */}
           <div className="p-2 rounded-lg bg-white/[0.04] border border-white/10 space-y-0.5">
             <span className="text-[10px] text-mh-slate-400 uppercase font-semibold block truncate">
-              {pluralizeBrush(brushCfg.name, brushesSpent)}
+              {t(pluralizeBrush(brushCfg.name, brushesSpent))}
             </span>
             <div className="flex items-center gap-1.5 font-mono text-sm sm:text-base font-black text-amber-300">
-              <img src={brushCfg.icon} alt={brushCfg.name} className="w-4 h-4 object-contain shrink-0" />
-              <span>{brushesSpent.toLocaleString()}</span>
+              <img src={brushCfg.icon} alt={t(brushCfg.name)} className="w-4 h-4 object-contain shrink-0" />
+              <span>{t(brushesSpent.toLocaleString())}</span>
             </div>
           </div>
 
@@ -829,8 +830,8 @@ export default function VisageResketchSimulator({
             <div className="flex items-center gap-1.5 font-mono text-sm sm:text-base font-black text-white">
               <img src={ZENNY_ICON} alt={t('Zenny')} className="w-4 h-4 object-contain shrink-0" />
               <span>
-                {zennyPrefix}
-                {combinedTotalZenny.toLocaleString()}
+                {t(zennyPrefix)}
+                {t(combinedTotalZenny.toLocaleString())}
               </span>
             </div>
             {(upgradeSpend.zenny > 0 || resketchZennySpent > 0) && (
@@ -850,8 +851,8 @@ export default function VisageResketchSimulator({
               {t('Upgrade EXP')}
             </span>
             <div className="font-mono text-sm sm:text-base font-black text-sky-300">
-              {expPrefix}
-              {upgradeSpend.exp.toLocaleString()}
+              {t(expPrefix)}
+              {t(upgradeSpend.exp.toLocaleString())}
             </div>
             <span className="text-[9px] font-mono text-mh-slate-400 block truncate">
               {upgradeLevelsGained > 0 && simStartLevel !== null && simPeakLevel !== null
@@ -939,7 +940,7 @@ export default function VisageResketchSimulator({
               </span>
               <span className="flex items-center gap-0.5 text-amber-300/90">
                 <img src={ZENNY_ICON} alt="" className="w-3 h-3 object-contain" />
-                {perResketchCost.zenny.toLocaleString()}
+                {t(perResketchCost.zenny.toLocaleString())}
               </span>
             </span>
           )}
@@ -974,7 +975,7 @@ export default function VisageResketchSimulator({
 
       {!hasSimulated && (
         <p className="text-[11px] text-mh-slate-400 leading-relaxed">
-          {t('Test your luck before spending real materials: upgrade the card to unlock & sketch random attributes, then resketch to see what rolls you get and how many')}{' '}{pluralizeBrush(brushCfg.name, 2)}{' '}{t('& Zenny it takes.')}
+          {t('Test your luck before spending real materials: upgrade the card to unlock & sketch random attributes, then resketch to see what rolls you get and how many')}{' '}{t(pluralizeBrush(brushCfg.name, 2))}{' '}{t('& Zenny it takes.')}
         </p>
       )}
 
@@ -1018,7 +1019,7 @@ export default function VisageResketchSimulator({
                     <TrendingDown size={12} />
                   ) : null}
                   {pendingScoreDelta >= 0 ? '+' : ''}
-                  {fmtScore(pendingScoreDelta)}{' '}{t('pts')}
+                  {t(fmtScore(pendingScoreDelta))}{' '}{t('pts')}
                 </span>
               )}
 
@@ -1052,15 +1053,15 @@ export default function VisageResketchSimulator({
 
             {pendingRoll.batchAttempts > 1 && (
               <span className="text-[10px] font-mono text-mh-slate-300">
-                {t('Batch cost:')}{' '}{pendingRoll.batchBrushes.toLocaleString()} {pluralizeBrush(brushCfg.name, pendingRoll.batchBrushes)} ·{' '}
-                {pendingRoll.batchZenny.toLocaleString()}{' '}{t('Zenny')}
+                {t('Batch cost:')}{' '}{t(pendingRoll.batchBrushes.toLocaleString())} {t(pluralizeBrush(brushCfg.name, pendingRoll.batchBrushes))} ·{' '}
+                {t(pendingRoll.batchZenny.toLocaleString())}{' '}{t('Zenny')}
               </span>
             )}
           </div>
 
           {pendingRoll.batchAttempts > 1 && pendingRoll.foundBetterInBatch === false && (
             <p className="text-[11px] text-amber-200/90 leading-snug">
-              {t('None of the')}{' '}{pendingRoll.batchAttempts}{' '}{t('rolls beat your current set score (')}{fmtScore(pendingRoll.oldScore ?? 0)}{t('). Showing the highest-scoring roll from that batch below.')}
+              {t('None of the')}{' '}{pendingRoll.batchAttempts}{' '}{t('rolls beat your current set score (')}{t(fmtScore(pendingRoll.oldScore ?? 0))}{t('). Showing the highest-scoring roll from that batch below.')}
             </p>
           )}
 
@@ -1072,7 +1073,7 @@ export default function VisageResketchSimulator({
                 <span className="font-bold text-mh-slate-300 uppercase tracking-wider">{t('Current Card')}</span>
                 <div className="flex items-center gap-2 font-mono">
                   {livePendingOldScore !== null && (
-                    <span className="text-white font-bold">{fmtScore(livePendingOldScore)} / 100</span>
+                    <span className="text-white font-bold">{t(fmtScore(livePendingOldScore))} / 100</span>
                   )}
                   <span className="text-mh-slate-400">{t('Pwr')}{' '}{currentPower}</span>
                 </div>
@@ -1098,15 +1099,15 @@ export default function VisageResketchSimulator({
                     >
                       <span className="truncate font-semibold text-white">
                         <span className="text-mh-slate-500 font-mono mr-1.5">#{idx + 1}</span>
-                        {slot.effect}
+                        {t(slot.effect)}
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0 font-mono">
                         <span className={cn('font-bold', theme.text)}>
-                          +{slot.value !== '' ? formatResketchValue(slot.effect, slot.value) : '—'}
+                          +{slot.value !== '' ? t(formatResketchValue(slot.effect, slot.value)) : '—'}
                         </span>
                         {rq && (
                           <span className={cn('text-[9px] px-1 py-0.2 rounded uppercase', theme.badge)}>
-                            {rq[0]}
+                            {t(rq[0])}
                           </span>
                         )}
                       </div>
@@ -1132,7 +1133,7 @@ export default function VisageResketchSimulator({
                 <div className="flex items-center gap-2 font-mono">
                   {livePendingNewScore !== null && (
                     <span className={cn('font-bold', pendingIsBetter ? 'text-emerald-300' : 'text-white')}>
-                      {fmtScore(livePendingNewScore)} / 100
+                      {t(fmtScore(livePendingNewScore))} / 100
                     </span>
                   )}
                   <span className="text-mh-slate-300">{t('Pwr')}{' '}{livePendingNewPower}</span>
@@ -1156,17 +1157,17 @@ export default function VisageResketchSimulator({
                     >
                       <span className="truncate font-semibold text-white">
                         <span className="text-mh-slate-500 font-mono mr-1.5">#{idx + 1}</span>
-                        {slot.effect}
+                        {t(slot.effect)}
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0 font-mono">
                         <span className={cn('font-bold', theme.text)}>
-                          +{formatResketchValue(slot.effect, slot.value)}
+                          +{t(formatResketchValue(slot.effect, slot.value))}
                         </span>
                         <span className={cn('text-[9px] px-1.5 py-0.2 rounded uppercase', theme.badge)}>
-                          {slot.rollQuality}
+                          {t(slot.rollQuality)}
                         </span>
                         <span className="text-[9px] text-mh-slate-400 hidden sm:inline">
-                          {fmtChance(slot.probability)}
+                          {t(fmtChance(slot.probability))}
                         </span>
                       </div>
                     </div>
@@ -1266,12 +1267,12 @@ export default function VisageResketchSimulator({
                   </div>
                   <div className="flex items-center gap-2 font-mono shrink-0">
                     {entry.score !== null && (
-                      <span className="text-white font-bold">{fmtScore(entry.score)}</span>
+                      <span className="text-white font-bold">{t(fmtScore(entry.score))}</span>
                     )}
                     {entry.delta !== null && (
                       <span className={cn(entry.delta > 0 ? 'text-emerald-300' : entry.delta < 0 ? 'text-rose-300' : 'text-mh-slate-400')}>
                         ({entry.delta >= 0 ? '+' : ''}
-                        {fmtScore(entry.delta)})
+                        {t(fmtScore(entry.delta))})
                       </span>
                     )}
                     {entry.brushes > 0 && (

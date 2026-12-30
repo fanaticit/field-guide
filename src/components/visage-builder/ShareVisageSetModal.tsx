@@ -214,7 +214,7 @@ export default function ShareVisageSetModal({
               <p className="mt-0.5 text-[11px] text-rose-100/90">
                 {t('A Community Set with the exact same title (')}
                 <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('by')}{' '}
-                {dupCheck.match.author?.username || 'Hunter'}{t('), notes, and target attributes already exists. Edit the title, notes, or target attributes to share an update or distinct version.')}
+                {t(dupCheck.match.author?.username || 'Hunter')}{t('), notes, and target attributes already exists. Edit the title, notes, or target attributes to share an update or distinct version.')}
               </p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function ShareVisageSetModal({
             <div>
               <p className="font-bold text-rose-200">{t('Title Already Used in Community')}</p>
               <p className="mt-0.5 text-[11px] text-rose-100/90">
-                {t('Another hunter (')}{dupCheck.match.author?.username || 'Hunter'}{t(') already published a Community Set named')}{' '}
+                {t('Another hunter (')}{t(dupCheck.match.author?.username || 'Hunter')}{t(') already published a Community Set named')}{' '}
                 <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{t('. Please give your set a different title so hunters can tell them apart.')}
               </p>
             </div>
@@ -241,7 +241,7 @@ export default function ShareVisageSetModal({
                 <p className="font-bold text-amber-200">{t('Same Title Found in Your Community Sets')}</p>
                 <p className="mt-0.5 text-[11px] text-amber-100/90">
                   {t('You already shared')}{' '}<span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('to the Community, and your')}{' '}
-                  <span className="font-bold text-white">{dupCheck.changedFields.join(', ')}</span>{' '}
+                  <span className="font-bold text-white">{t(dupCheck.changedFields.join(', '))}</span>{' '}
                   {dupCheck.changedFields.length === 1 ? 'has' : 'have'}{' '}{t('changed. Would you like to update your existing Community version, or change the title below to publish a separate set?')}
                 </p>
               </div>
@@ -268,7 +268,7 @@ export default function ShareVisageSetModal({
               <p className="mt-0.5 text-[11px] text-amber-100/90">
                 {t('A Community Set with the same Core card and 5-card Ink & points combination already exists (')}
                 <span className="font-bold text-white">{t(dupCheck.match.title)}</span>{' '}{t('by')}{' '}
-                {dupCheck.match.author?.username || 'Hunter'}{t('). You can still share yours if you want to publish your own title, notes, or strategy.')}
+                {t(dupCheck.match.author?.username || 'Hunter')}{t('). You can still share yours if you want to publish your own title, notes, or strategy.')}
               </p>
             </div>
           </div>
@@ -360,7 +360,7 @@ export default function ShareVisageSetModal({
           </label>
         )}
 
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-red-400">{t(error)}</p>}
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-2 pt-1">

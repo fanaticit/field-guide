@@ -51,7 +51,7 @@ export function MonsterIconStrip({
             )}
           >
             {m.icon && !m.general ? (
-              <img src={m.icon} alt={m.name} loading="lazy" className="h-full w-full object-contain" />
+              <img src={m.icon} alt={t(m.name)} loading="lazy" className="h-full w-full object-contain" />
             ) : m.general ? (
               <Package size={20} className="text-sky-400" />
             ) : (

@@ -595,7 +595,7 @@ export default function VisageBuilds() {
                   onClick={actionBanner.onAction}
                   className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition-colors cursor-pointer"
                 >
-                  {actionBanner.actionLabel}
+                  {t(actionBanner.actionLabel)}
                 </button>
               )}
               {actionBanner.secondaryLabel && actionBanner.onSecondary && (
@@ -604,7 +604,7 @@ export default function VisageBuilds() {
                   onClick={actionBanner.onSecondary}
                   className="px-2.5 py-1 rounded-lg bg-mh-gold-500 hover:bg-mh-gold-400 text-slate-950 font-bold text-[11px] transition-colors cursor-pointer"
                 >
-                  {actionBanner.secondaryLabel}
+                  {t(actionBanner.secondaryLabel)}
                 </button>
               )}
               <button
@@ -738,7 +738,7 @@ export default function VisageBuilds() {
                 <option value="all">{t('All Ink Sets')}</option>
                 {inkFilterOptions.map((ink) => (
                   <option key={ink.id} value={ink.id}>
-                    {ink.name}
+                    {t(ink.name)}
                   </option>
                 ))}
               </select>
@@ -753,7 +753,7 @@ export default function VisageBuilds() {
                 <option value="all">{t('All Elements')}</option>
                 {VISAGE_TARGET_ELEMENTS.map((el) => (
                   <option key={el} value={el}>
-                    {ELEMENT_LABELS[el]}
+                    {t(ELEMENT_LABELS[el])}
                   </option>
                 ))}
               </select>
@@ -1138,7 +1138,7 @@ export default function VisageBuilds() {
                           <span>{t('•')}</span>
                           <span className="flex items-center gap-1 shrink-0">
                             <Calendar size={11} />
-                            <span>{dateStr}</span>
+                            <span>{t(dateStr)}</span>
                           </span>
                         </div>
 
@@ -1180,20 +1180,20 @@ export default function VisageBuilds() {
                                 {targetAdventurer.image ? (
                                   <img
                                     src={targetAdventurer.image}
-                                    alt={targetAdventurer.name}
+                                    alt={t(targetAdventurer.name)}
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
                                   <User size={11} className="text-amber-300" />
                                 )}
                               </div>
-                              <span className="truncate max-w-[140px]">{targetAdventurer.name}</span>
+                              <span className="truncate max-w-[140px]">{t(targetAdventurer.name)}</span>
                             </div>
                           )}
                           {targetElement && (
                             <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-mh-slate-200">
                               <ElementIcon element={targetElement} size={15} />
-                              <span>{ELEMENT_LABELS[targetElement] ?? targetElement}</span>
+                              <span>{t(ELEMENT_LABELS[targetElement] ?? targetElement)}</span>
                             </div>
                           )}
                         </div>
@@ -1225,7 +1225,7 @@ export default function VisageBuilds() {
                                 title={`${b.name} (${b.count} cards)${activeTier ? ` - ${activeTier.pieces}pc effect active` : ''}`}
                               >
                                 <InkIconComponent iconName={cfg.iconName} size={10} />
-                                <span>{cfg.shortName}</span>
+                                <span>{t(cfg.shortName)}</span>
                                 <span className="opacity-70 font-mono">({b.count})</span>
                                 {activeTier && (
                                   <span className="ml-0.5 bg-black/40 px-1 rounded text-[9px] text-white">
@@ -1244,7 +1244,7 @@ export default function VisageBuilds() {
                       {loadout.core.visage && (
                         <p className="text-[11px] text-mh-slate-400 italic leading-relaxed whitespace-pre-line break-words">
                           <span className="text-rarity-5 font-semibold not-italic">{t('Core:')}{' '}</span>
-                          {loadout.core.visage.core_effect || loadout.core.visage.name}
+                          {t(loadout.core.visage.core_effect || loadout.core.visage.name)}
                         </p>
                       )}
 
@@ -1252,7 +1252,7 @@ export default function VisageBuilds() {
                       {stripVisageDescriptionMeta(row.description) && (
                         <p className="text-[11px] text-mh-slate-300 leading-relaxed whitespace-pre-line break-words pt-1 border-t border-white/5">
                           <span className="text-mh-slate-400 font-semibold">{t('Notes:')}{' '}</span>
-                          {stripVisageDescriptionMeta(row.description)}
+                          {t(stripVisageDescriptionMeta(row.description))}
                         </p>
                       )}
 

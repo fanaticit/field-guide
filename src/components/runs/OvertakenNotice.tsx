@@ -46,12 +46,12 @@ export default function OvertakenNotice({ mode, boards }: { mode: RunMode; board
           const others = rivals.length - 1;
           return (
             <li key={`${board.id}|${mine.co_op}`}>
-              <Link to={`/profile/${best.author_id}`} className="font-semibold text-white hover:underline">{best.author?.username ?? t('A hunter')}</Link>
+              <Link to={`/profile/${best.author_id}`} className="font-semibold text-white hover:underline">{t(best.author?.username ?? t('A hunter'))}</Link>
               {others ? t(' and {others} {value} have', { others, value: others === 1 ? 'other' : 'others' }) : t(' has')}{' '}{t('overtaken you in')}{' '}
               <Link to={`/speed-runs?board=${board.id}${mine.co_op ? '&coop=1' : ''}`} replace preventScrollReset className="font-semibold text-[var(--theme-accent)] hover:underline">
-                {boardName(board, mine.co_op)}
+                {t(boardName(board, mine.co_op))}
               </Link>
-              . {capital(resultText(best))}{' '}{t('beats your')}{' '}{resultText(mine)}.
+              . {t(capital(resultText(best)))}{' '}{t('beats your')}{' '}{t(resultText(mine))}.
             </li>
           );
         })}

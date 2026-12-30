@@ -254,7 +254,7 @@ export default function WeaponCard({
 
           {/* Weapon Type Pill */}
           <span className="rounded bg-mh-slate-900/90 border border-mh-slate-750 px-2 py-0.5 text-[10px] font-bold text-mh-slate-300 shadow-sm">
-            {weaponTypeObj?.name || weapon.weapon_type_id}
+            {t(weaponTypeObj?.name || weapon.weapon_type_id)}
           </span>
 
           {/* Comparing Badge */}
@@ -270,7 +270,7 @@ export default function WeaponCard({
           {weapon.image ? (
             <img
               src={weapon.image}
-              alt={weapon.name}
+              alt={t(weapon.name)}
               className="max-h-48 sm:max-h-56 w-full object-contain filter drop-shadow-[0_12px_20px_rgba(0,0,0,0.75)] brightness-100 group-hover:scale-108 transition-transform duration-300 ease-out"
               onError={(e) => {
                 (e.target as HTMLElement).style.display = 'none';
@@ -305,7 +305,7 @@ export default function WeaponCard({
               srcCfg.border,
             )}
           >
-            {monsterObj ? monsterObj.name : t(srcCfg.label)}
+            {monsterObj ? t(monsterObj.name) : t(srcCfg.label)}
           </span>
         </div>
       </div>
@@ -332,17 +332,17 @@ export default function WeaponCard({
           {/* Wrapped Weapon Title */}
           <div>
             <h3 className="font-display text-sm sm:text-base font-bold text-mh-slate-100 group-hover:text-mh-gold-300 transition-colors break-words leading-tight">
-              {displayName}
+              {t(displayName)}
             </h3>
 
             {displayName !== weapon.name && (
               <p className="text-[10px] text-mh-slate-400 font-medium break-words mt-0.5">
-                {t('Base:')}{' '}{weapon.name}
+                {t('Base:')}{' '}{t(weapon.name)}
               </p>
             )}
 
             {weapon.series && (
-              <p className="text-[11px] text-mh-slate-500 font-medium break-words mt-0.5">{weapon.series}</p>
+              <p className="text-[11px] text-mh-slate-500 font-medium break-words mt-0.5">{t(weapon.series)}</p>
             )}
             {weapon.is_spoiler && (
               <span className="mt-1 inline-block rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">
@@ -352,7 +352,7 @@ export default function WeaponCard({
 
             {weapon.name_ja && (
               <p className="text-[11px] text-mh-slate-500 font-medium break-words mt-0.5">
-                {weapon.name_ja}
+                {t(weapon.name_ja)}
               </p>
             )}
           </div>
@@ -409,7 +409,7 @@ export default function WeaponCard({
                       : 'text-mh-slate-400',
                   )}
                 >
-                  {affinityLabel}
+                  {t(affinityLabel)}
                 </span>
               </span>
             )}
@@ -420,7 +420,7 @@ export default function WeaponCard({
               </span>
             )}
             {resolved.sharpness && WEAPON_SHARPNESS_ICONS[resolved.sharpness] && (
-              <img src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]} alt={resolved.sharpness} title={t('{sharpness} sharpness', { sharpness: resolved.sharpness })} className="h-3 w-auto" />
+              <img src={WEAPON_SHARPNESS_ICONS[resolved.sharpness]} alt={t(resolved.sharpness)} title={t('{sharpness} sharpness', { sharpness: resolved.sharpness })} className="h-3 w-auto" />
             )}
           </div>
 
@@ -428,7 +428,7 @@ export default function WeaponCard({
           {weapon.apex_effect && (
             <div className="flex items-center gap-1.5 rounded-lg bg-mh-gold-500/10 border border-mh-gold-500/20 px-2 py-1 text-xs font-semibold text-mh-gold-400">
               <Sparkles size={12} className="shrink-0" />
-              <span className="break-words leading-snug text-[11px]">{weapon.apex_effect.name}</span>
+              <span className="break-words leading-snug text-[11px]">{t(weapon.apex_effect.name)}</span>
             </div>
           )}
         </div>

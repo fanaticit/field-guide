@@ -1,3 +1,4 @@
+import { msg } from '../../i18n/translate';
 // ─────────────────────────────────────────────────────────────
 // Visage (MHO Cards) Schema & Ink Types Definitions
 // ─────────────────────────────────────────────────────────────
@@ -165,7 +166,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   },
   poison: {
     id: 'poison',
-    name: 'Ink of Poison',
+    name: msg('Ink of Poison'),
     shortName: 'Poison',
     bg: 'bg-purple-900/25',
     text: 'text-fuchsia-400',
@@ -176,7 +177,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   },
   paralysis: {
     id: 'paralysis',
-    name: 'Ink of Paralysis',
+    name: msg('Ink of Paralysis'),
     shortName: 'Paralysis',
     bg: 'bg-amber-400/15',
     text: 'text-amber-300',
@@ -187,7 +188,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   },
   sleep: {
     id: 'sleep',
-    name: 'Ink of Sleep',
+    name: msg('Ink of Sleep'),
     shortName: 'Sleep',
     bg: 'bg-indigo-500/15',
     text: 'text-indigo-400',
@@ -198,7 +199,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   },
   blast: {
     id: 'blast',
-    name: 'Ink of Blast',
+    name: msg('Ink of Blast'),
     shortName: 'Blast',
     bg: 'bg-orange-600/15',
     text: 'text-orange-400',
@@ -232,7 +233,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   kushala_daoras_tempest: {
     id: 'kushala_daoras_tempest',
     name: "Kushala Daora's Tempest",
-    shortName: 'Tempest',
+    shortName: msg('Tempest'),
     bg: 'bg-slate-400/15',
     text: 'text-slate-300',
     border: 'border-slate-400/35',
@@ -243,7 +244,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   lord_of_the_storm: {
     id: 'lord_of_the_storm',
     name: 'Lord of the Storm',
-    shortName: 'Storm',
+    shortName: msg('Storm'),
     bg: 'bg-blue-500/15',
     text: 'text-blue-300',
     border: 'border-blue-500/35',
@@ -254,7 +255,7 @@ export const INK_CONFIG: Record<InkType, InkConfig> = {
   unyielding_destroyer: {
     id: 'unyielding_destroyer',
     name: 'Unyielding Destroyer',
-    shortName: 'Destroyer',
+    shortName: msg('Destroyer'),
     bg: 'bg-red-800/20',
     text: 'text-red-300',
     border: 'border-red-700/40',
@@ -448,7 +449,7 @@ export function normalizeVisageRow(row: Record<string, unknown>): DBVisage {
 }
 
 /** Labels for the entries of DBVisage.max_levels */
-export const VISAGE_MAX_LEVEL_LABELS = ['Fine', 'Rare', 'Epic', 'Superior', 'Superior+'] as const;
+export const VISAGE_MAX_LEVEL_LABELS = ['Fine', msg('Rare'), msg('Epic'), msg('Superior'), 'Superior+'] as const;
 
 // ── 4 Card Rarity Types (Fine, Rare, Epic, Superior) ───────────
 
@@ -482,7 +483,7 @@ export const VISAGE_RARITY_CONFIG: Record<VisageRarity, VisageRarityConfig> = {
   },
   rare: {
     id: 'rare',
-    name: 'Rare',
+    name: msg('Rare'),
     colorName: 'Blue',
     bgGradient: 'bg-gradient-to-b from-[#d9ebfb] via-[#c0dcf8] to-[#a2c8ee]',
     borderClass: 'border-[#3c74b1]',
@@ -494,7 +495,7 @@ export const VISAGE_RARITY_CONFIG: Record<VisageRarity, VisageRarityConfig> = {
   },
   epic: {
     id: 'epic',
-    name: 'Epic',
+    name: msg('Epic'),
     colorName: 'Purple',
     bgGradient: 'bg-gradient-to-b from-[#eeddfb] via-[#dcbaf2] to-[#c598e7]',
     borderClass: 'border-[#8244b0]',
@@ -506,7 +507,7 @@ export const VISAGE_RARITY_CONFIG: Record<VisageRarity, VisageRarityConfig> = {
   },
   superior: {
     id: 'superior',
-    name: 'Superior',
+    name: msg('Superior'),
     colorName: 'Gold',
     bgGradient: 'bg-gradient-to-b from-[#f3e5be] via-[#e2cf9f] to-[#cfba84]',
     borderClass: 'border-[#8e7646]',

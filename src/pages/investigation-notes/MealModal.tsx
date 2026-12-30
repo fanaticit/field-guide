@@ -32,19 +32,19 @@ function UnlockSteps({ meal }: { meal: DBMeal }) {
   const steps: ReactNode[] = isConsume
     ? [
         <>
-          {t('Collect')}{' '}<strong className="text-white">{meal.unlock_count} {meal.unlock_item}</strong>
+          {t('Collect')}{' '}<strong className="text-white">{meal.unlock_count} {t(meal.unlock_item)}</strong>
           {meal.unlock_sources.length > 0 && t(' from any of the places below.')}
         </>,
         <>{t('Eat all')}{' '}{meal.unlock_count}{' '}{t('of them. The recipe unlocks when you reach the total.')}</>,
-        <>{t('Order')}{' '}{meal.name}{' '}{t('at the canteen.')}</>,
+        <>{t('Order')}{' '}{t(meal.name)}{' '}{t('at the canteen.')}</>,
       ]
     : [
         <>
-          {t('Get the')}{' '}<strong className="text-white">{meal.unlock_item ?? t('recipe scroll')}</strong>
+          {t('Get the')}{' '}<strong className="text-white">{t(meal.unlock_item ?? t('recipe scroll'))}</strong>
           {meal.unlock_sources.length > 0 && t(' from any of the sources below.')}
         </>,
         <>{t('Use the scroll to learn the recipe.')}</>,
-        <>{t('Order')}{' '}{meal.name}{' '}{t('at the canteen.')}</>,
+        <>{t('Order')}{' '}{t(meal.name)}{' '}{t('at the canteen.')}</>,
       ];
   return (
     <div className="space-y-3">
@@ -69,7 +69,7 @@ function UnlockSteps({ meal }: { meal: DBMeal }) {
               {meal.unlock_sources.map((s) => (
                 <li key={s} className="flex items-start gap-1.5">
                   <MapPin size={11} className="mt-0.5 shrink-0 text-mh-gold-400" />
-                  <span>{s}</span>
+                  <span>{t(s)}</span>
                 </li>
               ))}
             </ul>
@@ -81,11 +81,12 @@ function UnlockSteps({ meal }: { meal: DBMeal }) {
 }
 
 function Panel({ icon: Icon, title, children }: { icon: typeof Info; title: string; children: ReactNode }) {
+  const t = useT();
   return (
     <div className="space-y-2 rounded-xl border border-mh-slate-700 bg-mh-slate-900/60 p-4">
       <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-mh-slate-400">
         <Icon size={13} className="text-mh-gold-400" />
-        <span>{title}</span>
+        <span>{t(title)}</span>
       </div>
       {children}
     </div>
@@ -106,13 +107,13 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
   const embedUrl = meal.youtube_url ? getYouTubeEmbedUrl(meal.youtube_url) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={meal.name}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t(meal.name)}>
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150" onClick={onClose} />
 
       <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-mh-slate-700 bg-[#0f121a] shadow-2xl animate-in zoom-in-95 duration-150">
         {/* Art header */}
         <div className="relative h-52 w-full bg-mh-slate-900">
-          {meal.image && <img src={meal.image} alt={meal.name} className="h-full w-full object-cover" />}
+          {meal.image && <img src={meal.image} alt={t(meal.name)} className="h-full w-full object-cover" />}
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#0f121a]" />
           <button
             type="button"
@@ -127,7 +128,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
               <MealIcon src={meal.icon} name={meal.name} className="h-full w-full" />
             </div>
             <div className="min-w-0 pb-0.5">
-              <h2 className="font-display text-xl font-black leading-tight text-white drop-shadow">{meal.name}</h2>
+              <h2 className="font-display text-xl font-black leading-tight text-white drop-shadow">{t(meal.name)}</h2>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
                 <MealSkillChip meal={meal} />
                 {tier && (
@@ -157,7 +158,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-mh-slate-800 bg-mh-slate-900/70 px-2 py-2">
                 <s.icon size={14} className={cn('mx-auto', s.color)} />
-                <div className="mt-1 font-display text-sm font-bold text-white">{s.value}</div>
+                <div className="mt-1 font-display text-sm font-bold text-white">{t(s.value)}</div>
                 <div className="text-[10px] uppercase tracking-wider text-mh-slate-500">{t(s.label)}</div>
               </div>
             ))}
@@ -168,8 +169,8 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
               <div className="flex items-start gap-2">
                 {meal.skill_icon && <img src={meal.skill_icon} alt="" className="h-8 w-8 shrink-0 object-contain" />}
                 <div className="text-xs">
-                  <div className={cn('font-bold', cfg.text)}>{meal.skill_line === 'special' ? meal.skill_name : `${cfg.label} ${cfg.sign}${meal.skill_value}%`}</div>
-                  {meal.skill_description && <p className="mt-0.5 leading-relaxed text-mh-slate-300">{meal.skill_description}</p>}
+                  <div className={cn('font-bold', cfg.text)}>{meal.skill_line === 'special' ? t(meal.skill_name) : `${cfg.label} ${cfg.sign}${meal.skill_value}%`}</div>
+                  {meal.skill_description && <p className="mt-0.5 leading-relaxed text-mh-slate-300">{t(meal.skill_description)}</p>}
                 </div>
               </div>
             </Panel>
@@ -184,8 +185,8 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
               {meal.cost_items.map((c) => (
                 <li key={c.name} className="flex items-center gap-2 rounded-lg border border-mh-slate-800 bg-black/30 px-2 py-1.5 text-xs">
                   {c.icon ? <img src={c.icon} alt="" className="h-7 w-7 object-contain" /> : <span className="h-7 w-7 rounded-md bg-mh-slate-800" />}
-                  <span className="flex-1 text-mh-slate-200">{c.name}</span>
-                  <span className="font-bold text-white">×{c.count.toLocaleString()}</span>
+                  <span className="flex-1 text-mh-slate-200">{t(c.name)}</span>
+                  <span className="font-bold text-white">×{t(c.count.toLocaleString())}</span>
                 </li>
               ))}
             </ul>
@@ -200,7 +201,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
               <MealIcon src={next.icon} name={next.name} className="h-10 w-10 shrink-0" />
               <div className="min-w-0 flex-1 text-xs">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-mh-gold-400">{t('Stronger meal')}</div>
-                <div className="font-bold text-white">{next.name}</div>
+                <div className="font-bold text-white">{t(next.name)}</div>
                 <div className={cfg.text}>{`${cfg.label} ${cfg.sign}${next.skill_value}%`}</div>
               </div>
             </button>
@@ -226,7 +227,7 @@ export default function MealModal({ meal, tier, next, onClose, onSelect, unlocke
 
           {meal.notes && (
             <Panel icon={Info} title={t('Field Guide notes')}>
-              <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-300">{meal.notes}</p>
+              <p className="whitespace-pre-line text-xs leading-relaxed text-mh-slate-300">{t(meal.notes)}</p>
             </Panel>
           )}
         </div>

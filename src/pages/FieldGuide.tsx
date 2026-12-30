@@ -34,8 +34,8 @@ export default function FieldGuide() {
               <Icon size={22} className={color} />
             </div>
             <div>
-              <p className="text-2xl font-bold text-mh-slate-100">{value}</p>
-              <p className="text-xs text-mh-slate-500">{label}</p>
+              <p className="text-2xl font-bold text-mh-slate-100">{t(value)}</p>
+              <p className="text-xs text-mh-slate-500">{t(label)}</p>
             </div>
           </div>
         ))}

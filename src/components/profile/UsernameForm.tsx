@@ -48,7 +48,7 @@ export default function UsernameForm({ initial = '', cancelLabel, onSaved, onCan
         className="w-full rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3 py-2.5 text-sm text-mh-slate-100 outline-none transition-colors focus:border-mh-gold-500/60 focus:ring-1 focus:ring-mh-gold-500/30"
       />
       <p id={`${id}-help`} role={error ? 'alert' : undefined} className={`text-xs ${error ? 'text-red-400' : 'text-mh-slate-400'}`}>
-        {error ?? USERNAME_HINT}
+        {t(error ?? USERNAME_HINT)}
       </p>
       <div className="flex flex-wrap gap-2 pt-1">
         <button
@@ -65,7 +65,7 @@ export default function UsernameForm({ initial = '', cancelLabel, onSaved, onCan
           disabled={saving}
           className="max-w-full truncate rounded-lg border border-mh-slate-700 bg-mh-slate-800 px-3.5 py-2 text-xs font-semibold text-mh-slate-300 transition-colors hover:bg-mh-slate-700 disabled:opacity-50"
         >
-          {cancelLabel}
+          {t(cancelLabel)}
         </button>
       </div>
     </form>

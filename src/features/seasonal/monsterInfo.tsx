@@ -127,6 +127,7 @@ export function MonsterBadges({ monsterId, size = 20 }: { monsterId: string; siz
  * Badges: see MonsterBadges — each only when that option is on.
  */
 export function TargetCard({ monster }: { monster: MonsterLite }) {
+  const t = useT();
   const { open, openMonster, trackVisage, visage, challenges } = useMonsterInfo();
   const v = visage(monster.id);
   const owned = Boolean(v?.best);
@@ -137,8 +138,8 @@ export function TargetCard({ monster }: { monster: MonsterLite }) {
       <button
         type="button"
         onClick={() => (trackVisage ? open(monster.id, 'visages') : openMonster(monster.id))}
-        title={tip}
-        aria-label={tip}
+        title={t(tip)}
+        aria-label={t(tip)}
         className="block w-full rounded-md transition-transform hover:scale-110 active:scale-95"
       >
         {trackVisage ? (
@@ -148,7 +149,7 @@ export function TargetCard({ monster }: { monster: MonsterLite }) {
             className={cn(!owned && 'opacity-45 grayscale')}
           />
         ) : (
-          <img src={monster.icon ?? undefined} alt={monster.name} className="aspect-square w-full object-contain" draggable={false} />
+          <img src={monster.icon ?? undefined} alt={t(monster.name)} className="aspect-square w-full object-contain" draggable={false} />
         )}
       </button>
       <MonsterBadges monsterId={monster.id} size={18} />

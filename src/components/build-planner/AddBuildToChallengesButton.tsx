@@ -30,9 +30,9 @@ const VISAGE_SLOTS: { slot: VisageSlot; key: ProjectSlot }[] = [
 ];
 const VISAGE_TARGETS = [
   { value: 1, label: msg('Fine (own the card)') },
-  { value: 2, label: 'Rare' },
-  { value: 3, label: 'Epic' },
-  { value: 4, label: 'Superior' },
+  { value: 2, label: msg('Rare') },
+  { value: 3, label: msg('Epic') },
+  { value: 4, label: msg('Superior') },
 ];
 
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -257,7 +257,7 @@ export function AddBuildToChallengesButton() {
                         onChange={(e) => setOtherProjectId(e.target.value)}
                         className="w-full rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-sm text-white"
                       >
-                        {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{p.name}</option>)}
+                        {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.is_focus ? '★ ' : ''}{tx(p.name)}</option>)}
                       </select>
                       <span className="block text-[10px] text-mh-slate-500">{tx('The build\'s items are added; everything already in the project stays.')}</span>
                     </>
@@ -322,7 +322,7 @@ export function AddBuildToChallengesButton() {
                   ) : lines.map((l, i) => (
                     <div key={i} className="flex items-center gap-2 px-3 py-1.5 text-xs">
                       <span className="w-20 shrink-0 text-[10px] font-bold uppercase tracking-wider text-mh-slate-500">{tx(l.label)}</span>
-                      <span className="flex-1 min-w-0 truncate text-mh-slate-200">{l.name}</span>
+                      <span className="flex-1 min-w-0 truncate text-mh-slate-200">{tx(l.name)}</span>
                       {l.slot && l.inProject && dest === 'this' ? (
                         <span className="text-sky-300 text-[10px]">{tx('In this project')}</span>
                       ) : l.slot && l.tracked ? (
@@ -336,7 +336,7 @@ export function AddBuildToChallengesButton() {
                   ))}
                 </div>
 
-                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{error}</p>}
+                {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">{tx(error)}</p>}
 
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setOpen(false)} className="btn-mho-panel !text-sm !py-1.5 !px-3">{tx('Cancel')}</button>

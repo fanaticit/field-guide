@@ -26,6 +26,7 @@ function giftTheme(g: Pick<AdventurerGiftRow, 'bond_gained' | 'preference'>): 's
 }
 
 function GiftIcon({ src, name }: { src: string | null; name: string }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
@@ -37,7 +38,7 @@ function GiftIcon({ src, name }: { src: string | null; name: string }) {
   return (
     <img
       src={src}
-      alt={name}
+      alt={t(name)}
       loading="lazy"
       onError={() => setFailed(true)}
       className="h-10 w-10 shrink-0 rounded-lg border border-[var(--border-rarity-current)] bg-[var(--bg-rarity-current)] object-contain p-0.5"
@@ -62,13 +63,14 @@ export function RecommendIcon({ className }: { className?: string }) {
 }
 
 function SmallGiftIcon({ gift, size }: { gift: FavouriteGift; size: 'sm' | 'md' }) {
+  const t = useT();
   const [failed, setFailed] = useState(false);
   const box = size === 'sm' ? 'h-6 w-6' : 'h-9 w-9';
   const label = `${gift.name} · +${gift.bond_gained.toLocaleString()} bond (${PREFERENCE_LABEL[gift.preference]})`;
   const theme = giftTheme(gift);
   return (
     <span
-      title={label}
+      title={t(label)}
       className={cn(
         box,
         'relative inline-flex shrink-0 items-center justify-center rounded-md border p-0.5',
@@ -77,9 +79,9 @@ function SmallGiftIcon({ gift, size }: { gift: FavouriteGift; size: 'sm' | 'md' 
       )}
     >
       {gift.icon && !failed ? (
-        <img src={gift.icon} alt={gift.name} loading="lazy" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-contain" />
+        <img src={gift.icon} alt={t(gift.name)} loading="lazy" draggable={false} onError={() => setFailed(true)} className="h-full w-full object-contain" />
       ) : (
-        <Gift size={size === 'sm' ? 12 : 16} className="text-[var(--rarity-current)]" aria-label={gift.name} />
+        <Gift size={size === 'sm' ? 12 : 16} className="text-[var(--rarity-current)]" aria-label={t(gift.name)} />
       )}
     </span>
   );
@@ -139,9 +141,9 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
                   </td>
                   <td className="py-2 pr-2 align-top">
                     <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="font-semibold text-[var(--rarity-current)]">{g.name}</span>
+                      <span className="font-semibold text-[var(--rarity-current)]">{t(g.name)}</span>
                       <span className="text-[10px] text-mh-slate-500">
-                        {PREFERENCE_LABEL[g.preference]} · {g.multiplier}%{g.category ? ` · ${g.category}` : ''}
+                        {t(PREFERENCE_LABEL[g.preference])} · {g.multiplier}%{g.category ? ` · ${g.category}` : ''}
                       </span>
                     </div>
                     {g.description && (
@@ -151,7 +153,7 @@ export default function AdventurerGifts({ adventurerId, open }: { adventurerId: 
                   <td className="py-2 align-top text-right whitespace-nowrap">
                     <span className="inline-flex items-center gap-1 font-bold text-[var(--rarity-current)]">
                       {boosted && <RecommendIcon className="h-4 w-4" />}
-                      +{g.bond_gained.toLocaleString()}
+                      +{t(g.bond_gained.toLocaleString())}
                     </span>
                   </td>
                 </tr>

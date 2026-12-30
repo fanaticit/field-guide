@@ -70,13 +70,13 @@ export function QualityIconPicker({ value, onChange }: { value: Quality; onChang
           aria-label={t('Card quality')}
           className="absolute right-0 top-full z-40 mt-1 flex gap-1 rounded-xl border border-white/15 bg-mh-slate-900 p-1.5 shadow-2xl normal-case tracking-normal"
         >
-          {(['Superior', 'Epic', 'Rare'] as Quality[]).map((q) => (
+          {([msg('Superior'), msg('Epic'), msg('Rare')] as Quality[]).map((q) => (
             <button
               key={q}
               type="button"
               role="option"
               aria-selected={q === value}
-              title={q}
+              title={t(q)}
               onClick={() => {
                 onChange(q);
                 setOpen(false);
@@ -87,7 +87,7 @@ export function QualityIconPicker({ value, onChange }: { value: Quality; onChang
               )}
             >
               <img src={QUALITY_ICONS[q]} alt="" className="h-9 w-9 object-contain" />
-              <span className="text-[9px] font-bold text-mh-slate-300">{q}</span>
+              <span className="text-[9px] font-bold text-mh-slate-300">{t(q)}</span>
             </button>
           ))}
         </div>
@@ -197,7 +197,7 @@ export function MonsterIconPicker({
           afterPick?.();
         }}
         title={`${name} (${v.monster_type === 'large' ? 'Large' : 'Small'})`}
-        aria-label={name}
+        aria-label={t(name)}
         aria-pressed={on}
         style={{ width: ICON, height: ICON }}
         className={cn(
@@ -238,7 +238,7 @@ export function MonsterIconPicker({
             )}
             {showName && (
               <span className="min-w-0 flex-1 truncate text-left text-xs font-semibold text-white">
-                {selected ? selected.name.replace(/^Visage:\s*/, '') : t('Choose a monster')}
+                {selected ? t(selected.name.replace(/^Visage:\s*/, '')) : t('Choose a monster')}
               </span>
             )}
             <ChevronDown size={14} className={cn('shrink-0 text-mh-slate-400 transition-transform', open && 'rotate-180')} />

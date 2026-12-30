@@ -10,7 +10,7 @@ export default function NotFoundView({ message }: { message?: string }) {
         <p className="font-display text-5xl font-black text-mh-gold-400">404</p>
         <h1 className="mt-2 font-display text-xl font-bold uppercase tracking-wide text-white">{t('Page not found')}</h1>
         <p className="mt-3 text-sm text-mh-slate-400">
-          {message ?? t('This page has wandered off the map. It may have moved, or the link may be wrong.')}
+          {t(message ?? t('This page has wandered off the map. It may have moved, or the link may be wrong.'))}
         </p>
         <nav aria-label={t('Popular pages')} className="mt-6 flex flex-wrap justify-center gap-2 text-xs">
           <Link to="/" className="btn-mho-gold rounded-lg !px-4 !py-2 font-semibold">

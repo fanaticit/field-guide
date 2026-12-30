@@ -116,7 +116,7 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
           <div className="flex items-start gap-2">
             <Route size={14} className="mt-0.5 shrink-0 text-mh-gold-400" />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold leading-tight">{t('How to unlock')}{' '}{step.unlocks_name}</p>
+              <p className="text-xs font-bold leading-tight">{t('How to unlock')}{' '}{t(step.unlocks_name)}</p>
               <p className="text-[10px] text-mh-slate-400">{t('Investigation Journey')}{' '}{step.journey}{' '}{t('· Step')}{' '}{step.step}</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} className="text-mh-slate-500 hover:text-white" title={t('Close')}>
@@ -142,10 +142,10 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
                           }}
                           className="text-sky-300 underline decoration-dotted underline-offset-2 hover:text-white"
                         >
-                          {step.studies_monster_name}
+                          {t(step.studies_monster_name)}
                         </button>
                       ) : (
-                        step.studies_monster_name
+                        t(step.studies_monster_name)
                       )}
                     </span>
                     {monsterStudies >= needStudies && <Check size={12} className="text-emerald-400" />}
@@ -160,7 +160,7 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
                       }}
                       className="mt-1 text-[10px] font-semibold text-sky-300 hover:text-white"
                     >
-                      {t('Open')}{' '}{step.studies_monster_name} →
+                      {t('Open')}{' '}{t(step.studies_monster_name)} →
                     </button>
                   )}
                 </div>
@@ -187,16 +187,16 @@ export function HowToUnlockButton({ step, monsterStudies, monsterIcon, onOpenMon
           </ul>
 
           {step.what_unlocking_does && (
-            <p className="border-t border-mh-slate-800 pt-2 text-[10px] leading-relaxed text-mh-slate-400">{step.what_unlocking_does}</p>
+            <p className="border-t border-mh-slate-800 pt-2 text-[10px] leading-relaxed text-mh-slate-400">{t(step.what_unlocking_does)}</p>
           )}
           {step.rewards.length > 0 && (
             <p className="text-[10px] text-mh-gold-300">
-              {t('Reward:')}{' '}{step.rewards.map((r) => `${r.item} ×${r.count.toLocaleString('en-GB')}`).join(', ')}
+              {t('Reward:')}{' '}{t(step.rewards.map((r) => `${r.item} ×${r.count.toLocaleString('en-GB')}`).join(', '))}
             </p>
           )}
           {needStudies > 0 && (
             <p className="text-[10px] text-sky-400/90">
-              {t('Once')}{' '}{step.studies_monster_name}{' '}{t('has')}{' '}{needStudies}{' '}{t('studies logged, Unlocked is ticked here for you.')}
+              {t('Once')}{' '}{t(step.studies_monster_name)}{' '}{t('has')}{' '}{needStudies}{' '}{t('studies logged, Unlocked is ticked here for you.')}
             </p>
           )}
         </div>,
@@ -223,6 +223,7 @@ export function UnlockProgressInline({
   onOpenMonster?: (monsterId: string) => void;
   className?: string;
 }) {
+  const t = useT();
   const need = step.monster_studies ?? 0;
   if (!need || !step.studies_monster_name) return null;
   const done = monsterStudies >= need;
@@ -243,7 +244,7 @@ export function UnlockProgressInline({
       title={`${need} Investigation Notes studies of ${step.studies_monster_name} unlock this monster${clickable ? ` — click to open ${step.studies_monster_name}` : ''}`}
     >
       {monsterIcon ? <img src={monsterIcon} alt="" className="h-5 w-5 shrink-0 object-contain" /> : <Crosshair size={12} className="shrink-0 text-rose-400" />}
-      <span className="max-w-[9rem] truncate text-[10px] font-semibold text-mh-slate-200">{step.studies_monster_name}</span>
+      <span className="max-w-[9rem] truncate text-[10px] font-semibold text-mh-slate-200">{t(step.studies_monster_name)}</span>
       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-mh-slate-800">
         <div className={cn('h-full rounded-full', done ? 'bg-emerald-400' : 'bg-mh-gold-400')} style={{ width: `${pct}%` }} />
       </div>

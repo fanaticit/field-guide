@@ -94,10 +94,10 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           {video && (
             <a href={video.url} target="_blank" rel="noopener noreferrer nofollow" className={cn(ACTION, 'self-start', !video.embedUrl && 'border-[var(--theme-accent)]')}>
-              {video.embedUrl ? <ExternalLink size={13} /> : <Play size={13} />}{' '}{t('Watch on')}{' '}{video.site}
+              {video.embedUrl ? <ExternalLink size={13} /> : <Play size={13} />}{' '}{t('Watch on')}{' '}{t(video.site)}
             </a>
           )}
-          {run.tips && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-mh-slate-100">{run.tips}</p>}
+          {run.tips && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-mh-slate-100">{t(run.tips)}</p>}
           {gearMissing && (
             <button type="button" onClick={onEdit} className="flex items-center gap-3 rounded-lg border border-[var(--theme-accent)] bg-white/5 p-3 text-left hover:bg-white/10">
               <span className="flex shrink-0 gap-1">
@@ -115,7 +115,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
               <section key={n} className="flex flex-col gap-1.5">
                 {squads.length > 1 && (
                   <h3 className="text-xs font-semibold text-mh-slate-300">
-                    {n ? 'Second' : 'First'}{' '}{t('fight:')}{' '}{(n ? board.monster_2 : board.monster)?.name}
+                    {n ? 'Second' : 'First'}{' '}{t('fight:')}{' '}{t((n ? board.monster_2 : board.monster)?.name)}
                   </h3>
                 )}
                 <ul className="flex flex-col gap-1.5">
@@ -124,7 +124,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
                       <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={34} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-mh-slate-100">
-                          {adventurers.get(m.adventurerId)?.name}
+                          {t(adventurers.get(m.adventurerId)?.name)}
                           {m.played && squad.members.length > 1 && <span className="ml-1.5 text-xs font-normal text-mh-slate-400">{t('played')}</span>}
                         </span>
                         {m.build && (
@@ -139,7 +139,7 @@ function RunDetails({ run, board, adventurers, onEdit }: { run: Run; board: RunB
                 {squad.armour && <ArmourSummary armour={squad.armour} link />}
               </section>
             ))}
-          <p className="text-xs text-mh-slate-400">{facts.join(' · ')}</p>
+          <p className="text-xs text-mh-slate-400">{t(facts.join(' · '))}</p>
         </div>
       </div>
 
@@ -214,12 +214,12 @@ export default function RunRow({ run, board, place, best, adventurers, open, arr
           </p>
           <div className="mt-0.5 flex items-center gap-1">
             {shown.map((m, i) => (
-              <span key={i} title={adventurers.get(m.adventurerId)?.name}>
+              <span key={i} title={t(adventurers.get(m.adventurerId)?.name)}>
                 <AdventurerIcon adventurer={adventurers.get(m.adventurerId)} size={m.played ? 22 : 18} />
               </span>
             ))}
             {(shown.length === 1 || squads.length > 1) && (
-              <span className="truncate pl-0.5 text-xs text-mh-slate-400">{shown.map((m) => adventurers.get(m.adventurerId)?.name).join(', ')}</span>
+              <span className="truncate pl-0.5 text-xs text-mh-slate-400">{t(shown.map((m) => adventurers.get(m.adventurerId)?.name).join(', '))}</span>
             )}
             <span className="flex shrink-0 gap-1 pl-1">
               <GearLinks run={run} name={name} />
@@ -227,8 +227,8 @@ export default function RunRow({ run, board, place, best, adventurers, open, arr
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <p className="font-display text-lg font-bold leading-tight tabular-nums text-white sm:text-xl">{formatTime(run.time_ms)}</p>
-          {gap > 0 && <p className="text-xs tabular-nums text-mh-slate-400">+{formatTime(gap)}</p>}
+          <p className="font-display text-lg font-bold leading-tight tabular-nums text-white sm:text-xl">{t(formatTime(run.time_ms))}</p>
+          {gap > 0 && <p className="text-xs tabular-nums text-mh-slate-400">+{t(formatTime(gap))}</p>}
         </div>
         <ResultBadge board={board} run={run} />
         <button

@@ -64,7 +64,7 @@ export default function VisageBuildEffects({
                   <div className="w-5 h-5 flex items-center justify-center shrink-0">
                     <InkIconComponent iconName={c.iconName} size={10} />
                   </div>
-                  <span className={cn('text-xs font-bold truncate', c.text)}>{b.name}</span>
+                  <span className={cn('text-xs font-bold truncate', c.text)}>{tx(b.name)}</span>
                   {b.isCoreInk && hasHuntingMaster && (
                     <span
                       title={tx('Proof of Mastery — Hunting Master I: Core card counts as 2')}
@@ -134,7 +134,7 @@ export default function VisageBuildEffects({
                           <span className={cn('shrink-0 font-black text-[10px] mt-0.5', achieved ? cn(c.text, c.bg, 'px-1 rounded') : 'text-mh-slate-700')}>
                             {t.pieces}{tx('pc')}
                           </span>
-                          <span className={achieved ? 'font-semibold' : 'opacity-50'}>{t.description}</span>
+                          <span className={achieved ? 'font-semibold' : 'opacity-50'}>{tx(t.description)}</span>
                           {achieved && <span className="ml-auto shrink-0 text-[9px] font-bold text-green-400">✓</span>}
                         </div>
                       );

@@ -448,7 +448,7 @@ export function LoadoutScanModal({
 
         {error && (
           <p className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {error}
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t(error)}
           </p>
         )}
 
@@ -500,7 +500,7 @@ export function LoadoutScanModal({
           <div className="flex flex-col items-center gap-3 py-6">
             <p className="flex items-center gap-2 text-sm font-semibold text-mh-slate-200">
               <Loader2 size={16} className="animate-spin text-mh-gold-400" />
-              {!readerReady && reader ? t(reader.label) : progress.label || t('Reading…')}
+              {!readerReady && reader ? t(reader.label) : t(progress.label || t('Reading…'))}
             </p>
             <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/10">
               <div
@@ -518,7 +518,7 @@ export function LoadoutScanModal({
           <div className="space-y-3">
             <p className="text-xs text-mh-slate-300">
               {t('Read')}{' '}{screens.length}{' '}{t('screen')}{screens.length === 1 ? '' : 's'}
-              {scan.screens.length > 0 && <> ({scan.screens.map((s) => SCREEN_LABEL[s]).join(', ')})</>}.{' '}
+              {scan.screens.length > 0 && <> ({t(scan.screens.map((s) => SCREEN_LABEL[s]).join(', '))})</>}.{' '}
               <strong className="text-white">{foundCount}</strong>{' '}{t('found.')}
             </p>
             {screens.some((s) => s.result.screen === 'unknown') && (
@@ -534,10 +534,10 @@ export function LoadoutScanModal({
                     <div className="min-w-0 flex-1">
                       <p className="text-xs">
                         <span className="text-mh-slate-400">{t(r.label)}: </span>
-                        {r.value ? <strong className="text-white">{r.value}</strong> : <span className="text-amber-200">{t('not found, pick it in the planner')}</span>}
-                        {r.extra && <span className="text-mh-slate-400"> · {r.extra}</span>}
+                        {r.value ? <strong className="text-white">{t(r.value)}</strong> : <span className="text-amber-200">{t('not found, pick it in the planner')}</span>}
+                        {r.extra && <span className="text-mh-slate-400"> · {t(r.extra)}</span>}
                       </p>
-                      {r.read && !r.value && <p className="truncate text-[10px] text-mh-slate-500">{t('Read: “')}{r.read}”</p>}
+                      {r.read && !r.value && <p className="truncate text-[10px] text-mh-slate-500">{t('Read: “')}{t(r.read)}”</p>}
                     </div>
                   </li>
                 ))}
@@ -548,7 +548,7 @@ export function LoadoutScanModal({
               </p>
             )}
             {missingScreens.length > 0 && rows.length > 0 && (
-              <p className="text-[11px] text-mh-slate-400">{t('Not seen:')}{' '}{missingScreens.map((s) => SCREEN_LABEL[s]).join(', ')}{t('. Add them to fill in more.')}</p>
+              <p className="text-[11px] text-mh-slate-400">{t('Not seen:')}{' '}{t(missingScreens.map((s) => SCREEN_LABEL[s]).join(', '))}{t('. Add them to fill in more.')}</p>
             )}
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={pick} className="btn-mho-panel flex items-center gap-1.5 !px-3 !py-1.5 !text-xs font-bold">
