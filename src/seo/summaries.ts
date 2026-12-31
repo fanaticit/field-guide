@@ -3,6 +3,7 @@
 // answers and search snippets are most likely to quote.
 import type { AdventurerPage, BuddyPage, MonsterPage, VisagePage, WeaponPage } from './publicData';
 import { formatWeaponAffinity, labelOf, weaponTypeName } from './publicData';
+import { coreEffectWithSeason } from '../lib/visageCoreSeason';
 
 const GAME = 'Monster Hunter Outlanders';
 const list = (items: string[]) =>
@@ -81,7 +82,7 @@ export function visageSummary(p: VisagePage): string {
   const parts = [
     `${v.name} is a ${v.monster_type === 'small' ? 'small' : 'large'} monster Visage Card in ${GAME}${p.monster ? ` from ${p.monster.name}` : ''}.`,
   ];
-  if (v.core_effect) parts.push(`Core effect: ${v.core_effect}`);
+  if (v.core_effect) parts.push(`Core effect: ${coreEffectWithSeason(v)}`);
   if (v.ink_types.length) parts.push(`Ink: ${list(v.ink_types.map(labelOf))}.`);
   return parts.join(' ');
 }

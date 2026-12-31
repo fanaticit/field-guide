@@ -7,6 +7,8 @@ are folded into that row the same way 20261104000001_import_mho_visages did.
 What it writes (only the differences with the database as it is now):
   * new visages are inserted (monster_id / monster_type are looked up by monster name when the migration runs)
   * existing visages: name, points (capacity), ink_types, core_effect and base_effect_pools follow the game;
+  * season-limited core effects (core_effect_season_limit in the export, the game's "Season 0 only"):
+    core_effect_season / core_effect_season_starts_at / core_effect_season_ends_at follow the game;
     every UPDATE only applies while the column still holds the value read from the database, so an edit
     made in between is kept
   * release status: a visage whose monster's first hunt (import/MHO_season_schedule.csv) starts after
@@ -25,7 +27,8 @@ Safe for user data:
 The database is read from a JSON file (--db-json) with this shape, exported read-only with:
   select json_build_object(
     'visages', (select json_agg(v) from (select id,name,monster_id,monster_type,points,ink_types,is_active,
-                core_effect,sort_order,max_levels,status,status_reason,is_spoiler,base_effect_pools
+                core_effect,sort_order,max_levels,status,status_reason,is_spoiler,base_effect_pools,
+                core_effect_season,core_effect_season_starts_at,core_effect_season_ends_at
                 from public.visages) v),
     'monsters', (select json_agg(m) from (select id,name,tier,is_radiant,is_variant,parent_id,icon,status,
                 status_reason,is_spoiler from public.monsters) m),
@@ -115,6 +118,28 @@ def tiers_for(s):
             for p, d in sorted(by_pieces.items())]
 
 
+def season_limit(upper):
+    """-> (season, starts_at, ends_at) of the first season-limited core effect, or (None, None, None).
+    The export writes 'YYYY-MM-DD HH:MM' (UTC); the end is the last second of that minute."""
+    for c in upper:
+        sl = c.get("core_effect_season_limit")
+        if sl and sl.get("season") is not None:
+            a, b = (sl.get("starts_utc") or "").strip(), (sl.get("ends_utc") or "").strip()
+            return (int(sl["season"]), f"{a}:00+00" if a else None, f"{b}:59+00" if b else None)
+    return (None, None, None)
+
+
+def same_time(old, new):
+    """Compare a timestamptz from the database ('2026-12-24T19:59:59+00:00') with '2026-12-24 19:59:59+00'."""
+    def norm(v):
+        if not v:
+            return None
+        v = str(v).replace("T", " ").replace("Z", "+00")
+        v = re.sub(r"\.\d+", "", v)
+        return re.sub(r"\+00(:00)?$", "", v)
+    return norm(old) == norm(new)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="new migration file (never an existing one)")
@@ -164,6 +189,7 @@ def main():
             "name": mon, "monster": base, "points": int(fine["capacity"]),
             "ink_types": [ink_key(s) for s in sets], "core_effect": core, "base_effect_pools": pools or None,
             "status": status, "icon": fine.get("icon"), "first_hunt": start,
+            "season": season_limit(upper),
         }
 
     L, notes = [], []
@@ -221,6 +247,10 @@ def main():
                 f"{q(m['core_effect'])}, {qj(m['base_effect_pools'])}, {sort_next}, {q(st[0])}, {q(st[1])}, {q(st[2])})")
             sort_next += 1
             counts["new"] += 1
+            se, sa, sb = m["season"]
+            if se is not None:
+                updates.append(f"UPDATE public.visages SET core_effect_season = {q(se)}, core_effect_season_starts_at = {q(sa)}, "
+                               f"core_effect_season_ends_at = {q(sb)} WHERE id = {q(vid)};  -- {m['name']} (new): Season {se} only")
             continue
         for col, new in (("name", m["name"]), ("points", m["points"]), ("ink_types", m["ink_types"]),
                          ("core_effect", m["core_effect"]), ("base_effect_pools", m["base_effect_pools"])):
@@ -231,6 +261,13 @@ def main():
             updates.append(f"UPDATE public.visages SET {col} = {qq(new)}, updated_at = now() "
                            f"WHERE id = {q(vid)} AND {col} IS NOT DISTINCT FROM {qq(old)};  -- {d['name']}")
             counts[col] += 1
+        se, sa, sb = m["season"]
+        if (d.get("core_effect_season") != se or not same_time(d.get("core_effect_season_starts_at"), sa)
+                or not same_time(d.get("core_effect_season_ends_at"), sb)):
+            updates.append(f"UPDATE public.visages SET core_effect_season = {q(se)}, core_effect_season_starts_at = {q(sa)}, "
+                           f"core_effect_season_ends_at = {q(sb)}, updated_at = now() WHERE id = {q(vid)};  -- {d['name']}: "
+                           + (f"core effect works in Season {se} only" if se is not None else "core effect no longer season-limited"))
+            counts["core_effect_season"] += 1
         if (d.get("status"), d.get("status_reason"), bool(d.get("is_spoiler"))) != st:
             updates.append(f"UPDATE public.visages SET status = {q(st[0])}, status_reason = {q(st[1])}, is_spoiler = {q(st[2])}, "
                            f"updated_at = now() WHERE id = {q(vid)};  -- {d['name']}")

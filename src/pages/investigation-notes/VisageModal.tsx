@@ -21,6 +21,8 @@ import { VisageRollChallengeButton, VisageRollEffectsInfo } from './VisageRollCh
 import { VisageInkRollButton } from './VisageInkRollChallenge';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
+import { CoreEffectSeasonNote } from '../../components/visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 interface VisageModalProps {
   card: DBVisage | null;
@@ -233,9 +235,10 @@ export default function VisageModal({
               <Sparkles size={14} />
               <span>Core Inherent Effect</span>
             </div>
-            <p className="text-sm text-mh-slate-200 leading-relaxed font-sans">
+            <p className={cn('text-sm text-mh-slate-200 leading-relaxed font-sans', coreEffectTextClass(card))}>
               {card.core_effect || 'Increases hunter capabilities and boosts set resonance in Aesoland hunts.'}
             </p>
+            <CoreEffectSeasonNote visage={card} />
           </div>
 
           {/* Collection Status & Rarity Picker Box */}

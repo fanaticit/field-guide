@@ -41,6 +41,7 @@ import { VisageChallengeButton } from './VisageChallengeButton';
 import { VisageRollChallengeButton } from './VisageRollChallengeButton';
 import type { VisageChallengeActions } from './useVisageChallengeActions';
 import VisageIcon from '../../components/visage/VisageIcon';
+import { coreEffectWithSeason } from '../../lib/visageCoreSeason';
 
 interface VisageCardProps {
   card: DBVisage;
@@ -199,7 +200,7 @@ export default function VisageCard({
         : 'Click to add to build'
     : 'Click to inspect';
   const cardTitle = `${card.name} (${card.points} Pts) - ${cardAction}${
-    card.core_effect ? `\nCore effect: ${card.core_effect}` : ''
+    card.core_effect ? `\nCore effect: ${coreEffectWithSeason(card)}` : ''
   }`;
 
   return (
@@ -289,7 +290,7 @@ export default function VisageCard({
                     ? 'bg-rarity-5 text-slate-950 ring-rarity-5/60'
                     : 'bg-mh-gold-400 text-slate-950 ring-white/50',
                 )}
-                title={isCoreCard ? `Core Card (Slot 1): ${card.core_effect || 'No core effect'}` : 'Equipped in build'}
+                title={isCoreCard ? `Core Card (Slot 1): ${coreEffectWithSeason(card) || 'No core effect'}` : 'Equipped in build'}
               >
                 {isCoreCard ? '⭐ Core' : buildCount > 1 ? `×${buildCount}` : '✓'}
               </div>

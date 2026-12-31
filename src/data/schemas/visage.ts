@@ -371,6 +371,11 @@ export interface DBVisage {
   monster_sketch?: string | null;
   /** Inherent / Core Effect of this Visage card */
   core_effect: string | null;
+  /** Season the core effect works in (0 = Season 0); null = every season. The game shows "Season 0 only". */
+  core_effect_season?: number | null;
+  core_effect_season_starts_at?: string | null;
+  /** After this the core effect no longer works in game */
+  core_effect_season_ends_at?: string | null;
   /** Mapping of card quality to base effect pool ID, e.g. { rare: 102, epic: 105, superior: 108 } */
   base_effect_pools?: Record<'rare' | 'epic' | 'superior', number> | null;
   status: VisageStatus;

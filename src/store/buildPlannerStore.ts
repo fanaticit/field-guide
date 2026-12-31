@@ -79,6 +79,9 @@ export interface Visage {
   name: string;
   points: number;
   core_effect: string;
+  core_effect_season?: number | null;
+  core_effect_season_starts_at?: string | null;
+  core_effect_season_ends_at?: string | null;
   ink_types: string[];
   monster_id?: string | null;
   monster_name?: string | null;

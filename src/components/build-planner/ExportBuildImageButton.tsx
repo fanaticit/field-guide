@@ -12,6 +12,7 @@ import { getRoleIconSrc } from '../RoleIcon';
 import { renderBuildImage, solidInkColor, type ExportBuildData, type ExportInk, type ExportInkSet } from '../../lib/exportBuildImage';
 import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
+import { coreEffectWithSeason } from '../../lib/visageCoreSeason';
 
 // Same colours as the Skills panel categories
 const CATEGORY_HEX: Record<string, string> = {
@@ -167,7 +168,7 @@ export function ExportBuildImageButton() {
             name: s.coreVisage.name,
             icon: s.coreVisage.monster_icon || s.coreVisage.monster_sketch,
             points: s.coreVisage.points,
-            coreEffect: s.coreVisage.core_effect,
+            coreEffect: coreEffectWithSeason(s.coreVisage),
             ink: inkFor('core', s.coreVisage),
           }
         : null,

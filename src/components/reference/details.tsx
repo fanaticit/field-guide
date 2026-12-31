@@ -23,6 +23,8 @@ import {
   weaponSummary,
 } from '../../seo/summaries';
 import ReferenceShell, { DataTable, FactList, LinkChips, Section } from './ReferenceShell';
+import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 const GIFT_PREFERENCE_LABEL: Record<AdventurerGift['preference'], string> = {
   favourite: 'Favourite',
@@ -472,7 +474,12 @@ export function VisageDetail({ page }: { page: VisagePage }) {
             ['Card type', v.monster_type ? `${labelOf(v.monster_type)} monster` : null],
             ['Points', v.points],
             ['Ink types', v.ink_types.map(labelOf).join(', ') || null],
-            ['Core effect', v.core_effect],
+            ['Core effect', v.core_effect ? (
+              <span key="core">
+                <span className={coreEffectTextClass(v)}>{v.core_effect}</span>
+                <CoreEffectSeasonNote visage={v} className="mt-1" />
+              </span>
+            ) : null],
             ['Japanese name', v.name_ja],
           ]}
         />

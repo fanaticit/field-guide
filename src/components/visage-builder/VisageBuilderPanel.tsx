@@ -33,6 +33,8 @@ import SupportSlotEditor from './SupportSlotEditor';
 import VisageBuildEffects from './VisageBuildEffects';
 import { cn } from '../../lib/utils';
 import VisageIcon from '../visage/VisageIcon';
+import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
+import { coreEffectTextClass, getCoreEffectSeason } from '../../lib/visageCoreSeason';
 
 interface Props {
   sets: VisageSet[];
@@ -48,6 +50,8 @@ interface Props {
   onSendToPlanner?: () => void;
   isSaving?: boolean;
   isJustSaved?: boolean;
+  /** Tap a card in the set to open its options (collection, challenges), as on the Visage Sets page */
+  onInspectCard?: (visage: DBVisage, ink: string | null) => void;
 }
 
 export default function VisageBuilderPanel({
@@ -57,6 +61,7 @@ export default function VisageBuilderPanel({
   notice,
   onNotice,
   alwaysShowEffects = false,
+  onInspectCard,
 }: Props) {
   const { loadout, sourceMode, buildExceptions, setSlot, setSupport, setSlotInk, toggleBuildException } = useVisageBuilderStore();
   const hasHuntingMaster = buildExceptions.includes(HUNTING_MASTER_EXCEPTION);
@@ -233,11 +238,19 @@ export default function VisageBuilderPanel({
             menuAlign={slot === 2 ? 'left' : slot === 5 ? 'right' : 'center'}
           />
         ) : visage ? (
-          // The Core card isn't edited here: cards are picked from the album below
+          // The Core card isn't edited here: cards are picked from the album below.
+          // Tapping it opens the card's options (collection and challenges) when the page offers them.
           <div
+            role={onInspectCard ? 'button' : undefined}
+            tabIndex={onInspectCard ? 0 : undefined}
+            onClick={onInspectCard ? () => onInspectCard(visage, ink || null) : undefined}
+            onKeyDown={onInspectCard ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onInspectCard(visage, ink || null); } } : undefined}
+            title={onInspectCard ? `${visage.name}: tap for card options and challenges` : undefined}
+            data-inspect-card={onInspectCard ? visage.id : undefined}
             className={cn(
               'relative w-full aspect-[4/5] bg-mh-slate-800 border-2 rounded-lg overflow-hidden flex items-center justify-center',
               core ? 'border-rarity-5 shadow-[0_0_10px_rgba(255,215,0,0.15)]' : 'border-mh-slate-700',
+              onInspectCard && 'cursor-pointer transition-[filter] hover:brightness-125 focus-visible:ring-2 focus-visible:ring-mh-gold-400 outline-none',
             )}
           >
             <VisageIcon visage={visage} rarity={DEFAULT_VISAGE_RARITY} className={cn(notOwned && 'opacity-60')} />
@@ -510,13 +523,20 @@ export default function VisageBuilderPanel({
               <span>Core Effect</span>
               <span className="text-mh-slate-400 font-bold">&bull; {loadout.core.visage.name}</span>
             </div>
-            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/30">
-              Active
-            </span>
+            {getCoreEffectSeason(loadout.core.visage)?.ended ? (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                Inactive
+              </span>
+            ) : (
+              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/30">
+                Active
+              </span>
+            )}
           </div>
-          <p className="text-xs text-mh-slate-200 leading-snug">
+          <p className={`text-xs text-mh-slate-200 leading-snug ${coreEffectTextClass(loadout.core.visage)}`}>
             {loadout.core.visage.core_effect || 'No inherent core effect listed for this card.'}
           </p>
+          <CoreEffectSeasonNote visage={loadout.core.visage} />
         </div>
       )}
 

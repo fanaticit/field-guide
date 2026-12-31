@@ -209,6 +209,9 @@ export interface VisagePage {
     max_levels: number[];
     ink_types: string[];
     core_effect: string | null;
+    core_effect_season: number | null;
+    core_effect_season_starts_at: string | null;
+    core_effect_season_ends_at: string | null;
     status: string | null;
     status_reason: string | null;
   };
@@ -889,6 +892,9 @@ export class PublicDataSource {
         max_levels: arr<number>(v.max_levels),
         ink_types: arr(v.ink_types),
         core_effect: str(v.core_effect),
+        core_effect_season: num(v.core_effect_season),
+        core_effect_season_starts_at: str(v.core_effect_season_starts_at),
+        core_effect_season_ends_at: str(v.core_effect_season_ends_at),
         status: str(v.status),
         status_reason: str(v.status_reason),
       },

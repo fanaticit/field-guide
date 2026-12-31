@@ -79,6 +79,7 @@ import RankBadge from '../components/visage-builder/RankBadge';
 import AuthorLink from '../components/profile/AuthorLink';
 import { InkIconComponent } from './investigation-notes/VisageCard';
 import { cn } from '../lib/utils';
+import { CoreEffectSeasonNote } from '../components/visage/CoreEffectSeasonNote';
 
 type SetScope = 'mine' | 'all' | 'community';
 
@@ -1248,6 +1249,9 @@ export default function VisageBuilds() {
                           <span className="text-rarity-5 font-semibold not-italic">Core: </span>
                           {loadout.core.visage.core_effect || loadout.core.visage.name}
                         </p>
+                      )}
+                      {loadout.core.visage && (
+                        <CoreEffectSeasonNote visage={loadout.core.visage} compact />
                       )}
 
                       {/* Set Notes — placed underneath the Core effect */}
