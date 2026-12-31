@@ -41,6 +41,7 @@ import {
   type VisageLoadout,
   type VisageMatchedCardIds,
 } from './visageBuild';
+import { msg } from '../i18n/translate';
 import { coreEffectWithSeason } from './visageCoreSeason';
 
 export interface AutoMatchOptions {

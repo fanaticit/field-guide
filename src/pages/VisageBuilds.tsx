@@ -79,6 +79,7 @@ import RankBadge from '../components/visage-builder/RankBadge';
 import AuthorLink from '../components/profile/AuthorLink';
 import { InkIconComponent } from './investigation-notes/VisageCard';
 import { cn } from '../lib/utils';
+import { useT } from '../i18n/useT';
 import { CoreEffectSeasonNote } from '../components/visage/CoreEffectSeasonNote';
 
 type SetScope = 'mine' | 'all' | 'community';

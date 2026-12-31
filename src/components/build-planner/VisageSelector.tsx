@@ -14,6 +14,7 @@ import { autoFillSupport, normalizeInk, pointsByInk, resolveInkThresholds, suppo
 import { cn } from '../../lib/utils';
 import SupportSlotTile from '../visage-builder/SupportSlotTile';
 import SupportSlotEditor from '../visage-builder/SupportSlotEditor';
+import { useT } from '../../i18n/useT';
 import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
 import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 

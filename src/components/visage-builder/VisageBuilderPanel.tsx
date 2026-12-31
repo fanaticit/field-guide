@@ -33,6 +33,7 @@ import SupportSlotEditor from './SupportSlotEditor';
 import VisageBuildEffects from './VisageBuildEffects';
 import { cn } from '../../lib/utils';
 import VisageIcon from '../visage/VisageIcon';
+import { useT } from '../../i18n/useT';
 import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
 import { coreEffectTextClass, getCoreEffectSeason } from '../../lib/visageCoreSeason';
 
@@ -526,16 +527,16 @@ export default function VisageBuilderPanel({
             </div>
             {getCoreEffectSeason(loadout.core.visage)?.ended ? (
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">
-                Inactive
+                {t('Inactive')}
               </span>
             ) : (
               <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rarity-5/20 text-rarity-5 border border-rarity-5/30">
-                Active
+                {t('Active')}
               </span>
             )}
           </div>
           <p className={`text-xs text-mh-slate-200 leading-snug ${coreEffectTextClass(loadout.core.visage)}`}>
-            {loadout.core.visage.core_effect || 'No inherent core effect listed for this card.'}
+            {t(loadout.core.visage.core_effect || t('No inherent core effect listed for this card.'))}
           </p>
           <CoreEffectSeasonNote visage={loadout.core.visage} />
         </div>

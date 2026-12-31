@@ -32,9 +32,9 @@ export function ResultBadge({ board, run }: { board: RunBoard; run: Result }) {
   const top = event ? run.difficulty >= (board.max_level ?? Infinity) : run.modifiers > 0;
   const high = event ? run.difficulty >= (board.max_level ?? Infinity) / 2 : run.difficulty === 10;
   return (
-    <span title={title} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', top ? 'badge-superior' : high ? 'badge-epic' : 'badge-rare')}>
+    <span title={t(title)} className={cn('inline-flex h-6 shrink-0 items-center rounded px-1.5 font-display text-sm font-bold tabular-nums', top ? 'badge-superior' : high ? 'badge-epic' : 'badge-rare')}>
       <span aria-hidden="true">
-        {!usesPoints(board) && <span className="hidden sm:inline">{event ? 'Level' : 'Difficulty'} </span>}
+        {!usesPoints(board) && <span className="hidden sm:inline">{t(event ? 'Level' : 'Difficulty')}{' '}</span>}
         {run.difficulty}
         {run.modifiers > 0 && ` +${run.modifiers}`}
         {usesPoints(board) && <span className="hidden sm:inline"> points</span>}

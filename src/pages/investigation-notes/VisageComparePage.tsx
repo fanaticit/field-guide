@@ -458,10 +458,10 @@ export default function VisageComparePage() {
                       ) : (
                         <InkIconComponent iconName={ink.iconName} size={14} />
                       )}
-                      <span>{mode === 'card' ? g.label : `${ink.shortName} · ${g.label}`}</span>
+                      <span>{mode === 'card' ? t(g.label) : `${ink.shortName} · ${g.label}`}</span>
                       <span
                         className="rounded bg-black/30 px-1 text-[10px]"
-                        title={g.entryIds.length === 1 ? 'The only card of this ink and cost in your list: still check whether to lock, keep or meld it' : undefined}
+                        title={g.entryIds.length === 1 ? t('The only card of this ink and cost in your list: still check whether to lock, keep or meld it') : undefined}
                       >
                         ×{g.entryIds.length}
                       </span>
@@ -527,10 +527,10 @@ export default function VisageComparePage() {
                               {entry.savedId && myCardsById.get(entry.savedId)?.is_locked && (
                                 <span
                                   className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 px-1.5 py-px text-amber-200"
-                                  title="This card is locked in My Cards (kept when you clear out unlocked cards)"
+                                  title={t('This card is locked in My Cards (kept when you clear out unlocked cards)')}
                                   data-compare-locked=""
                                 >
-                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
+                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" />{' '}{t('Locked')}
                                 </span>
                               )}
                             </div>
@@ -664,15 +664,15 @@ export default function VisageComparePage() {
                                   <ArrowRight size={10} strokeWidth={3} aria-hidden="true" />
                                   {t(cleanupLabel(adv.action, row ? row.is_locked : null))}
                                 </span>
-                                <p className="text-[10px] text-mh-slate-400">{adv.reason}</p>
-                                {adv.warning && <p className="text-[10px] text-amber-300">{adv.warning}</p>}
+                                <p className="text-[10px] text-mh-slate-400">{t(adv.reason)}</p>
+                                {adv.warning && <p className="text-[10px] text-amber-300">{t(adv.warning)}</p>}
                                 {adv.assigned && (
                                   <>
                                     <p
                                       className={cn('inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold', VISAGE_RARITY_CONFIG.epic.badgeClass)}
                                       data-compare-assigned=""
                                     >
-                                      Assigned in {adv.assigned}: Quick Add skips it
+                                      {t('Assigned in {set}: Quick Add skips it', { set: adv.assigned })}
                                     </p>
                                     {/* In a set until a better card turns up: is there a challenge to find one? */}
                                     {a.visage && entry.stats && (
@@ -680,7 +680,7 @@ export default function VisageComparePage() {
                                         card={a.visage}
                                         ink={normInk(entry.stats.ink)}
                                         onRequireLogin={() => setLoginOpen(true)}
-                                        label="Hunt a better one"
+                                        label={t('Hunt a better one')}
                                         className="w-full justify-center rounded-lg px-1.5 py-1 text-[10px]"
                                       />
                                     )}
@@ -949,7 +949,7 @@ function LooseCard({
             {advice && (
               <span
                 className={cn('rounded border px-1', CLEANUP_STYLE[advice.action])}
-                title={[advice.reason, advice.warning, advice.assigned && `Assigned in ${advice.assigned}: Quick Add skips it`].filter(Boolean).join(' · ')}
+                title={[t(advice.reason), advice.warning && t(advice.warning), advice.assigned && t('Assigned in {set}: Quick Add skips it', { set: advice.assigned })].filter(Boolean).join(' · ')}
                 data-cleanup-action={advice.action}
               >
                 {t(cleanupLabel(advice.action, null))}

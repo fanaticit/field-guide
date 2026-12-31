@@ -106,6 +106,7 @@ import { cn } from '../../lib/utils';
 import SupportSlotTile from '../../components/visage-builder/SupportSlotTile';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
+import { useT } from '../../i18n/useT';
 import { CoreEffectSeasonNote } from '../../components/visage/CoreEffectSeasonNote';
 import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
@@ -2278,7 +2279,7 @@ export default function VisageSetBuilder() {
                                   <div className="text-[11px] leading-snug text-mh-slate-200">
                                     {card.core_effect ? (
                                       <>
-                                        <span className={coreEffectTextClass(card)}>{card.core_effect}</span>
+                                        <span className={coreEffectTextClass(card)}>{tx(card.core_effect)}</span>
                                         <CoreEffectSeasonNote visage={card} compact className="mt-0.5" />
                                       </>
                                     ) : (
@@ -2405,7 +2406,7 @@ export default function VisageSetBuilder() {
                               <td className="py-1.5 px-2 align-middle text-[11px] sm:text-xs text-mh-slate-200 leading-snug">
                                 {card.core_effect ? (
                                   <>
-                                    <span className={coreEffectTextClass(card)}>{card.core_effect}</span>
+                                    <span className={coreEffectTextClass(card)}>{tx(card.core_effect)}</span>
                                     <CoreEffectSeasonNote visage={card} compact className="mt-0.5" />
                                   </>
                                 ) : (

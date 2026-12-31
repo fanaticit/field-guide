@@ -658,9 +658,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="space-y-3" data-video-review="">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <p className="text-mh-slate-300">
-                <strong className="text-white">{cards.length}</strong> card{cards.length === 1 ? '' : 's'} read from{' '}
-                <strong className="text-white" data-video-stops={stopCount}>{stopCount}</strong> stop{stopCount === 1 ? '' : 's'}
-                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked ·{' '}
+                <strong className="text-white">{cards.length}</strong>{' '}{tx(cards.length === 1 ? 'card' : 'cards')}{' '}{tx('read from')}{' '}
+                <strong className="text-white" data-video-stops={stopCount}>{stopCount}</strong>{' '}{tx(stopCount === 1 ? 'stop' : 'stops')}
+                {videoInfo && <>{' '}{tx('in')}{' '}{videoInfo.seconds}{tx('s of video')}</>} · <strong className="text-white">{chosen.length}</strong>{' '}{tx('ticked ·')}{' '}
                 <span className="inline-flex items-center gap-0.5" data-video-locked-count={cards.filter((c) => c.locked).length}>
                   <img src="/img/ui/lock.png" alt="" className="h-3 w-3" />
                   <strong className="text-white">{cards.filter((c) => c.locked).length}</strong>{' '}{tx('locked in the game')}

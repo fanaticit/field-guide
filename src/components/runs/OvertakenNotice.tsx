@@ -51,7 +51,7 @@ export default function OvertakenNotice({ mode, boards }: { mode: RunMode; board
               <Link to={`/speed-runs?board=${board.id}${mine.co_op ? '&coop=1' : ''}`} replace preventScrollReset className="font-semibold text-[var(--theme-accent)] hover:underline">
                 {t(boardName(board, mine.co_op))}
               </Link>
-              . {capital(resultText(best, board))} beats your {resultText(mine, board)}.
+              . {t(capital(resultText(best, board)))}{' '}{t('beats your')}{' '}{t(resultText(mine, board))}.
             </li>
           );
         })}

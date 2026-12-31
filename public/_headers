@@ -1,0 +1,6 @@
+# Cloudflare Pages headers. Rules that start with a full URL apply only to that host.
+
+# Staging (npm run deploy:staging) must never show up in search results.
+# Production (mhfg-field-guide.pages.dev) is not affected by this rule.
+https://staging.mhfg-field-guide.pages.dev/*
+  X-Robots-Tag: noindex, nofollow

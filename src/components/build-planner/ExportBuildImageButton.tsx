@@ -12,6 +12,7 @@ import { getRoleIconSrc } from '../RoleIcon';
 import { renderBuildImage, solidInkColor, type ExportBuildData, type ExportInk, type ExportInkSet } from '../../lib/exportBuildImage';
 import { normalizeInk, resolveInkThresholds } from '../../lib/visageBuild';
 import { resolveAdventurerMedia } from '../../data/schemas/adventurer';
+import { useT } from '../../i18n/useT';
 import { coreEffectWithSeason } from '../../lib/visageCoreSeason';
 
 // Same colours as the Skills panel categories

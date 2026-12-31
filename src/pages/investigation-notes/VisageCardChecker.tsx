@@ -74,6 +74,8 @@ import { sameStats, type CardStats } from '../../lib/visageCompare';
 import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import CardLockToggle from '../../components/visage/CardLockToggle';
 import LoginModal from '../../components/auth/LoginModal';
+import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 import { CoreEffectSeasonNote } from '../../components/visage/CoreEffectSeasonNote';
 import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
@@ -1963,7 +1965,7 @@ export default function VisageCardChecker() {
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wide block mb-0.5">
                       {tx('Core Inherent Effect:')}
                     </span>
-                    <span className={coreEffectTextClass(currentCard)}>{currentCard.core_effect}</span>
+                    <span className={coreEffectTextClass(currentCard)}>{tx(currentCard.core_effect)}</span>
                     <CoreEffectSeasonNote visage={currentCard} className="mt-1" />
                   </div>
                 )}

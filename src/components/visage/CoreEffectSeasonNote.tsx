@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { getCoreEffectSeason, type CoreEffectSeasonFields } from '../../lib/visageCoreSeason';
+import { useT } from '../../i18n/useT';
 
 /** The warning shown under a core effect, like the game's "Season 0 only" line */
 export function CoreEffectSeasonNote({
@@ -13,9 +14,10 @@ export function CoreEffectSeasonNote({
   compact?: boolean;
   className?: string;
 }) {
-  const s = getCoreEffectSeason(visage);
+  const t = useT();
+  const s = getCoreEffectSeason(visage, Date.now(), t);
   if (!s) return null;
-  const text = compact ? (s.ended ? `${s.label} – no longer active` : s.label) : s.text;
+  const text = compact ? (s.ended ? t('{label} – no longer active', { label: s.label }) : s.label) : s.text;
   return (
     <span
       className={cn(

@@ -710,7 +710,7 @@ export default function MainNav() {
               className="main-nav__btn"
               data-active={feedbackModalOpen}
               data-accent="rare"
-              aria-label="Send Feedback & Bug Reports"
+              aria-label={t('Send Feedback & Bug Reports')}
               onClick={() => setFeedbackModalOpen(true)}
             >
               <span className="main-nav__bubble">

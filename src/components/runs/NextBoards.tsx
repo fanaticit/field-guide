@@ -69,7 +69,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
             </li>
           ))}
         </ul>
-        <p className="text-xs text-mh-slate-400">{boards[0].mode === 'event' ? 'The dates could still change.' : 'This comes from the game’s files, so it could still change.'}</p>
+        <p className="text-xs text-mh-slate-400">{t(boards[0].mode === 'event' ? 'The dates could still change.' : 'This comes from the game’s files, so it could still change.')}</p>
       </div>
     </details>
   );

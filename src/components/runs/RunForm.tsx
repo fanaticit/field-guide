@@ -42,6 +42,7 @@ interface RunFormProps {
 }
 
 export default function RunForm({ userId, boards, mode: startMode, boardId: startBoard, coOp: startCoOp, myRuns, buildId, run, onClose, onSaved }: RunFormProps) {
+  const t = useT();
   const uid = useId();
   const { save } = useRunActions();
   const adventurerMap = useRunAdventurers();
@@ -207,7 +208,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               </Field>
             )}
             <p aria-live="polite" className="text-sm text-mh-slate-300">
-              {picked && <><span className="font-semibold text-white">{boardMonsters(board)}</span>. </>}{ranksByLevel(board.mode) ? 'Limit' : `S rank ${formatTime(board.s_ms)}, limit`} {formatTime(board.limit_ms)}.
+              {picked && <><span className="font-semibold text-white">{t(boardMonsters(board))}</span>. </>}{ranksByLevel(board.mode) ? t('Limit') : t('S rank {value}, limit', { value: formatTime(board.s_ms) })} {t(formatTime(board.limit_ms))}.
             </p>
           </div>
 
@@ -279,16 +280,18 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
           {isEvent && (
             <Field
               id={`${uid}-level`}
-              label={levelName}
+              label={t(levelName)}
               bad={levelBad}
-              help={levelBad ? `Enter ${usesPoints(board) ? 'the points' : 'a level'} between 1 and ${maxLevel}.` : `Your difficulty and Omens together, up to ${maxLevel}. ${usesPoints(board) ? 'More points rank' : 'A higher level ranks'} above a faster time.`}
+              help={levelBad
+                ? t(usesPoints(board) ? 'Enter the points between 1 and {max}.' : 'Enter a level between 1 and {max}.', { max: maxLevel })
+                : t(usesPoints(board) ? 'Your difficulty and Omens together, up to {max}. More points rank above a faster time.' : 'Your difficulty and Omens together, up to {max}. A higher level ranks above a faster time.', { max: maxLevel })}
             >
               <input id={`${uid}-level`} value={level} onChange={(e) => setLevel(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" aria-invalid={levelBad} aria-describedby={`${uid}-level-help`} placeholder={String(maxLevel / 2)} className={cn(INPUT, 'max-w-40 tabular-nums')} />
             </Field>
           )}
 
           {hasCoOp(board) && (
-            <Field label="Hunters">
+            <Field label={t('Hunters')}>
               <div>
                 <Choice label={t('Hunters')} options={[{ id: 'solo', label: msg('Solo') }, { id: 'coop', label: 'Co-op' }]} value={coOp ? 'coop' : 'solo'} onChange={(v) => setCoOp(v === 'coop')} />
               </div>
@@ -339,7 +342,7 @@ export default function RunForm({ userId, boards, mode: startMode, boardId: star
               <span className="text-red-300">{t(save.error.message)}</span>
             ) : replaces ? (
               <span className={isWorse ? 'text-amber-300' : 'text-mh-slate-300'}>
-                {isWorse ? `Your ${resultText(replaces, board)} ranks higher, and this will replace it.` : `This will replace your ${resultText(replaces, board)}.`}
+                {isWorse ? t('Your {value} ranks higher, and this will replace it.', { value: resultText(replaces, board) }) : t('This will replace your {value}.', { value: resultText(replaces, board) })}
               </span>
             ) : null}
           </div>

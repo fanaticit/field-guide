@@ -9,7 +9,7 @@
 // form for adding a run, with &build=… linked (from the home page and the invite).
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams } from '../i18n/router';
 import { Plus } from 'lucide-react';
 import PageTitlePanel from '../components/layout/PageTitlePanel';
 import LoginModal from '../components/auth/LoginModal';
@@ -164,7 +164,7 @@ function Board({ boards, next, board, coOp, go, onEdit }: { boards: RunBoard[]; 
         )}
         {(board.note || ended || board.mode === 'event') && (
           <p className="text-xs text-mh-slate-300">
-            {[board.mode === 'event' ? `Ranked by ${usesPoints(board) ? 'points' : 'Challenge Level'}, then time.` : null, board.note?.replace(/\.?$/, '.'), board.mode === 'radiant' && !ended ? 'Trial times count too.' : null, ended ? `This ${mode.period} is over. You can still add a run you did in it.` : null].filter(Boolean).join(' ')}
+            {[board.mode === 'event' ? t(usesPoints(board) ? 'Ranked by points, then time.' : 'Ranked by Challenge Level, then time.') : null, t(board.note?.replace(/\.?$/, '.')), board.mode === 'radiant' && !ended ? t('Trial times count too.') : null, ended ? t(`This ${mode.period} is over. You can still add a run you did in it.`) : null].filter(Boolean).join(' ')}
           </p>
         )}
       </section>

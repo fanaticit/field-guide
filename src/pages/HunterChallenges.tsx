@@ -2050,7 +2050,7 @@ export default function HunterChallenges() {
               type="button"
               onClick={() => navigate(CATEGORY_COLLECTION_PATH[category])}
               className={cn(category === 'visage' ? '' : 'ml-auto', 'flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-all hover:text-white')}
-              title={`Go to the ${CATEGORY_TABS.find((t) => t.id === category)?.label} collection`}
+              title={tx('Go to the {label} collection', { label: CATEGORY_TABS.find((t) => t.id === category)?.label })}
             >
               <span>{tx('Go to')}{' '}{tx(CATEGORY_TABS.find((t) => t.id === category)?.label)}{' '}{tx('Collection')}</span>
               <ArrowRight size={12} />

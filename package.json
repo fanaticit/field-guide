@@ -11,6 +11,7 @@
     "preview": "npx wrangler pages dev dist/client",
     "preview:local": "node scripts/preview-local.mjs",
     "deploy": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide",
+    "deploy:staging": "npm run build && npx wrangler pages deploy dist/client --project-name mhfg-field-guide --branch staging",
     "test": "npm run build && playwright test",
     "test:quick": "TEST_TARGET=dev playwright test",
     "test:report": "playwright show-report",
