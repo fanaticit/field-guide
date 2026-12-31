@@ -5,8 +5,9 @@
 // The player taps through their cards, pausing on each. We step through the video
 // SAMPLE_FPS times a second and compare tiny greyscale copies of the card details
 // (right panel + the big card): a tap shows as a jump, a card as a still run.
-// The last frame of every still run is one card visit; only those frames are read
-// (visageScanOcr + visageScan), so a 30 s video needs ~15 reads, not 900.
+// Every still run is one card visit; it is read from its middle frame, and if that
+// read fails, from other frames of the same run (visageScanOcr + visageScan), so a
+// 30 s video needs ~15 reads, not 900.
 //
 // Also here: the in-game lock (the gold padlock next to "Cost") and planning how a
 // video's cards update one ink in My Cards.
@@ -19,8 +20,17 @@ export const SAMPLE_FPS = 5;
 /** Longest video read (seconds) */
 export const MAX_VIDEO_SECONDS = 300;
 
-/** A still run must change less than this (mean grey level 0–255) between samples */
+/**
+ * A still run: the details panel (name, level, effects) changes less than this (mean
+ * grey level 0–255) between samples…
+ */
 const STILL = 1.5;
+/**
+ * …and the big card less than this. The card art is animated (Superior shimmer and
+ * glow), so it only counts as a tap when it changes a lot; a tap always changes the
+ * details panel too, so this only splits a run on its own when the card itself changes.
+ */
+const CARD_STILL = 8;
 /** …and last at least this many samples (0.4 s at 5 fps) */
 const MIN_RUN = 2;
 
@@ -74,32 +84,63 @@ export function frameSignature(data: Uint8ClampedArray, w: number, h: number): F
   return out;
 }
 
-const meanAbsDiff = (a: Float32Array, b: Float32Array) => {
+/** Where each region's values start in a signature */
+const REGION_START = REGIONS.map((_, i) => REGIONS.slice(0, i).reduce((n, r) => n + r.gw * r.gh, 0));
+
+const meanAbsDiff = (a: Float32Array, b: Float32Array, from = 0, to = a.length) => {
   let s = 0;
-  for (let i = 0; i < a.length; i += 1) s += Math.abs(a[i] - b[i]);
-  return s / a.length;
+  for (let i = from; i < to; i += 1) s += Math.abs(a[i] - b[i]);
+  return s / Math.max(1, to - from);
 };
 
+/** Did the screen change between two samples (a tap), or is it the same card? */
+export function isTap(a: Float32Array, b: Float32Array): boolean {
+  const [details, card] = REGIONS.map((r, i) => meanAbsDiff(a, b, REGION_START[i], REGION_START[i] + r.gw * r.gh));
+  return details > STILL || card > CARD_STILL;
+}
+
+/** One card visit: the sample times of a still run */
+export interface CardStop {
+  /** First and last sample of the run */
+  start: number;
+  end: number;
+  /**
+   * The times to read, best first: the middle of the run (settled, well away from the
+   * taps either side), then other points of the run in case that frame can't be read.
+   */
+  readTimes: number[];
+}
+
+/** The order frames of a run are tried in: the middle, then towards each end */
+const READ_POINTS = [0.5, 0.75, 0.25, 1, 0];
+
 /**
- * The time of each card visit: the last sample of every still run. Every jump between
- * runs is a tap, so two copies with the same rolls tapped one after the other are still
- * two visits (the game animates the change).
+ * Every card visit: one per still run. Every jump between runs is a tap, so two copies
+ * with the same rolls tapped one after the other are still two visits (the game
+ * animates the change).
  */
-export function pickCardTimes(samples: FrameSample[]): number[] {
-  const times: number[] = [];
+export function pickCardStops(samples: FrameSample[]): CardStop[] {
+  const stops: CardStop[] = [];
   let run: FrameSample[] = [];
   const close = () => {
-    if (run.length >= MIN_RUN) times.push(run[run.length - 1].t);
+    if (run.length < MIN_RUN) return;
+    const times = [...new Set(READ_POINTS.map((p) => run[Math.round(p * (run.length - 1))].t))];
+    stops.push({ start: run[0].t, end: run[run.length - 1].t, readTimes: times });
   };
   for (let i = 0; i < samples.length; i += 1) {
-    if (i > 0 && meanAbsDiff(samples[i].sig, samples[i - 1].sig) > STILL) {
+    if (i > 0 && isTap(samples[i].sig, samples[i - 1].sig)) {
       close();
       run = [];
     }
     run.push(samples[i]);
   }
   close();
-  return times;
+  return stops;
+}
+
+/** The time of each card visit (the middle of each still run) */
+export function pickCardTimes(samples: FrameSample[]): number[] {
+  return pickCardStops(samples).map((s) => s.readTimes[0]);
 }
 
 // ── Playing the video ───────────────────────────────────────
@@ -288,12 +329,12 @@ export function flipRotation(v: OpenedVideo) {
   if (v.rotate !== 0) v.rotate = v.rotate === 90 ? -90 : 90;
 }
 
-/** Step through the video and return the time of each card visit */
-export async function findCardTimes(
+/** Step through the video and return each card visit */
+export async function findCardStops(
   v: OpenedVideo,
   onProgress?: (p: number) => void,
   signal?: AbortSignal,
-): Promise<number[]> {
+): Promise<CardStop[]> {
   const canvas = document.createElement('canvas');
   const end = Math.min(v.duration, MAX_VIDEO_SECONDS);
   const samples: FrameSample[] = [];
@@ -305,7 +346,12 @@ export async function findCardTimes(
     samples.push({ t, sig: frameSignature(img.data, canvas.width, canvas.height) });
     onProgress?.(Math.min(1, t / end));
   }
-  return pickCardTimes(samples);
+  return pickCardStops(samples);
+}
+
+/** Step through the video and return the time of each card visit */
+export async function findCardTimes(v: OpenedVideo, onProgress?: (p: number) => void, signal?: AbortSignal): Promise<number[]> {
+  return (await findCardStops(v, onProgress, signal)).map((s) => s.readTimes[0]);
 }
 
 // ── The in-game lock ────────────────────────────────────────

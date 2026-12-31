@@ -1,5 +1,5 @@
 // Speed runs (/speed-runs). Read-only: uses whatever boards and runs are live.
-// Needs the speed run migrations up to 20261227000003.
+// Needs the speed run migrations up to 20261230000001.
 import { test, expect } from './support/fixtures';
 
 test.describe('Speed runs', () => {
@@ -62,6 +62,64 @@ test.describe('Speed runs', () => {
     await expect(main.getByRole('link', { name: /Show Spoilers/ })).toHaveAttribute('href', '/settings');
     await tiers.nth(3).click();
     await expect(page).toHaveURL(/board=monster-c\d+-t4/);
+  });
+
+  test('Limited-time events are in one place, past ones included', async ({ page }) => {
+    await page.goto('/speed-runs?board=event-when-lightning-trembles');
+    const main = page.locator('#page-main');
+    await expect(main.getByText('Ranked by Challenge Level, then time.')).toBeVisible({ timeout: 30_000 });
+    // This event is for one hunter only
+    await expect(main.getByRole('group', { name: 'Hunters' })).toHaveCount(0);
+    await main.getByRole('link', { name: 'When Steelwing Descends' }).click();
+    await expect(page).toHaveURL(/board=event-when-steelwing-descends/);
+    await expect(main.getByText('This event is over.')).toBeVisible();
+    await expect(main.getByRole('group', { name: 'Hunters' })).toBeVisible();
+  });
+
+  test('The home page points to the current event or Arena', async ({ page }) => {
+    await page.goto('/');
+    const panel = page.locator('section[aria-labelledby="run-spotlight-title"]');
+    await expect(panel).toBeVisible({ timeout: 30_000 });
+    await expect(panel.getByText(/Ends (in|within)/)).toBeVisible();
+    // "Add your run" goes to the form, which asks visitors to sign in
+    await panel.getByRole('link', { name: 'Add your run' }).click();
+    await expect(page).toHaveURL(/speed-runs\/?\?board=/);
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Create one' })).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('The event invite can be put off, or closed for the day', async ({ page }) => {
+    // As a visitor who has already looked at a few pages
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('fg_run_invite')) localStorage.setItem('fg_run_invite', JSON.stringify({ pages: 5 }));
+    });
+    const invite = page.getByRole('complementary', { name: 'Speed run invite' });
+    await page.goto('/monsters');
+    // Nothing to show while no event is running
+    test.skip(!(await invite.waitFor({ timeout: 15_000 }).then(() => true, () => false)), 'No event is running');
+    await invite.getByRole('button', { name: 'Remind me later' }).click();
+    await expect(invite).toHaveCount(0);
+    // It comes back after 3 to 5 more pages
+    for (const path of ['/weapons', '/buddies', '/monsters', '/weapons', '/buddies']) await page.goto(path);
+    await expect(invite).toBeVisible({ timeout: 15_000 });
+    await invite.getByRole('button', { name: 'Close for today' }).click();
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('fg_run_invite')!);
+      localStorage.setItem('fg_run_invite', JSON.stringify({ ...state, from: 0 }));
+    });
+    await page.goto('/weapons');
+    await page.waitForTimeout(8_000);
+    await expect(invite).toHaveCount(0);
+  });
+
+  test('Speed run notifications can be turned off in the settings', async ({ page }) => {
+    await page.goto('/settings');
+    const setting = page.getByRole('button', { name: 'Speed Run Notifications' });
+    await expect(setting).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+    await setting.click();
+    await page.getByRole('button', { name: 'Save Preferences' }).first().click();
+    // Visitors who aren't signed in keep it in this browser
+    await page.reload();
+    await expect(setting).toHaveAttribute('aria-pressed', 'false', { timeout: 30_000 });
   });
 
   test('Adding a run asks visitors to sign in', async ({ page }) => {

@@ -1,0 +1,43 @@
+﻿
+
+TimeCreated  : 25/12/2026 14:16:04
+ProviderName : Windows Error Reporting
+Message      : Fault bucket 1260529045628607765, type 5
+               Event Name: RADAR_PRE_LEAK_64
+               Response: Not available
+               Cab Id: 0
+               
+               Problem signature:
+               P1: node.exe
+               P2: 24.15.0.0
+               P3: 10.0.26300.2.0.0
+               P4: 
+               P5: 
+               P6: 
+               P7: 
+               P8: 
+               P9: 
+               P10: 
+               
+               Attached files:
+               \\?\C:\Users\fanat\AppData\Local\Temp\RDR1802.tmp\empty.txt
+               \\?\C:\ProgramData\Microsoft\Windows\WER\Temp\WER.078c1714-cb74-4f32-b20c-c60575fc634b.tmp.WERInternalMetada
+               ta.xml
+               \\?\C:\ProgramData\Microsoft\Windows\WER\Temp\WER.2c60111f-4ff0-4583-bfcb-93972377b262.tmp.csv
+               \\?\C:\ProgramData\Microsoft\Windows\WER\Temp\WER.1ef1edf5-336b-43b3-8a04-0101d4c62f6a.tmp.txt
+               \\?\C:\ProgramData\Microsoft\Windows\WER\Temp\WER.fe888f26-9196-40d1-acf4-da188139976d.tmp.xml
+               
+               These files may be available here:
+               NULL
+               
+               Analysis symbol: 
+               Rechecking for solution: 0
+               Report Id: 32cb17e5-fbe6-4e5d-bf87-0ad5ddc74544
+               Report Status: 268435456
+               Hashed bucket: fa45f377dba5ceee917e4c7d09c15d15
+               Cab Guid: 0
+
+
+
+Node version: 
+v24.15.0

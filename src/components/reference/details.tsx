@@ -26,8 +26,8 @@ import {
   weaponSummary,
 } from '../../seo/summaries';
 import ReferenceShell, { DataTable, FactList, LinkChips, Section } from './ReferenceShell';
-import { msg } from '../../i18n/translate';
-import { useText, type Text } from '../../i18n/text';
+import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 const GIFT_PREFERENCE_LABEL: Record<AdventurerGift['preference'], string> = {
   favourite: msg('Favourite'),
@@ -531,13 +531,17 @@ export function VisageDetail({ page }: { page: VisagePage }) {
         <p className="mb-3 text-sm leading-relaxed text-mh-slate-200">{visageSummary(page, x)}</p>
         <FactList
           facts={[
-            [t('Monster'), page.monster ? <Link key="link" to={`/monsters/${page.monster.slug}/`} className="underline hover:text-mh-gold-400">{x.name(page.monster.name)}</Link> : null],
-            [t('Card type'), v.monster_type ? t('{size} monster', { size: label(v.monster_type) }) : null],
-            [t('Points'), v.points],
-            [t('Ink types'), v.ink_types.map(label).join(sep) || null],
-            [t('Core effect'), v.core_effect ? x.name(v.core_effect) : null],
-            [x.locale === 'en' ? 'Japanese name' : t('English name'), x.locale === 'en' ? v.name_ja : v.name],
-            ...(x.locale !== 'en' && x.locale !== 'ja' ? [[t('Japanese name'), v.name_ja] as [string, string | null]] : []),
+            ['Monster', page.monster ? <Link key="link" to={`/monsters/${page.monster.slug}/`} className="underline hover:text-mh-gold-400">{page.monster.name}</Link> : null],
+            ['Card type', v.monster_type ? `${labelOf(v.monster_type)} monster` : null],
+            ['Points', v.points],
+            ['Ink types', v.ink_types.map(labelOf).join(', ') || null],
+            ['Core effect', v.core_effect ? (
+              <span key="core">
+                <span className={coreEffectTextClass(v)}>{v.core_effect}</span>
+                <CoreEffectSeasonNote visage={v} className="mt-1" />
+              </span>
+            ) : null],
+            ['Japanese name', v.name_ja],
           ]}
         />
       </Section>

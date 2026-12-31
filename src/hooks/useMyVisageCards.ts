@@ -15,7 +15,7 @@ export const MY_VISAGE_BUILDS_KEY = 'my_visage_builds';
 const USER_COLLECTION_QUERY_KEY = 'user-visage-collection';
 
 /** Most cards a hunter can save (matches the database trigger) */
-export const MY_CARDS_LIMIT = 150;
+export const MY_CARDS_LIMIT = 300;
 
 /** One of the hunter's own sets, as My Cards and Build Set need it */
 export interface MyVisageBuild {

@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 // MyVisageCardsPage — /gallery/my-cards
-// Every copy of a Visage card the hunter has saved (signed in, up to 150): lock the
+// Every copy of a Visage card the hunter has saved (signed in, up to 300): lock the
 // ones to keep (as in game), note which set each is in, add notes, and send cards
 // to the compare list. Updating a card = scan it again, save the new copy and
 // remove the old one. "Remove unlocked" clears an ink before scanning it again.
@@ -208,6 +208,14 @@ export default function MyVisageCardsPage() {
               className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-mh-slate-200 hover:text-white"
             >
               {t('Compare')}{compareEntries.length > 0 ? ` (${compareEntries.length})` : ''} <ArrowRight size={13} />
+            </Link>
+            <Link
+              to="/gallery/check"
+              title="Back to Check my Card"
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-mh-slate-200 hover:text-white"
+            >
+              <img src="/img/ui/study.png" alt="" draggable={false} className="h-4 w-4 object-contain" />
+              <span className="hidden sm:inline">Check my Card</span><span className="sm:hidden">Check</span>
             </Link>
           </div>
         </div>

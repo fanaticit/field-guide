@@ -14,7 +14,8 @@ import { autoFillSupport, normalizeInk, pointsByInk, resolveInkThresholds, suppo
 import { cn } from '../../lib/utils';
 import SupportSlotTile from '../visage-builder/SupportSlotTile';
 import SupportSlotEditor from '../visage-builder/SupportSlotEditor';
-import { useT } from '../../i18n/useT';
+import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 function CoreMonsterBackdrop({
   src,
@@ -555,9 +556,10 @@ export function VisageSelector() {
                                   <span className="text-rarity-5 font-bold text-[10px] uppercase tracking-wide mr-1 inline-block">
                                     {tx('❖ Core:')}
                                   </span>
-                                  <span className="text-mh-slate-200">
+                                  <span className={`text-mh-slate-200 ${coreEffectTextClass(v)}`}>
                                     {highlightMatch(v.core_effect, terms)}
                                   </span>
+                                  <CoreEffectSeasonNote visage={v} compact className="mt-0.5" />
                                 </div>
                               ) : (
                                 <p className="text-[10px] text-mh-slate-500 italic">{tx('No core effect')}</p>

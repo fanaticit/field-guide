@@ -34,7 +34,7 @@ const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { da
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
-/** Hunts don't close. The database needs a date, so theirs is far away. */
+/** Hunts don't close, and events stay on the site for good. The database needs a date, so theirs is far away. */
 const NEVER = '2099-12-31T00:00:00Z';
 
 /** The next board that isn't loaded yet, filled in from the last one of its kind */
@@ -43,15 +43,16 @@ function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardI
   const { period } = MODES[mode];
   const numbered = period === 'week' || period === 'cycle';
   const hunt = isHunt(mode);
-  const length = { week: 1, cycle: 2, season: 8, hunt: 0 }[period] * WEEK;
-  const starts = last && !hunt ? last.ends_at : new Date().toISOString();
+  const event = mode === 'event';
+  const length = { week: 1, cycle: 2, season: 8, hunt: 0, event: 2 }[period] * WEEK;
+  const starts = last && !hunt && !event ? last.ends_at : new Date().toISOString();
   const ends = hunt ? NEVER : new Date(Date.parse(starts) + length).toISOString();
-  const season = hunt ? 0 : (last?.season ?? 1) + (last && !numbered ? 1 : 0);
+  const season = hunt ? 0 : (last?.season ?? 1) + (last && !numbered && !event ? 1 : 0);
   const week = numbered ? (last?.week ?? 0) + 1 : null;
   const seasonEnd = boards.find((b) => b.mode === 'apex' && b.season === season)?.ends_at;
   const later = [ends, seasonEnd ?? ends].sort((a, b) => Date.parse(a) - Date.parse(b))[1];
   // Weekly boards go with their season; the others stay for one more
-  const keep = hunt ? NEVER : period === 'week' ? later : new Date(Date.parse(later) + 8 * WEEK).toISOString();
+  const keep = hunt || event ? NEVER : period === 'week' ? later : new Date(Date.parse(later) + 8 * WEEK).toISOString();
   return {
     id: '',
     mode,
@@ -66,11 +67,21 @@ function nextBoard(boards: AdminBoard[], mode: RunMode, variant: string): BoardI
     s_ms: last?.s_ms ?? 210_000,
     a_ms: last?.a_ms ?? 240_000,
     b_ms: last?.b_ms ?? 300_000,
-    limit_ms: last?.limit_ms ?? 480_000,
+    limit_ms: last?.limit_ms ?? (event ? 900_000 : 480_000),
     adventurer_ids: [],
     note: null,
     locked: true,
+    ...(event && { title: '', max_level: 60 }),
   };
+}
+
+/** An event's address comes from its name, with a number when an event of that name has run before */
+function eventId(title: string, boards: AdminBoard[]) {
+  const id = `event-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  const taken = (x: string) => boards.some((b) => b.id === x);
+  let n = 1;
+  while (taken(n === 1 ? id : `${id}-${n}`)) n++;
+  return n === 1 ? id : `${id}-${n}`;
 }
 
 const boardId = (b: Pick<BoardInput, 'mode' | 'week' | 'season' | 'variant' | 'monster_id'>) =>
@@ -137,7 +148,15 @@ function BoardForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const { times, ...rest } = v;
-    const [s, a, b, limit] = [times.s_ms, times.a_ms, times.b_ms, times.limit_ms].map(parseTime);
+    const event = v.mode === 'event';
+    const title = v.title?.trim() ?? '';
+    const typed = [times.s_ms, times.a_ms, times.b_ms, times.limit_ms].map(parseTime);
+    const limit = typed[3];
+    // Events have no S, A or B time. The columns still need one, so they get a share of the limit.
+    const [s, a, b] = event && limit ? [limit / 5, (limit * 4) / 15, limit / 3].map(Math.round) : typed;
+    if (event && !title) return setError('Enter the event’s name.');
+    if (event && !(v.max_level && v.max_level > 0 && v.max_level <= 2000)) return setError('Enter the highest level, up to 2000.');
+    if (event && !limit) return setError('Enter the time limit, such as 15:00.');
     if (!s || !a || !b || !limit || !(s < a && a < b && b <= limit)) {
       return setError('Enter times such as 3:30, with S fastest, then A, B and the limit.');
     }
@@ -155,7 +174,8 @@ function BoardForm({
         isNew: !board,
         input: {
           ...rest,
-          id: board?.id ?? boardId(v),
+          id: board?.id ?? (event ? eventId(title, boards) : boardId(v)),
+          ...(event && { title }),
           week: numbered ? v.week : null,
           monster_2_id: v.mode === 'monster' ? v.monster_2_id : null,
           adventurer_ids: picks ? v.adventurer_ids : [],
@@ -206,6 +226,19 @@ function BoardForm({
               )}
             </div>
           )}
+          {v.mode === 'event' && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Event name">
+                <input value={v.title ?? ''} onChange={(e) => set({ title: e.target.value })} maxLength={80} className={INPUT} />
+              </Field>
+              <p className="text-xs text-mh-slate-400 sm:order-last sm:col-span-2">
+                For its picture, save it in the site’s files as public/images/events/{board?.id ?? (v.title?.trim() ? eventId(v.title.trim(), boards) : 'event-name')}.webp.
+              </p>
+              <Field label="Highest level" help="The hardest difficulty plus every Omen. Over 100 is shown as points.">
+                <input type="number" min={1} max={2000} value={v.max_level ?? ''} onChange={(e) => set({ max_level: Number(e.target.value) || null })} className={INPUT} />
+              </Field>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {(v.mode === 'monster' ? (['monster_id', 'monster_2_id'] as const) : (['monster_id'] as const)).map((key) => (
               <Field key={key} label={v.mode !== 'monster' ? 'Monster' : key === 'monster_id' ? 'First fight' : 'Second fight'}>
@@ -245,7 +278,7 @@ function BoardForm({
             ))}
           </div>
           <div className="grid grid-cols-4 gap-3">
-            {([['s_ms', 'S'], ['a_ms', 'A'], ['b_ms', 'B'], ['limit_ms', 'Limit']] as const).map(([key, label]) => (
+            {([['s_ms', 'S'], ['a_ms', 'A'], ['b_ms', 'B'], ['limit_ms', 'Limit']] as const).filter(([key]) => v.mode !== 'event' || key === 'limit_ms').map(([key, label]) => (
               <Field key={key} label={label}>
                 <input value={v.times[key]} onChange={(e) => set({ times: { ...v.times, [key]: e.target.value } })} className={cn(INPUT, 'tabular-nums')} />
               </Field>
@@ -412,7 +445,7 @@ export default function RunBoardsManager() {
                           <span key={id} title={adventurers.get(id)?.name ?? id}><AdventurerIcon adventurer={adventurers.get(id)} size={28} /></span>
                         ))}
                       </span>
-                      <span className="text-xs tabular-nums text-mh-slate-300">S {formatTime(b.s_ms)} · A {formatTime(b.a_ms)} · B {formatTime(b.b_ms)} · limit {formatTime(b.limit_ms)}</span>
+                      <span className="text-xs tabular-nums text-mh-slate-300">{b.mode === 'event' ? `Up to ${b.max_level} · ` : `S ${formatTime(b.s_ms)} · A ${formatTime(b.a_ms)} · B ${formatTime(b.b_ms)} · `}limit {formatTime(b.limit_ms)}</span>
                       <span className="w-14 text-xs text-mh-slate-400">{count} {count === 1 ? 'run' : 'runs'}</span>
                       <span className="w-14 text-xs font-semibold text-mh-gold-400">{b.locked && <span title="Changed by an admin. Imports leave it alone.">Edited</span>}</span>
                       <button type="button" onClick={() => setForm({ board: b })} aria-label={`Edit ${boardLabel(b)}, ${boardPeriod(b)}`} className={BUTTON}><Pencil size={12} /> Edit</button>

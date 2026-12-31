@@ -4,6 +4,7 @@ import { Flame, Sparkles } from 'lucide-react';
 import { useAuthStore, getLandingPagePath } from '../store/authStore';
 import LoginModal from '../components/auth/LoginModal';
 import FeatureShowcase from '../components/home/FeatureShowcase';
+import RunSpotlight from '../components/runs/RunSpotlight';
 import SiteUpdatesSection from '../components/home/SiteUpdatesSection';
 import type { SiteRatingSummary } from '../lib/siteRating';
 import { useT } from '../i18n/useT';
@@ -96,6 +97,9 @@ export default function LandingPage({ rating = null }: { rating?: (SiteRatingSum
           )}
         </div>
       </div>
+
+      {/* ── The event that is running, or this week's Arena ── */}
+      <RunSpotlight />
 
       {/* ── Latest Site Updates (from METADATA.json) ── */}
       <SiteUpdatesSection />

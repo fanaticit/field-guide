@@ -5,7 +5,8 @@ import { useAdminSkills } from '../../hooks/useAdminSkills';
 import { buildSkillIndex } from '../../lib/skillIndex';
 import { useBuildPlannerStore } from '../../store/buildPlannerStore';
 import { Sword, Shield, Heart, Star, Skull, Wrench, Crosshair } from 'lucide-react';
-import { useT } from '../../i18n/useT';
+import { CoreEffectSeasonNote } from '../visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 const CATEGORY_CONFIG: Record<string, { color: string, bg: string, border: string, ring: string, icon: any }> = {
   attack: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', ring: 'ring-red-500/50', icon: Sword },
@@ -200,8 +201,9 @@ export function SkillSummaryPanel() {
           )}
           {coreVisage && (
             <div className="flex flex-col gap-1 p-2.5 rounded-lg border border-rarity-5/40 bg-rarity-5/5">
-              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">{t('Visage Core Effect —')}{' '}{t(coreVisage.name)}</span>
-              <p className="text-xs text-mh-slate-200 leading-snug">{t(coreVisage.core_effect || t('No core effect listed.'))}</p>
+              <span className="text-[10px] font-bold text-rarity-5 uppercase tracking-wider">Visage Core Effect — {coreVisage.name}</span>
+              <p className={`text-xs text-mh-slate-200 leading-snug ${coreEffectTextClass(coreVisage)}`}>{coreVisage.core_effect || 'No core effect listed.'}</p>
+              <CoreEffectSeasonNote visage={coreVisage} />
             </div>
           )}
         </div>

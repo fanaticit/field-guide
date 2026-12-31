@@ -32,7 +32,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
     );
   }
   const mode = MODES[boards[0].mode];
-  const typeOf = (b: RunBoard) => (mode.variants.length > 1 ? mode.variants.find((v) => v.id === b.variant)?.label : null);
+  const typeOf = (b: RunBoard) => (b.mode === 'event' ? b.title : mode.variants.length > 1 ? mode.variants.find((v) => v.id === b.variant)?.label : null);
 
   return (
     <details className="mho-panel group">
@@ -69,7 +69,7 @@ export default function NextBoards({ boards, adventurers }: { boards: RunBoard[]
             </li>
           ))}
         </ul>
-        <p className="text-xs text-mh-slate-400">{t('This comes from the game’s files, so it could still change.')}</p>
+        <p className="text-xs text-mh-slate-400">{boards[0].mode === 'event' ? 'The dates could still change.' : 'This comes from the game’s files, so it could still change.'}</p>
       </div>
     </details>
   );

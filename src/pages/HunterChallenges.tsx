@@ -26,6 +26,8 @@ import {
   Copy,
   ArrowLeft,
   SearchCheck,
+  LayoutGrid,
+  ListOrdered,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useUIStore } from '../store/uiStore';
@@ -95,6 +97,8 @@ import {
   type UpgradeStep,
 } from '../hooks/useChallengeProjects';
 import { LevelStepper } from '../components/challenges/LevelStepper';
+import VisageHuntPriority from '../components/challenges/VisageHuntPriority';
+import { usePersistedState } from '../hooks/usePersistedState';
 import { MonsterIconStrip } from '../components/challenges/MonsterIconStrip';
 // Item pop-ups opened from "Details" (loaded the first time one is opened)
 const ChallengeDetails = lazy(() => import('../components/challenges/ChallengeDetails'));
@@ -1410,7 +1414,7 @@ function RecruitmentPanel({ recruits, selection, onSelect, backgrounds }: Recrui
 export default function HunterChallenges() {
   const tx = useT();
   const navigate = useNavigate();
-  const { user } = useAuthStore();
+  const { user, profile, updateProfile } = useAuthStore();
   const { data: allChallenges = [], isLoading } = useHunterChallenges(user?.id);
   const armourPieceIds = useMemo(
     () => Array.from(new Set(allChallenges.map((c) => c.armour_piece_id).filter(Boolean) as string[])),
@@ -1501,6 +1505,13 @@ export default function HunterChallenges() {
   }, [armourUpgrades]);
   // Category tab (All / Weapons / Armour / …); the hunt list below follows it
   const [category, setCategory]       = useState<CategoryFilter>('all');
+  // Visage Cards tab: the usual cards view, or the hunt priority list (monsters in the hunter's own order)
+  const [visageView, setVisageView] = usePersistedState<'cards' | 'priority'>('challenges-visage-view', 'cards');
+  const showHuntPriority = category === 'visage' && visageView === 'priority';
+  const adventurersById = useMemo(
+    () => new Map(adventurers.map((a) => [a.id, { name: a.name, image: a.image ?? null }])),
+    [adventurers],
+  );
 
   // Parts each weapon / armour challenge still needs to reach its goal (the project's target in a project)
   const projectPlans = useMemo(() => {
@@ -1644,6 +1655,8 @@ export default function HunterChallenges() {
     });
     setSelection(null);
     setCategory('all');
+    // Filtering a project opens the usual cards view
+    if (id) setVisageView('cards');
     // A project shows its finished items too, so its progress is visible
     setShowCollected(Boolean(id));
   };
@@ -1659,12 +1672,18 @@ export default function HunterChallenges() {
   const focusProject = projects.find((p) => p.is_focus) ?? null;
   const focusId = searchParams.get('challenge');
   const explicitAll = searchParams.has('all');
+  // The hunter can focus the Visage hunt priority list instead of a project (profiles.challenges_focus_view)
+  const huntIsFocus = profile?.challenges_focus_view === 'visage_hunt';
+  const profileReady = !user || profile !== null;
   const focusAppliedRef = useRef(false);
   useEffect(() => {
-    if (focusAppliedRef.current || !projectsLoaded) return;
+    if (focusAppliedRef.current || !projectsLoaded || !profileReady) return;
     focusAppliedRef.current = true; // only on arrival, so "All challenges" stays reachable
     const hasExplicitTarget = Boolean(activeProjectId || focusId || explicitAll);
-    if (!hasExplicitTarget && focusProject) {
+    if (!hasExplicitTarget && huntIsFocus) {
+      setCategory('visage');
+      setVisageView('priority');
+    } else if (!hasExplicitTarget && focusProject) {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.set('project', focusProject.id);
@@ -1677,11 +1696,29 @@ export default function HunterChallenges() {
         return next;
       }, { replace: true });
     }
-  }, [projectsLoaded, activeProjectId, focusId, explicitAll, focusProject, setSearchParams]);
+  }, [projectsLoaded, profileReady, huntIsFocus, activeProjectId, focusId, explicitAll, focusProject, setSearchParams, setVisageView]);
+
+  const [huntFocusBusy, setHuntFocusBusy] = useState(false);
+  /** Focus (or stop focusing) the Visage hunt priority list; only one focus, so a focus project is cleared */
+  const toggleHuntFocus = async () => {
+    if (!user) return;
+    setHuntFocusBusy(true);
+    try {
+      const ok = await updateProfile({ challenges_focus_view: huntIsFocus ? null : 'visage_hunt' });
+      if (!ok) { window.alert('Could not save your focus.'); return; }
+      if (!huntIsFocus && focusProject) {
+        setFocusProject.mutate({ userId: user.id, projectId: null, projects });
+      }
+    } finally {
+      setHuntFocusBusy(false);
+    }
+  };
 
   const toggleFocus = (projectId: string) => {
     if (!user) return;
     const isFocus = projects.find((p) => p.id === projectId)?.is_focus;
+    // Focusing a project replaces a focus on the Visage hunt list
+    if (!isFocus && huntIsFocus) void updateProfile({ challenges_focus_view: null });
     setFocusProject.mutate(
       { userId: user.id, projectId: isFocus ? null : projectId, projects },
       { onError: (err) => window.alert(projectErrorMessage(err)) },
@@ -1984,12 +2021,36 @@ export default function HunterChallenges() {
             </button>
           ))}
 
+          {category === 'visage' && (
+            <div className="ml-auto flex items-center rounded-lg border border-[var(--border-subtle)] bg-black/40 p-0.5 text-xs" role="group" aria-label="Visage view">
+              <button
+                type="button"
+                onClick={() => setVisageView('cards')}
+                aria-pressed={visageView === 'cards'}
+                className={cn('flex items-center gap-1.5 rounded px-2.5 py-1 font-bold transition-colors',
+                  visageView === 'cards' ? 'bg-[var(--theme-accent)] text-black' : 'text-[var(--text-secondary)] hover:text-white')}
+                title="Cards, with the monsters to hunt beside them"
+              >
+                <LayoutGrid size={12} /> Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => { setVisageView('priority'); setSelection(null); }}
+                aria-pressed={visageView === 'priority'}
+                className={cn('flex items-center gap-1.5 rounded px-2.5 py-1 font-bold transition-colors',
+                  visageView === 'priority' ? 'bg-[var(--theme-accent)] text-black' : 'text-[var(--text-secondary)] hover:text-white')}
+                title="Monsters to hunt for visage cards, in your own order, with the projects that need each card"
+              >
+                <ListOrdered size={12} /> Hunt priority
+              </button>
+            </div>
+          )}
           {category !== 'all' && (
             <button
               type="button"
               onClick={() => navigate(CATEGORY_COLLECTION_PATH[category])}
-              className="ml-auto flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-all hover:text-white"
-              title={tx('Go to the {label} collection', { label: CATEGORY_TABS.find((t) => t.id === category)?.label })}
+              className={cn(category === 'visage' ? '' : 'ml-auto', 'flex items-center gap-1.5 rounded-lg border border-[var(--theme-accent)] bg-[color-mix(in_srgb,var(--theme-accent)_15%,transparent)] px-3 py-1.5 text-xs font-bold text-[var(--theme-accent)] transition-all hover:text-white')}
+              title={`Go to the ${CATEGORY_TABS.find((t) => t.id === category)?.label} collection`}
             >
               <span>{tx('Go to')}{' '}{tx(CATEGORY_TABS.find((t) => t.id === category)?.label)}{' '}{tx('Collection')}</span>
               <ArrowRight size={12} />
@@ -2004,7 +2065,25 @@ export default function HunterChallenges() {
         </div>
       )}
 
-      {!isLoading && (
+      {!isLoading && showHuntPriority && (
+        <VisageHuntPriority
+          challenges={openChallenges.filter((c) => getCategory(c) === 'visage')}
+          projects={projects}
+          challengesById={challengesById}
+          adventurersById={adventurersById}
+          monstersMap={monstersMap}
+          onShowCards={(monsterName) => {
+            setVisageView('cards');
+            setSelection({ kind: 'monster', value: monsterName });
+          }}
+          onOpenDetails={(c) => setDetailsFor(c)}
+          isFocus={huntIsFocus}
+          onToggleFocus={user ? () => void toggleHuntFocus() : undefined}
+          focusBusy={huntFocusBusy}
+        />
+      )}
+
+      {!isLoading && !showHuntPriority && (
         <div className="flex flex-col lg:flex-row gap-5 items-start">
           {/* ── LEFT: Monsters to hunt + Recruitment list, then the project's items ── */}
           <div className="w-full lg:w-[280px] xl:w-[320px] shrink-0 space-y-4">

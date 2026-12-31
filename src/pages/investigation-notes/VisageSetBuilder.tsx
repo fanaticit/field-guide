@@ -106,7 +106,8 @@ import { cn } from '../../lib/utils';
 import SupportSlotTile from '../../components/visage-builder/SupportSlotTile';
 import { useUIStore } from '../../store/uiStore';
 import { DEFAULT_SECTION_THEMES } from '../../config/themes';
-import { useT } from '../../i18n/useT';
+import { CoreEffectSeasonNote } from '../../components/visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 const FIELD_INPUT =
   'w-full border border-[var(--border-subtle)] bg-black/30 text-xs text-white placeholder-[var(--text-secondary)] outline-none focus:border-[#FFD700]/70';
@@ -199,6 +200,9 @@ export default function VisageSetBuilder() {
     collectionMap,
     isLoading,
     getCardCollection,
+    setCardRarity,
+    setCardQuantity,
+    removeCardFromCollection,
   } = useVisageSetsData({ showSpoilers: Boolean(profile?.show_spoilers) });
   const builder = useVisageBuilderStore();
   const { loadout, sourceMode } = builder;
@@ -221,6 +225,13 @@ export default function VisageSetBuilder() {
   const [targetSlot, setTargetSlot] = useState<VisageBuildSlot | null>(null);
   const cardsPickerRef = useRef<HTMLElement>(null);
   const [inspectedCard, setInspectedCard] = useState<DBVisage | null>(null);
+  /** Ink of the inspected card when it was opened from the set (otherwise the ink shown below) */
+  const [inspectedInk, setInspectedInk] = useState<string | null>(null);
+  /** A card of the set: open the same card options as the Visage Sets (road to level 25) page */
+  const inspectSetCard = (visage: DBVisage, ink: string | null) => {
+    setInspectedInk(normalizeInk(ink) ?? null);
+    setInspectedCard(visage);
+  };
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -1079,6 +1090,13 @@ export default function VisageSetBuilder() {
     }
     return sets.find((s) => s.id === selectedSetId) || filteredSets[0] || sets[0] || null;
   }, [sets, filteredSets, selectedSetId, sourceMode]);
+  /** Ink the card options pop-up works with: the set slot's ink, else the ink shown below, else the card's first */
+  const inspectedCardInk: string | null = (() => {
+    if (inspectedInk) return inspectedInk;
+    if (!inspectedCard) return activeSet?.id ?? null;
+    if (activeSet && inspectedCard.ink_types.some((i) => normalizeInk(i) === activeSet.id)) return activeSet.id;
+    return normalizeInk(inspectedCard.ink_types[0]) ?? activeSet?.id ?? null;
+  })();
 
   // Pick the best Ink tab that actually has cards in My Cards (prefer the set's Core Ink, then other loadout Inks, then first owned Ink)
   const pickBestOwnedSetId = useCallback(
@@ -1660,17 +1678,17 @@ export default function VisageSetBuilder() {
                     type="button"
                     key={slot}
                     data-target-slot={String(slot)}
-                    disabled={!canFocus}
-                    onClick={() => focusTargetSlot(slot)}
+                    disabled={!canFocus && !visage}
+                    onClick={() => (canFocus ? focusTargetSlot(slot) : visage ? inspectSetCard(visage, ink) : undefined)}
                     title={
                       (visage
                         ? `${slotLabel(slot)}: ${visage.name} (${visage.points} pts · ${cfg.shortName})${isLinked ? ' · Linked from My Cards' : ''}`
                         : aim
                           ? `${slotLabel(slot)}: any ${aim.pts}-point ${cfg.name} card${isLinked ? ' · Linked from My Cards' : ''}`
-                          : `${slotLabel(slot)}: Empty`) + (canFocus ? ' · Tap to find one in My Cards' : '')
+                          : `${slotLabel(slot)}: Empty`) + (canFocus ? ' · Tap to find one in My Cards' : visage ? ' · Tap for card options and challenges' : '')
                     }
                     className={cn(
-                      canFocus ? 'cursor-pointer hover:brightness-125 border-dashed' : 'cursor-default',
+                      canFocus ? 'cursor-pointer hover:brightness-125 border-dashed' : visage ? 'cursor-pointer hover:brightness-125' : 'cursor-default',
                       isTarget && 'ring-2 ring-mh-gold-400 ring-offset-1 ring-offset-mh-slate-950',
                       'relative w-9 h-11 sm:w-10 sm:h-12 rounded-lg border-2 bg-mh-slate-900 flex items-center justify-center overflow-hidden shrink-0 transition-all',
                       isCore
@@ -2259,7 +2277,10 @@ export default function VisageSetBuilder() {
 
                                   <div className="text-[11px] leading-snug text-mh-slate-200">
                                     {card.core_effect ? (
-                                      tx(card.core_effect)
+                                      <>
+                                        <span className={coreEffectTextClass(card)}>{card.core_effect}</span>
+                                        <CoreEffectSeasonNote visage={card} compact className="mt-0.5" />
+                                      </>
                                     ) : (
                                       <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                     )}
@@ -2383,7 +2404,10 @@ export default function VisageSetBuilder() {
                               {/* Core Details Text */}
                               <td className="py-1.5 px-2 align-middle text-[11px] sm:text-xs text-mh-slate-200 leading-snug">
                                 {card.core_effect ? (
-                                  tx(card.core_effect)
+                                  <>
+                                    <span className={coreEffectTextClass(card)}>{card.core_effect}</span>
+                                    <CoreEffectSeasonNote visage={card} compact className="mt-0.5" />
+                                  </>
                                 ) : (
                                   <span className="italic text-mh-slate-500">{tx('No core effect')}</span>
                                 )}
@@ -2504,6 +2528,7 @@ export default function VisageSetBuilder() {
                 notice={notice}
                 onNotice={setNotice}
                 alwaysShowEffects
+                onInspectCard={inspectSetCard}
               />
             </div>
           )}
@@ -2519,6 +2544,7 @@ export default function VisageSetBuilder() {
                 collectionMap={collectionMap}
                 notice={notice}
                 onNotice={setNotice}
+                onInspectCard={inspectSetCard}
               />
             </div>
           </aside>
@@ -2610,6 +2636,7 @@ export default function VisageSetBuilder() {
                 notice={notice}
                 onNotice={setNotice}
                 alwaysShowEffects
+                onInspectCard={inspectSetCard}
               />
             </div>
           </div>
@@ -2719,14 +2746,27 @@ export default function VisageSetBuilder() {
       />
 
       {/* ── Card Detail Modal (if inspected) ── */}
+      {/* Same options as on the Visage Sets (road to level 25) page: collection rarity and challenges */}
       <VisageModal
         card={inspectedCard}
-        currentInk={activeSet?.id}
+        currentInk={inspectedCardInk ?? undefined}
         open={inspectedCard !== null}
-        collectionEntry={inspectedCard && activeSet ? getCardCollection(inspectedCard.id, activeSet.id) : null}
-        challenge={inspectedCard && activeSet ? getVisageChallenge(challenges, inspectedCard.id, activeSet.id) : undefined}
+        collectionEntry={inspectedCard && inspectedCardInk ? getCardCollection(inspectedCard.id, inspectedCardInk) : null}
+        challenge={inspectedCard && inspectedCardInk ? getVisageChallenge(challenges, inspectedCard.id, inspectedCardInk) : undefined}
+        onSetRarity={(rarity, qty) => {
+          if (inspectedCard && inspectedCardInk) setCardRarity(inspectedCard.id, inspectedCardInk, rarity, qty);
+        }}
+        onSetQuantity={(qty) => {
+          if (inspectedCard && inspectedCardInk) setCardQuantity(inspectedCard.id, inspectedCardInk, qty);
+        }}
+        onRemoveFromCollection={() => {
+          if (inspectedCard && inspectedCardInk) removeCardFromCollection(inspectedCard.id, inspectedCardInk);
+        }}
         challengeActions={visageChallengeActions}
-        onClose={() => setInspectedCard(null)}
+        onClose={() => {
+          setInspectedCard(null);
+          setInspectedInk(null);
+        }}
       />
 
       {/* ── Auth Login Modal ── */}

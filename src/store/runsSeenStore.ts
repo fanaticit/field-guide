@@ -9,6 +9,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { RunMode } from '../lib/runs';
 
 interface RunsSeenState {
+  /** Speed run notifications for visitors who aren't signed in (hooks/useRunNotifications) */
+  notify: boolean;
   /** Rival key (starts with the mode) → date of the hunter's run it beat */
   seen: Record<string, string>;
   /** Replaces what has been seen on one mode */
@@ -18,6 +20,7 @@ interface RunsSeenState {
 export const useRunsSeenStore = create<RunsSeenState>()(
   persist(
     (set) => ({
+      notify: true,
       seen: {},
       setSeen: (mode, rivals) =>
         set((s) => ({

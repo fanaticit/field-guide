@@ -41,7 +41,7 @@ import {
   type VisageLoadout,
   type VisageMatchedCardIds,
 } from './visageBuild';
-import { msg } from '../i18n/translate';
+import { coreEffectWithSeason } from './visageCoreSeason';
 
 export interface AutoMatchOptions {
   /** When true, each support slot must match the exact point cost of the blueprint slot. */
@@ -840,7 +840,7 @@ export function autoMatchVisageSet(params: {
     totalPoints: getTotalPoints(resultingLoadout),
     totalMatchScore: matchedCards.reduce((sum, c) => sum + c.matchScore, 0),
     totalPower: matchedCards.reduce((sum, c) => sum + c.power, 0),
-    coreEffect: coreVisage?.core_effect ?? null,
+    coreEffect: coreEffectWithSeason(coreVisage) ?? null,
     coreCardName: coreVisage?.name ?? null,
     coreOwned: Boolean(matchedCore),
     activeBonuses,
@@ -1026,7 +1026,7 @@ export function summarizeAssignedCards(params: {
     totalPoints: getTotalPoints(effectiveLoadout),
     totalMatchScore: matchedCards.reduce((sum, c) => sum + c.matchScore, 0),
     totalPower: matchedCards.reduce((sum, c) => sum + c.power, 0),
-    coreEffect: effectiveCore?.core_effect ?? loadout.core.visage?.core_effect ?? null,
+    coreEffect: coreEffectWithSeason(effectiveCore) ?? coreEffectWithSeason(loadout.core.visage) ?? null,
     coreCardName: effectiveCore?.name ?? loadout.core.visage?.name ?? null,
     coreOwned: Boolean(coreSlot?.matched),
     activeBonuses,

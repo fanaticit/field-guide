@@ -72,9 +72,10 @@ import CompareBar from '../../components/visage/CompareBar';
 import { useCompareStore } from '../../store/visageCompareStore';
 import { sameStats, type CardStats } from '../../lib/visageCompare';
 import { useMyVisageCards, useSaveVisageCards, useUpdateVisageCard, rowToStats, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
+import CardLockToggle from '../../components/visage/CardLockToggle';
 import LoginModal from '../../components/auth/LoginModal';
-import { useT } from '../../i18n/useT';
-import { msg } from '../../i18n/translate';
+import { CoreEffectSeasonNote } from '../../components/visage/CoreEffectSeasonNote';
+import { coreEffectTextClass } from '../../lib/visageCoreSeason';
 
 type QualityOption = 'Superior' | 'Epic' | 'Rare';
 type SelectionMode = 'monster' | 'ink';
@@ -1280,7 +1281,9 @@ export default function VisageCardChecker() {
     );
   }
 
-  /** Scan, Video and Compare: icon buttons in the title bar (`compact` once scrolled) */
+  /** Scan, Video, Compare and Save: icon buttons in the title bar (`compact` once scrolled), then a My Cards link.
+   *  The title bar row wraps when there isn't room: with justify-end and no wrapping, these buttons used to
+   *  slide off the left edge (under the side menu) on tablet and narrow desktop widths. */
   const headerTools = (compact: boolean) => {
     const tools = [
       {
@@ -1352,6 +1355,26 @@ export default function VisageCardChecker() {
             {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">{tx(b.label)}</span>}
           </button>
         ))}
+        {/* Straight to My Cards (it used to take Compare → My Cards); the number is how many cards are saved */}
+        <span className={cn('mx-0.5 w-px self-stretch bg-white/15', compact && 'my-1')} aria-hidden="true" />
+        <Link
+          to="/gallery/my-cards"
+          title={user ? `Open My Cards (${myCards.length} / ${MY_CARDS_LIMIT} saved)` : 'Open My Cards'}
+          aria-label="Open My Cards"
+          data-checker-tool="my-cards"
+          className={cn(
+            'relative flex flex-col items-center justify-center rounded-lg border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] transition-colors hover:border-[var(--accent-gold)]/70 hover:bg-[var(--accent-gold)]/20 hover:text-white',
+            compact ? 'h-7 w-8' : 'w-10 gap-0.5 py-1 sm:w-14',
+          )}
+        >
+          <img src="/img/ui/Visage%20Icon.png" alt="" draggable={false} className={cn('object-contain', compact ? 'h-5 w-5' : 'h-6 w-6')} />
+          {!compact && <span className="hidden text-[9px] font-bold leading-none sm:block">My Cards</span>}
+          {user && myCards.length > 0 && (
+            <span className="absolute -right-1.5 -top-1.5 min-w-[1.1rem] rounded-full border border-black/60 bg-[var(--accent-gold)] px-1 text-center font-mono text-[9px] font-black leading-[1.05rem] text-black">
+              {myCards.length}
+            </span>
+          )}
+        </Link>
         {/* Shown at the bottom middle of the screen (a portal), so it's never cut off at the edges */}
         {savePrompt && editingRow && createPortal(
           <div
@@ -1570,7 +1593,7 @@ export default function VisageCardChecker() {
             </button>
           </div>
         ) : (
-          <div className="col-span-full row-start-2 flex flex-wrap sm:flex-nowrap items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
+          <div className="col-span-full row-start-2 flex flex-wrap items-stretch justify-end gap-2 sm:gap-3 xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:justify-self-end xl:items-center">
             {headerTools(false)}
 
             {/* Card Roll Rating */}
@@ -1720,6 +1743,12 @@ export default function VisageCardChecker() {
                 <span className="flex-1">
                   {tx('Editing your saved copy from')}{' '}<strong>{tx('My Cards')}</strong>{tx('. Save updates it.')}
                 </span>
+                <CardLockToggle
+                  compact
+                  className="shrink-0"
+                  locked={editingRow.is_locked}
+                  onChange={(next) => updateCard.mutateAsync({ id: editingRow.id, patch: { is_locked: next } })}
+                />
                 <button
                   type="button"
                   onClick={() => {
@@ -1934,7 +1963,8 @@ export default function VisageCardChecker() {
                     <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wide block mb-0.5">
                       {tx('Core Inherent Effect:')}
                     </span>
-                    {tx(currentCard.core_effect)}
+                    <span className={coreEffectTextClass(currentCard)}>{currentCard.core_effect}</span>
+                    <CoreEffectSeasonNote visage={currentCard} className="mt-1" />
                   </div>
                 )}
               </div>

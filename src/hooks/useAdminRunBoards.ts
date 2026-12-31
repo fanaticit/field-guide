@@ -34,6 +34,9 @@ export interface BoardInput {
   adventurer_ids: string[];
   note: string | null;
   locked: boolean;
+  /** Events only */
+  title?: string | null;
+  max_level?: number | null;
 }
 
 export interface BoardMonster {
@@ -127,8 +130,8 @@ export function boardProblems(
   const start = (b: RunBoard) => Date.parse(b.starts_at);
   const end = (b: RunBoard) => Date.parse(b.ends_at);
 
-  // Boards that follow on from each other (hunts don't change)
-  for (const mode of MODE_IDS.filter((m) => !isHunt(m))) {
+  // Boards that follow on from each other (hunts don't change, and events come and go)
+  for (const mode of MODE_IDS.filter((m) => !isHunt(m) && m !== 'event')) {
     const { label: name, period, variants } = MODES[mode];
     const unit = period === 'season' ? period : `${period}s`;
     const mine = boards.filter((b) => b.mode === mode);

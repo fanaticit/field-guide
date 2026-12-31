@@ -24,6 +24,8 @@ import LoginModal from '../../components/auth/LoginModal';
 import VisageScanModal from './VisageScanModal';
 import VisageVideoImport from './VisageVideoImport';
 import { InkIconComponent } from './VisageCard';
+import CardLockToggle from '../../components/visage/CardLockToggle';
+import { VisageRollChallengeButton } from './VisageRollChallengeButton';
 import { useCompareStore, COMPARE_LIMIT, adoptOldScanList } from '../../store/visageCompareStore';
 import { useMyVisageCards, useMyVisageBuilds, useSaveVisageCards, useUpdateVisageCard, MY_CARDS_LIMIT } from '../../hooks/useMyVisageCards';
 import { activeAssignments, activeSetLabel } from '../../lib/visageActiveSets';
@@ -261,6 +263,27 @@ export default function VisageComparePage() {
     }
   };
 
+  /**
+   * Lock or unlock a card in My Cards (kept when the unlocked cards are cleared out).
+   * A card not saved yet is saved first, then locked.
+   */
+  const setLock = async (entry: CompareEntry, locked: boolean) => {
+    if (!user) {
+      setLoginOpen(true);
+      throw new Error('Sign in to lock cards in My Cards.');
+    }
+    let id = entry.savedId ?? null;
+    if (!id) {
+      if (!entry.stats) throw new Error('This card couldn’t be read.');
+      if (myCards.length >= MY_CARDS_LIMIT) throw new Error(`My Cards is full (${MY_CARDS_LIMIT} cards). Remove some first.`);
+      const ids = await saveCards.mutateAsync([entry.stats]);
+      id = ids[0] ?? null;
+      if (!id) throw new Error('Couldn’t save this card.');
+      setSaved([{ id: entry.id, savedId: id }]);
+    }
+    await updateCard.mutateAsync({ id, patch: { is_locked: locked } });
+  };
+
   if (loadingVisages || loadingCalc) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-mh-slate-400 gap-3">
@@ -271,7 +294,8 @@ export default function VisageComparePage() {
   }
 
   const maxSlots = Math.max(1, ...columns.map((c) => Math.max(c.a.unlocked, c.entry.stats!.slots.length)));
-  const bestLabel = mode === 'card' ? 'Best copy' : 'Top pick';
+  // A card alone at its ink and cost still gets its own group (and its lock / keep / meld advice)
+  const bestLabel = mode === 'card' ? 'Best copy' : columns.length === 1 ? 'Only one at this cost' : 'Top pick';
 
   return (
     <div data-rarity-theme={galleryTheme} className="section-theme space-y-4 max-w-7xl mx-auto pb-12 text-white">
@@ -434,8 +458,13 @@ export default function VisageComparePage() {
                       ) : (
                         <InkIconComponent iconName={ink.iconName} size={14} />
                       )}
-                      <span>{mode === 'card' ? t(g.label) : `${ink.shortName} · ${g.label}`}</span>
-                      <span className="rounded bg-black/30 px-1 text-[10px]">×{g.entryIds.length}</span>
+                      <span>{mode === 'card' ? g.label : `${ink.shortName} · ${g.label}`}</span>
+                      <span
+                        className="rounded bg-black/30 px-1 text-[10px]"
+                        title={g.entryIds.length === 1 ? 'The only card of this ink and cost in your list: still check whether to lock, keep or meld it' : undefined}
+                      >
+                        ×{g.entryIds.length}
+                      </span>
                     </button>
                   );
                 })}
@@ -498,10 +527,10 @@ export default function VisageComparePage() {
                               {entry.savedId && myCardsById.get(entry.savedId)?.is_locked && (
                                 <span
                                   className="inline-flex items-center gap-0.5 rounded border border-amber-400/50 px-1.5 py-px text-amber-200"
-                                  title={t('This card is locked in the game (as saved in My Cards)')}
+                                  title="This card is locked in My Cards (kept when you clear out unlocked cards)"
                                   data-compare-locked=""
                                 >
-                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" />{' '}{t('Locked in game')}
+                                  <img src="/img/ui/lock.png" alt="" className="h-2.5 w-2.5" /> Locked
                                 </span>
                               )}
                             </div>
@@ -624,7 +653,7 @@ export default function VisageComparePage() {
                       >
                         {t('Suggested action')}
                       </th>
-                      {columns.map(({ entry }) => {
+                      {columns.map(({ entry, a }) => {
                         const adv = adviceByEntry.get(entry.id);
                         const row = entry.savedId ? myCardsById.get(entry.savedId) : undefined;
                         return (
@@ -635,8 +664,28 @@ export default function VisageComparePage() {
                                   <ArrowRight size={10} strokeWidth={3} aria-hidden="true" />
                                   {t(cleanupLabel(adv.action, row ? row.is_locked : null))}
                                 </span>
-                                <p className="text-[10px] text-mh-slate-400">{t(adv.reason)}</p>
-                                {adv.warning && <p className="text-[10px] text-amber-300">{t(adv.warning)}</p>}
+                                <p className="text-[10px] text-mh-slate-400">{adv.reason}</p>
+                                {adv.warning && <p className="text-[10px] text-amber-300">{adv.warning}</p>}
+                                {adv.assigned && (
+                                  <>
+                                    <p
+                                      className={cn('inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold', VISAGE_RARITY_CONFIG.epic.badgeClass)}
+                                      data-compare-assigned=""
+                                    >
+                                      Assigned in {adv.assigned}: Quick Add skips it
+                                    </p>
+                                    {/* In a set until a better card turns up: is there a challenge to find one? */}
+                                    {a.visage && entry.stats && (
+                                      <VisageRollChallengeButton
+                                        card={a.visage}
+                                        ink={normInk(entry.stats.ink)}
+                                        onRequireLogin={() => setLoginOpen(true)}
+                                        label="Hunt a better one"
+                                        className="w-full justify-center rounded-lg px-1.5 py-1 text-[10px]"
+                                      />
+                                    )}
+                                  </>
+                                )}
                                 {adv.action === 'lock' && row && !row.is_locked && (
                                   <button
                                     type="button"
@@ -658,6 +707,20 @@ export default function VisageComparePage() {
                       <th className="sticky left-0 z-10 bg-mh-slate-900/95" />
                       {columns.map(({ entry }) => (
                         <td key={entry.id} className="px-1 pt-2">
+                          {user && entry.stats && (
+                            <div className="mb-1">
+                              <CardLockToggle
+                                compact
+                                locked={Boolean(entry.savedId && myCardsById.get(entry.savedId)?.is_locked)}
+                                onChange={(next) => setLock(entry, next)}
+                                title={
+                                  entry.savedId
+                                    ? undefined
+                                    : 'Saves this card to My Cards and locks it there, so it stays when you clear out unlocked cards'
+                                }
+                              />
+                            </div>
+                          )}
                           <div className="flex items-center gap-1">
                             <label
                               className={cn(
@@ -886,7 +949,7 @@ function LooseCard({
             {advice && (
               <span
                 className={cn('rounded border px-1', CLEANUP_STYLE[advice.action])}
-                title={t([advice.reason, advice.warning].filter(Boolean).join(' · '))}
+                title={[advice.reason, advice.warning, advice.assigned && `Assigned in ${advice.assigned}: Quick Add skips it`].filter(Boolean).join(' · ')}
                 data-cleanup-action={advice.action}
               >
                 {t(cleanupLabel(advice.action, null))}

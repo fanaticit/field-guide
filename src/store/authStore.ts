@@ -97,6 +97,8 @@ export interface UserProfile {
   default_page?: string;
   equipment_gender?: EquipmentGender;
   show_spoilers?: boolean;
+  /** Challenges page default view: 'visage_hunt' = Visage hunt priority list (instead of a focus project) */
+  challenges_focus_view?: 'visage_hunt' | null;
 }
 
 /** Convenience selector — true if the signed-in user is admin */
@@ -242,7 +244,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   fetchProfile: async (userId: string) => {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, display_name, avatar_url, game_ids, locale, role, default_game, default_page, equipment_gender, show_spoilers')
+      .select('id, username, display_name, avatar_url, game_ids, locale, role, default_game, default_page, equipment_gender, show_spoilers, challenges_focus_view')
       .eq('id', userId)
       .single();
 

@@ -6,9 +6,8 @@
 // so the summary reads naturally in every language. In English the result
 // is exactly the text it always was.
 import type { AdventurerPage, BuddyPage, MonsterPage, VisagePage, WeaponPage } from './publicData';
-import { formatWeaponAffinity, weaponTypeName } from './publicData';
-import { textFor, type Text } from '../i18n/text';
-import { msg } from '../i18n/translate';
+import { formatWeaponAffinity, labelOf, weaponTypeName } from './publicData';
+import { coreEffectWithSeason } from '../lib/visageCoreSeason';
 
 const GAME = msg('Monster Hunter Outlanders');
 const EN = textFor('en');
@@ -154,7 +153,7 @@ export function visageSummary(p: VisagePage, x: Text = EN): string {
         ? t('{name} is a large monster Visage Card in {game} from {monster}.', vars)
         : t('{name} is a large monster Visage Card in {game}.', vars),
   ];
-  if (v.core_effect) parts.push(t('Core effect: {effect}', { effect: name(v.core_effect) }));
-  if (v.ink_types.length) parts.push(t('Ink: {inks}.', { inks: list(v.ink_types.map(label)) }));
-  return joinSentences(parts);
+  if (v.core_effect) parts.push(`Core effect: ${coreEffectWithSeason(v)}`);
+  if (v.ink_types.length) parts.push(`Ink: ${list(v.ink_types.map(labelOf))}.`);
+  return parts.join(' ');
 }

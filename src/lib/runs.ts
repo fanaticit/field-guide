@@ -3,7 +3,7 @@ import { msg } from '../i18n/translate';
 // runs.ts — Speed run boards: times, grades, places and names.
 // ─────────────────────────────────────────────────────────────
 
-export type RunMode = 'extreme' | 'arena' | 'apex' | 'monster' | 'radiant';
+export type RunMode = 'extreme' | 'arena' | 'apex' | 'monster' | 'radiant' | 'event';
 export type RunControls = 'touch' | 'controller' | 'keyboard';
 export type Grade = 'S' | 'A' | 'B' | 'C';
 
@@ -35,6 +35,9 @@ export interface RunBoard {
   /** The second fight of a Monster Challenge tier */
   monster_2_id: string | null;
   monster_2: BoardMonster | null;
+  /** Limited-time events: the event's name, and the highest level (or points) it can be played at */
+  title?: string | null;
+  max_level?: number | null;
 }
 
 export interface BuildRef {
@@ -58,7 +61,7 @@ export interface Run {
   s2_support_1_id: string | null;
   s2_support_2_id: string | null;
   s2_support_3_id: string | null;
-  /** Radiant Hunt: difficulty 1-10 and how many Advanced Challenges (0-3). 0 elsewhere. */
+  /** Radiant Hunt: difficulty 1-10 and how many Advanced Challenges (0-3). Events: the level or points. 0 elsewhere. */
   difficulty: number;
   modifiers: number;
   co_op: boolean;
@@ -84,9 +87,9 @@ interface ModeInfo {
   label: string;
   /** How a run is made up: 0 = the game picks everything, 1 or 2 squads of the hunter's own */
   squads: 0 | 1 | 2;
-  /** How often new boards come: weeks and cycles are named by date, seasons by number. Hunts never change, and have a board per monster. */
-  period: 'week' | 'cycle' | 'season' | 'hunt';
-  /** Solo and co-op runs are ranked apart */
+  /** How often new boards come: weeks and cycles are named by date, seasons by number, events by name. Hunts never change, and have a board per monster. */
+  period: 'week' | 'cycle' | 'season' | 'hunt' | 'event';
+  /** Solo and co-op runs are ranked apart (see hasCoOp for events) */
   coOp?: boolean;
   /** The type a visitor sees first, when it isn't the first one below */
   startOn?: string;
@@ -139,13 +142,32 @@ export const MODES: Record<RunMode, ModeInfo> = {
       { id: 'apex', label: 'Apex' },
     ],
   },
+  event: {
+    label: 'Limited-Time Event',
+    squads: 1,
+    period: 'event',
+    coOp: true,
+    typeLabel: 'Hunters',
+    // One board per event, of one of these types
+    variants: [
+      { id: 'solo', label: 'Solo only' },
+      { id: 'squad', label: 'Solo and co-op' },
+    ],
+  },
 };
 export const MODE_IDS = Object.keys(MODES) as RunMode[];
-export const PERIOD_LABEL = { week: 'Week', cycle: 'Cycle', season: 'Season', hunt: 'Monster' };
+export const PERIOD_LABEL = { week: 'Week', cycle: 'Cycle', season: 'Season', hunt: 'Monster', event: 'Event' };
 /** Hunts have one board per monster, which never closes */
 export const isHunt = (mode: RunMode) => MODES[mode].period === 'hunt';
-/** Radiant Hunt ranks by difficulty first, and shows no S/A/B rank */
+/** Radiant Hunt and events rank by difficulty first, and show no S/A/B rank */
+export const ranksByLevel = (mode: RunMode) => mode === 'radiant' || mode === 'event';
 export const MAX_DIFFICULTY = 10;
+/** Whether hunters can do a board together. Some events are for one hunter only. */
+export const hasCoOp = (b: Pick<RunBoard, 'mode' | 'variant'>) => Boolean(MODES[b.mode].coOp) && !(b.mode === 'event' && b.variant === 'solo');
+/** Whether hunters choose their own supports. In squad events the game fills the squad. */
+export const hasSupports = (b: Pick<RunBoard, 'mode' | 'variant'>, coOp: boolean) => !coOp && !(b.mode === 'event' && b.variant === 'squad');
+/** Events up to Season 0 counted points in hundreds. Later ones have a Challenge Level. */
+export const usesPoints = (b: Pick<RunBoard, 'max_level'>) => (b.max_level ?? 0) > 100;
 export const CONTROLS: { id: RunControls; label: string }[] = [
   { id: 'touch', label: 'Touch' },
   { id: 'controller', label: 'Controller' },
@@ -195,24 +217,24 @@ export function weekLabel(board: RunBoard): string {
 
 const variantOf = (b: Pick<RunBoard, 'mode' | 'variant'>) => MODES[b.mode].variants.find((v) => v.id === b.variant);
 
-/** "Arena Solo" · "Apex Challenge: Veteran" · "Monster Challenge: Master Tier 2" · "Radiant Hunt" · "Extreme Free Hunt" */
+/** "Arena Solo" · "Apex Challenge: Veteran" · "Monster Challenge: Master Tier 2" · "Radiant Hunt" · "Extreme Free Hunt" · "Limited-Time Event" */
 export function boardLabel(b: Pick<RunBoard, 'mode' | 'variant'>): string {
   const { label, variants } = MODES[b.mode];
-  if (variants.length === 1 || isHunt(b.mode)) return label;
+  if (variants.length === 1 || isHunt(b.mode) || b.mode === 'event') return label;
   const v = variantOf(b);
   return b.mode === 'arena' ? `${label} ${v?.label ?? b.variant}` : `${label}: ${v?.full ?? v?.label ?? b.variant}`;
 }
 
-/** When the board ran: "21 Dec – 28 Dec" · "Season 1". A hunt has its level instead: "Level 16" */
+/** When the board ran: "21 Dec – 28 Dec" · "Season 1". A hunt has its level instead, "Level 16", and an event its name. */
 export const boardPeriod = (b: RunBoard) =>
-  isHunt(b.mode) ? (variantOf(b)?.label ?? b.variant) : b.week !== null ? weekLabel(b) : `Season ${b.season}`;
+  isHunt(b.mode) ? (variantOf(b)?.label ?? b.variant) : b.mode === 'event' ? (b.title ?? boardMonsters(b)) : b.week !== null ? weekLabel(b) : `Season ${b.season}`;
 
 export const isLive = (b: RunBoard) => Date.parse(b.ends_at) > Date.now();
 
 export const samePeriod = (a: RunBoard, b: RunBoard) =>
-  a.mode === b.mode && (isHunt(a.mode) ? a.monster_id === b.monster_id : a.season === b.season && a.week === b.week);
+  a.mode === b.mode && (a.mode === 'event' ? a.id === b.id : isHunt(a.mode) ? a.monster_id === b.monster_id : a.season === b.season && a.week === b.week);
 
-/** One board for each week, cycle, season or hunt of a mode, in the order given */
+/** One board for each week, cycle, season, hunt or event of a mode, in the order given */
 export function periodsOf(boards: RunBoard[], mode: RunMode): RunBoard[] {
   const mine = boards.filter((b) => b.mode === mode);
   return mine.filter((b, i) => mine.findIndex((x) => samePeriod(x, b)) === i);
@@ -240,12 +262,32 @@ export function firstBoard(boards: RunBoard[], mode: RunMode): RunBoard | undefi
 export const boardName = (b: RunBoard, coOp: boolean) =>
   [isHunt(b.mode) ? `${boardLabel(b)}: ${boardMonsters(b)}` : boardLabel(b), coOp && 'co-op', !isHunt(b.mode) && boardPeriod(b)].filter(Boolean).join(', ');
 
+/** Opens a board, or its form for adding a run */
+export const boardPath = (b: Pick<RunBoard, 'id'>) => `/speed-runs?board=${b.id}`;
+export const addRunPath = (b: Pick<RunBoard, 'id'>) => `${boardPath(b)}&add=1`;
+
+/** "Ends in 8 days" · "Ends in 5 hours" · "Ends within the hour" */
+export function timeLeft(b: Pick<RunBoard, 'ends_at'>, now = Date.now()): string {
+  const hours = Math.floor((Date.parse(b.ends_at) - now) / 3_600_000);
+  if (hours < 1) return 'Ends within the hour';
+  const [n, unit] = hours >= 48 ? [Math.floor(hours / 24), 'days'] : [hours, hours === 1 ? 'hour' : 'hours'];
+  return `Ends in ${n} ${unit}`;
+}
+
 /** Opens the run on its board */
 export const runPath = (run: Pick<Run, 'board_id' | 'id' | 'co_op'>) =>
   `/speed-runs?board=${run.board_id}${run.co_op ? '&coop=1' : ''}&run=${run.id}`;
 
-type Result = Pick<Run, 'time_ms' | 'difficulty' | 'modifiers'>;
-/** Better results first: higher difficulty, more Advanced Challenges, then the quicker time */
+export type Result = Pick<Run, 'time_ms' | 'difficulty' | 'modifiers'>;
+
+/** "Difficulty 10 with 2 Advanced Challenges" · "Challenge Level 45" · "640 points", or null where only time counts */
+export function levelText(board: Pick<RunBoard, 'mode' | 'max_level'>, r: Pick<Run, 'difficulty' | 'modifiers'>): string | null {
+  if (!r.difficulty) return null;
+  if (board.mode === 'event') return usesPoints(board) ? `${r.difficulty} points` : `Challenge Level ${r.difficulty}`;
+  return `Difficulty ${r.difficulty}${r.modifiers ? ` with ${r.modifiers} Advanced ${r.modifiers === 1 ? 'Challenge' : 'Challenges'}` : ''}`;
+}
+
+/** Better results first: higher difficulty or level, more Advanced Challenges, then the quicker time */
 export const compareResults = (a: Result, b: Result) =>
   b.difficulty - a.difficulty || b.modifiers - a.modifiers || a.time_ms - b.time_ms;
 

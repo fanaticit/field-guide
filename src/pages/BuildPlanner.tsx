@@ -15,6 +15,7 @@ import { SkillSummaryPanel } from '../components/build-planner/SkillSummaryPanel
 import { ExportBuildImageButton } from '../components/build-planner/ExportBuildImageButton';
 import { AddBuildToChallengesButton } from '../components/build-planner/AddBuildToChallengesButton';
 import { LoadoutScanModal, type LoadoutScanMode } from '../components/build-planner/LoadoutScanModal';
+import { buildWasSaved } from '../lib/runInvite';
 import { clearBuildDraft } from '../store/buildDraftCookie';
 import { supabase } from '../lib/supabase';
 import { useSkillCatalogLoader } from '../hooks/useSkillCatalog';
@@ -386,6 +387,7 @@ export default function BuildPlanner() {
         triggerFeedback('Build created and saved!');
         setTimeout(() => setIsJustSaved(false), 2500);
         navigate(`/armory/planner/${saveRes.newId}`, { replace: true });
+        buildWasSaved({ id: saveRes.newId, title: buildData.title });
       }
     } catch (err: any) {
       console.error(err);

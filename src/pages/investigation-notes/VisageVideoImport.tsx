@@ -29,7 +29,7 @@ import {
   detailsThumb,
   detectLocked,
   drawFrame,
-  findCardTimes,
+  findCardStops,
   flipRotation,
   openVideo,
   planInkUpdate,
@@ -92,7 +92,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
   const [progress, setProgress] = useState(0);
   const [reading, setReading] = useState<{ done: number; total: number; thumb: string | null }>({ done: 0, total: 0, thumb: null });
   const [cards, setCards] = useState<VideoCard[]>([]);
-  const [emptyFrames, setEmptyFrames] = useState(0);
+  /** Stops where no card could be read (a menu, the phone's Control Centre… or a card the reader missed), with a picture of each */
+  const [unread, setUnread] = useState<Array<{ t: number; thumb: string }>>([]);
+  const [stopCount, setStopCount] = useState(0);
   const [videoInfo, setVideoInfo] = useState<{ name: string; seconds: number; cut: boolean } | null>(null);
   const [ink, setInk] = useState<string>('');
   const [include, setInclude] = useState<Record<string, boolean>>({});
@@ -139,7 +141,8 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
     setOpening(null);
     setSavedInk(null);
     setVideoInfo(null);
-    setEmptyFrames(0);
+    setUnread([]);
+    setStopCount(0);
   };
 
   const close = () => {
@@ -249,28 +252,44 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       }
       setPhase('finding');
       setProgress(0);
-      const times = await findCardTimes(v, setProgress, abort.signal);
-      log(`found ${times.length} card stops`);
-      if (times.length === 0) throw new Error('No cards found. Stay on each card for about a second while recording.');
+      const stops = await findCardStops(v, setProgress, abort.signal);
+      log(`found ${stops.length} card stops`);
+      if (stops.length === 0) throw new Error('No cards found. Stay on each card for about a second while recording.');
+      setStopCount(stops.length);
 
       setPhase('reading');
       const found: VideoCard[] = [];
-      let empty = 0;
-      for (let i = 0; i < times.length; i += 1) {
-        if (abort.signal.aborted) throw new DOMException('Stopped', 'AbortError');
-        await seekTo(v, times[i]);
-        drawFrame(v, canvas, Math.min(v.width, 2600));
-        const thumb = detailsThumb(canvas);
-        setReading({ done: i, total: times.length, thumb });
-        const read = await readImage(canvas);
-        if (!read.result.card) {
-          empty += 1; // e.g. the phone's Control Centre when stopping the recording
+      const missed: Array<{ t: number; thumb: string }> = [];
+      for (let i = 0; i < stops.length; i += 1) {
+        // The middle of the stop first; if no card is read there, other frames of the same stop
+        let read: Awaited<ReturnType<typeof readImage>> | null = null;
+        let t = stops[i].readTimes[0];
+        let firstThumb = '';
+        for (const at of stops[i].readTimes) {
+          if (abort.signal.aborted) throw new DOMException('Stopped', 'AbortError');
+          await seekTo(v, at);
+          drawFrame(v, canvas, Math.min(v.width, 2600));
+          const thumb = detailsThumb(canvas);
+          if (!firstThumb) firstThumb = thumb;
+          setReading({ done: i, total: stops.length, thumb });
+          const r = await readImage(canvas);
+          if (r.result.card) {
+            read = r;
+            t = at;
+            break;
+          }
+        }
+        if (!read) {
+          // e.g. the phone's Control Centre when stopping the recording: shown in the review so a missed card can be spotted
+          log(`stop ${stops[i].start.toFixed(1)}–${stops[i].end.toFixed(1)}s: no card read (${stops[i].readTimes.length} frames tried)`);
+          missed.push({ t: stops[i].readTimes[0], thumb: firstThumb });
           continue;
         }
+        if (t !== stops[i].readTimes[0]) log(`stop ${stops[i].start.toFixed(1)}–${stops[i].end.toFixed(1)}s: read at ${t.toFixed(1)}s`);
         const { stats, needsCheck } = scanToStats(read.result, visagesRef.current);
         found.push({
           id: newId(),
-          t: times[i],
+          t,
           thumb: detailsThumb(canvas),
           scan: read.result,
           stats,
@@ -297,9 +316,9 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
       const votes = new Map<string, number>();
       for (const c of found) if (c.stats && c.stats.quality === COMPARE_QUALITY) votes.set(normInk(c.stats.ink), (votes.get(normInk(c.stats.ink)) ?? 0) + 1);
       setInk([...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '');
-      log(`read ${found.length} cards, ${empty} stops without a card`);
+      log(`read ${found.length} cards, ${missed.length} stops without a card`);
       setCards(found);
-      setEmptyFrames(empty);
+      setUnread(missed);
       setPhase('review');
       if (found.length === 0) setError('No cards could be read. Record the Visage screen with a card’s details on the right.');
     } catch (err) {
@@ -639,13 +658,13 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
           <div className="space-y-3" data-video-review="">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <p className="text-mh-slate-300">
-                <strong className="text-white">{cards.length}</strong>{' '}{tx('card')}{cards.length === 1 ? '' : 's'}{' '}{tx('found')}
-                {videoInfo && <>{' '}{tx('in')}{' '}{videoInfo.seconds}{tx('s of video')}</>} · <strong className="text-white">{chosen.length}</strong>{' '}{tx('ticked ·')}{' '}
+                <strong className="text-white">{cards.length}</strong> card{cards.length === 1 ? '' : 's'} read from{' '}
+                <strong className="text-white" data-video-stops={stopCount}>{stopCount}</strong> stop{stopCount === 1 ? '' : 's'}
+                {videoInfo && <> in {videoInfo.seconds}s of video</>} · <strong className="text-white">{chosen.length}</strong> ticked ·{' '}
                 <span className="inline-flex items-center gap-0.5" data-video-locked-count={cards.filter((c) => c.locked).length}>
                   <img src="/img/ui/lock.png" alt="" className="h-3 w-3" />
                   <strong className="text-white">{cards.filter((c) => c.locked).length}</strong>{' '}{tx('locked in the game')}
                 </span>
-                {emptyFrames > 0 && <span className="text-mh-slate-500"> · {emptyFrames}{' '}{tx('pause')}{emptyFrames === 1 ? '' : 's'}{' '}{tx('without a card skipped')}</span>}
               </p>
               {inks.length > 0 && (
                 <div className="ml-auto flex items-center gap-1.5" data-video-ink={ink}>
@@ -771,6 +790,24 @@ export default function VisageVideoImport({ open, onClose, visages }: { open: bo
                 );
               })}
             </ul>
+
+            {/* Stops where no card was read: usually a menu or the phone's own screen, but a missed card shows up here */}
+            {unread.length > 0 && (
+              <details className="rounded-xl border border-white/10 bg-black/30 p-2 text-xs" data-video-unread={unread.length}>
+                <summary className="cursor-pointer select-none text-mh-slate-300">
+                  {unread.length} stop{unread.length === 1 ? '' : 's'} with no card read
+                  <span className="text-mh-slate-500"> · usually a menu or the phone’s own screen. If a card is shown here, record it again and stay on it a little longer.</span>
+                </summary>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {unread.map((u) => (
+                    <li key={u.t} className="flex flex-col items-center gap-0.5">
+                      <img src={u.thumb} alt={`What the video showed at ${u.t.toFixed(1)}s`} className="h-24 w-auto rounded-md border border-white/10 object-contain" />
+                      <span className="text-[10px] text-mh-slate-500">{u.t.toFixed(1)}s</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
 
             {/* Save */}
             {user ? (
