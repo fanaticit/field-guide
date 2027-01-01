@@ -10,23 +10,25 @@ import { Link, useRealLocation } from '../../i18n/router';
 import { ENABLED_LOCALES, withLocale, type Locale } from '../../i18n/locales';
 import { useLocale, useT } from '../../i18n/useT';
 import { cn } from '../../lib/utils';
+import { useAuthStore } from '../../store/authStore';
+import { chosenLanguage, rememberLanguage } from '../../i18n/languagePrefs';
 
-const CHOICE_KEY = 'fg_lang';
+export { rememberLanguage };
 
-export function rememberLanguage(locale: Locale) {
-  try {
-    localStorage.setItem(CHOICE_KEY, locale);
-  } catch {
-    /* storage blocked */
-  }
-}
-
-function chosenLanguage(): string | null {
-  try {
-    return localStorage.getItem(CHOICE_KEY);
-  } catch {
-    return null;
-  }
+/**
+ * Going to another language: remembered in this browser and, when signed
+ * in, saved to the profile first so the choice follows the hunter.
+ */
+function useGoToLanguage() {
+  const signedIn = useAuthStore((s) => !!s.user);
+  const saveLanguage = useAuthStore((s) => s.saveLanguage);
+  return (e: React.MouseEvent, locale: Locale, to: string) => {
+    rememberLanguage(locale);
+    if (!signedIn) return; // the link loads the page as usual
+    e.preventDefault();
+    const timeout = new Promise((resolve) => setTimeout(resolve, 2000));
+    void Promise.race([saveLanguage(locale), timeout]).finally(() => window.location.assign(to));
+  };
 }
 
 /** The address of the current page in another language (query and #hash kept). */
@@ -39,6 +41,7 @@ export default function LanguageSwitcher({ className, onPick }: { className?: st
   const current = useLocale();
   const href = useLanguageHref();
   const t = useT();
+  const go = useGoToLanguage();
   if (ENABLED_LOCALES.length < 2) return null;
   return (
     <nav aria-label={t('Language')} data-testid="language-switcher" className={cn('flex flex-wrap items-center justify-center gap-1.5', className)}>
@@ -53,8 +56,8 @@ export default function LanguageSwitcher({ className, onPick }: { className?: st
           hrefLang={l.htmlLang}
           lang={l.htmlLang}
           aria-current={l.code === current ? 'true' : undefined}
-          onClick={() => {
-            rememberLanguage(l.code);
+          onClick={(e) => {
+            go(e, l.code, href(l.code));
             onPick?.();
           }}
           className={cn(
@@ -98,6 +101,7 @@ export function LanguageModal({ open, onClose }: { open: boolean; onClose: () =>
 export function LanguageSuggestion() {
   const current = useLocale();
   const href = useLanguageHref();
+  const go = useGoToLanguage();
   const [suggest, setSuggest] = useState<Locale | null>(null);
 
   useEffect(() => {
@@ -123,7 +127,7 @@ export function LanguageSuggestion() {
   const info = ENABLED_LOCALES.find((l) => l.code === suggest)!;
   return (
     <div data-testid="language-suggestion" lang={info.htmlLang} className="relative z-30 flex items-center justify-center gap-3 border-b border-mh-gold-400/20 bg-black/40 px-4 py-1.5 text-xs text-mh-slate-300">
-      <Link to={href(suggest)} keepLocale={false} reloadDocument onClick={() => rememberLanguage(suggest)} className="font-semibold text-mh-gold-400 hover:text-white">
+      <Link to={href(suggest)} keepLocale={false} reloadDocument onClick={(e) => go(e, suggest, href(suggest))} className="font-semibold text-mh-gold-400 hover:text-white">
         {text[suggest].offer} → {info.label}
       </Link>
       <button

@@ -9,7 +9,9 @@ import { supabase } from '../lib/supabase';
 import { useUIStore } from './uiStore';
 import { appNavigate } from '../lib/appNavigate';
 import { USERNAME_TAKEN } from '../lib/username';
-import { currentBrowserLocale, ENABLED_LOCALES, stripLocale, withLocale, type Locale } from '../i18n/locales';
+import { currentBrowserLocale, isLocalizablePath, stripLocale, withLocale, type Locale } from '../i18n/locales';
+import { msg } from '../i18n/translate';
+import { chosenLanguage, isEnabledLocale, rememberLanguage, takeAuthLanguagePick } from '../i18n/languagePrefs';
 
 /**
  * Where Google / email sign-in sends the hunter back to: the home page in the
@@ -23,16 +25,49 @@ import { currentBrowserLocale, ENABLED_LOCALES, stripLocale, withLocale, type Lo
  * navigated. English pages only, so choosing a language by URL always wins.
  */
 function goToPreferredLanguage(profile: UserProfile | null, target: string): boolean {
-  const pref = profile?.locale as Locale | undefined;
-  if (!pref || pref === 'en' || currentBrowserLocale() !== 'en') return false;
-  if (!ENABLED_LOCALES.some((l) => l.code === pref)) return false;
+  const pref = profile?.locale;
+  if (!isEnabledLocale(pref) || pref === 'en') return false;
+  rememberLanguage(pref);
+  if (currentBrowserLocale() !== 'en') return false;
   window.location.assign(withLocale(target, pref));
   return true;
 }
 
-function localeHome(): string {
-  const home = withLocale('/', currentBrowserLocale());
+/** The home page in a language, as a full address (for sign-in return links). */
+function localeHome(locale: Locale = currentBrowserLocale()): string {
+  const home = withLocale('/', locale);
   return home === '/' ? window.location.origin : `${window.location.origin}${home}`;
+}
+
+/** A profile made in the last few minutes: this sign-in created the account. */
+function isNewProfile(profile: UserProfile): boolean {
+  const made = Date.parse(profile.created_at ?? '');
+  return !Number.isNaN(made) && Date.now() - made < 10 * 60 * 1000;
+}
+
+/**
+ * Right after signing in, before going to the saved language: saves the
+ * language picked when the account was made (email sign-up keeps it in the
+ * account's metadata, so it works from the confirmation link on any device),
+ * a new Google account's pick, or a language changed in the sign-in form.
+ */
+async function saveLanguagePickedAtSignIn(user: User): Promise<void> {
+  const store = useAuthStore.getState();
+  const profile = store.profile;
+  if (!profile) return;
+  const fromSignUp = user.user_metadata?.signup_locale;
+  const pick = takeAuthLanguagePick();
+  let want: Locale | null = null;
+  if (isEnabledLocale(fromSignUp)) {
+    if (profile.locale === 'en' && fromSignUp !== 'en') want = fromSignUp;
+    // Used once: later sign-ins follow the profile
+    void supabase.auth.updateUser({ data: { signup_locale: null } });
+  }
+  if (!want && pick) {
+    if (pick.chosen && pick.locale !== profile.locale) want = pick.locale;
+    else if (isNewProfile(profile) && profile.locale === 'en' && pick.locale !== 'en') want = pick.locale;
+  }
+  if (want) await store.saveLanguage(want);
 }
 
 // Map the stored Page identifier to a route path
@@ -99,6 +134,7 @@ export interface UserProfile {
   show_spoilers?: boolean;
   /** Challenges page default view: 'visage_hunt' = Visage hunt priority list (instead of a focus project) */
   challenges_focus_view?: 'visage_hunt' | null;
+  created_at?: string;
 }
 
 /** Convenience selector — true if the signed-in user is admin */
@@ -123,9 +159,12 @@ interface AuthState {
   setProfile: (profile: UserProfile | null) => void;
   clearAuthError: () => void;
 
-  signInWithGoogle: () => Promise<void>;
+  /** `locale`: the language picked in the sign-in form (the page's language by default) */
+  signInWithGoogle: (locale?: Locale) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
-  signUpWithEmail: (email: string, password: string, username: string, equipmentGender?: EquipmentGender) => Promise<{ needsConfirmation: boolean }>;
+  signUpWithEmail: (email: string, password: string, username: string, equipmentGender?: EquipmentGender, locale?: Locale) => Promise<{ needsConfirmation: boolean }>;
+  /** Saves the site language to the signed-in hunter's profile (no-op when signed out) */
+  saveLanguage: (locale: Locale) => Promise<boolean>;
   resetPassword: (email: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   fetchProfile: (userId: string) => Promise<void>;
@@ -148,12 +187,12 @@ export const useAuthStore = create<AuthState>((set) => ({
   clearAuthError: () => set({ authError: null }),
 
   // ── Google OAuth ────────────────────────────────────────────
-  signInWithGoogle: async () => {
+  signInWithGoogle: async (locale) => {
     set({ authLoading: true, authError: null });
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: localeHome(),
+        redirectTo: localeHome(locale),
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
@@ -171,18 +210,19 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ authLoading: true, authError: null });
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      const msg =
+      const message =
         error.message.toLowerCase().includes('invalid login')
-          ? 'Incorrect email or password. Please try again.'
+          ? msg('Incorrect email or password. Please try again.')
           : error.message.toLowerCase().includes('email not confirmed')
-          ? 'Please check your inbox and confirm your email first.'
+          ? msg('Please check your inbox and confirm your email first.')
           : error.message;
-      set({ authError: msg, authLoading: false });
+      set({ authError: message, authLoading: false });
       return false;
     }
     set({ session: data.session, user: data.user, authLoading: false });
     if (data.user) {
       await useAuthStore.getState().fetchProfile(data.user.id);
+      await saveLanguagePickedAtSignIn(data.user);
       const profile = useAuthStore.getState().profile;
       const target = getLandingPagePath(profile);
       const onHome = stripLocale(window.location.pathname) === '/';
@@ -195,22 +235,24 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   // ── Email + Password sign-up ────────────────────────────────
-  signUpWithEmail: async (email, password, username, equipmentGender = 'male') => {
+  signUpWithEmail: async (email, password, username, equipmentGender = 'male', locale = currentBrowserLocale()) => {
     set({ authLoading: true, authError: null });
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: localeHome(),
-        data: { username, equipment_gender: equipmentGender },
+        // The confirmation link opens the site in the language they picked
+        emailRedirectTo: localeHome(locale),
+        // signup_locale is copied to profiles.locale at the first sign-in
+        data: { username, equipment_gender: equipmentGender, ...(locale !== 'en' ? { signup_locale: locale } : {}) },
       },
     });
     if (error) {
-      const msg =
+      const message =
         error.message.toLowerCase().includes('already registered')
-          ? 'An account with this email already exists. Try signing in instead.'
+          ? msg('An account with this email already exists. Try signing in instead.')
           : error.message;
-      set({ authError: msg, authLoading: false });
+      set({ authError: message, authLoading: false });
       return { needsConfirmation: false };
     }
     set({ authLoading: false });
@@ -240,11 +282,24 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ session: null, user: null, profile: null, authLoading: false });
   },
 
+  // ── Site language ───────────────────────────────────────────
+  saveLanguage: async (locale) => {
+    const { user, profile } = useAuthStore.getState();
+    if (!user || profile?.locale === locale) return true;
+    const { error } = await supabase.from('profiles').update({ locale }).eq('id', user.id);
+    if (error) {
+      console.error('[Auth] Failed to save language:', error.message);
+      return false;
+    }
+    set((state) => ({ profile: state.profile ? { ...state.profile, locale } : null }));
+    return true;
+  },
+
   // ── Profile fetch ───────────────────────────────────────────
   fetchProfile: async (userId: string) => {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, username, display_name, avatar_url, game_ids, locale, role, default_game, default_page, equipment_gender, show_spoilers, challenges_focus_view')
+      .select('id, username, display_name, avatar_url, game_ids, locale, role, default_game, default_page, equipment_gender, show_spoilers, challenges_focus_view, created_at')
       .eq('id', userId)
       .single();
 
@@ -349,11 +404,25 @@ export function initAuth() {
       if (session?.user) {
         await store.fetchProfile(session.user.id);
         if (isOAuthCallback) {
+          // Back from Google, or from the email confirmation link
+          await saveLanguagePickedAtSignIn(session.user);
           const profile = useAuthStore.getState().profile;
           const target = getLandingPagePath(profile);
           if (goToPreferredLanguage(profile, target)) return;
           if (target !== '/') {
             appNavigate(target);
+          }
+        } else if (!chosenLanguage()) {
+          // A browser that has no language saved yet follows the profile
+          // (later visits then open in it straight away, see root.tsx).
+          const pref = useAuthStore.getState().profile?.locale;
+          const path = window.location.pathname;
+          if (isEnabledLocale(pref) && pref !== 'en') {
+            rememberLanguage(pref);
+            if (currentBrowserLocale() === 'en' && isLocalizablePath(path)) {
+              window.location.replace(withLocale(path, pref) + window.location.search + window.location.hash);
+              return;
+            }
           }
         }
       }

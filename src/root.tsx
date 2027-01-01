@@ -21,6 +21,10 @@ import { setAppNavigate } from './lib/appNavigate';
 import { buildMeta, setMetaLocale } from './seo/meta';
 import { localeFromPath, localeInfo } from './i18n/locales';
 import { translate } from './i18n/translate';
+import { languageRedirectScript } from './i18n/languagePrefs';
+
+// Opens English addresses in the language this browser chose (see languagePrefs.ts)
+const LANGUAGE_REDIRECT = languageRedirectScript();
 import cinzelLatin from './assets/fonts/cinzel-latin.woff2?url';
 import interLatin from './assets/fonts/inter-latin.woff2?url';
 import './fonts.css';
@@ -49,6 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <html lang={lang}>
       <head>
         <meta charSet="UTF-8" />
+        {LANGUAGE_REDIRECT && <script dangerouslySetInnerHTML={{ __html: LANGUAGE_REDIRECT }} />}
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="theme-color" content="#0f172a" />
         <meta name="apple-mobile-web-app-title" content="Field Guide" />

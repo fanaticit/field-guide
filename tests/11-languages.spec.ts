@@ -17,6 +17,8 @@
 //   • the reference lists and a sample of reference pages load
 //   • the sitemap lists the language's pages, and unknown URLs show the
 //     not-found page in that language
+//   • a browser that chose the language is taken to it from English
+//     addresses, and the sign-in / sign-up forms offer the language
 // ─────────────────────────────────────────────────────────────
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -44,6 +46,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_TITLES = new Set(['/updates']); // tab title comes from data (the latest patch)
 const SITE_SUFFIX = ' | MHO Field Guide';
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/g;
+/** How each language names itself on the site */
+const NATIVE: Record<string, string> = { 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', ja: '日本語' };
 
 type Messages = Record<string, string>;
 
@@ -160,6 +164,27 @@ for (const lang of TEST_LANGUAGES) {
       const hrefs = await page.locator('#page-main a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
       const english = hrefs.filter((h) => !h.startsWith(`/${lang.prefix}/`) && !/\.[a-z0-9]+$/i.test(h.split('?')[0]));
       expect(english, 'Links on the page that go to the English site').toEqual([]);
+    });
+
+    test('a browser that chose this language opens English addresses in it', async ({ page }) => {
+      await page.addInitScript((code) => localStorage.setItem('fg_lang', code), lang.code);
+      await page.goto('/monsters/');
+      await expect(page).toHaveURL(new RegExp(`/${lang.prefix}/monsters/$`));
+      // Sign-in returns are left alone
+      await page.goto('/?code=test');
+      await expect(page).toHaveURL(/\/\?code=test$/);
+    });
+
+    test('sign-in and sign-up offer the language, starting with this one', async ({ page }) => {
+      await page.goto(`/${lang.prefix}/settings`);
+      await page.getByRole('button', { name: t('Sign in / Register') }).click();
+      const dialog = page.getByRole('dialog');
+      const picker = dialog.getByTestId('auth-language');
+      await expect(picker.locator('[aria-pressed="true"]')).toHaveText(NATIVE[lang.code]);
+      await dialog.getByRole('button', { name: t('Create one') }).click();
+      await expect(picker.locator('[aria-pressed="true"]')).toHaveText(NATIVE[lang.code]);
+      await picker.getByRole('button', { name: 'English' }).click();
+      await expect(picker.locator('[aria-pressed="true"]')).toHaveText('English');
     });
   });
 }

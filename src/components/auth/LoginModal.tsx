@@ -9,13 +9,49 @@ import HumanCheck, { useHumanCheck } from './HumanCheck';
 import EquipmentGenderPicker from './EquipmentGenderPicker';
 import { cn } from '../../lib/utils';
 import { isUsernameTaken, USERNAME_HINT, USERNAME_MAX, USERNAME_TAKEN, usernameProblem } from '../../lib/username';
-import { useT } from '../../i18n/useT';
+import { useLocale, useT } from '../../i18n/useT';
+import { ENABLED_LOCALES, type Locale } from '../../i18n/locales';
+import { storeAuthLanguagePick } from '../../i18n/languagePrefs';
+import { msg } from '../../i18n/translate';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
 interface LoginModalProps {
   open: boolean;
   onClose: () => void;
+}
+
+/** The site language, picked while signing in or creating an account. */
+function LanguagePicker({ id, value, onChange, hint }: { id: string; value: Locale; onChange: (l: Locale) => void; hint: string }) {
+  const t = useT();
+  if (ENABLED_LOCALES.length < 2) return null;
+  return (
+    <div role="group" aria-labelledby={`${id}-label`} data-testid="auth-language">
+      <span id={`${id}-label`} className="mb-1.5 block text-xs font-medium text-mh-slate-400">
+        {t('Language')}
+      </span>
+      <div className="grid grid-cols-2 gap-1.5">
+        {ENABLED_LOCALES.map((l) => (
+          <button
+            key={l.code}
+            type="button"
+            lang={l.htmlLang}
+            aria-pressed={value === l.code}
+            onClick={() => onChange(l.code)}
+            className={cn(
+              'rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors',
+              value === l.code
+                ? 'border-mh-gold-500/60 bg-mh-gold-500/10 text-mh-gold-400'
+                : 'border-mh-slate-700 bg-mh-slate-800 text-mh-slate-400 hover:border-mh-slate-500 hover:text-white',
+            )}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1 text-[10px] text-mh-slate-600">{t(hint)}</p>
+    </div>
+  );
 }
 
 // Google logo SVG component
@@ -32,6 +68,7 @@ function GoogleLogo() {
 
 export default function LoginModal({ open, onClose }: LoginModalProps) {
   const t = useT();
+  const pageLocale = useLocale();
   const { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword, authLoading, authError, clearAuthError } = useAuthStore();
 
   const [mode, setMode] = useState<Mode>('signin');
@@ -43,6 +80,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [equipmentGender, setEquipmentGender] = useState<EquipmentGender>('male');
   const [localError, setLocalError] = useState<string | null>(null);
+  // The site language: starts as the page's; a change is saved to the profile at sign-in
+  const [language, setLanguage] = useState<Locale>(pageLocale);
+  const [languageChanged, setLanguageChanged] = useState(false);
+  const pickLanguage = (l: Locale) => {
+    setLanguage(l);
+    setLanguageChanged(l !== pageLocale);
+  };
   const humanCheck = useHumanCheck();
   const { reset: resetHumanCheck } = humanCheck;
 
@@ -68,18 +112,20 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
   const passHumanCheck = () => {
     setLocalError(null);
     if (humanCheck.verify()) return true;
-    setLocalError("That answer wasn't right — please try the new question.");
+    setLocalError(msg("That answer wasn't right — please try the new question."));
     return false;
   };
 
   const handleGoogleSignIn = async () => {
-    await signInWithGoogle();
+    storeAuthLanguagePick({ locale: language, chosen: languageChanged });
+    await signInWithGoogle(language);
     // On success, the browser redirects away — we won't reach here
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!passHumanCheck()) return;
+    storeAuthLanguagePick({ locale: language, chosen: languageChanged });
     const ok = await signInWithEmail(email, password);
     if (ok) onClose();
   };
@@ -89,7 +135,7 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
     setLocalError(null);
     const problem = usernameProblem(username);
     if (problem) {
-      setLocalError(`Username: ${problem}`);
+      setLocalError(t('Username: {problem}', { problem: t(problem) }));
       return;
     }
     setCheckingName(true);
@@ -100,9 +146,11 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
       return;
     }
     if (!passHumanCheck()) return;
-    const { needsConfirmation } = await signUpWithEmail(email, password, username.trim(), equipmentGender);
+    // If the account needs no email confirmation, sign-in follows straight away in this browser
+    storeAuthLanguagePick({ locale: language, chosen: true });
+    const { needsConfirmation } = await signUpWithEmail(email, password, username.trim(), equipmentGender, language);
     if (needsConfirmation) {
-      setSuccessMessage(`Check your inbox at ${email} for a confirmation link, then sign in.`);
+      setSuccessMessage(t('Check your inbox at {email} for a confirmation link, then sign in.', { email }));
     }
     // If no confirmation needed, onAuthStateChange fires and closes the modal naturally
   };
@@ -111,20 +159,20 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
     e.preventDefault();
     const ok = await resetPassword(email);
     if (ok) {
-      setSuccessMessage(`Password reset link sent to ${email}. Check your inbox.`);
+      setSuccessMessage(t('Password reset link sent to {email}. Check your inbox.', { email }));
     }
   };
 
   const titles: Record<Mode, string> = {
-    signin: 'Join the Hunt',
-    signup: 'Create Account',
-    forgot: 'Reset Password',
+    signin: msg('Join the Hunt'),
+    signup: msg('Create Account'),
+    forgot: msg('Reset Password'),
   };
 
   const subtitles: Record<Mode, string> = {
-    signin: 'Sign in to track quests, share builds, and challenge the community.',
-    signup: 'Create your hunter profile to get started.',
-    forgot: 'Enter your email and we\'ll send you a reset link.',
+    signin: msg('Sign in to track quests, share builds, and challenge the community.'),
+    signup: msg('Create your hunter profile to get started.'),
+    forgot: msg("Enter your email and we'll send you a reset link."),
   };
 
   return (
@@ -200,6 +248,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
           {/* ── Sign In mode ── */}
           {mode === 'signin' && (
             <div className="space-y-3">
+              <LanguagePicker
+                id="signin-language"
+                value={language}
+                onChange={pickLanguage}
+                hint={msg('After you sign in, the site opens in your saved language. Pick one here to change it.')}
+              />
+
               {/* Google */}
               <button
                 onClick={handleGoogleSignIn}
@@ -405,6 +460,13 @@ export default function LoginModal({ open, onClose }: LoginModalProps) {
                   {t('Show male or female armour. You can change this later in your profile.')}
                 </p>
               </div>
+
+              <LanguagePicker
+                id="signup-language"
+                value={language}
+                onChange={pickLanguage}
+                hint={msg('The site opens in this language when you sign in. You can change it later in your profile.')}
+              />
 
               <HumanCheck
                 id="signup-human"

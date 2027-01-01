@@ -3,14 +3,16 @@
 // Settings and the profile page.
 // ─────────────────────────────────────────────────────────────
 import { supabase } from './supabase';
+import { msg } from '../i18n/translate';
 
 export const USERNAME_MAX = 24;
-export const USERNAME_HINT = '3–24 letters, numbers, dots, dashes or underscores.';
-export const USERNAME_TAKEN = 'That username is taken. Try another.';
+export const USERNAME_HINT = msg('3–24 letters, numbers, dots, dashes or underscores.');
+export const USERNAME_TAKEN = msg('That username is taken. Try another.');
+const USERNAME_RULE = msg('Use 3–24 letters, numbers, dots, dashes or underscores.');
 
 /** What's wrong with a username, or null when it can be used. Letters from any language are fine. */
 export function usernameProblem(name: string): string | null {
-  return /^[\p{L}\p{M}\p{N}._-]{3,24}$/u.test(name.trim()) ? null : `Use ${USERNAME_HINT}`;
+  return /^[\p{L}\p{M}\p{N}._-]{3,24}$/u.test(name.trim()) ? null : USERNAME_RULE;
 }
 
 /** Is another hunter using this name? Capitals don't make it different. */

@@ -11,6 +11,7 @@ import { useNavigate } from '../../i18n/router';
 import LoginModal from './LoginModal';
 import { cn } from '../../lib/utils';
 import { useT } from '../../i18n/useT';
+import { msg } from '../../i18n/translate';
 
 interface UserMenuProps {
   collapsed: boolean;
@@ -29,7 +30,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
   const displayName = profile?.display_name ?? profile?.username ?? user?.email?.split('@')[0] ?? 'Hunter';
   const avatarUrl = profile?.avatar_url ?? null;
 
-  const roleLabel = isAdmin ? 'Admin' : canModerate ? 'Moderator' : null;
+  const roleLabel = isAdmin ? msg('Admin') : canModerate ? msg('Moderator') : null;
 
   // ── Unauthenticated ─────────────────────────────────────────
   if (!isLoggedIn) {
